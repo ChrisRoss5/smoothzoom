@@ -41,6 +41,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let zoomLevel = 0;
   let lastZoomOrigin = { x: 0, y: 0 };
   let lastScroll = { x: 0, y: 0 };
+  /* The page gets shorter by the bottom margin of body, so it can scroll up */
+  let scrollShift = { from: 0, to: 0 };
   let isTabPressed = false;
   /* If another key was pressed along with the activation key, e.g. Ctrl + C */
   let isShortcut = false;
@@ -429,6 +431,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       );
       const topLayerBefore = helpers.getTopLayer().map(control.measureTopLayer);
       control.freezePseudoElements();
+      const { scrollY } = window;
       const scroller = document.scrollingElement || html;
       maxScroll = {
         x: scroller.scrollWidth - scroller.clientWidth,
@@ -461,6 +464,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.moveOutline();
       helpers.applyOutline();
       lastScroll = { x: window.scrollX, y: window.scrollY };
+      scrollShift = { from: scrollY, to: window.scrollY };
       fixedElements = control.freezeFixedElements(measured);
       topLayer = topLayerBefore.map((before) => {
         const after = control.measureTopLayer(before.el);
@@ -782,7 +786,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
     disableZoom() {
-      const { scrollX: left, scrollY: top } = window;
+      let { scrollX: left, scrollY: top } = window;
+      if (state.inZoom && top == scrollShift.to) top = scrollShift.from;
+      scrollShift = { from: 0, to: 0 };
       observer.disconnect();
       state.inZoom = false;
       zoomLevel = 0;
