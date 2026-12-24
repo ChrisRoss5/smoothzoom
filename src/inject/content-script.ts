@@ -548,7 +548,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         chrome.runtime.sendMessage(request, (dataUrl: string) => {
           const img = document.createElement("img");
           screenshotEl = img;
-          helpers.setTargetEl(html.appendChild(img));
+          html.appendChild(img);
+          // Open dialogs would otherwise cover the screenshot
+          if (helpers.getTopLayer().length) {
+            img.setAttribute("popover", "manual");
+            (img as any).showPopover?.();
+          }
+          helpers.setTargetEl(img);
           img.onerror = () => {
             resolve(void 0);
             alert(
@@ -690,6 +696,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("left", "0");
       this.setStyleProperty("width", "100vw");
       this.setStyleProperty("height", "100vh");
+      this.setStyleProperty("margin", "0");
+      this.setStyleProperty("padding", "0");
+      this.setStyleProperty("border", "none");
       const { showOutline, outlineColor, customBackground } = storage;
       const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
       const shadow = customBackground ? this.getBackground() : glow;

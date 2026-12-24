@@ -567,9 +567,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             return new Promise((resolve) => {
                 const request = { message: "TAKE_SCREENSHOT" };
                 chrome.runtime.sendMessage(request, (dataUrl) => {
+                    var _a, _b;
                     const img = document.createElement("img");
                     screenshotEl = img;
-                    helpers.setTargetEl(html.appendChild(img));
+                    html.appendChild(img);
+                    // Open dialogs would otherwise cover the screenshot
+                    if (helpers.getTopLayer().length) {
+                        img.setAttribute("popover", "manual");
+                        (_b = (_a = img).showPopover) === null || _b === void 0 ? void 0 : _b.call(_a);
+                    }
+                    helpers.setTargetEl(img);
                     img.onerror = () => {
                         resolve(void 0);
                         alert("Taking screenshots has been disabled by your browser.\n\n" +
@@ -714,6 +721,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("left", "0");
             this.setStyleProperty("width", "100vw");
             this.setStyleProperty("height", "100vh");
+            this.setStyleProperty("margin", "0");
+            this.setStyleProperty("padding", "0");
+            this.setStyleProperty("border", "none");
             const { showOutline, outlineColor, customBackground } = storage;
             const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
             const shadow = customBackground ? this.getBackground() : glow;
