@@ -9,6 +9,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     const html = document.documentElement;
     const changedStyles = new Map();
     let targetEl = html;
+    let screenshotEl;
     let zoomLevel = 0;
     let lastZoomOrigin = { x: 0, y: 0 };
     let lastScroll = { x: 0, y: 0 };
@@ -109,7 +110,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 isDoubleClick = true;
         },
         onScroll(e) {
-            if (!state.inZoom || storage.useScreenshot || e.target != document)
+            if (!state.inZoom || targetEl != html || e.target != document)
                 return;
             const isFollowing = helpers.isScrollMode() && !state.isExitingZoom;
             if (isFollowing)
@@ -344,8 +345,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         transformOrigin(e, zoomType, started) {
             const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;
-            const useClient = storage.useScreenshot || state.inFullscreenZoom;
-            let [x, y] = useClient ? [e.clientX, e.clientY] : [e.pageX, e.pageY];
+            let [x, y] = targetEl != html ? [e.clientX, e.clientY] : [e.pageX, e.pageY];
             let transition = `transform ${storage.transition}ms`;
             if (!storage.alwaysFollowCursor) {
                 if (zoomLevel < 0) {
@@ -400,8 +400,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (storage.disableJavascript)
                 await control.toggleJavascript(true);
             control.disableZoom();
-            if (storage.useScreenshot)
-                targetEl.remove();
+            screenshotEl === null || screenshotEl === void 0 ? void 0 : screenshotEl.remove();
+            screenshotEl = undefined;
             targetEl = html;
             state.isExitingZoom = false;
         },
@@ -425,6 +425,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 const request = { message: "TAKE_SCREENSHOT" };
                 chrome.runtime.sendMessage(request, (dataUrl) => {
                     const img = document.createElement("img");
+                    screenshotEl = img;
                     helpers.setTargetEl(html.appendChild(img));
                     img.onerror = () => {
                         resolve(void 0);
@@ -474,8 +475,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 (e.key == "Shift" && storage.activationKey == "shiftKey"));
         },
         isScrollMode() {
-            const { scrollInZoom, holdToZoom, useScreenshot } = storage;
-            return (scrollInZoom && !holdToZoom && !useScreenshot && !state.inFullscreenZoom);
+            const { scrollInZoom, holdToZoom } = storage;
+            return scrollInZoom && !holdToZoom && targetEl == html;
         },
         getFixedElements() {
             var _a;
