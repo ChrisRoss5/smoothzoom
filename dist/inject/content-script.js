@@ -107,12 +107,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             else if (state.isPreparingZoom)
                 isDoubleClick = true;
         },
-        onScroll() {
-            if (!state.inZoom || storage.useScreenshot)
+        onScroll(e) {
+            if (!state.inZoom || storage.useScreenshot || e.target != document)
                 return;
+            const isFollowing = helpers.isScrollMode() && !state.isExitingZoom;
+            if (isFollowing)
+                control.limitScroll();
             helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
             helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
-            if (helpers.isScrollMode() && !state.isExitingZoom)
+            if (isFollowing)
                 control.followScroll();
         },
         onStopZoom() {
@@ -225,18 +228,26 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
             });
         },
-        /* Limited to the original page size, because elements that reach outside the
-        viewport extend the page, which would make it scroll endlessly */
         moveFixedElements() {
-            var _a;
-            const bodyHeight = ((_a = document.body) === null || _a === void 0 ? void 0 : _a.offsetHeight) || 0;
-            const maxY = Math.max(maxScroll.y, bodyHeight - window.innerHeight);
-            const x = Math.min(window.scrollX, maxScroll.x);
-            const y = Math.min(window.scrollY, maxY);
             for (const { el, top, left } of fixedElements) {
-                helpers.setStyleProperty("top", top + y + "px", el);
-                helpers.setStyleProperty("left", left + x + "px", el);
+                helpers.setStyleProperty("top", top + window.scrollY + "px", el);
+                helpers.setStyleProperty("left", left + window.scrollX + "px", el);
             }
+        },
+        /* The zoomed page and its outline extend the scrollable area, which would
+        make it scroll endlessly. Content loaded while zoomed raises the limit. */
+        limitScroll() {
+            var _a;
+            let bottom = 0;
+            for (const el of [...(((_a = document.body) === null || _a === void 0 ? void 0 : _a.children) || [])])
+                if (!changedStyles.has(el) && el.offsetHeight)
+                    bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+            const left = Math.min(window.scrollX, maxScroll.x);
+            const maxY = Math.max(maxScroll.y, bottom - window.innerHeight);
+            const top = Math.min(window.scrollY, maxY);
+            if (left == window.scrollX && top == window.scrollY)
+                return;
+            window.scrollTo({ left, top, behavior: "instant" });
         },
         disableZoom() {
             state.inZoom = false;
