@@ -1013,13 +1013,28 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             return utils.queryAll(parent, cached.selectors || "*");
         },
         getFixedElements(searchedRoots) {
+            var _a;
             const elements = [];
+            let hasParts = false;
             for (const root of searchedRoots) {
                 const candidates = helpers.queryFixed(root);
-                if (root instanceof ShadowRoot)
+                // Undefined if they can't be read
+                const selectors = (_a = selectorCache.get(root)) === null || _a === void 0 ? void 0 : _a.selectors;
+                if (selectors === null || selectors === void 0 ? void 0 : selectors.includes("::part("))
+                    hasParts = true;
+                if (root instanceof ShadowRoot) {
                     candidates.push(root.host);
+                    if (!selectors || selectors.includes("::slotted("))
+                        candidates.push(...root.host.children);
+                }
                 elements.push(...candidates.filter(helpers.isFixed));
             }
+            if (hasParts)
+                for (const root of searchedRoots)
+                    if (root instanceof ShadowRoot)
+                        for (const el of root.querySelectorAll("[part]"))
+                            if (helpers.isFixed(el))
+                                elements.push(el);
             return [...new Set(elements)];
         },
         getTopLayer() {
@@ -1283,12 +1298,25 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const { innerWidth, innerHeight } = window;
             return { x: innerWidth - clientWidth, y: innerHeight - clientHeight };
         },
-        /* Yields the document and all open shadow roots */
+        /* Closed ones are only checked on custom elements, to keep it fast */
+        getShadowRoot(el) {
+            if (el.shadowRoot || !el.localName.includes("-"))
+                return el.shadowRoot;
+            try {
+                return chrome.dom.openOrClosedShadowRoot(el);
+            }
+            catch (_a) {
+                return null;
+            }
+        },
+        /* Yields the document and all shadow roots */
         getRoots: function* getRoots(root = document) {
             yield root;
-            for (const { shadowRoot } of root.querySelectorAll("*"))
+            for (const el of root.querySelectorAll("*")) {
+                const shadowRoot = utils.getShadowRoot(el);
                 if (shadowRoot)
                     yield* getRoots(shadowRoot);
+            }
         },
         findFrame(source) {
             let frame = frames.get(source);

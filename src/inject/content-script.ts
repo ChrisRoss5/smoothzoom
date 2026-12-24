@@ -984,11 +984,24 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     getFixedElements(searchedRoots: (Document | ShadowRoot)[]) {
       const elements: HTMLElement[] = [];
+      let hasParts = false;
       for (const root of searchedRoots) {
         const candidates = helpers.queryFixed(root);
-        if (root instanceof ShadowRoot) candidates.push(root.host as HTMLElement);
+        // Undefined if they can't be read
+        const selectors = selectorCache.get(root)?.selectors;
+        if (selectors?.includes("::part(")) hasParts = true;
+        if (root instanceof ShadowRoot) {
+          candidates.push(root.host as HTMLElement);
+          if (!selectors || selectors.includes("::slotted("))
+            candidates.push(...(root.host.children as any));
+        }
         elements.push(...candidates.filter(helpers.isFixed));
       }
+      if (hasParts)
+        for (const root of searchedRoots)
+          if (root instanceof ShadowRoot)
+            for (const el of root.querySelectorAll<HTMLElement>("[part]"))
+              if (helpers.isFixed(el)) elements.push(el);
       return [...new Set(elements)];
     },
     getTopLayer(): HTMLElement[] {
@@ -1237,13 +1250,24 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { innerWidth, innerHeight } = window;
       return { x: innerWidth - clientWidth, y: innerHeight - clientHeight };
     },
-    /* Yields the document and all open shadow roots */
+    /* Closed ones are only checked on custom elements, to keep it fast */
+    getShadowRoot(el: Element): ShadowRoot | null {
+      if (el.shadowRoot || !el.localName.includes("-")) return el.shadowRoot;
+      try {
+        return (chrome as any).dom.openOrClosedShadowRoot(el);
+      } catch {
+        return null;
+      }
+    },
+    /* Yields the document and all shadow roots */
     getRoots: function* getRoots(
       root: Document | ShadowRoot = document
     ): Generator<Document | ShadowRoot> {
       yield root;
-      for (const { shadowRoot } of root.querySelectorAll("*"))
+      for (const el of root.querySelectorAll("*")) {
+        const shadowRoot = utils.getShadowRoot(el);
         if (shadowRoot) yield* getRoots(shadowRoot);
+      }
     },
     findFrame(source: WindowProxy) {
       let frame = frames.get(source);
