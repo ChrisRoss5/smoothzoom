@@ -40,6 +40,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let lastZoomOrigin = { x: 0, y: 0 };
   let lastScroll = { x: 0, y: 0 };
   let isTabPressed = false;
+  /* Where the page will be once the current smooth scroll ends */
+  let scrollTarget: { x: number; y: number } | undefined;
+  /* How far the wheel moved the view from the cursor, see scrollView() */
+  let viewOffset = { x: 0, y: 0 };
+  let lastCursor = { x: 0, y: 0 };
   let maxScroll = { x: 0, y: 0 };
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
@@ -175,6 +180,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.moveOutline();
       if (isFollowing) control.followScroll();
       else lastScroll = { x: window.scrollX, y: window.scrollY };
+    },
+    onScrollend(e: Event) {
+      if (e.target == document) scrollTarget = undefined;
+    },
+    /* Runs after listeners of the page, which can use the wheel on their own */
+    onScrollWheel(e: WheelEvent) {
+      if (!state.inZoom || state.isExitingZoom || !helpers.isScrollMode())
+        return;
+      if (e.defaultPrevented || e.ctrlKey || helpers.isNestedScroll(e)) return;
+      control.scrollView(e);
     },
     /* Chrome scrolls to focused elements that are out of view before this event,
     e.g. when a page focuses its chat, which would move the view away */
@@ -321,6 +336,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     async enableZoom() {
       // Measured before the scrollbars get hidden, because that moves elements
+      scrollTarget = undefined;
+      viewOffset = { x: 0, y: 0 };
       roots = [...utils.getRoots()];
       selectorCache = new WeakMap(); // Styles could have changed in the meantime
       const measured = control.measureFixedElements(
@@ -536,7 +553,65 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { x: left, y: top } = lastScroll;
       window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
-    limitScroll() {
+    /* The page can only scroll as far as it can without zoom. After that, the
+    wheel moves the view, like the cursor does. Otherwise, the page would scroll
+    too far and jump back, and pages that fit in the window couldn't scroll. */
+    scrollView(e: WheelEvent) {
+      const limits = control.getScrollLimits();
+      const delta = { x: e.deltaX, y: e.deltaY };
+      const start = scrollTarget || { x: window.scrollX, y: window.scrollY };
+      const target = { ...start };
+      const viewDelta = { x: 0, y: 0 };
+      // Makes the content move at the same speed as when the page scrolls
+      const speed = zoomLevel > 0 ? (1 + zoomLevel) / zoomLevel : 0;
+      for (const axis of ["x", "y"] as const) {
+        let rest = delta[axis];
+        if (speed && rest * viewOffset[axis] < 0) {
+          // Scrolling back starts with the view
+          const available = Math.abs(viewOffset[axis]) / speed;
+          const used = Math.sign(rest) * Math.min(Math.abs(rest), available);
+          viewDelta[axis] += used * speed;
+          rest -= used;
+        }
+        const { min, max } = limits[axis];
+        target[axis] = Math.max(min, Math.min(start[axis] + rest, max));
+        rest -= target[axis] - start[axis];
+        viewDelta[axis] += rest * speed;
+      }
+      scrollTarget = target;
+      if (
+        target.x == start.x + delta.x &&
+        target.y == start.y + delta.y &&
+        !viewDelta.x &&
+        !viewDelta.y
+      )
+        return; // Chrome scrolls the page
+      e.preventDefault();
+      // Touchpads send many small steps, which are already smooth
+      const isSmooth = Math.max(Math.abs(delta.x), Math.abs(delta.y)) >= 50;
+      const behavior = (isSmooth ? "smooth" : "instant") as ScrollBehavior;
+      if (target.x != window.scrollX || target.y != window.scrollY)
+        window.scrollTo({ left: target.x, top: target.y, behavior });
+      control.moveView(viewDelta, isSmooth);
+    },
+    moveView(delta: { x: number; y: number }, isSmooth: boolean) {
+      const x = lastZoomOrigin.x - window.scrollX;
+      const y = lastZoomOrigin.y - window.scrollY;
+      const { innerWidth, innerHeight } = window;
+      const moveX = Math.max(0, Math.min(x + delta.x, innerWidth)) - x;
+      const moveY = Math.max(0, Math.min(y + delta.y, innerHeight)) - y;
+      if (!moveX && !moveY) return;
+      viewOffset = { x: viewOffset.x + moveX, y: viewOffset.y + moveY };
+      lastZoomOrigin = {
+        x: lastZoomOrigin.x + moveX,
+        y: lastZoomOrigin.y + moveY,
+      };
+      const transition = `transform-origin ${storage.transition}ms`;
+      helpers.setStyleProperty("transition", isSmooth ? transition : "none");
+      helpers.setTransformOrigin(lastZoomOrigin.x, lastZoomOrigin.y);
+      control.zoomTopLayer(isSmooth ? undefined : "none");
+    },
+    getScrollLimits() {
       let bottom = 0;
       for (const el of [...(document.body?.children || [])] as HTMLElement[])
         if (!changedStyles.has(el) && el.offsetHeight)
@@ -547,10 +622,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (body && isStandard && !changedStyles.has(body))
         bottom = Math.max(bottom, body.offsetTop + body.scrollHeight);
       // It is negative in right-to-left pages
-      const maxX = Math.min(window.scrollX, maxScroll.x);
-      const left = Math.max(-maxScroll.x, maxX);
-      const maxY = Math.max(maxScroll.y, bottom - window.innerHeight);
-      const top = Math.min(window.scrollY, maxY);
+      const isRtl = getComputedStyle(html).direction == "rtl";
+      return {
+        x: { min: isRtl ? -maxScroll.x : 0, max: isRtl ? 0 : maxScroll.x },
+        y: { min: 0, max: Math.max(maxScroll.y, bottom - window.innerHeight) },
+      };
+    },
+    limitScroll() {
+      const { x, y } = control.getScrollLimits();
+      const left = Math.max(x.min, Math.min(window.scrollX, x.max));
+      const top = Math.max(y.min, Math.min(window.scrollY, y.max));
       if (left == window.scrollX && top == window.scrollY) return;
       window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
@@ -581,6 +662,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const started = !zoomLevel;
       const zoomType = -Math.sign(e.deltaY) as -1 | 1;
       const strength = zoomType * helpers.getStrength(storage.strength);
+      if (zoomLevel <= 0) viewOffset = { x: 0, y: 0 };
       const divisor = zoomLevel < 0 || (started && zoomType == -1) ? 10 : 1;
       let newLevel = zoomLevel + strength / divisor;
       // Steps are 10x smaller below the original size, so never step over it
@@ -612,9 +694,33 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           transition += `, transform-origin ${storage.transition}ms`;
         }
       }
+      if (storage.alwaysFollowCursor && targetEl == html) {
+        control.moveViewOffset(e);
+        x += viewOffset.x;
+        y += viewOffset.y;
+      }
       lastZoomOrigin = { x, y };
       helpers.setStyleProperty("transition", zoomType ? transition : "none");
       helpers.setTransformOrigin(x, y);
+    },
+    /* If the wheel moved the view, it doesn't jump back to the cursor. They get
+    closer as the cursor moves, so that it still reaches all edges. */
+    moveViewOffset({ clientX, clientY }: MouseEvent) {
+      const cursor = { x: clientX, y: clientY };
+      const sizes = { x: window.innerWidth, y: window.innerHeight };
+      for (const axis of ["x", "y"] as const) {
+        const size = sizes[axis];
+        const last = lastCursor[axis];
+        const current = Math.max(0, Math.min(cursor[axis], size));
+        cursor[axis] = current;
+        if (!viewOffset[axis]) continue;
+        let view = last + viewOffset[axis];
+        if (current < last) view *= current / last;
+        else if (current > last)
+          view = size - ((size - view) * (size - current)) / (size - last);
+        viewOffset[axis] = view - current;
+      }
+      lastCursor = cursor;
     },
     /* Moves the zoom origin and fixed elements along with the page */
     followScroll() {
@@ -746,6 +852,25 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (e.key == "Control" && storage.activationKey == "ctrlKey") ||
         (e.key == "Shift" && storage.activationKey == "shiftKey")
       );
+    },
+    /* If the wheel scrolls an element inside of the page */
+    isNestedScroll(e: WheelEvent) {
+      const canScroll = (position: number, max: number, delta: number) =>
+        (delta < 0 && Math.abs(position) >= 1) ||
+        (delta > 0 && max - Math.abs(position) >= 1);
+      for (const el of e.composedPath()) {
+        if (!(el instanceof HTMLElement) || el == html) continue;
+        const isBodyScroller = html.getAttribute("in-zoom") == "body-scroller";
+        if (el == document.body && !isBodyScroller) continue;
+        const { overflowX, overflowY } = getComputedStyle(el);
+        const maxX = el.scrollWidth - el.clientWidth;
+        const maxY = el.scrollHeight - el.clientHeight;
+        if (/auto|scroll/.test(overflowY))
+          if (canScroll(el.scrollTop, maxY, e.deltaY)) return true;
+        if (/auto|scroll/.test(overflowX))
+          if (canScroll(el.scrollLeft, maxX, e.deltaX)) return true;
+      }
+      return false;
     },
     isScrollMode() {
       const { scrollInZoom, holdToZoom } = storage;
@@ -1097,6 +1222,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   const state = new Proxy(sharedState, { set: listeners.onStateChange });
   const options = { passive: false, capture: true };
   window.addEventListener("wheel", listeners.onWheel, options);
+  window.addEventListener("wheel", listeners.onScrollWheel, { passive: false });
   /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
   and pointerup don't fire while another button is pressed. */
   window.addEventListener("pointermove", listeners.onMousemove, true);
@@ -1108,6 +1234,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   window.addEventListener("keydown", listeners.onKeydown, true);
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("scroll", listeners.onScroll, true);
+  window.addEventListener("scrollend", listeners.onScrollend, true);
   window.addEventListener("focus", listeners.onFocus, true);
   window.addEventListener("animationend", listeners.onAnimationend, true);
   document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
