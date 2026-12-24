@@ -3,6 +3,7 @@
 interface ElementAndStyle {
   el: HTMLElement;
   style: string;
+  rect?: DOMRect;
 }
 
 if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
@@ -16,6 +17,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let targetEl = html;
   let zoomLevel = 0;
   let lastZoomOrigin = { x: 0, y: 0 };
+  let lastScroll = { x: 0, y: 0 };
   let isDoubleClick = false;
   /* Frames problem */
   const sharedState = {
@@ -38,6 +40,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     activationKey: "rightClick",
     holdToZoom: true,
     alwaysFollowCursor: true,
+    scrollInZoom: false,
     disableInteractivity: false,
     disableJavascript: false,
     useScreenshot: false,
@@ -56,7 +59,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
 
   const listeners = {
     async onWheel(e: WheelEvent) {
-      if (!(helpers.isZoomReady(e) || state.inZoom)) return;
+      const isKeyPressed = helpers.isZoomReady(e);
+      if (!(isKeyPressed || state.inZoom)) return;
+      if (helpers.isScrollMode()) {
+        if (!isKeyPressed) return; // The page scrolls instead
+        isDoubleClick = false; // Stay in zoom when the key is released
+      }
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
       if (!state.inZoom) await control.prepareZoom();
@@ -91,6 +99,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!state.inZoom || storage.useScreenshot) return;
       helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
       helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+      if (helpers.isScrollMode() && !state.isExitingZoom)
+        control.followScroll();
     },
     onStopZoom() {
       control
@@ -155,9 +165,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       html.setAttribute("in-zoom", "");
       helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
       helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+      lastScroll = { x: html.scrollLeft, y: html.scrollTop };
       fixedElements = (await helpers.getFixedElements()).map((el) => {
-        const elInfo = { el, style: el.getAttribute("style") || "" };
         const rect = el.getBoundingClientRect();
+        const elInfo = { el, style: el.getAttribute("style") || "", rect };
         const newTop = rect.top + html.scrollTop + "px";
         const newLeft = rect.left + html.scrollLeft + "px";
         helpers.setStyleProperty("top", newTop, el);
@@ -210,10 +221,25 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           y = Math.max(scrollTop - 3, Math.min(y, bottom + 3));
           transition += `, transform-origin ${storage.transition}ms`;
         }
-        lastZoomOrigin = { x, y };
       }
+      lastZoomOrigin = { x, y };
       helpers.setStyleProperty("transition", zoomType ? transition : "none");
       helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
+    },
+    /* Moves the zoom origin and fixed elements along with the page */
+    followScroll() {
+      const { scrollLeft, scrollTop } = html;
+      const x = lastZoomOrigin.x + scrollLeft - lastScroll.x;
+      const y = lastZoomOrigin.y + scrollTop - lastScroll.y;
+      if (x == lastZoomOrigin.x && y == lastZoomOrigin.y) return;
+      lastZoomOrigin = { x, y };
+      lastScroll = { x: scrollLeft, y: scrollTop };
+      helpers.setStyleProperty("transition", "none");
+      helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
+      for (const { el, rect } of fixedElements) {
+        helpers.setStyleProperty("top", rect!.top + scrollTop + "px", el);
+        helpers.setStyleProperty("left", rect!.left + scrollLeft + "px", el);
+      }
     },
     async exitZoom(force?: boolean) {
       if (state.isExitingZoom) return;
@@ -297,6 +323,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (e.key == "Alt" && storage.activationKey == "altKey") ||
         (e.key == "Control" && storage.activationKey == "ctrlKey") ||
         (e.key == "Shift" && storage.activationKey == "shiftKey")
+      );
+    },
+    isScrollMode() {
+      const { scrollInZoom, holdToZoom, useScreenshot } = storage;
+      return (
+        scrollInZoom && !holdToZoom && !useScreenshot && !inFullscreenZoom
       );
     },
     async getFixedElements(useDebugger?: boolean) {

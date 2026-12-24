@@ -52,6 +52,7 @@ if (isPresentation) {
     activationKey: "rightClick",
     holdToZoom: true,
     alwaysFollowCursor: true,
+    scrollInZoom: false,
     disableInteractivity: false,
     disableJavascript: false,
     useScreenshot: false,

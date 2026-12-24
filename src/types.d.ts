@@ -4,6 +4,7 @@ interface ChromeStorage {
   activationKey: ActivationKey;
   holdToZoom: boolean;
   alwaysFollowCursor: boolean;
+  scrollInZoom: boolean;
   disableInteractivity: boolean;
   disableJavascript: boolean; // todo-feature
   useScreenshot: boolean;
@@ -15,6 +16,7 @@ interface DefaultStorage {
   activationKey: "rightClick";
   holdToZoom: true;
   alwaysFollowCursor: true;
+  scrollInZoom: false;
   disableInteractivity: false;
   disableJavascript: false;
   useScreenshot: false;

@@ -19,6 +19,7 @@ function run() {
     activationKey: "rightClick",
     holdToZoom: true,
     alwaysFollowCursor: true,
+    scrollInZoom: false,
     disableInteractivity: false,
     disableJavascript: false,
     useScreenshot: false,
@@ -37,7 +38,9 @@ function run() {
 
   const listeners = {
     onWheel(e: WheelEvent) {
-      if (!(helpers.isZoomReady(e) || state.inZoom)) return;
+      const isKeyPressed = helpers.isZoomReady(e);
+      if (!(isKeyPressed || state.inZoom)) return;
+      if (!isKeyPressed && helpers.isScrollMode()) return;
       listeners.stopEvent(e, true);
       const customEvent = utils.pick(e, [
         "altKey",
@@ -94,6 +97,10 @@ function run() {
         (e.key == "Control" && storage.activationKey == "ctrlKey") ||
         (e.key == "Shift" && storage.activationKey == "shiftKey")
       );
+    },
+    isScrollMode() {
+      const { scrollInZoom, holdToZoom, useScreenshot } = storage;
+      return scrollInZoom && !holdToZoom && !useScreenshot;
     },
     updateStorage<Key extends keyof ChromeStorage>(
       key: Key,
