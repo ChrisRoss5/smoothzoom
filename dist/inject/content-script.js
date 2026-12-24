@@ -178,9 +178,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         async enableZoom() {
             // Measured before the scrollbars get hidden, because that moves elements
             const measured = helpers.getFixedElements().map((el) => {
-                const { width, height } = getComputedStyle(el);
+                const { width, height, padding } = getComputedStyle(el);
                 const { top, left } = el.getBoundingClientRect();
-                return { el, top, left, width, height };
+                return { el, top, left, width, height, padding };
             });
             const scroller = document.scrollingElement || html;
             maxScroll = {
@@ -202,10 +202,13 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         /* Locks the size and finds top and left values that keep each element where
         it was, regardless of its margin and transform */
         freezeFixedElements(measured) {
-            for (const { el, top, left, width, height } of measured) {
+            for (const { el, top, left, width, height, padding } of measured) {
                 helpers.setStyleProperty("transition", "none", el);
                 helpers.setStyleProperty("width", width, el);
                 helpers.setStyleProperty("height", height, el);
+                // Percentages would resolve differently once the page is transformed
+                helpers.setStyleProperty("padding", padding, el);
+                helpers.setStyleProperty("margin", "0", el);
                 helpers.setStyleProperty("right", "auto", el);
                 helpers.setStyleProperty("bottom", "auto", el);
                 helpers.setStyleProperty("top", top + "px", el);
