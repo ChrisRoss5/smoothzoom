@@ -1380,6 +1380,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
   and pointerup don't fire while another button is pressed. */
   window.addEventListener("pointermove", listeners.onMousemove, true);
+  // Pointer events don't fire while something is dragged
+  window.addEventListener("dragover", listeners.onMousemove, true);
   window.addEventListener("pointerdown", listeners.onMousedown, true);
   window.addEventListener("mousedown", listeners.onMousedown, true);
   window.addEventListener("pointerup", listeners.onMouseup, true);
