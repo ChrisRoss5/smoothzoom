@@ -44,7 +44,9 @@ if (isPresentation) {
       : chrome.tabs.create({ url: "../index.html" });
   reviewEl.href = webstoreURL + "/reviews";
   for (const inputEl of document.querySelectorAll("input"))
-    inputEl.addEventListener("click", inputClicked);
+    if (inputEl.type == "color")
+      inputEl.addEventListener("change", colorChanged);
+    else inputEl.addEventListener("click", inputClicked);
 
   /* Storage */
 
@@ -56,6 +58,10 @@ if (isPresentation) {
     disableInteractivity: false,
     disableJavascript: false,
     useScreenshot: false,
+    showOutline: true,
+    outlineColor: "#ff0000",
+    customBackground: false,
+    backgroundColor: "#000000",
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
@@ -80,6 +86,8 @@ if (isPresentation) {
         inputEl.checked = true;
       } else if (typeof value == "boolean") {
         inputEl.checked = value;
+      } else if (inputEl.type == "color") {
+        inputEl.value = value as string;
       } else if (key == "strength") {
         inputEl.value = strength.toFixed(2);
         strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
@@ -88,6 +96,9 @@ if (isPresentation) {
         transitionValueEl.textContent = transition + "ms";
       }
     }
+  }
+  function colorChanged(this: HTMLInputElement) {
+    chrome.storage.sync.set({ [this.getAttribute("key")!]: this.value });
   }
   function inputClicked(this: HTMLInputElement) {
     const key = this.getAttribute("key")!;

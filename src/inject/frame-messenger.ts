@@ -23,6 +23,10 @@ function run() {
     disableInteractivity: false,
     disableJavascript: false,
     useScreenshot: false,
+    showOutline: true,
+    outlineColor: "#ff0000",
+    customBackground: false,
+    backgroundColor: "#000000",
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;

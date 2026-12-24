@@ -44,6 +44,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     disableInteractivity: false,
     disableJavascript: false,
     useScreenshot: false,
+    showOutline: true,
+    outlineColor: "#ff0000",
+    customBackground: false,
+    backgroundColor: "#000000",
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
@@ -165,6 +169,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       html.setAttribute("in-zoom", "");
       helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
       helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+      helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
+      helpers.setStyleProperty("--zoom-background", helpers.getBackground());
       lastScroll = { x: html.scrollLeft, y: html.scrollTop };
       fixedElements = (await helpers.getFixedElements()).map((el) => {
         const rect = el.getBoundingClientRect();
@@ -350,6 +356,15 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (percentage < 0.5) return 0.25 + 1.5 * percentage;
       return 1 + 6 * (percentage - 0.5);
     },
+    getOutline() {
+      return storage.showOutline ? "3px solid " + storage.outlineColor : "none";
+    },
+    /* A box-shadow big enough to cover everything outside the viewport, even
+    at the minimum zoom level (0.1) */
+    getBackground() {
+      const { customBackground, backgroundColor } = storage;
+      return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
+    },
     setTargetEl(el: HTMLElement) {
       targetEl = el;
       this.setStyleProperty("position", "fixed");
@@ -357,8 +372,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("left", "0");
       this.setStyleProperty("width", "100vw");
       this.setStyleProperty("height", "100vh");
-      this.setStyleProperty("outline", "3px solid red");
-      this.setStyleProperty("box-shadow", "0 0 15px 3px red");
+      const { showOutline, outlineColor, customBackground } = storage;
+      const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
+      const shadow = customBackground ? this.getBackground() : glow;
+      this.setStyleProperty("outline", this.getOutline());
+      this.setStyleProperty("box-shadow", shadow);
       this.setStyleProperty("z-index", "9999999999999999999");
       if (inFullscreenZoom) this.setStyleProperty("background", "black");
     },

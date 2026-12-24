@@ -37,7 +37,8 @@
       left: var(--zoom-left) !important;
       width: 100vw !important;
       height: 100vh !important;
-      outline: 3px solid red !important;
+      outline: var(--zoom-outline) !important;
+      box-shadow: var(--zoom-background) !important;
       z-index: 9999999999999999999 !important;
       pointer-events: none !important;
     }
