@@ -535,6 +535,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         setTargetEl(el) {
             targetEl = el;
+            this.setStyleProperty("scrollbar-width", "none", html);
             this.setStyleProperty("position", "fixed");
             this.setStyleProperty("top", "0");
             this.setStyleProperty("left", "0");

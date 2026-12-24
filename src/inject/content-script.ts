@@ -512,6 +512,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     setTargetEl(el: HTMLElement) {
       targetEl = el;
+      this.setStyleProperty("scrollbar-width", "none", html);
       this.setStyleProperty("position", "fixed");
       this.setStyleProperty("top", "0");
       this.setStyleProperty("left", "0");
