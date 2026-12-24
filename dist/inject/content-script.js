@@ -14,6 +14,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let lastZoomOrigin = { x: 0, y: 0 };
     let lastScroll = { x: 0, y: 0 };
     let maxScroll = { x: 0, y: 0 };
+    /* Page coordinates of the area inside html, which can have its own margin */
+    let htmlOffset = { x: 0, y: 0 };
     let isDoubleClick = false;
     /* Frames problem */
     const sharedState = {
@@ -122,8 +124,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const isFollowing = helpers.isScrollMode() && !state.isExitingZoom;
             if (isFollowing)
                 control.limitScroll();
-            helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
-            helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
+            control.moveOutline();
             if (isFollowing)
                 control.followScroll();
         },
@@ -245,13 +246,23 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 y: scroller.scrollHeight - scroller.clientHeight,
             };
             const { x, y } = utils.getHTMLScrollbarsWidth();
-            helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
-            helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
+            const htmlStyle = getComputedStyle(html);
+            const { width, marginLeft, marginRight, direction } = htmlStyle;
+            // In right-to-left pages, content would move by the hidden scrollbar
+            const right = parseFloat(marginRight) + (direction == "rtl" ? x : 0);
             // If not visible, body scrolls on its own and has to keep its scrollbar
-            const isBodyScroller = getComputedStyle(html).overflowY != "visible";
+            const isBodyScroller = htmlStyle.overflowY != "visible";
+            helpers.setStyleProperty("width", width);
+            helpers.setStyleProperty("margin-left", marginLeft);
+            helpers.setStyleProperty("margin-right", right + "px");
+            helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
             html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
-            helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
-            helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
+            const rect = html.getBoundingClientRect();
+            htmlOffset = {
+                x: rect.left + window.scrollX + html.clientLeft,
+                y: rect.top + window.scrollY + html.clientTop,
+            };
+            control.moveOutline();
             helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
             helpers.setStyleProperty("--zoom-background", helpers.getBackground());
             lastScroll = { x: window.scrollX, y: window.scrollY };
@@ -306,11 +317,18 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
             });
         },
+        moveOutline() {
+            const zoom = utils.getCSSZoom(html);
+            const top = (window.scrollY - htmlOffset.y) / zoom;
+            const left = (window.scrollX - htmlOffset.x) / zoom;
+            helpers.setStyleProperty("--zoom-top", top + "px");
+            helpers.setStyleProperty("--zoom-left", left + "px");
+        },
         moveFixedElements() {
             for (const { el, top, left } of fixedElements) {
                 const zoom = utils.getCSSZoom(el);
-                const y = (top + window.scrollY) / zoom;
-                const x = (left + window.scrollX) / zoom;
+                const y = (top + window.scrollY - htmlOffset.y) / zoom;
+                const x = (left + window.scrollX - htmlOffset.x) / zoom;
                 helpers.setStyleProperty("top", y + "px", el);
                 helpers.setStyleProperty("left", x + "px", el);
             }
@@ -378,7 +396,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             }
             lastZoomOrigin = { x, y };
             helpers.setStyleProperty("transition", zoomType ? transition : "none");
-            helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
+            helpers.setTransformOrigin(x, y);
         },
         /* Moves the zoom origin and fixed elements along with the page */
         followScroll() {
@@ -390,7 +408,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             lastZoomOrigin = { x, y };
             lastScroll = { x: scrollX, y: scrollY };
             helpers.setStyleProperty("transition", "none");
-            helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
+            helpers.setTransformOrigin(x, y);
             control.moveFixedElements();
         },
         async exitZoom(force) {
@@ -467,12 +485,27 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         instead, the zoom would multiply that error and the view would jump. */
         getFrameCursor(frame, e) {
             const point = utils.getFramePoint(frame, e);
+            const { scrollX, scrollY } = window;
+            if (["", "none"].includes(targetEl.style.transform))
+                return {
+                    clientX: point.x,
+                    clientY: point.y,
+                    pageX: point.x + scrollX,
+                    pageY: point.y + scrollY,
+                };
+            const isPage = targetEl == html;
             const rect = targetEl.getBoundingClientRect();
             const scale = rect.width / targetEl.offsetWidth || 1;
             const x = (point.x - rect.left) / scale;
             const y = (point.y - rect.top) / scale;
-            const [scrollX, scrollY] = targetEl == html ? [window.scrollX, window.scrollY] : [0, 0];
-            return { clientX: x - scrollX, clientY: y - scrollY, pageX: x, pageY: y };
+            const pageX = x + (isPage ? htmlOffset.x - html.clientLeft : 0);
+            const pageY = y + (isPage ? htmlOffset.y - html.clientTop : 0);
+            return {
+                clientX: isPage ? pageX - scrollX : x,
+                clientY: isPage ? pageY - scrollY : y,
+                pageX,
+                pageY,
+            };
         },
         isZoomReady(e) {
             if (storage.disabledSites.includes(location.hostname))
@@ -532,8 +565,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const page = html.getBoundingClientRect();
             const scale = page.width / html.offsetWidth;
             return {
-                top: (top - page.top) / scale,
-                left: (left - page.left) / scale,
+                top: (top - page.top) / scale - html.clientTop,
+                left: (left - page.left) / scale - html.clientLeft,
             };
         },
         getStrength(percentage) {
@@ -566,6 +599,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("z-index", "9999999999999999999");
             if (state.inFullscreenZoom)
                 this.setStyleProperty("background", "black");
+        },
+        setTransformOrigin(x, y) {
+            if (targetEl == html) {
+                // It's relative to the border box of html, and not to the page
+                const zoom = utils.getCSSZoom(html);
+                x = (x - htmlOffset.x + html.clientLeft) / zoom;
+                y = (y - htmlOffset.y + html.clientTop) / zoom;
+            }
+            this.setStyleProperty("transform-origin", `${x}px ${y}px`);
         },
         setStyleProperty(key, value, el = targetEl) {
             const changed = changedStyles.get(el) || {
@@ -640,11 +682,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const namespace = "http://www.w3.org/1999/xhtml";
             return document.createElementNS(namespace, "p").style;
         },
-        /* Not using setTimeout because it never fires on pages with blocked
-        JavaScript, which made it impossible to exit the zoom. */
         getCSSZoom(el) {
             return el.currentCSSZoom || 1;
         },
+        /* Not using setTimeout because it never fires on pages with blocked
+        JavaScript, which made it impossible to exit the zoom. */
         sleep(ms) {
             const animation = new Animation(new KeyframeEffect(null, null, ms));
             animation.play();
