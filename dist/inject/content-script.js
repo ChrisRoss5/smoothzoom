@@ -293,8 +293,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 helpers.setStyleProperty("margin", "0", el);
                 helpers.setStyleProperty("right", "auto", el);
                 helpers.setStyleProperty("bottom", "auto", el);
-                helpers.setStyleProperty("top", top + "px", el);
-                helpers.setStyleProperty("left", left + "px", el);
+                const zoom = utils.getCSSZoom(el);
+                helpers.setStyleProperty("top", top / zoom + "px", el);
+                helpers.setStyleProperty("left", left / zoom + "px", el);
             }
             return measured.map(({ el, top, left }) => {
                 const rect = helpers.getViewportOffset(el);
@@ -307,8 +308,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         moveFixedElements() {
             for (const { el, top, left } of fixedElements) {
-                helpers.setStyleProperty("top", top + window.scrollY + "px", el);
-                helpers.setStyleProperty("left", left + window.scrollX + "px", el);
+                const zoom = utils.getCSSZoom(el);
+                const y = (top + window.scrollY) / zoom;
+                const x = (left + window.scrollX) / zoom;
+                helpers.setStyleProperty("top", y + "px", el);
+                helpers.setStyleProperty("left", x + "px", el);
             }
         },
         /* The zoomed page and its outline extend the scrollable area, which would
@@ -510,6 +514,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const { offsetParent } = el;
             if (!offsetParent || offsetParent == html)
                 return true;
+            // It is also set if an ancestor has a different CSS zoom
+            if (utils.getCSSZoom(offsetParent) != utils.getCSSZoom(el))
+                return true;
             return (helpers.isTransformed() &&
                 offsetParent == document.body &&
                 getComputedStyle(offsetParent).transform == "none");
@@ -635,6 +642,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         /* Not using setTimeout because it never fires on pages with blocked
         JavaScript, which made it impossible to exit the zoom. */
+        getCSSZoom(el) {
+            return el.currentCSSZoom || 1;
+        },
         sleep(ms) {
             const animation = new Animation(new KeyframeEffect(null, null, ms));
             animation.play();
