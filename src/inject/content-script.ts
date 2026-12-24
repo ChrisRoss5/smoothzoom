@@ -253,6 +253,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         return control.stopZoom();
       const elements = new Set<HTMLElement>();
       const trees = new Set<Element>();
+      const isBlock = (style: string | null) =>
+        /transform|filter|perspective|contain|will-change/.test(style || "");
       let isTopLayerChanged = false;
       for (const record of records) {
         const { type, target, addedNodes, attributeName, oldValue } = record;
@@ -268,12 +270,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           if (!changedStyles.has(el)) elements.add(el);
           else if (
             fixedElements.some((fixed) => fixed.el == el) &&
-            getComputedStyle(el).position != "fixed"
-          ) {
-            // E.g. a pinned section that was released by scrolling
-            helpers.restoreStyle(el);
-            fixedElements = fixedElements.filter((fixed) => fixed.el != el);
-          }
+            helpers.isStyleReplaced(el)
+          )
+            // E.g. a header that returns, or a section that isn't pinned anymore
+            control.unfreeze([el]).forEach((fixedEl) => elements.add(fixedEl));
+          // Their containing block could have changed
+          const current = el.getAttribute("style");
+          if (el != html && isBlock(oldValue) != isBlock(current))
+            control
+              .unfreeze(helpers.getFixedInside(el))
+              .forEach((fixedEl) => elements.add(fixedEl));
         } else if (el == html || el == document.body) {
           for (const fixedEl of helpers.getFixedElements(roots))
             elements.add(fixedEl);
@@ -467,6 +473,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         attributeOldValue: true,
         attributeFilter: ["class", "style", "hidden", "open"],
       });
+    },
+    unfreeze(elements: HTMLElement[]) {
+      for (const el of elements) helpers.restoreStyle(el);
+      fixedElements = fixedElements.filter(({ el }) => !elements.includes(el));
+      return elements;
     },
     freezeAppeared(elements: Iterable<HTMLElement>) {
       const appeared = [...elements].filter(
@@ -1262,6 +1273,20 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     removeStyle(el: HTMLElement) {
       el.getAttribute("style");
       el.removeAttribute("style");
+    },
+    /* If the page changed the style after us */
+    isStyleReplaced(el: HTMLElement) {
+      const { original, properties } = changedStyles.get(el)!;
+      const expected = utils.createStyle();
+      expected.cssText = original || "";
+      for (const [key, value] of properties)
+        expected.setProperty(key, value, "important");
+      return el.style.cssText != expected.cssText;
+    },
+    getFixedInside(parent: HTMLElement) {
+      return fixedElements
+        .map(({ el }) => el)
+        .filter((el) => el != parent && parent.contains(el));
     },
     /* Elements with a CSS transition would fly back to their position */
     skipTransitions(elements: HTMLElement[]) {
