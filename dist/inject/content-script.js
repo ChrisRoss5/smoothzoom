@@ -943,7 +943,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 chrome.runtime.sendMessage(request, (dataUrl) => {
                     var _a, _b;
                     // The page must not be able to read it, because it shows iframes too
-                    const el = document.createElement("div");
+                    const el = document.createElement("smoothzoom-screenshot");
+                    // Styles of the page could otherwise hide or change it
+                    el.style.cssText = "all: initial !important; display: block !important";
                     const img = document.createElement("img");
                     img.style.cssText = "display: block; width: 100%; height: 100%";
                     el.attachShadow({ mode: "closed" }).appendChild(img);

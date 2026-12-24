@@ -907,7 +907,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const request = { message: "TAKE_SCREENSHOT" };
         chrome.runtime.sendMessage(request, (dataUrl: string) => {
           // The page must not be able to read it, because it shows iframes too
-          const el = document.createElement("div");
+          const el = document.createElement("smoothzoom-screenshot");
+          // Styles of the page could otherwise hide or change it
+          el.style.cssText = "all: initial !important; display: block !important";
           const img = document.createElement("img");
           img.style.cssText = "display: block; width: 100%; height: 100%";
           el.attachShadow({ mode: "closed" }).appendChild(img);
