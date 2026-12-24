@@ -174,11 +174,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (/onWheel|onMousemove/.test(data.listener)) {
         const frame = utils.findFrame(source);
         if (!frame) return;
-        const { x, y } = utils.getFramePoint(frame, data.event);
-        data.event.clientX = x;
-        data.event.clientY = y;
-        data.event.pageX = x + window.scrollX;
-        data.event.pageY = y + window.scrollY;
+        Object.assign(data.event, helpers.getFrameCursor(frame, data.event));
       }
       listeners[data.listener](data.event);
     },
@@ -406,6 +402,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
   };
   const helpers = {
+    /* Returns the point of the page under the cursor. A frame can report its
+    position from before the last move, so if the position on the screen was used
+    instead, the zoom would multiply that error and the view would jump. */
+    getFrameCursor(frame: HTMLElement, e: MouseEvent) {
+      const point = utils.getFramePoint(frame, e);
+      const rect = targetEl.getBoundingClientRect();
+      const scale = rect.width / targetEl.offsetWidth || 1;
+      const x = (point.x - rect.left) / scale;
+      const y = (point.y - rect.top) / scale;
+      const [scrollX, scrollY] =
+        targetEl == html ? [window.scrollX, window.scrollY] : [0, 0];
+      return { clientX: x - scrollX, clientY: y - scrollY, pageX: x, pageY: y };
+    },
     isZoomReady(e: WheelEvent) {
       if (storage.disabledSites.includes(location.hostname)) return false;
       return (
