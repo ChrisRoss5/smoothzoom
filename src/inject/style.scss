@@ -24,7 +24,7 @@
     */
 
     &,
-    body {
+    &:not([in-zoom="body-scroller"]) body {
       scrollbar-width: none !important; /* Firefox */
       &::-webkit-scrollbar {
         display: none !important; /* Safari and Chrome */

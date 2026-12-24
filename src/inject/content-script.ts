@@ -181,7 +181,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { x, y } = utils.getHTMLScrollbarsWidth();
       helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
       helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
-      html.setAttribute("in-zoom", "");
+      // If not visible, body scrolls on its own and has to keep its scrollbar
+      const isBodyScroller = getComputedStyle(html).overflowY != "visible";
+      html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
       helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
       helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
       helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
