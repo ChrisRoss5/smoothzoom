@@ -195,7 +195,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     async onKeyup(e: KeyboardEvent) {
       isTabPressed = false;
       if (!helpers.isZoomOver(e)) return;
-      if (state.inZoom && isShortcut && !helpers.isHoldMode()) {
+      const { isFrameEvent, isFrameShortcut } = e as any;
+      const isIgnored = isFrameEvent ? isFrameShortcut : isShortcut;
+      if (state.inZoom && isIgnored && !helpers.isHoldMode()) {
         isDoubleClick = true; // The next release exits the zoom
         return;
       }

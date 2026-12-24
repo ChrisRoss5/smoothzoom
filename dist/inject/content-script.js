@@ -186,7 +186,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             isTabPressed = false;
             if (!helpers.isZoomOver(e))
                 return;
-            if (state.inZoom && isShortcut && !helpers.isHoldMode()) {
+            const { isFrameEvent, isFrameShortcut } = e;
+            const isIgnored = isFrameEvent ? isFrameShortcut : isShortcut;
+            if (state.inZoom && isIgnored && !helpers.isHoldMode()) {
                 isDoubleClick = true; // The next release exits the zoom
                 return;
             }

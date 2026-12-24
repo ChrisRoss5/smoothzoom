@@ -89,9 +89,10 @@ function run() {
     },
     onKeyup(e: KeyboardEvent) {
       if (!helpers.isZoomOver(e)) return;
-      if (state.inZoom && isShortcut && !helpers.isHoldMode()) return;
-      listeners.stopEvent(e);
-      messenger.createMessage("onKeyup", { key: e.key });
+      const isIgnored = state.inZoom && isShortcut && !helpers.isHoldMode();
+      if (!isIgnored) listeners.stopEvent(e);
+      const customEvent = { key: e.key, isFrameShortcut: isShortcut };
+      messenger.createMessage("onKeyup", customEvent);
     },
     stopEvent(e: Event, force?: boolean) {
       const { inZoom, isPreparingZoom, isExitingZoom } = state;
