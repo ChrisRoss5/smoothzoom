@@ -22,9 +22,9 @@ label {
   position: relative;
   &:hover {
     cursor: pointer;
-    input::after {
-      box-shadow: 0 0 13px 0 $shadow;
-    }
+  }
+  &:hover:not(:has([type="color"]:hover)) input::after {
+    box-shadow: 0 0 13px 0 $shadow;
   }
   input {
     width: 18px;
@@ -36,6 +36,10 @@ label {
       padding: 0;
       border: none;
       background: none;
+      transition: filter 150ms;
+      &:hover {
+        filter: drop-shadow(0 0 6px $shadow);
+      }
     }
     &:not([type="range"], [type="color"])::after {
       content: "";
