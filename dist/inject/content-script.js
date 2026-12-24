@@ -532,6 +532,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     width = `calc(${width} + ${offsetWidth - clientWidth - x}px)`;
                     height = `calc(${height} + ${offsetHeight - clientHeight - y}px)`;
                 }
+                // Otherwise, children with a percentage height would start to use it
+                if (helpers.isAutoHeight(el))
+                    height = "auto";
                 return Object.assign(Object.assign({ el }, helpers.getViewportOffset(el)), { width, height, padding });
             });
         },
@@ -1324,6 +1327,14 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         removeStyle(el) {
             el.getAttribute("style");
             el.removeAttribute("style");
+        },
+        isAutoHeight(el) {
+            var _a, _b;
+            const styles = (_b = (_a = el).computedStyleMap) === null || _b === void 0 ? void 0 : _b.call(_a);
+            const isAuto = (key) => /^(auto|none|0px)$/.test(styles.get(key));
+            return ((styles === null || styles === void 0 ? void 0 : styles.get("height")) == "auto" &&
+                ["min-height", "max-height", "aspect-ratio"].every(isAuto) &&
+                (styles.get("top") == "auto" || styles.get("bottom") == "auto"));
         },
         /* If the page changed the style after us */
         isStyleReplaced(el) {

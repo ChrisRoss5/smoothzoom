@@ -506,6 +506,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           width = `calc(${width} + ${offsetWidth - clientWidth - x}px)`;
           height = `calc(${height} + ${offsetHeight - clientHeight - y}px)`;
         }
+        // Otherwise, children with a percentage height would start to use it
+        if (helpers.isAutoHeight(el)) height = "auto";
         return { el, ...helpers.getViewportOffset(el), width, height, padding };
       });
     },
@@ -1273,6 +1275,15 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     removeStyle(el: HTMLElement) {
       el.getAttribute("style");
       el.removeAttribute("style");
+    },
+    isAutoHeight(el: HTMLElement) {
+      const styles = (el as any).computedStyleMap?.();
+      const isAuto = (key: string) => /^(auto|none|0px)$/.test(styles.get(key));
+      return (
+        styles?.get("height") == "auto" &&
+        ["min-height", "max-height", "aspect-ratio"].every(isAuto) &&
+        (styles.get("top") == "auto" || styles.get("bottom") == "auto")
+      );
     },
     /* If the page changed the style after us */
     isStyleReplaced(el: HTMLElement) {
