@@ -20,7 +20,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         isExitingZoom: false,
         isRightClickPressed: false,
     };
-    const framePosition = { x: -1, y: -1 };
     /* Fullscreen problem */
     let inFullscreenZoom = false;
     let fullscreenEl;
@@ -118,27 +117,22 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         onMessage({ data, source }) {
             var _a;
-            if (!((_a = data.event) === null || _a === void 0 ? void 0 : _a.isFrameEvent) || !source)
+            if (!((_a = data === null || data === void 0 ? void 0 : data.event) === null || _a === void 0 ? void 0 : _a.isFrameEvent) || !source)
                 return;
             if (/onWheel|onMousemove/.test(data.listener)) {
-                if (framePosition.x == -1)
-                    for (const frame of document.querySelectorAll("frame, iframe"))
-                        if (frame.contentWindow == source) {
-                            const style = getComputedStyle(frame);
-                            const { x, y } = utils.getOffset(frame);
-                            framePosition.x = x + (parseFloat(style.borderLeftWidth) || 0);
-                            framePosition.y = y + (parseFloat(style.borderTopWidth) || 0);
-                            break;
-                        }
-                // Client coordinates become page coordinates after offsets are computed
-                data.event.clientX += framePosition.x;
-                data.event.clientY += framePosition.y;
+                const frame = utils.findFrame(source);
+                if (!frame)
+                    return;
+                const { x, y } = utils.getFramePoint(frame, data.event);
+                data.event.clientX = x;
+                data.event.clientY = y;
+                data.event.pageX = x + window.scrollX;
+                data.event.pageY = y + window.scrollY;
             }
             listeners[data.listener](data.event);
         },
         onStateChange(target, key, value) {
             target[key] = value;
-            framePosition.x = -1;
             for (const frame of document.querySelectorAll("frame, iframe")) {
                 const { contentWindow } = frame;
                 if (contentWindow)
@@ -244,7 +238,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         transformOrigin(e, zoomType, started) {
             const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;
-            const useClient = storage.useScreenshot || inFullscreenZoom || e.isFrameEvent;
+            const useClient = storage.useScreenshot || inFullscreenZoom;
             let [x, y] = useClient ? [e.clientX, e.clientY] : [e.pageX, e.pageY];
             let transition = `transform ${storage.transition}ms`;
             if (!storage.alwaysFollowCursor) {
@@ -454,14 +448,22 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const { innerWidth, innerHeight } = window;
             return { x: innerWidth - clientWidth, y: innerHeight - clientHeight };
         },
-        getOffset(el) {
-            let [x, y] = [0, 0];
-            while (el) {
-                x += el.offsetLeft;
-                y += el.offsetTop;
-                el = el.offsetParent;
-            }
-            return { x, y };
+        findFrame(source) {
+            for (const frame of document.querySelectorAll("frame, iframe"))
+                if (frame.contentWindow == source)
+                    return frame;
+        },
+        /* Converts the cursor position inside a frame to one in this document */
+        getFramePoint(frame, { clientX, clientY }) {
+            const rect = frame.getBoundingClientRect();
+            const scale = rect.width / frame.offsetWidth || 1;
+            const style = getComputedStyle(frame);
+            const left = frame.clientLeft + (parseFloat(style.paddingLeft) || 0);
+            const top = frame.clientTop + (parseFloat(style.paddingTop) || 0);
+            return {
+                x: rect.left + (left + clientX) * scale,
+                y: rect.top + (top + clientY) * scale,
+            };
         },
         getFixedElementSelectors() {
             const selectors = [];

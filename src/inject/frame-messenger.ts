@@ -11,7 +11,6 @@ function run() {
     isExitingZoom: false,
     isRightClickPressed: false,
   };
-  const framePosition = { x: -1, y: -1 };
   const topOrigin = [...location.ancestorOrigins].pop() || "";
   const topHostname = topOrigin.replace(/^.*:\/\/|:\d+$/g, "");
 
@@ -124,34 +123,44 @@ function run() {
     },
     propagateUp({ data, source }: { data: MessageData; source?: WindowProxy }) {
       if (source && /onWheel|onMousemove/.test(data.listener)) {
-        if (framePosition.x == -1)
-          for (const frame of document.querySelectorAll("frame, iframe"))
-            if ((frame as any).contentWindow == source) {
-              const style = getComputedStyle(frame);
-              const { x, y } = frame.getBoundingClientRect();
-              framePosition.x = x + (parseFloat(style.borderLeftWidth) || 0);
-              framePosition.y = y + (parseFloat(style.borderTopWidth) || 0);
-              break;
-            }
-        data.event.clientX += framePosition.x;
-        data.event.clientY += framePosition.y;
+        const frame = utils.findFrame(source);
+        if (!frame) return;
+        const { x, y } = utils.getFramePoint(frame, data.event);
+        data.event.clientX = x;
+        data.event.clientY = y;
       }
       window.parent.postMessage(data, "*");
     },
     propagateDown(newState: typeof state) {
       state = newState;
-      framePosition.x = -1;
       for (const frame of document.querySelectorAll("frame, iframe")) {
         const { contentWindow } = frame as HTMLIFrameElement;
         if (contentWindow) contentWindow.postMessage(newState, "*");
       }
     },
     onMessage(e: MessageEvent) {
-      if (e.data.listener != undefined) messenger.propagateUp(e as any);
-      else if (e.data.inZoom != undefined) messenger.propagateDown(e.data);
+      if (e.data?.listener != undefined) messenger.propagateUp(e as any);
+      else if (e.data?.inZoom != undefined) messenger.propagateDown(e.data);
     },
   };
   const utils = {
+    findFrame(source: WindowProxy) {
+      for (const frame of document.querySelectorAll("frame, iframe"))
+        if ((frame as HTMLIFrameElement).contentWindow == source)
+          return frame as HTMLElement;
+    },
+    /* Converts the cursor position inside a frame to one in this document */
+    getFramePoint(frame: HTMLElement, { clientX, clientY }: MouseEvent) {
+      const rect = frame.getBoundingClientRect();
+      const scale = rect.width / frame.offsetWidth || 1;
+      const style = getComputedStyle(frame);
+      const left = frame.clientLeft + (parseFloat(style.paddingLeft) || 0);
+      const top = frame.clientTop + (parseFloat(style.paddingTop) || 0);
+      return {
+        x: rect.left + (left + clientX) * scale,
+        y: rect.top + (top + clientY) * scale,
+      };
+    },
     pick<T extends object, U extends keyof T>(
       obj: T,
       paths: Array<U>
