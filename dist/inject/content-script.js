@@ -61,6 +61,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const isKeyPressed = helpers.isZoomReady(e);
             if (!(isKeyPressed || state.inZoom))
                 return;
+            // Chrome replaces the root of XML documents
+            if (!html.isConnected || !html.style)
+                return;
             if (helpers.isScrollMode()) {
                 if (!isKeyPressed)
                     return; // The page scrolls instead
@@ -569,9 +572,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         restoreStyle(el) {
             const { original, properties } = changedStyles.get(el);
             changedStyles.delete(el);
-            const before = document.createElement("p").style;
-            const expected = document.createElement("p").style;
-            const ours = document.createElement("p").style;
+            const before = utils.createStyle();
+            const expected = utils.createStyle();
+            const ours = utils.createStyle();
             before.cssText = expected.cssText = original || "";
             for (const [key, value] of properties) {
                 expected.setProperty(key, value, "important");
@@ -609,6 +612,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
     };
     const utils = {
+        /* Works in SVG documents too, unlike document.createElement() */
+        createStyle() {
+            const namespace = "http://www.w3.org/1999/xhtml";
+            return document.createElementNS(namespace, "p").style;
+        },
         /* Not using setTimeout because it never fires on pages with blocked
         JavaScript, which made it impossible to exit the zoom. */
         sleep(ms) {
