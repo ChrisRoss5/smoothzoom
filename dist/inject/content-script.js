@@ -508,6 +508,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             for (const el of [...(((_a = document.body) === null || _a === void 0 ? void 0 : _a.children) || [])])
                 if (!changedStyles.has(el) && el.offsetHeight)
                     bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+            const { body } = document;
+            // In quirks mode, it is the height of the whole page, with fixed elements
+            const isStandard = document.compatMode == "CSS1Compat";
+            if (body && isStandard && !changedStyles.has(body))
+                bottom = Math.max(bottom, body.offsetTop + body.scrollHeight);
             // It is negative in right-to-left pages
             const maxX = Math.min(window.scrollX, maxScroll.x);
             const left = Math.max(-maxScroll.x, maxX);

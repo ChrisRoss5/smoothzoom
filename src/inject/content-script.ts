@@ -494,6 +494,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       for (const el of [...(document.body?.children || [])] as HTMLElement[])
         if (!changedStyles.has(el) && el.offsetHeight)
           bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+      const { body } = document;
+      // In quirks mode, it is the height of the whole page, with fixed elements
+      const isStandard = document.compatMode == "CSS1Compat";
+      if (body && isStandard && !changedStyles.has(body))
+        bottom = Math.max(bottom, body.offsetTop + body.scrollHeight);
       // It is negative in right-to-left pages
       const maxX = Math.min(window.scrollX, maxScroll.x);
       const left = Math.max(-maxScroll.x, maxX);
