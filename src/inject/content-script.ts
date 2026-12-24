@@ -42,6 +42,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Fullscreen problem */
   let inFullscreenZoom = false;
   let fullscreenEl: HTMLElement;
+  let isHtmlFullscreen = false;
   /* Elements with fixed position problem */
   let fixedElements: FixedElement[] = [];
 
@@ -158,6 +159,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const measured = control.measureFixedElements(appeared);
       fixedElements.push(...control.freezeFixedElements(measured));
       control.moveFixedElements();
+    },
+    /* E.g. when Escape is pressed while zoomed */
+    onFullscreenchange() {
+      const wasHtmlFullscreen = isHtmlFullscreen;
+      isHtmlFullscreen = document.fullscreenElement == html;
+      if (!inFullscreenZoom || !state.inZoom || state.isExitingZoom) return;
+      // The first event only means that fullscreenEl was replaced with html
+      if (wasHtmlFullscreen && !isHtmlFullscreen) control.exitZoom(true);
     },
     onStopZoom() {
       control
@@ -382,6 +391,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     async removeFullscreenZoom() {
       inFullscreenZoom = false;
+      if (!document.fullscreenElement) return;
       await utils.switchToFullscreenEl(fullscreenEl); // New event is required to allow this action
     },
     createScreenshot() {
@@ -676,6 +686,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   window.addEventListener("contextmenu", listeners.onContextmenu, true);
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("scroll", listeners.onScroll, true);
+  document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
   window.addEventListener("stop-zoom", listeners.onStopZoom);
   window.addEventListener("message", (listeners as any).onMessage);
 })();

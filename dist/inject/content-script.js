@@ -27,6 +27,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     /* Fullscreen problem */
     let inFullscreenZoom = false;
     let fullscreenEl;
+    let isHtmlFullscreen = false;
     /* Elements with fixed position problem */
     let fixedElements = [];
     /* Storage */
@@ -160,6 +161,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const measured = control.measureFixedElements(appeared);
             fixedElements.push(...control.freezeFixedElements(measured));
             control.moveFixedElements();
+        },
+        /* E.g. when Escape is pressed while zoomed */
+        onFullscreenchange() {
+            const wasHtmlFullscreen = isHtmlFullscreen;
+            isHtmlFullscreen = document.fullscreenElement == html;
+            if (!inFullscreenZoom || !state.inZoom || state.isExitingZoom)
+                return;
+            // The first event only means that fullscreenEl was replaced with html
+            if (wasHtmlFullscreen && !isHtmlFullscreen)
+                control.exitZoom(true);
         },
         onStopZoom() {
             control
@@ -405,6 +416,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         async removeFullscreenZoom() {
             inFullscreenZoom = false;
+            if (!document.fullscreenElement)
+                return;
             await utils.switchToFullscreenEl(fullscreenEl); // New event is required to allow this action
         },
         createScreenshot() {
@@ -710,6 +723,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     window.addEventListener("contextmenu", listeners.onContextmenu, true);
     window.addEventListener("keyup", listeners.onKeyup, true);
     window.addEventListener("scroll", listeners.onScroll, true);
+    document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
     window.addEventListener("stop-zoom", listeners.onStopZoom);
     window.addEventListener("message", listeners.onMessage);
 })();
