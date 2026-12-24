@@ -7,7 +7,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
 }
 (() => {
     const html = document.documentElement;
-    let docStyle;
+    const changedStyles = new Map();
     let targetEl = html;
     let zoomLevel = 0;
     let lastZoomOrigin = { x: 0, y: 0 };
@@ -26,7 +26,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     /* Fullscreen problem */
     let inFullscreenZoom = false;
     let fullscreenEl;
-    let fullscreenElAncestors = [];
     /* Elements with fixed position problem */
     let fixedElements = [];
     /* Storage */
@@ -176,13 +175,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             state.inZoom = true;
         },
         async enableZoom() {
-            docStyle = html.getAttribute("style") || "";
             // Measured before the scrollbars get hidden, because that moves elements
             const measured = (await helpers.getFixedElements()).map((el) => {
                 const { width, height } = getComputedStyle(el);
                 const { top, left } = el.getBoundingClientRect();
-                const style = el.getAttribute("style") || "";
-                return { el, style, top, left, width, height };
+                return { el, top, left, width, height };
             });
             const { x, y } = utils.getHTMLScrollbarsWidth();
             helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
@@ -208,9 +205,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 helpers.setStyleProperty("top", top + "px", el);
                 helpers.setStyleProperty("left", left + "px", el);
             }
-            fixedElements = measured.map(({ el, style, top, left }) => {
+            fixedElements = measured.map(({ el, top, left }) => {
                 const rect = el.getBoundingClientRect();
-                return { el, style, top: 2 * top - rect.top, left: 2 * left - rect.left };
+                return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
             });
         },
         moveFixedElements() {
@@ -223,11 +220,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             state.inZoom = false;
             zoomLevel = 0;
             html.removeAttribute("no-events");
-            if (storage.useScreenshot || inFullscreenZoom)
-                return;
-            html.setAttribute("style", docStyle);
             html.removeAttribute("in-zoom");
-            helpers.resetElementsStyle(fixedElements);
+            for (const el of changedStyles.keys())
+                helpers.restoreStyle(el);
+            fixedElements = [];
         },
         scale(e) {
             const started = !zoomLevel;
@@ -311,21 +307,13 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             await utils.switchToFullscreenEl(html); // This "eats" the first event
             if (storage.useScreenshot)
                 return;
-            const ancestors = [fullscreenEl, ...utils.getAncestors(fullscreenEl)];
-            fullscreenElAncestors = ancestors.map((el) => {
-                const temp = { el, style: el.getAttribute("style") || "" };
-                if (el != fullscreenEl)
-                    helpers.disableContainingBlock(el);
-                return temp;
-            });
+            for (const el of utils.getAncestors(fullscreenEl))
+                helpers.disableContainingBlock(el);
             helpers.setTargetEl(fullscreenEl);
         },
         async removeFullscreenZoom() {
             inFullscreenZoom = false;
             await utils.switchToFullscreenEl(fullscreenEl); // New event is required to allow this action
-            if (storage.useScreenshot)
-                return;
-            helpers.resetElementsStyle(fullscreenElAncestors);
         },
         createScreenshot() {
             return new Promise((resolve) => {
@@ -417,8 +405,43 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (inFullscreenZoom)
                 this.setStyleProperty("background", "black");
         },
-        setStyleProperty(key, value, el) {
-            (el || targetEl).style.setProperty(key, value, "important");
+        setStyleProperty(key, value, el = targetEl) {
+            const changed = changedStyles.get(el) || {
+                original: el.getAttribute("style"),
+                properties: new Map(),
+            };
+            changed.properties.set(key, value);
+            changedStyles.set(el, changed);
+            el.style.setProperty(key, value, "important");
+        },
+        /* Restores the original style, but keeps what the page itself changed in
+        the meantime, e.g. a dialog that was closed while zoomed */
+        restoreStyle(el) {
+            const { original, properties } = changedStyles.get(el);
+            changedStyles.delete(el);
+            const before = document.createElement("p").style;
+            const expected = document.createElement("p").style;
+            const ours = document.createElement("p").style;
+            before.cssText = expected.cssText = original || "";
+            for (const [key, value] of properties) {
+                expected.setProperty(key, value, "important");
+                ours.setProperty(key, value);
+            }
+            if (el.style.cssText == expected.cssText) {
+                if (original == null)
+                    el.removeAttribute("style");
+                else
+                    el.setAttribute("style", original);
+                return;
+            }
+            // Iterating gives longhands, e.g. margin-top instead of margin
+            for (const key of [...ours]) {
+                const isOurs = el.style.getPropertyPriority(key) == "important";
+                if (el.style.getPropertyValue(key) && !isOurs)
+                    continue;
+                const value = before.getPropertyValue(key);
+                el.style.setProperty(key, value, before.getPropertyPriority(key));
+            }
         },
         disableContainingBlock(el) {
             this.setStyleProperty("filter", "none", el);
@@ -430,9 +453,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("content-visibility", "initial", el);
             this.setStyleProperty("will-change", "initial", el);
             this.setStyleProperty("z-index", "9999999999999999999", el);
-        },
-        resetElementsStyle(elements) {
-            elements.forEach(({ el, style }) => el.setAttribute("style", style));
         },
         updateStorage(key, value) {
             storage[key] = value;
