@@ -188,6 +188,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
             topLayer = topLayer.filter((known) => known.el != el);
             isTopLayerChanged = true;
           }
+          // Their containing block could have changed
+          for (const { el: child } of fixedElements)
+            if (child != el && el.contains(child)) helpers.restoreStyle(child);
+          fixedElements = fixedElements.filter((fixed) =>
+            changedStyles.has(fixed.el)
+          );
           addTree(el);
         }
       }
