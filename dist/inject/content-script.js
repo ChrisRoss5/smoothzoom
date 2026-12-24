@@ -682,15 +682,18 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const selectors = ["[style*='position:fixed'],[style*='position: fixed']"];
             // Rules can be nested in @media, @supports, @layer, @import or other rules
             const readRules = (rules, parent = "") => {
+                var _a;
                 for (const rule of rules) {
                     let selector = parent;
                     if (rule instanceof CSSStyleRule) {
                         selector = rule.selectorText;
                         if (parent)
                             selector = selector.replace(/&/g, `:is(${parent})`);
-                        if (rule.style.position == "fixed")
-                            selectors.push(selector);
                     }
+                    // Includes CSSNestedDeclarations, e.g. @media inside of a style rule
+                    const position = (_a = rule.style) === null || _a === void 0 ? void 0 : _a.position;
+                    if (selector && /fixed|var\(/.test(position))
+                        selectors.push(selector);
                     if (rule instanceof CSSImportRule && rule.styleSheet)
                         readRules(rule.styleSheet.cssRules);
                     const { cssRules } = rule;

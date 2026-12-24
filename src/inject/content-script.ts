@@ -658,8 +658,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           if (rule instanceof CSSStyleRule) {
             selector = rule.selectorText;
             if (parent) selector = selector.replace(/&/g, `:is(${parent})`);
-            if (rule.style.position == "fixed") selectors.push(selector);
           }
+          // Includes CSSNestedDeclarations, e.g. @media inside of a style rule
+          const position = (rule as CSSStyleRule).style?.position;
+          if (selector && /fixed|var\(/.test(position)) selectors.push(selector);
           if (rule instanceof CSSImportRule && rule.styleSheet)
             readRules(rule.styleSheet.cssRules);
           const { cssRules } = rule as CSSGroupingRule;
