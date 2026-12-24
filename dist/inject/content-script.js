@@ -145,8 +145,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (e.pointerType == "touch")
                 return;
             if (helpers.isReleaseMissed(e)) {
-                state.isRightClickPressed = false;
-                if (state.inZoom && helpers.isHoldMode() && !state.inFullscreenZoom)
+                // It can also just arrive later than this event
+                if (state.isRightClickPressed)
+                    listeners.onMouseup({ button: 2 });
+                else if (helpers.isHoldMode() && !state.inFullscreenZoom)
                     control.exitZoom(true);
             }
             if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)

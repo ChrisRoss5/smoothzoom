@@ -161,8 +161,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     onMousemove(e: MouseEvent) {
       if ((e as PointerEvent).pointerType == "touch") return;
       if (helpers.isReleaseMissed(e)) {
-        state.isRightClickPressed = false;
-        if (state.inZoom && helpers.isHoldMode() && !state.inFullscreenZoom)
+        // It can also just arrive later than this event
+        if (state.isRightClickPressed)
+          listeners.onMouseup({ button: 2 } as MouseEvent);
+        else if (helpers.isHoldMode() && !state.inFullscreenZoom)
           control.exitZoom(true);
       }
       if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
