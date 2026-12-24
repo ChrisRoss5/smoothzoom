@@ -155,6 +155,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (!state.inZoom || targetEl != html || e.target != document)
                 return;
             const isFollowing = helpers.isScrollMode() && !state.isExitingZoom;
+            // The zoomed page is wider, so scrollIntoView() can also scroll sideways
+            const excess = Math.abs(window.scrollX) - maxScroll.x;
+            if (excess > (isFollowing ? 100 : 0))
+                control.undoScroll();
             if (isFollowing)
                 control.limitScroll();
             control.moveOutline();
@@ -163,17 +167,22 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             else
                 lastScroll = { x: window.scrollX, y: window.scrollY };
         },
-        /* Chrome scrolls to focused fields that are out of view before this event,
+        /* Chrome scrolls to focused elements that are out of view before this event,
         e.g. when a page focuses its chat, which would move the view away */
         onFocus(e) {
-            if (!state.inZoom || state.isExitingZoom || helpers.isScrollMode())
+            if (!state.inZoom || targetEl != html)
                 return;
             const el = e.composedPath()[0];
-            const isField = /^(INPUT|TEXTAREA)$/.test(el.nodeName);
-            if (!isField && !el.isContentEditable)
+            if (!(el instanceof HTMLElement))
                 return;
-            const { x: left, y: top } = lastScroll;
-            window.scrollTo({ left, top, behavior: "instant" });
+            // Fixed elements are always in view, so the page never has to scroll
+            let parent = el;
+            while (parent && getComputedStyle(parent).position != "fixed")
+                parent = parent.parentElement;
+            const isField = /^(INPUT|TEXTAREA)$/.test(el.nodeName) || el.isContentEditable;
+            const isLocked = !helpers.isScrollMode() && !state.isExitingZoom;
+            if (parent || (isField && isLocked))
+                control.undoScroll();
         },
         /* Handles fixed elements that appear or change while zoomed */
         onMutation(records) {
@@ -508,6 +517,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         /* The zoomed page and its outline extend the scrollable area, which would
         make it scroll endlessly. Content loaded while zoomed raises the limit. */
+        undoScroll() {
+            const { x: left, y: top } = lastScroll;
+            window.scrollTo({ left, top, behavior: "instant" });
+        },
         limitScroll() {
             var _a;
             let bottom = 0;
