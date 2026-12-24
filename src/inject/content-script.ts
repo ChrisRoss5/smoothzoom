@@ -3,7 +3,10 @@
 interface ElementAndStyle {
   el: HTMLElement;
   style: string;
-  rect?: DOMRect;
+}
+interface FixedElement extends ElementAndStyle {
+  top: number;
+  left: number;
 }
 
 if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
@@ -32,7 +35,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let fullscreenEl: HTMLElement;
   let fullscreenElAncestors: ElementAndStyle[] = [];
   /* Elements with fixed position problem */
-  let fixedElements: ElementAndStyle[] = [];
+  let fixedElements: FixedElement[] = [];
 
   /* Storage */
 
@@ -164,6 +167,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     async enableZoom() {
       docStyle = html.getAttribute("style") || "";
+      // Measured before the scrollbars get hidden, because that moves elements
+      const measured = (await helpers.getFixedElements()).map((el) => {
+        const { width, height } = getComputedStyle(el);
+        const { top, left } = el.getBoundingClientRect();
+        const style = el.getAttribute("style") || "";
+        return { el, style, top, left, width, height };
+      });
       const { x, y } = utils.getHTMLScrollbarsWidth();
       helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
       helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
@@ -173,18 +183,33 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
       helpers.setStyleProperty("--zoom-background", helpers.getBackground());
       lastScroll = { x: window.scrollX, y: window.scrollY };
-      fixedElements = (await helpers.getFixedElements()).map((el) => {
-        const rect = el.getBoundingClientRect();
-        const elInfo = { el, style: el.getAttribute("style") || "", rect };
-        const newTop = rect.top + window.scrollY + "px";
-        const newLeft = rect.left + window.scrollX + "px";
-        helpers.setStyleProperty("top", newTop, el);
-        helpers.setStyleProperty("left", newLeft, el);
-        helpers.setStyleProperty("height", rect.height + "px", el);
-        helpers.setStyleProperty("width", rect.width + "px", el);
+      control.freezeFixedElements(measured);
+      control.moveFixedElements();
+    },
+    /* Locks the size and finds top and left values that keep each element where
+    it was, regardless of its margin and transform */
+    freezeFixedElements(
+      measured: (FixedElement & { width: string; height: string })[]
+    ) {
+      for (const { el, top, left, width, height } of measured) {
         helpers.setStyleProperty("transition", "none", el);
-        return elInfo;
+        helpers.setStyleProperty("width", width, el);
+        helpers.setStyleProperty("height", height, el);
+        helpers.setStyleProperty("right", "auto", el);
+        helpers.setStyleProperty("bottom", "auto", el);
+        helpers.setStyleProperty("top", top + "px", el);
+        helpers.setStyleProperty("left", left + "px", el);
+      }
+      fixedElements = measured.map(({ el, style, top, left }) => {
+        const rect = el.getBoundingClientRect();
+        return { el, style, top: 2 * top - rect.top, left: 2 * left - rect.left };
       });
+    },
+    moveFixedElements() {
+      for (const { el, top, left } of fixedElements) {
+        helpers.setStyleProperty("top", top + window.scrollY + "px", el);
+        helpers.setStyleProperty("left", left + window.scrollX + "px", el);
+      }
     },
     disableZoom() {
       state.inZoom = false;
@@ -243,10 +268,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       lastScroll = { x: scrollX, y: scrollY };
       helpers.setStyleProperty("transition", "none");
       helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
-      for (const { el, rect } of fixedElements) {
-        helpers.setStyleProperty("top", rect!.top + scrollY + "px", el);
-        helpers.setStyleProperty("left", rect!.left + scrollX + "px", el);
-      }
+      control.moveFixedElements();
     },
     async exitZoom(force?: boolean) {
       if (state.isExitingZoom) return;
@@ -351,7 +373,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         : utils.getFixedElementSelectors();
       if (moreSelectors.length) selectors += "," + moreSelectors.join(",");
       return [...html.querySelectorAll(selectors)].filter(
-        (el) => getComputedStyle(el).position == "fixed"
+        // With an offsetParent, it's fixed to that element and not the viewport
+        (el) =>
+          getComputedStyle(el).position == "fixed" &&
+          !(el as HTMLElement).offsetParent
       ) as HTMLElement[];
     },
     getStrength(percentage: number) {
