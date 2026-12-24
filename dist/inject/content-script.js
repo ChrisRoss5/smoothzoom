@@ -26,6 +26,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let lastZoomOrigin = { x: 0, y: 0 };
     let lastScroll = { x: 0, y: 0 };
     let isTabPressed = false;
+    /* If another key was pressed along with the activation key, e.g. Ctrl + C */
+    let isShortcut = false;
     /* Where the page will be once the current smooth scroll ends */
     let scrollTarget;
     /* How far the wheel moved the view from the cursor, see scrollView() */
@@ -175,11 +177,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         onKeydown(e) {
             isTabPressed = e.key == "Tab";
+            isShortcut = !helpers.isZoomOver(e);
         },
         async onKeyup(e) {
             isTabPressed = false;
             if (!helpers.isZoomOver(e))
                 return;
+            if (state.inZoom && isShortcut && !helpers.isHoldMode()) {
+                isDoubleClick = true; // The next release exits the zoom
+                return;
+            }
             listeners.stopEvent(e);
             if (state.inZoom)
                 control.exitZoom();

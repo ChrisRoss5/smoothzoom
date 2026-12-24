@@ -5,6 +5,7 @@ if (window.self != window.top)
     run();
 function run() {
     /* setInterval(() => document.body.innerHTML = "", 1000) */
+    let isShortcut = false;
     let state = {
         inZoom: false,
         isPreparingZoom: false,
@@ -83,8 +84,13 @@ function run() {
             if (storage.activationKey == "rightClick")
                 listeners.stopEvent(e);
         },
+        onKeydown(e) {
+            isShortcut = !helpers.isZoomOver(e);
+        },
         onKeyup(e) {
             if (!helpers.isZoomOver(e))
+                return;
+            if (state.inZoom && isShortcut && !helpers.isHoldMode())
                 return;
             listeners.stopEvent(e);
             messenger.createMessage("onKeyup", { key: e.key });
@@ -111,6 +117,9 @@ function run() {
             return ((e.key == "Alt" && storage.activationKey == "altKey") ||
                 (e.key == "Control" && storage.activationKey == "ctrlKey") ||
                 (e.key == "Shift" && storage.activationKey == "shiftKey"));
+        },
+        isHoldMode() {
+            return storage.holdToZoom && !storage.scrollInZoom;
         },
         isScrollMode() {
             const { scrollInZoom, useScreenshot } = storage;
@@ -223,6 +232,7 @@ function run() {
     window.addEventListener("pointerup", listeners.onMouseup, true);
     window.addEventListener("mouseup", listeners.onMouseup, true);
     window.addEventListener("contextmenu", listeners.onContextmenu, true);
+    window.addEventListener("keydown", listeners.onKeydown, true);
     window.addEventListener("keyup", listeners.onKeyup, true);
     window.addEventListener("message", messenger.onMessage);
     const event = { isFrameEvent: true };
