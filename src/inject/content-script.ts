@@ -107,6 +107,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   chrome.storage.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
+    // Empty after the zoom ends, and before it starts
+    if (changedStyles.has(targetEl)) helpers.applyOutline();
   });
 
   /* Functions */
@@ -369,8 +371,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: rect.top + window.scrollY + html.clientTop,
       };
       control.moveOutline();
-      helpers.setOutlineProperty("outline", helpers.getOutline());
-      helpers.setOutlineProperty("box-shadow", helpers.getBackground());
+      helpers.applyOutline();
       lastScroll = { x: window.scrollX, y: window.scrollY };
       fixedElements = control.freezeFixedElements(measured);
       topLayer = topLayerBefore.map((before) => {
@@ -986,6 +987,20 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { customBackground, backgroundColor } = storage;
       return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
     },
+    applyOutline() {
+      const { showOutline, outlineColor, customBackground } = storage;
+      const outline = helpers.getOutline();
+      const background = helpers.getBackground();
+      if (targetEl == html) {
+        helpers.setOutlineProperty("outline", outline);
+        helpers.setOutlineProperty("box-shadow", background);
+        return;
+      }
+      const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
+      const shadow = customBackground ? background : glow;
+      helpers.setStyleProperty("outline", outline);
+      helpers.setStyleProperty("box-shadow", shadow);
+    },
     setTargetEl(el: HTMLElement) {
       targetEl = el;
       this.setStyleProperty("scrollbar-width", "none", html);
@@ -1003,11 +1018,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("margin", "0");
       this.setStyleProperty("padding", "0");
       this.setStyleProperty("border", "none");
-      const { showOutline, outlineColor, customBackground } = storage;
-      const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
-      const shadow = customBackground ? this.getBackground() : glow;
-      this.setStyleProperty("outline", this.getOutline());
-      this.setStyleProperty("box-shadow", shadow);
+      this.applyOutline();
       this.setStyleProperty("z-index", "9999999999999999999");
       if (state.inFullscreenZoom) this.setStyleProperty("background", "black");
     },
