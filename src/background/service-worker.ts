@@ -8,6 +8,7 @@ const listeners = {
     if (details.reason == chrome.runtime.OnInstalledReason.INSTALL) {
       chrome.runtime.setUninstallURL("https://forms.gle/w4wf7qwWE3ZkavhD7");
       chrome.tabs.create({ url: "../index.html#installed" });
+      control.injectIntoOpenTabs();
     } else if (details.reason == chrome.runtime.OnInstalledReason.UPDATE) {
       const previousVersion = details.previousVersion || "";
       // const newVersion: string = chrome.runtime.getManifest().version;
@@ -44,6 +45,23 @@ const listeners = {
   },
 };
 const control = {
+  /* Chrome only injects manifest content scripts into pages loaded after the
+  installation, so tabs that are already open would need a refresh. */
+  async injectIntoOpenTabs() {
+    const contentScripts = chrome.runtime.getManifest().content_scripts || [];
+    const tabs = await chrome.tabs.query({ url: "<all_urls>" });
+    for (const { id, url, discarded } of tabs) {
+      // Discarded tabs reload when opened; the demo page has its own scripts
+      if (!id || discarded || url?.includes("://zoom.k1k1.dev/")) continue;
+      for (const { js, css, all_frames } of contentScripts) {
+        const target = { tabId: id, allFrames: !!all_frames };
+        // Rejects on protected pages, e.g. the Chrome Web Store
+        const ignore = () => {};
+        if (css) chrome.scripting.insertCSS({ target, files: css }).catch(ignore);
+        if (js) chrome.scripting.executeScript({ target, files: js }).catch(ignore);
+      }
+    }
+  },
   getFixedElements(sender: chrome.runtime.MessageSender) {
     /* https://stackoverflow.com/a/63822633/10264782 */
     const debuggee: chrome.debugger.Debuggee = { tabId: sender.tab?.id };

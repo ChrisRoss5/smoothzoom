@@ -6,7 +6,8 @@
   "author": "Kristijan Rosandić",
   "offline_enabled": true,
   "permissions": [
-    "storage"
+    "storage",
+    "scripting"
   ],
   "host_permissions": [
     "<all_urls>"
