@@ -258,6 +258,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (!state.inZoom || state.isExitingZoom)
                 return;
             const el = target;
+            if (topLayer.some((known) => known.el == el))
+                control.remeasureTopLayer();
             if (!fixedElements.some((fixed) => fixed.el == el))
                 return;
             helpers.restoreStyle(el);
@@ -455,6 +457,13 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             topLayer = elements.map((el) => topLayer.find((known) => known.el == el) ||
                 control.measureTopLayer(el));
         },
+        remeasureTopLayer() {
+            if (!topLayer.length)
+                return;
+            topLayer = topLayer.map(({ el, shiftX, shiftY }) => (Object.assign(Object.assign({}, control.measureTopLayer(el)), { shiftX,
+                shiftY })));
+            control.zoomTopLayer("none");
+        },
         measureTopLayer(el) {
             helpers.setStyleProperty("transition", "none", el);
             const { style } = el;
@@ -628,9 +637,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             helpers.setTransformOrigin(x, y);
             control.moveFixedElements();
             // Popovers can be attached to the page and scroll with it
-            topLayer = topLayer.map(({ el, shiftX, shiftY }) => (Object.assign(Object.assign({}, control.measureTopLayer(el)), { shiftX,
-                shiftY })));
-            control.zoomTopLayer("none");
+            control.remeasureTopLayer();
         },
         async exitZoom(force) {
             if (state.isExitingZoom)
