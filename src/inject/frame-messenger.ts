@@ -221,20 +221,25 @@ function run() {
   /* Listeners Registration */
 
   const options = { passive: false, capture: true };
-  window.addEventListener("wheel", listeners.onWheel, options);
-  /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
-  and pointerup don't fire while another button is pressed. */
-  window.addEventListener("pointermove", listeners.onMousemove, true);
-  // Pointer events don't fire while something is dragged
-  window.addEventListener("dragover", listeners.onMousemove, true);
-  window.addEventListener("pointerdown", listeners.onMousedown, true);
-  window.addEventListener("mousedown", listeners.onMousedown, true);
-  window.addEventListener("pointerup", listeners.onMouseup, true);
-  window.addEventListener("mouseup", listeners.onMouseup, true);
-  window.addEventListener("contextmenu", listeners.onContextmenu, true);
-  window.addEventListener("keydown", listeners.onKeydown, true);
-  window.addEventListener("keyup", listeners.onKeyup, true);
-  window.addEventListener("message", messenger.onMessage);
+  function addListeners() {
+    window.addEventListener("wheel", listeners.onWheel, options);
+    /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
+    and pointerup don't fire while another button is pressed. */
+    window.addEventListener("pointermove", listeners.onMousemove, true);
+    // Pointer events don't fire while something is dragged
+    window.addEventListener("dragover", listeners.onMousemove, true);
+    window.addEventListener("pointerdown", listeners.onMousedown, true);
+    window.addEventListener("mousedown", listeners.onMousedown, true);
+    window.addEventListener("pointerup", listeners.onMouseup, true);
+    window.addEventListener("mouseup", listeners.onMouseup, true);
+    window.addEventListener("contextmenu", listeners.onContextmenu, true);
+    window.addEventListener("keydown", listeners.onKeydown, true);
+    window.addEventListener("keyup", listeners.onKeyup, true);
+    window.addEventListener("message", messenger.onMessage);
+  }
+  addListeners();
+  // document.open() removes them. Adding the same ones twice does nothing.
+  new MutationObserver(addListeners).observe(document, { childList: true });
   const event = { isFrameEvent: true };
   window.parent.postMessage({ listener: "onFrameReady", event }, "*");
 }

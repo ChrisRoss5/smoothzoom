@@ -18,7 +18,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
 }
 (() => {
     var _a;
-    const html = document.documentElement;
+    let html = document.documentElement;
     const changedStyles = new Map();
     let targetEl = html;
     let screenshotEl;
@@ -358,6 +358,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             control.stopZoom();
             if (inFullscreenZoom)
                 control.removeFullscreenZoom();
+        },
+        /* E.g. after document.open(), or when the page replaces its root */
+        onRootReplaced() {
+            addListeners();
+            const { documentElement } = document;
+            if (!documentElement || documentElement == html)
+                return;
+            if (state.inZoom)
+                control.stopZoom();
+            targetEl = html = documentElement;
         },
         /* The page can be shown again later in the same state, by going back */
         onPagehide() {
@@ -1474,28 +1484,33 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     const observer = new MutationObserver(listeners.onMutation);
     const state = new Proxy(sharedState, { set: listeners.onStateChange });
     const options = { passive: false, capture: true };
-    window.addEventListener("wheel", listeners.onWheel, options);
-    window.addEventListener("wheel", listeners.onScrollWheel, { passive: false });
-    /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
-    and pointerup don't fire while another button is pressed. */
-    window.addEventListener("pointermove", listeners.onMousemove, true);
-    // Pointer events don't fire while something is dragged
-    window.addEventListener("dragover", listeners.onMousemove, true);
-    window.addEventListener("pointerdown", listeners.onMousedown, true);
-    window.addEventListener("mousedown", listeners.onMousedown, true);
-    window.addEventListener("pointerup", listeners.onMouseup, true);
-    window.addEventListener("mouseup", listeners.onMouseup, true);
-    window.addEventListener("contextmenu", listeners.onContextmenu, true);
-    window.addEventListener("keydown", listeners.onKeydown, true);
-    window.addEventListener("keyup", listeners.onKeyup, true);
-    window.addEventListener("scroll", listeners.onScroll, true);
-    window.addEventListener("scrollend", listeners.onScrollend, true);
-    window.addEventListener("focus", listeners.onFocus, true);
-    window.addEventListener("animationend", listeners.onAnimationend, true);
-    document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
-    window.addEventListener("toggle", listeners.onToggle, true);
-    window.addEventListener("beforeprint", listeners.onBeforeprint);
-    window.addEventListener("pagehide", listeners.onPagehide);
-    window.addEventListener("stop-zoom", listeners.onStopZoom);
-    window.addEventListener("message", listeners.onMessage);
+    function addListeners() {
+        window.addEventListener("wheel", listeners.onWheel, options);
+        window.addEventListener("wheel", listeners.onScrollWheel, { passive: false });
+        /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
+        and pointerup don't fire while another button is pressed. */
+        window.addEventListener("pointermove", listeners.onMousemove, true);
+        // Pointer events don't fire while something is dragged
+        window.addEventListener("dragover", listeners.onMousemove, true);
+        window.addEventListener("pointerdown", listeners.onMousedown, true);
+        window.addEventListener("mousedown", listeners.onMousedown, true);
+        window.addEventListener("pointerup", listeners.onMouseup, true);
+        window.addEventListener("mouseup", listeners.onMouseup, true);
+        window.addEventListener("contextmenu", listeners.onContextmenu, true);
+        window.addEventListener("keydown", listeners.onKeydown, true);
+        window.addEventListener("keyup", listeners.onKeyup, true);
+        window.addEventListener("scroll", listeners.onScroll, true);
+        window.addEventListener("scrollend", listeners.onScrollend, true);
+        window.addEventListener("focus", listeners.onFocus, true);
+        window.addEventListener("animationend", listeners.onAnimationend, true);
+        document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
+        window.addEventListener("toggle", listeners.onToggle, true);
+        window.addEventListener("beforeprint", listeners.onBeforeprint);
+        window.addEventListener("pagehide", listeners.onPagehide);
+        window.addEventListener("stop-zoom", listeners.onStopZoom);
+        window.addEventListener("message", listeners.onMessage);
+    }
+    addListeners();
+    // document.open() removes them. Adding the same ones twice does nothing.
+    new MutationObserver(listeners.onRootReplaced).observe(document, { childList: true });
 })();
