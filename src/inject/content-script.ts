@@ -1227,7 +1227,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       for (const [key, value] of properties)
         expected.setProperty(key, value, "important");
       if (el.style.cssText == expected.cssText) {
-        if (original == null) el.removeAttribute("style");
+        if (original == null) helpers.removeStyle(el);
         else el.setAttribute("style", original);
         return;
       }
@@ -1242,7 +1242,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         if (isChanged) before.setProperty(key, value, priority);
       }
       if (before.length) el.setAttribute("style", before.cssText);
-      else el.removeAttribute("style");
+      else helpers.removeStyle(el);
+    },
+    /* Without reading it first, Chrome leaves an empty attribute */
+    removeStyle(el: HTMLElement) {
+      el.getAttribute("style");
+      el.removeAttribute("style");
     },
     /* Elements with a CSS transition would fly back to their position */
     skipTransitions(elements: HTMLElement[]) {
@@ -1252,7 +1257,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       html.getBoundingClientRect(); // Applies the styles
       elements.forEach((el, i) => {
         const style = styles[i];
-        if (style == null) el.removeAttribute("style");
+        if (style == null) helpers.removeStyle(el);
         else el.setAttribute("style", style);
       });
     },

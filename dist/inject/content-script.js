@@ -1277,7 +1277,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 expected.setProperty(key, value, "important");
             if (el.style.cssText == expected.cssText) {
                 if (original == null)
-                    el.removeAttribute("style");
+                    helpers.removeStyle(el);
                 else
                     el.setAttribute("style", original);
                 return;
@@ -1295,7 +1295,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (before.length)
                 el.setAttribute("style", before.cssText);
             else
-                el.removeAttribute("style");
+                helpers.removeStyle(el);
+        },
+        /* Without reading it first, Chrome leaves an empty attribute */
+        removeStyle(el) {
+            el.getAttribute("style");
+            el.removeAttribute("style");
         },
         /* Elements with a CSS transition would fly back to their position */
         skipTransitions(elements) {
@@ -1306,7 +1311,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             elements.forEach((el, i) => {
                 const style = styles[i];
                 if (style == null)
-                    el.removeAttribute("style");
+                    helpers.removeStyle(el);
                 else
                     el.setAttribute("style", style);
             });
