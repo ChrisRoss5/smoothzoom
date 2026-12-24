@@ -343,6 +343,13 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     for (const node of addedNodes)
                         if (node instanceof Element)
                             trees.add(node);
+                    // Ones at the bottom have to grow upwards, e.g. lists of messages
+                    const parents = fixedElements
+                        .map((fixed) => fixed.el)
+                        .filter((fixedEl) => fixedEl.contains(target))
+                        .filter((fixedEl) => fixedEl.style.height == "auto");
+                    for (const fixedEl of control.unfreeze(parents))
+                        elements.add(fixedEl);
                 }
                 else if (attributeName == "style") {
                     // Its children can be fixed too, e.g. in modals shown by jQuery
