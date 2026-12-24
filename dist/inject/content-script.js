@@ -219,15 +219,18 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             }
             if (isTopLayerChanged)
                 listeners.onToggle();
-            const appeared = [...elements].filter((el) => el.isConnected && !changedStyles.has(el) && helpers.isFixed(el));
-            if (!appeared.length)
+            control.freezeAppeared(elements);
+        },
+        /* Elements that slide in were measured at the start of their animation */
+        onAnimationend({ target }) {
+            if (!state.inZoom || state.isExitingZoom)
                 return;
-            // Transitions would otherwise be measured halfway
-            for (const el of appeared)
-                helpers.setStyleProperty("transition", "none", el);
-            const measured = control.measureFixedElements(appeared);
-            fixedElements.push(...control.freezeFixedElements(measured));
-            control.moveFixedElements();
+            const el = target;
+            if (!fixedElements.some((fixed) => fixed.el == el))
+                return;
+            helpers.restoreStyle(el);
+            fixedElements = fixedElements.filter((fixed) => fixed.el != el);
+            control.freezeAppeared([el]);
         },
         /* E.g. when Escape is pressed while zoomed */
         onFullscreenchange() {
@@ -347,6 +350,17 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 childList: true,
                 attributeFilter: ["class", "style", "hidden", "open"],
             });
+        },
+        freezeAppeared(elements) {
+            const appeared = [...elements].filter((el) => el.isConnected && !changedStyles.has(el) && helpers.isFixed(el));
+            if (!appeared.length)
+                return;
+            // Transitions would otherwise be measured halfway
+            for (const el of appeared)
+                helpers.setStyleProperty("transition", "none", el);
+            const measured = control.measureFixedElements(appeared);
+            fixedElements.push(...control.freezeFixedElements(measured));
+            control.moveFixedElements();
         },
         measureFixedElements(elements) {
             return elements.map((el) => {
@@ -1002,6 +1016,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     window.addEventListener("keyup", listeners.onKeyup, true);
     window.addEventListener("scroll", listeners.onScroll, true);
     window.addEventListener("focus", listeners.onFocus, true);
+    window.addEventListener("animationend", listeners.onAnimationend, true);
     document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
     window.addEventListener("toggle", listeners.onToggle, true);
     window.addEventListener("stop-zoom", listeners.onStopZoom);

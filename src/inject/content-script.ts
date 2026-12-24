@@ -213,16 +213,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         }
       }
       if (isTopLayerChanged) listeners.onToggle();
-      const appeared = [...elements].filter(
-        (el) => el.isConnected && !changedStyles.has(el) && helpers.isFixed(el)
-      );
-      if (!appeared.length) return;
-      // Transitions would otherwise be measured halfway
-      for (const el of appeared)
-        helpers.setStyleProperty("transition", "none", el);
-      const measured = control.measureFixedElements(appeared);
-      fixedElements.push(...control.freezeFixedElements(measured));
-      control.moveFixedElements();
+      control.freezeAppeared(elements);
+    },
+    /* Elements that slide in were measured at the start of their animation */
+    onAnimationend({ target }: Event) {
+      if (!state.inZoom || state.isExitingZoom) return;
+      const el = target as HTMLElement;
+      if (!fixedElements.some((fixed) => fixed.el == el)) return;
+      helpers.restoreStyle(el);
+      fixedElements = fixedElements.filter((fixed) => fixed.el != el);
+      control.freezeAppeared([el]);
     },
     /* E.g. when Escape is pressed while zoomed */
     onFullscreenchange() {
@@ -330,6 +330,18 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         childList: true,
         attributeFilter: ["class", "style", "hidden", "open"],
       });
+    },
+    freezeAppeared(elements: Iterable<HTMLElement>) {
+      const appeared = [...elements].filter(
+        (el) => el.isConnected && !changedStyles.has(el) && helpers.isFixed(el)
+      );
+      if (!appeared.length) return;
+      // Transitions would otherwise be measured halfway
+      for (const el of appeared)
+        helpers.setStyleProperty("transition", "none", el);
+      const measured = control.measureFixedElements(appeared);
+      fixedElements.push(...control.freezeFixedElements(measured));
+      control.moveFixedElements();
     },
     measureFixedElements(elements: HTMLElement[]): MeasuredElement[] {
       return elements.map((el) => {
@@ -957,6 +969,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("scroll", listeners.onScroll, true);
   window.addEventListener("focus", listeners.onFocus, true);
+  window.addEventListener("animationend", listeners.onAnimationend, true);
   document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
   window.addEventListener("toggle", listeners.onToggle, true);
   window.addEventListener("stop-zoom", listeners.onStopZoom);
