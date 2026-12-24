@@ -148,6 +148,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (isFollowing) control.limitScroll();
       control.moveOutline();
       if (isFollowing) control.followScroll();
+      else lastScroll = { x: window.scrollX, y: window.scrollY };
+    },
+    /* Chrome scrolls to focused fields that are out of view before this event,
+    e.g. when a page focuses its chat, which would move the view away */
+    onFocus(e: Event) {
+      if (!state.inZoom || state.isExitingZoom || helpers.isScrollMode()) return;
+      const el = e.composedPath()[0] as HTMLElement;
+      const isField = /^(INPUT|TEXTAREA)$/.test(el.nodeName);
+      if (!isField && !el.isContentEditable) return;
+      const { x: left, y: top } = lastScroll;
+      window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
     /* Handles fixed elements that appear or change while zoomed */
     onMutation(records: MutationRecord[]) {
@@ -911,6 +922,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   window.addEventListener("contextmenu", listeners.onContextmenu, true);
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("scroll", listeners.onScroll, true);
+  window.addEventListener("focus", listeners.onFocus, true);
   document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
   window.addEventListener("toggle", listeners.onToggle, true);
   window.addEventListener("stop-zoom", listeners.onStopZoom);
