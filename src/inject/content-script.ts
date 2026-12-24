@@ -62,7 +62,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let fixedElements: FixedElement[] = [];
   /* The document and its shadow roots, found when the zoom started */
   let roots: (Document | ShadowRoot)[] = [];
-  const selectorCache = new WeakMap<
+  let selectorCache = new WeakMap<
     Document | ShadowRoot,
     { signature: string; selectors?: string }
   >();
@@ -321,6 +321,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     async enableZoom() {
       // Measured before the scrollbars get hidden, because that moves elements
       roots = [...utils.getRoots()];
+      selectorCache = new WeakMap(); // Styles could have changed in the meantime
       const measured = control.measureFixedElements(
         helpers.getFixedElements(roots)
       );
@@ -568,6 +569,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.transformOrigin(e, zoomType, started);
       helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
       control.zoomTopLayer();
+      // The page could have replaced its stylesheets, including ours
+      if (targetEl == html) control.moveOutline();
     },
     transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
       const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;

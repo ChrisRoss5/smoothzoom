@@ -47,7 +47,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let fixedElements = [];
     /* The document and its shadow roots, found when the zoom started */
     let roots = [];
-    const selectorCache = new WeakMap();
+    let selectorCache = new WeakMap();
     /* Open modal dialogs and popovers. They are rendered above the page, so the
     zoom of html doesn't affect them and they have to be zoomed separately. */
     let topLayer = [];
@@ -340,6 +340,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         async enableZoom() {
             // Measured before the scrollbars get hidden, because that moves elements
             roots = [...utils.getRoots()];
+            selectorCache = new WeakMap(); // Styles could have changed in the meantime
             const measured = control.measureFixedElements(helpers.getFixedElements(roots));
             const topLayerBefore = helpers.getTopLayer().map(control.measureTopLayer);
             const scroller = document.scrollingElement || html;
@@ -582,6 +583,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.transformOrigin(e, zoomType, started);
             helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
             control.zoomTopLayer();
+            // The page could have replaced its stylesheets, including ours
+            if (targetEl == html)
+                control.moveOutline();
         },
         transformOrigin(e, zoomType, started) {
             const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;
