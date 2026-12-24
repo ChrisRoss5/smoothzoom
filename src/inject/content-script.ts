@@ -179,13 +179,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const elements = new Set<HTMLElement>();
       const trees = new Set<Element>();
       let isTopLayerChanged = false;
-      for (const { type, target, addedNodes, attributeName } of records) {
+      for (const record of records) {
+        const { type, target, addedNodes, attributeName, oldValue } = record;
         if (attributeName == "open") isTopLayerChanged = true;
         const el = target as HTMLElement;
         if (type == "childList") {
           for (const node of addedNodes)
             if (node instanceof Element) trees.add(node);
         } else if (attributeName == "style") {
+          // Its children can be fixed too, e.g. in modals shown by jQuery
+          const wasHidden = /display:\s*none/.test(oldValue || "");
+          if (wasHidden && el.style.display != "none") trees.add(el);
           if (!changedStyles.has(el)) elements.add(el);
           else if (
             fixedElements.some((fixed) => fixed.el == el) &&
@@ -341,6 +345,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       observer.observe(html, {
         subtree: true,
         childList: true,
+        attributeOldValue: true,
         attributeFilter: ["class", "style", "hidden", "open"],
       });
     },

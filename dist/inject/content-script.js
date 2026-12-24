@@ -178,7 +178,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const elements = new Set();
             const trees = new Set();
             let isTopLayerChanged = false;
-            for (const { type, target, addedNodes, attributeName } of records) {
+            for (const record of records) {
+                const { type, target, addedNodes, attributeName, oldValue } = record;
                 if (attributeName == "open")
                     isTopLayerChanged = true;
                 const el = target;
@@ -188,6 +189,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                             trees.add(node);
                 }
                 else if (attributeName == "style") {
+                    // Its children can be fixed too, e.g. in modals shown by jQuery
+                    const wasHidden = /display:\s*none/.test(oldValue || "");
+                    if (wasHidden && el.style.display != "none")
+                        trees.add(el);
                     if (!changedStyles.has(el))
                         elements.add(el);
                     else if (fixedElements.some((fixed) => fixed.el == el) &&
@@ -358,6 +363,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             observer.observe(html, {
                 subtree: true,
                 childList: true,
+                attributeOldValue: true,
                 attributeFilter: ["class", "style", "hidden", "open"],
             });
         },
