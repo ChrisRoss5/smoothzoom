@@ -462,6 +462,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const { x, y } = utils.getHTMLScrollbarsWidth();
             const htmlStyle = getComputedStyle(html);
             const { width, marginLeft, marginRight, direction } = htmlStyle;
+            // Elements at the bottom of the page can be positioned relative to it
+            const isPositioned = htmlStyle.position != "static";
+            const height = isPositioned
+                ? htmlStyle.height
+                : "calc(100vh - " + y + "px)";
             // In right-to-left pages, content would move by the hidden scrollbar
             const right = parseFloat(marginRight) + (direction == "rtl" ? x : 0);
             // If not visible, body scrolls on its own and has to keep its scrollbar
@@ -469,7 +474,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             helpers.setStyleProperty("width", width);
             helpers.setStyleProperty("margin-left", marginLeft);
             helpers.setStyleProperty("margin-right", right + "px");
-            helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
+            helpers.setStyleProperty("height", height);
             html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
             // Resizing html would snap to a different position
             helpers.setStyleProperty("scroll-snap-type", "none");
