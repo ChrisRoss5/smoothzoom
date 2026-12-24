@@ -11,6 +11,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let targetEl = html;
     let zoomLevel = 0;
     let lastZoomOrigin = { x: 0, y: 0 };
+    let lastScroll = { x: 0, y: 0 };
     let isDoubleClick = false;
     /* Frames problem */
     const sharedState = {
@@ -31,9 +32,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         activationKey: "rightClick",
         holdToZoom: true,
         alwaysFollowCursor: true,
+        scrollInZoom: false,
         disableInteractivity: false,
         disableJavascript: false,
         useScreenshot: false,
+        showOutline: true,
+        outlineColor: "#ff0000",
+        customBackground: false,
+        backgroundColor: "#000000",
+        disabledSites: [],
         strength: 0.5,
         transition: 200,
     };
@@ -47,8 +54,14 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     /* Functions */
     const listeners = {
         async onWheel(e) {
-            if (!(helpers.isZoomReady(e) || state.inZoom))
+            const isKeyPressed = helpers.isZoomReady(e);
+            if (!(isKeyPressed || state.inZoom))
                 return;
+            if (helpers.isScrollMode()) {
+                if (!isKeyPressed)
+                    return; // The page scrolls instead
+                isDoubleClick = false; // Stay in zoom when the key is released
+            }
             listeners.stopEvent(e, true);
             if (state.isPreparingZoom || state.isExitingZoom)
                 return;
@@ -71,9 +84,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             state.isRightClickPressed = false;
             if (storage.activationKey != "rightClick")
                 return;
-            // Using setTimeout to allow onContextmenu() before state.inZoom == false;
+            // Using sleep to allow onContextmenu() before state.inZoom == false;
             if (state.inZoom)
-                setTimeout(control.exitZoom);
+                utils.sleep(0).then(() => control.exitZoom());
             else if (state.isPreparingZoom)
                 isDoubleClick = true;
         },
@@ -93,8 +106,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         onScroll() {
             if (!state.inZoom || storage.useScreenshot)
                 return;
-            helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
-            helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+            helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
+            helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
+            if (helpers.isScrollMode() && !state.isExitingZoom)
+                control.followScroll();
         },
         onStopZoom() {
             control
@@ -165,13 +180,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
             helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
             html.setAttribute("in-zoom", "");
-            helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
-            helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+            helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
+            helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
+            helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
+            helpers.setStyleProperty("--zoom-background", helpers.getBackground());
+            lastScroll = { x: window.scrollX, y: window.scrollY };
             fixedElements = (await helpers.getFixedElements()).map((el) => {
-                const elInfo = { el, style: el.getAttribute("style") || "" };
                 const rect = el.getBoundingClientRect();
-                const newTop = rect.top + html.scrollTop + "px";
-                const newLeft = rect.left + html.scrollLeft + "px";
+                const elInfo = { el, style: el.getAttribute("style") || "", rect };
+                const newTop = rect.top + window.scrollY + "px";
+                const newLeft = rect.left + window.scrollX + "px";
                 helpers.setStyleProperty("top", newTop, el);
                 helpers.setStyleProperty("left", newLeft, el);
                 helpers.setStyleProperty("height", rect.height + "px", el);
@@ -194,8 +212,13 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const started = !zoomLevel;
             const zoomType = -Math.sign(e.deltaY);
             const strength = zoomType * helpers.getStrength(storage.strength);
-            const divisor = zoomLevel < 0 || (!zoomLevel && zoomType == -1) ? 10 : 1;
-            zoomLevel = Math.max(-0.9, zoomLevel + strength / divisor);
+            const divisor = zoomLevel < 0 || (started && zoomType == -1) ? 10 : 1;
+            let newLevel = zoomLevel + strength / divisor;
+            // Steps are 10x smaller below the original size, so never step over it
+            if (zoomLevel * newLevel < 0)
+                newLevel = 0;
+            // Rounding removes leftovers like 5e-17, which would count as zoomed in
+            zoomLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
             this.transformOrigin(e, zoomType, started);
             helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
         },
@@ -219,10 +242,26 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     y = Math.max(scrollTop - 3, Math.min(y, bottom + 3));
                     transition += `, transform-origin ${storage.transition}ms`;
                 }
-                lastZoomOrigin = { x, y };
             }
+            lastZoomOrigin = { x, y };
             helpers.setStyleProperty("transition", zoomType ? transition : "none");
             helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
+        },
+        /* Moves the zoom origin and fixed elements along with the page */
+        followScroll() {
+            const { scrollX, scrollY } = window;
+            const x = lastZoomOrigin.x + scrollX - lastScroll.x;
+            const y = lastZoomOrigin.y + scrollY - lastScroll.y;
+            if (x == lastZoomOrigin.x && y == lastZoomOrigin.y)
+                return;
+            lastZoomOrigin = { x, y };
+            lastScroll = { x: scrollX, y: scrollY };
+            helpers.setStyleProperty("transition", "none");
+            helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
+            for (const { el, rect } of fixedElements) {
+                helpers.setStyleProperty("top", rect.top + scrollY + "px", el);
+                helpers.setStyleProperty("left", rect.left + scrollX + "px", el);
+            }
         },
         async exitZoom(force) {
             if (state.isExitingZoom)
@@ -299,6 +338,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     };
     const helpers = {
         isZoomReady(e) {
+            if (storage.disabledSites.includes(location.hostname))
+                return false;
             return ((state.isRightClickPressed && storage.activationKey == "rightClick") ||
                 (e.altKey && storage.activationKey == "altKey") ||
                 (e.ctrlKey && storage.activationKey == "ctrlKey") ||
@@ -308,6 +349,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             return ((e.key == "Alt" && storage.activationKey == "altKey") ||
                 (e.key == "Control" && storage.activationKey == "ctrlKey") ||
                 (e.key == "Shift" && storage.activationKey == "shiftKey"));
+        },
+        isScrollMode() {
+            const { scrollInZoom, holdToZoom, useScreenshot } = storage;
+            return (scrollInZoom && !holdToZoom && !useScreenshot && !inFullscreenZoom);
         },
         async getFixedElements(useDebugger) {
             let selectors = "[style*='position:fixed'],[style*='position: fixed']";
@@ -326,6 +371,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 return 0.25 + 1.5 * percentage;
             return 1 + 6 * (percentage - 0.5);
         },
+        getOutline() {
+            return storage.showOutline ? "3px solid " + storage.outlineColor : "none";
+        },
+        /* A box-shadow big enough to cover everything outside the viewport, even
+        at the minimum zoom level (0.1) */
+        getBackground() {
+            const { customBackground, backgroundColor } = storage;
+            return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
+        },
         setTargetEl(el) {
             targetEl = el;
             this.setStyleProperty("position", "fixed");
@@ -333,8 +387,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("left", "0");
             this.setStyleProperty("width", "100vw");
             this.setStyleProperty("height", "100vh");
-            this.setStyleProperty("outline", "3px solid red");
-            this.setStyleProperty("box-shadow", "0 0 15px 3px red");
+            const { showOutline, outlineColor, customBackground } = storage;
+            const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
+            const shadow = customBackground ? this.getBackground() : glow;
+            this.setStyleProperty("outline", this.getOutline());
+            this.setStyleProperty("box-shadow", shadow);
             this.setStyleProperty("z-index", "9999999999999999999");
             if (inFullscreenZoom)
                 this.setStyleProperty("background", "black");
@@ -361,8 +418,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
     };
     const utils = {
+        /* Not using setTimeout because it never fires on pages with blocked
+        JavaScript, which made it impossible to exit the zoom. */
         sleep(ms) {
-            return new Promise((resolve) => setTimeout(resolve, ms));
+            const animation = new Animation(new KeyframeEffect(null, null, ms));
+            animation.play();
+            return animation.finished;
         },
         getAncestors: function* getAncestors(el) {
             while ((el = el.parentElement))
@@ -383,20 +444,36 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             return { x, y };
         },
         getFixedElementSelectors() {
-            let selectors = [];
-            for (const stylesheet of document.styleSheets) {
-                if (stylesheet.disabled)
-                    continue;
+            const selectors = [];
+            const readRules = (sheet, parent = "") => {
+                if (!sheet || sheet.disabled)
+                    return;
                 try {
-                    for (const rule of stylesheet.cssRules) {
-                        if (!(rule instanceof CSSStyleRule))
-                            continue;
-                        if (rule.style.position == "fixed")
-                            selectors.push(rule.selectorText);
-                    }
+                    readRuleList(sheet.cssRules, parent);
                 }
                 catch (_a) { } // CORS
-            }
+            };
+            // Rules can be nested in @media, @supports, @layer, @import or other rules
+            const readRuleList = (rules, parent) => {
+                for (const rule of rules) {
+                    let selector = parent;
+                    if (rule instanceof CSSStyleRule) {
+                        selector = rule.selectorText;
+                        if (parent)
+                            selector = selector.replace(/&/g, `:is(${parent})`);
+                        if (rule.style.position == "fixed")
+                            selectors.push(selector);
+                    }
+                    if (rule instanceof CSSImportRule)
+                        readRules(rule.styleSheet);
+                    const { cssRules } = rule;
+                    if (cssRules === null || cssRules === void 0 ? void 0 : cssRules.length)
+                        readRuleList(cssRules, selector);
+                }
+            };
+            const { adoptedStyleSheets = [] } = document;
+            for (const sheet of [...document.styleSheets, ...adoptedStyleSheets])
+                readRules(sheet);
             return selectors;
         },
         // prettier-ignore

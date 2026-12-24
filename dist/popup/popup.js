@@ -41,15 +41,35 @@ if (isPresentation) {
         : chrome.tabs.create({ url: "../index.html" });
     reviewEl.href = webstoreURL + "/reviews";
     for (const inputEl of document.querySelectorAll("input"))
-        inputEl.addEventListener("click", inputClicked);
+        if (inputEl.type == "color")
+            inputEl.addEventListener("change", colorChanged);
+        else
+            inputEl.addEventListener("click", inputClicked);
+    /* Current site */
+    const siteEl = document.querySelector("#site");
+    let hostname = "";
+    if (!isPresentation)
+        chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+            if (!/^https?:/.test((tab === null || tab === void 0 ? void 0 : tab.url) || ""))
+                return;
+            hostname = new URL(tab.url).hostname;
+            siteEl.style.display = "";
+            setInputValues();
+        });
     /* Storage */
     let storage = {
         activationKey: "rightClick",
         holdToZoom: true,
         alwaysFollowCursor: true,
+        scrollInZoom: false,
         disableInteractivity: false,
         disableJavascript: false,
         useScreenshot: false,
+        showOutline: true,
+        outlineColor: "#ff0000",
+        customBackground: false,
+        backgroundColor: "#000000",
+        disabledSites: [],
         strength: 0.5,
         transition: 200,
     };
@@ -68,11 +88,17 @@ if (isPresentation) {
             const key = inputEl.getAttribute("key");
             const { activationKey, strength, transition } = storage;
             const value = storage[key];
-            if (key == activationKey) {
+            if (key == "disabledSites") {
+                inputEl.checked = storage.disabledSites.includes(hostname);
+            }
+            else if (key == activationKey) {
                 inputEl.checked = true;
             }
             else if (typeof value == "boolean") {
                 inputEl.checked = value;
+            }
+            else if (inputEl.type == "color") {
+                inputEl.value = value;
             }
             else if (key == "strength") {
                 inputEl.value = strength.toFixed(2);
@@ -84,9 +110,18 @@ if (isPresentation) {
             }
         }
     }
+    function colorChanged() {
+        chrome.storage.sync.set({ [this.getAttribute("key")]: this.value });
+    }
     function inputClicked() {
         const key = this.getAttribute("key");
-        if (this.type == "radio") {
+        if (key == "disabledSites") {
+            const sites = storage.disabledSites.filter((site) => site != hostname);
+            if (this.checked)
+                sites.push(hostname);
+            chrome.storage.sync.set({ disabledSites: sites });
+        }
+        else if (this.type == "radio") {
             chrome.storage.sync.set({ activationKey: key });
         }
         else if (key == "strength") {

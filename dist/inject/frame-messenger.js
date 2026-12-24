@@ -12,14 +12,22 @@ function run() {
         isRightClickPressed: false,
     };
     const framePosition = { x: -1, y: -1 };
+    const topOrigin = [...location.ancestorOrigins].pop() || "";
+    const topHostname = topOrigin.replace(/^.*:\/\/|:\d+$/g, "");
     /* Storage */
     let storage = {
         activationKey: "rightClick",
         holdToZoom: true,
         alwaysFollowCursor: true,
+        scrollInZoom: false,
         disableInteractivity: false,
         disableJavascript: false,
         useScreenshot: false,
+        showOutline: true,
+        outlineColor: "#ff0000",
+        customBackground: false,
+        backgroundColor: "#000000",
+        disabledSites: [],
         strength: 0.5,
         transition: 200,
     };
@@ -33,7 +41,10 @@ function run() {
     /* Functions */
     const listeners = {
         onWheel(e) {
-            if (!(helpers.isZoomReady(e) || state.inZoom))
+            const isKeyPressed = helpers.isZoomReady(e);
+            if (!(isKeyPressed || state.inZoom))
+                return;
+            if (!isKeyPressed && helpers.isScrollMode())
                 return;
             listeners.stopEvent(e, true);
             const customEvent = utils.pick(e, [
@@ -80,6 +91,8 @@ function run() {
     };
     const helpers = {
         isZoomReady(e) {
+            if (storage.disabledSites.includes(topHostname))
+                return false;
             return ((state.isRightClickPressed && storage.activationKey == "rightClick") ||
                 (e.altKey && storage.activationKey == "altKey") ||
                 (e.ctrlKey && storage.activationKey == "ctrlKey") ||
@@ -89,6 +102,10 @@ function run() {
             return ((e.key == "Alt" && storage.activationKey == "altKey") ||
                 (e.key == "Control" && storage.activationKey == "ctrlKey") ||
                 (e.key == "Shift" && storage.activationKey == "shiftKey"));
+        },
+        isScrollMode() {
+            const { scrollInZoom, holdToZoom, useScreenshot } = storage;
+            return scrollInZoom && !holdToZoom && !useScreenshot;
         },
         updateStorage(key, value) {
             storage[key] = value;
