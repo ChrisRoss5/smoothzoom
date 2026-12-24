@@ -819,12 +819,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             changedStyles.delete(el);
             const before = utils.createStyle();
             const expected = utils.createStyle();
-            const ours = utils.createStyle();
             before.cssText = expected.cssText = original || "";
-            for (const [key, value] of properties) {
+            for (const [key, value] of properties)
                 expected.setProperty(key, value, "important");
-                ours.setProperty(key, value);
-            }
             if (el.style.cssText == expected.cssText) {
                 if (original == null)
                     el.removeAttribute("style");
@@ -832,14 +829,20 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     el.setAttribute("style", original);
                 return;
             }
-            // Iterating gives longhands, e.g. margin-top instead of margin
-            for (const key of [...ours]) {
-                // Otherwise, the page changed or removed it in the meantime
-                if (el.style.getPropertyPriority(key) != "important")
-                    continue;
-                const value = before.getPropertyValue(key);
-                el.style.setProperty(key, value, before.getPropertyPriority(key));
+            // Applies only what the page changed. Copying our properties back instead
+            // would lose shorthands with variables, because their longhands are empty.
+            for (const key of new Set([...el.style, ...expected])) {
+                const value = el.style.getPropertyValue(key);
+                const priority = el.style.getPropertyPriority(key);
+                const isChanged = value != expected.getPropertyValue(key) ||
+                    priority != expected.getPropertyPriority(key);
+                if (isChanged)
+                    before.setProperty(key, value, priority);
             }
+            if (before.length)
+                el.setAttribute("style", before.cssText);
+            else
+                el.removeAttribute("style");
         },
         /* Elements with a CSS transition would fly back to their position */
         skipTransitions(elements) {
