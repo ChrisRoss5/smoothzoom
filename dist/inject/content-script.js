@@ -812,8 +812,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             }
             // Iterating gives longhands, e.g. margin-top instead of margin
             for (const key of [...ours]) {
-                const isOurs = el.style.getPropertyPriority(key) == "important";
-                if (el.style.getPropertyValue(key) && !isOurs)
+                // Otherwise, the page changed or removed it in the meantime
+                if (el.style.getPropertyPriority(key) != "important")
                     continue;
                 const value = before.getPropertyValue(key);
                 el.style.setProperty(key, value, before.getPropertyPriority(key));
