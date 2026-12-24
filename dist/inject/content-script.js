@@ -425,6 +425,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 helpers.setStyleProperty("width", width, el);
                 helpers.setStyleProperty("height", height, el);
                 // Percentages would resolve differently once the page is transformed
+                helpers.setStyleProperty("min-width", "0", el);
+                helpers.setStyleProperty("max-width", "none", el);
+                helpers.setStyleProperty("min-height", "0", el);
+                helpers.setStyleProperty("max-height", "none", el);
                 helpers.setStyleProperty("padding", padding, el);
                 helpers.setStyleProperty("margin", "0", el);
                 helpers.setStyleProperty("right", "auto", el);
