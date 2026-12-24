@@ -246,7 +246,19 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         measureFixedElements(elements) {
             return elements.map((el) => {
-                const { width, height, padding } = getComputedStyle(el);
+                const style = getComputedStyle(el);
+                let { width, height } = style;
+                const { padding } = style;
+                if (style.boxSizing == "content-box") {
+                    // The computed size doesn't include the scrollbars
+                    const { borderLeftWidth, borderRightWidth } = style;
+                    const { borderTopWidth, borderBottomWidth } = style;
+                    const { offsetWidth, offsetHeight, clientWidth, clientHeight } = el;
+                    const x = parseFloat(borderLeftWidth) + parseFloat(borderRightWidth);
+                    const y = parseFloat(borderTopWidth) + parseFloat(borderBottomWidth);
+                    width = `calc(${width} + ${offsetWidth - clientWidth - x}px)`;
+                    height = `calc(${height} + ${offsetHeight - clientHeight - y}px)`;
+                }
                 return Object.assign(Object.assign({ el }, helpers.getViewportOffset(el)), { width, height, padding });
             });
         },

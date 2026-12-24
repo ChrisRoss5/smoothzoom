@@ -235,7 +235,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     measureFixedElements(elements: HTMLElement[]): MeasuredElement[] {
       return elements.map((el) => {
-        const { width, height, padding } = getComputedStyle(el);
+        const style = getComputedStyle(el);
+        let { width, height } = style;
+        const { padding } = style;
+        if (style.boxSizing == "content-box") {
+          // The computed size doesn't include the scrollbars
+          const { borderLeftWidth, borderRightWidth } = style;
+          const { borderTopWidth, borderBottomWidth } = style;
+          const { offsetWidth, offsetHeight, clientWidth, clientHeight } = el;
+          const x = parseFloat(borderLeftWidth) + parseFloat(borderRightWidth);
+          const y = parseFloat(borderTopWidth) + parseFloat(borderBottomWidth);
+          width = `calc(${width} + ${offsetWidth - clientWidth - x}px)`;
+          height = `calc(${height} + ${offsetHeight - clientHeight - y}px)`;
+        }
         return { el, ...helpers.getViewportOffset(el), width, height, padding };
       });
     },
