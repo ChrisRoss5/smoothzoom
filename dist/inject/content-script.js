@@ -346,6 +346,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             var _a;
             if (!((_a = data === null || data === void 0 ? void 0 : data.event) === null || _a === void 0 ? void 0 : _a.isFrameEvent) || !source)
                 return;
+            // Pages can send messages too
+            const isAllowed = /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|FrameReady)$/;
+            if (!isAllowed.test(data.listener))
+                return;
             if (!frames.has(source))
                 frames.set(source, undefined);
             if (data.listener == "onFrameReady") {

@@ -326,6 +326,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     onMessage({ data, source }: { data: MessageData; source?: WindowProxy }) {
       if (!data?.event?.isFrameEvent || !source) return;
+      // Pages can send messages too
+      const isAllowed =
+        /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|FrameReady)$/;
+      if (!isAllowed.test(data.listener)) return;
       if (!frames.has(source)) frames.set(source, undefined);
       if (data.listener == "onFrameReady") {
         source.postMessage(sharedState, "*");
