@@ -1266,17 +1266,19 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const changed = changedStyles.get(el) || {
                 original: el.getAttribute("style"),
                 properties: new Map(),
+                history: new Set(),
             };
             changed.properties.set(key, value);
             changedStyles.set(el, changed);
             el.style.setProperty(key, value, "important");
+            changed.history.add(key + ": " + el.style.getPropertyValue(key));
         },
         /* Restores the original style, but keeps what the page itself changed in
         the meantime, e.g. a dialog that was closed while zoomed */
         restoreStyle(el) {
             if (!changedStyles.has(el))
                 return;
-            const { original, properties } = changedStyles.get(el);
+            const { original, properties, history } = changedStyles.get(el);
             changedStyles.delete(el);
             const before = utils.createStyle();
             const expected = utils.createStyle();
@@ -1295,9 +1297,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             for (const key of new Set([...el.style, ...expected])) {
                 const value = el.style.getPropertyValue(key);
                 const priority = el.style.getPropertyPriority(key);
+                // The page could have saved our style and set it again later
+                const isOurs = priority && history.has(key + ": " + value);
                 const isChanged = value != expected.getPropertyValue(key) ||
                     priority != expected.getPropertyPriority(key);
-                if (isChanged)
+                if (isChanged && !isOurs)
                     before.setProperty(key, value, priority);
             }
             if (before.length)
