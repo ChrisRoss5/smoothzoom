@@ -167,7 +167,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     async enableZoom() {
       // Measured before the scrollbars get hidden, because that moves elements
-      const measured = (await helpers.getFixedElements()).map((el) => {
+      const measured = helpers.getFixedElements().map((el) => {
         const { width, height } = getComputedStyle(el);
         const { top, left } = el.getBoundingClientRect();
         return { el, top, left, width, height };
@@ -351,23 +351,21 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         scrollInZoom && !holdToZoom && !useScreenshot && !inFullscreenZoom
       );
     },
-    async getFixedElements(useDebugger?: boolean) {
-      let selectors = "[style*='position:fixed'],[style*='position: fixed']";
-      const moreSelectors = useDebugger
-        ? (
-            await new Promise<string[]>((resolve) => {
-              const request = { message: "GET_FIXED_ELEMENT_SELECTORS" };
-              chrome.runtime.sendMessage(request, resolve);
-            })
-          ).filter(utils.isSelectorValid)
-        : utils.getFixedElementSelectors();
-      if (moreSelectors.length) selectors += "," + moreSelectors.join(",");
-      return [...html.querySelectorAll(selectors)].filter(
-        // With an offsetParent, it's fixed to that element and not the viewport
-        (el) =>
-          getComputedStyle(el).position == "fixed" &&
-          !(el as HTMLElement).offsetParent
-      ) as HTMLElement[];
+    getFixedElements() {
+      const elements: HTMLElement[] = [];
+      for (const root of utils.getRoots()) {
+        // Reading rules is faster, but checking each element always works
+        const selectors = utils.getFixedElementSelectors(root)?.join(",");
+        const candidates = [...root.querySelectorAll(selectors || "*")];
+        if (root instanceof ShadowRoot) candidates.push(root.host);
+        elements.push(...(candidates as HTMLElement[]).filter(helpers.isFixed));
+      }
+      return [...new Set(elements)];
+    },
+    isFixed(el: HTMLElement) {
+      if (getComputedStyle(el).position != "fixed") return false;
+      // With an offsetParent, it's fixed to that element and not the viewport
+      return !el.offsetParent && el.getClientRects().length > 0;
     },
     getStrength(percentage: number) {
       if (percentage < 0.5) return 0.25 + 1.5 * percentage;
@@ -507,16 +505,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: rect.top + (top + clientY) * scale,
       };
     },
-    getFixedElementSelectors() {
-      const selectors: string[] = [];
-      const readRules = (sheet: CSSStyleSheet | null, parent = "") => {
-        if (!sheet || sheet.disabled) return;
-        try {
-          readRuleList(sheet.cssRules, parent);
-        } catch {} // CORS
-      };
+    /* Returns undefined if a stylesheet can't be read because of CORS */
+    getFixedElementSelectors(root: Document | ShadowRoot) {
+      const selectors = ["[style*='position:fixed'],[style*='position: fixed']"];
       // Rules can be nested in @media, @supports, @layer, @import or other rules
-      const readRuleList = (rules: CSSRuleList, parent: string) => {
+      const readRules = (rules: CSSRuleList, parent = "") => {
         for (const rule of rules) {
           let selector = parent;
           if (rule instanceof CSSStyleRule) {
@@ -524,21 +517,20 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
             if (parent) selector = selector.replace(/&/g, `:is(${parent})`);
             if (rule.style.position == "fixed") selectors.push(selector);
           }
-          if (rule instanceof CSSImportRule) readRules(rule.styleSheet);
+          if (rule instanceof CSSImportRule && rule.styleSheet)
+            readRules(rule.styleSheet.cssRules);
           const { cssRules } = rule as CSSGroupingRule;
-          if (cssRules?.length) readRuleList(cssRules, selector);
+          if (cssRules?.length) readRules(cssRules, selector);
         }
       };
-      const { adoptedStyleSheets = [] } = document as any;
-      for (const sheet of [...document.styleSheets, ...adoptedStyleSheets])
-        readRules(sheet);
+      const { adoptedStyleSheets = [] } = root as any;
+      try {
+        for (const sheet of [...root.styleSheets, ...adoptedStyleSheets])
+          if (!sheet.disabled) readRules(sheet.cssRules);
+      } catch {
+        return;
+      }
       return selectors;
-    },
-    // prettier-ignore
-    isSelectorValid(selector: string) {
-      try { document.createDocumentFragment().querySelector(selector); }
-      catch { return false; }
-      return true;
     },
     // prettier-ignore
     async switchToFullscreenEl(el: HTMLElement) {
