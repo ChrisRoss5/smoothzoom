@@ -406,6 +406,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         helpers.getFixedElements(roots)
       );
       const topLayerBefore = helpers.getTopLayer().map(control.measureTopLayer);
+      control.freezePseudoElements();
       const scroller = document.scrollingElement || html;
       maxScroll = {
         x: scroller.scrollWidth - scroller.clientWidth,
@@ -623,6 +624,30 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const left = (window.scrollX - htmlOffset.x) / zoom;
       helpers.setOutlineProperty("top", top + "px");
       helpers.setOutlineProperty("left", left + "px");
+      for (const rule of [...outlineSheet.cssRules].slice(1) as CSSStyleRule[])
+        rule.style.setProperty("translate", `${left}px ${top}px`, "important");
+    },
+    /* Backgrounds are often made with these. They become fixed to the page
+    instead of the viewport, but can't have inline styles. */
+    freezePseudoElements() {
+      while (outlineSheet.cssRules.length > 1) outlineSheet.deleteRule(1);
+      const { body } = document;
+      if (!body) return;
+      const { transform, filter } = getComputedStyle(body);
+      const isContainingBlock = transform != "none" || filter != "none";
+      for (const [el, pseudo, selector] of [
+        [html, "::after", ""],
+        [body, "::before", " > body"],
+        [body, "::after", " > body"],
+      ] as const) {
+        const { content, position, translate } = getComputedStyle(el, pseudo) as any;
+        if (content == "none" || position != "fixed") continue;
+        if (translate != "none" || (el == body && isContainingBlock)) continue;
+        outlineSheet.insertRule(
+          `:root[in-zoom][in-zoom]${selector}${pseudo} { transition: none !important }`,
+          outlineSheet.cssRules.length
+        );
+      }
     },
     moveFixedElements() {
       for (const { el, top, left } of fixedElements) {
