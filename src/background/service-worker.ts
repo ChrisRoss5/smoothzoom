@@ -43,6 +43,12 @@ const listeners = {
     }
     return true;
   },
+  async onCommand(command: string) {
+    if (command != "toggle-follow-cursor") return;
+    const key = "alwaysFollowCursor";
+    const { [key]: isFollowing = true } = await chrome.storage.sync.get(key);
+    chrome.storage.sync.set({ [key]: !isFollowing });
+  },
 };
 const control = {
   /* Chrome only injects manifest content scripts into pages loaded after the
@@ -129,3 +135,4 @@ const utils = {
 let sendResponse: (response?: any) => void;
 chrome.runtime.onInstalled.addListener(listeners.onInstalled);
 chrome.runtime.onMessage.addListener(listeners.onMessage);
+chrome.commands.onCommand.addListener(listeners.onCommand);

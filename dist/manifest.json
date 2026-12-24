@@ -20,6 +20,14 @@
     "48": "img/icon-48.png",
     "128": "img/icon-128.png"
   },
+  "commands": {
+    "toggle-follow-cursor": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Toggle \"Always follow cursor\""
+    }
+  },
   "background": {
     "service_worker": "background/service-worker.js"
   },
