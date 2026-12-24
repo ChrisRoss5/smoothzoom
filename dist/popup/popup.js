@@ -45,6 +45,8 @@ if (isPresentation) {
             inputEl.addEventListener("input", colorPicked);
             inputEl.addEventListener("change", colorChanged);
         }
+        else if (inputEl.type == "range")
+            inputEl.addEventListener("change", inputClicked); // Includes arrow keys
         else
             inputEl.addEventListener("click", inputClicked);
     /* Current site */
