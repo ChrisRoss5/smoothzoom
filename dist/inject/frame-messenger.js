@@ -44,6 +44,8 @@ function run() {
     /* Functions */
     const listeners = {
         onWheel(e) {
+            if (!e.isTrusted)
+                return; // Created by the page
             const isKeyPressed = helpers.isZoomReady(e);
             if (!(isKeyPressed || state.inZoom))
                 return;
@@ -70,6 +72,8 @@ function run() {
             messenger.createMessage("onMousemove", customEvent);
         },
         onMousedown(e) {
+            if (!e.isTrusted)
+                return;
             messenger.createMessage("onMousedown", { button: e.button });
         },
         onMouseup(e) {

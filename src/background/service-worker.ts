@@ -25,7 +25,14 @@ const listeners = {
     switch (request.message) {
       case "TAKE_SCREENSHOT":
         /* https://developer.chrome.com/docs/extensions/reference/tabs/#method-captureVisibleTab */
-        chrome.tabs.captureVisibleTab(-2, { quality: 100 }, _sendResponse);
+        // Otherwise, it would show a different page
+        if (!sender.tab?.active) _sendResponse();
+        else
+          chrome.tabs.captureVisibleTab(
+            sender.tab.windowId,
+            { quality: 100 },
+            _sendResponse
+          );
         break;
       case "TOGGLE_JAVASCRIPT":
         /* https://developer.chrome.com/docs/extensions/reference/contentSettings/#property-javascript */

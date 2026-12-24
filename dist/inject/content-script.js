@@ -105,6 +105,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     /* Functions */
     const listeners = {
         async onWheel(e) {
+            if (e.isTrusted === false)
+                return; // Created by the page
             const isKeyPressed = helpers.isZoomReady(e);
             if (!(isKeyPressed || state.inZoom))
                 return;
@@ -144,6 +146,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             control.zoomTopLayer("none");
         },
         onMousedown(e) {
+            if (e.isTrusted === false)
+                return;
             if (e.button == 2 && !state.isRightClickPressed)
                 state.isRightClickPressed = true;
         },
@@ -866,15 +870,19 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 const request = { message: "TAKE_SCREENSHOT" };
                 chrome.runtime.sendMessage(request, (dataUrl) => {
                     var _a, _b;
+                    // The page must not be able to read it, because it shows iframes too
+                    const el = document.createElement("div");
                     const img = document.createElement("img");
-                    screenshotEl = img;
-                    html.appendChild(img);
+                    img.style.cssText = "display: block; width: 100%; height: 100%";
+                    el.attachShadow({ mode: "closed" }).appendChild(img);
+                    screenshotEl = el;
+                    html.appendChild(el);
                     // Open dialogs would otherwise cover the screenshot
                     if (helpers.getTopLayer().length) {
-                        img.setAttribute("popover", "manual");
-                        (_b = (_a = img).showPopover) === null || _b === void 0 ? void 0 : _b.call(_a);
+                        el.setAttribute("popover", "manual");
+                        (_b = (_a = el).showPopover) === null || _b === void 0 ? void 0 : _b.call(_a);
                     }
-                    helpers.setTargetEl(img);
+                    helpers.setTargetEl(el);
                     img.onerror = () => {
                         resolve(void 0);
                         alert("Taking screenshots has been disabled by your browser.\n\n" +

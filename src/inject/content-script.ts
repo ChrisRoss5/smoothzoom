@@ -35,7 +35,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   const html = document.documentElement;
   const changedStyles = new Map<HTMLElement, ChangedStyle>();
   let targetEl = html;
-  let screenshotEl: HTMLImageElement | undefined;
+  let screenshotEl: HTMLElement | undefined;
   let zoomLevel = 0;
   let lastZoomOrigin = { x: 0, y: 0 };
   let lastScroll = { x: 0, y: 0 };
@@ -128,6 +128,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
 
   const listeners = {
     async onWheel(e: WheelEvent) {
+      if (e.isTrusted === false) return; // Created by the page
       const isKeyPressed = helpers.isZoomReady(e);
       if (!(isKeyPressed || state.inZoom)) return;
       // Chrome replaces the root of XML documents
@@ -161,6 +162,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.zoomTopLayer("none");
     },
     onMousedown(e: MouseEvent) {
+      if (e.isTrusted === false) return;
       if (e.button == 2 && !state.isRightClickPressed)
         state.isRightClickPressed = true;
     },
@@ -838,15 +840,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       return new Promise((resolve) => {
         const request = { message: "TAKE_SCREENSHOT" };
         chrome.runtime.sendMessage(request, (dataUrl: string) => {
+          // The page must not be able to read it, because it shows iframes too
+          const el = document.createElement("div");
           const img = document.createElement("img");
-          screenshotEl = img;
-          html.appendChild(img);
+          img.style.cssText = "display: block; width: 100%; height: 100%";
+          el.attachShadow({ mode: "closed" }).appendChild(img);
+          screenshotEl = el;
+          html.appendChild(el);
           // Open dialogs would otherwise cover the screenshot
           if (helpers.getTopLayer().length) {
-            img.setAttribute("popover", "manual");
-            (img as any).showPopover?.();
+            el.setAttribute("popover", "manual");
+            (el as any).showPopover?.();
           }
-          helpers.setTargetEl(img);
+          helpers.setTargetEl(el);
           img.onerror = () => {
             resolve(void 0);
             alert(
