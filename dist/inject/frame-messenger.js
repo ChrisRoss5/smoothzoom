@@ -19,7 +19,7 @@ function run() {
     can't be found with document.querySelectorAll(). */
     const frames = new Map();
     /* Storage */
-    let storage = {
+    const defaultStorage = {
         activationKey: "rightClick",
         holdToZoom: true,
         alwaysFollowCursor: true,
@@ -35,6 +35,7 @@ function run() {
         strength: 0.5,
         transition: 200,
     };
+    let storage = Object.assign({}, defaultStorage);
     chrome.storage.sync.get(null, (response) => {
         storage = Object.assign(Object.assign({}, storage), response);
     });
@@ -126,7 +127,7 @@ function run() {
             return scrollInZoom && !useScreenshot && !state.inFullscreenZoom;
         },
         updateStorage(key, value) {
-            storage[key] = value;
+            storage[key] = value !== null && value !== void 0 ? value : defaultStorage[key]; // Empty after a reset
         },
     };
     const messenger = {

@@ -22,7 +22,7 @@ function run() {
 
   /* Storage */
 
-  let storage = {
+  const defaultStorage = {
     activationKey: "rightClick",
     holdToZoom: true,
     alwaysFollowCursor: true,
@@ -38,6 +38,7 @@ function run() {
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
+  let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {
     storage = { ...storage, ...(response as ChromeStorage) };
   });
@@ -129,7 +130,7 @@ function run() {
       key: Key,
       value: ChromeStorage[Key]
     ) {
-      storage[key] = value;
+      storage[key] = value ?? defaultStorage[key]; // Empty after a reset
     },
   };
   const messenger = {

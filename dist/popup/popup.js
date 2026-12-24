@@ -67,7 +67,7 @@ if (isPresentation) {
     const pickedInputs = new Set();
     let port;
     /* Storage */
-    let storage = {
+    const defaultStorage = {
         activationKey: "rightClick",
         holdToZoom: true,
         alwaysFollowCursor: true,
@@ -83,6 +83,7 @@ if (isPresentation) {
         strength: 0.5,
         transition: 200,
     };
+    let storage = Object.assign({}, defaultStorage);
     chrome.storage.sync.get(null, (response) => {
         storage = Object.assign(Object.assign({}, storage), response);
         setInputValues();
@@ -211,6 +212,6 @@ if (isPresentation) {
         return 1 + 6 * (percentage - 0.5);
     }
     function updateStorage(key, value) {
-        storage[key] = value;
+        storage[key] = value !== null && value !== void 0 ? value : defaultStorage[key]; // Empty after a reset
     }
 })();

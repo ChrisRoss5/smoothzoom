@@ -70,7 +70,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     const outlineSheet = new CSSStyleSheet();
     outlineSheet.insertRule(":root[in-zoom][in-zoom]::before {}");
     /* Storage */
-    let storage = {
+    const defaultStorage = {
         activationKey: "rightClick",
         holdToZoom: true,
         alwaysFollowCursor: true,
@@ -86,6 +86,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         strength: 0.5,
         transition: 200,
     };
+    let storage = Object.assign({}, defaultStorage);
     chrome.storage.sync.get(null, (response) => {
         storage = Object.assign(Object.assign({}, storage), response);
     });
@@ -1160,9 +1161,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
         },
         applyInteractivity() {
-            // Undefined after the storage gets cleared, which would flip it
-            const isDisabled = !!storage.disableInteractivity;
-            html.toggleAttribute("no-events", isDisabled);
+            html.toggleAttribute("no-events", storage.disableInteractivity);
         },
         applyOutline() {
             const { showOutline, outlineColor, customBackground } = Object.assign(Object.assign({}, storage), preview);
@@ -1288,7 +1287,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("z-index", "9999999999999999999", el);
         },
         updateStorage(key, value) {
-            storage[key] = value;
+            storage[key] = value !== null && value !== void 0 ? value : defaultStorage[key]; // Empty after a reset
         },
     };
     const utils = {

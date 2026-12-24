@@ -90,7 +90,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
 
   /* Storage */
 
-  let storage = {
+  const defaultStorage = {
     activationKey: "rightClick",
     holdToZoom: true,
     alwaysFollowCursor: true,
@@ -106,6 +106,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
+  let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {
     storage = { ...storage, ...(response as ChromeStorage) };
   });
@@ -1113,9 +1114,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
     },
     applyInteractivity() {
-      // Undefined after the storage gets cleared, which would flip it
-      const isDisabled = !!storage.disableInteractivity;
-      html.toggleAttribute("no-events", isDisabled);
+      html.toggleAttribute("no-events", storage.disableInteractivity);
     },
     applyOutline() {
       const { showOutline, outlineColor, customBackground } = {
@@ -1239,7 +1238,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       key: Key,
       value: ChromeStorage[Key]
     ) {
-      storage[key] = value;
+      storage[key] = value ?? defaultStorage[key]; // Empty after a reset
     },
   };
   const utils = {
