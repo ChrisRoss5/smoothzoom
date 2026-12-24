@@ -69,6 +69,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let viewOffset = { x: 0, y: 0 };
   let lastCursor = { x: 0, y: 0 };
   let maxScroll = { x: 0, y: 0 };
+  /* Where the content ended when the zoom started, see getScrollLimits() */
+  let startBottom = 0;
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
   let isDoubleClick = false;
@@ -545,6 +547,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         return { ...after, shiftX, shiftY };
       });
       control.moveFixedElements();
+      startBottom = helpers.getContentBottom();
       for (const root of roots) control.observe(root == document ? html : root);
     },
     observe(root: Node) {
@@ -865,20 +868,18 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.followScroll(viewDelta);
     },
     getScrollLimits() {
-      let bottom = 0;
-      for (const el of [...(document.body?.children || [])] as HTMLElement[])
-        if (!changedStyles.has(el) && el.offsetHeight)
-          bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
-      const { body } = document;
-      // In quirks mode, it is the height of the whole page, with fixed elements
-      const isStandard = document.compatMode == "CSS1Compat";
-      if (body && isStandard && !changedStyles.has(body))
-        bottom = Math.max(bottom, body.offsetTop + body.scrollHeight);
+      const { innerHeight } = window;
+      const bottom = helpers.getContentBottom();
+      let max = maxScroll.y;
+      // The page can get shorter while zoomed, e.g. when a section is collapsed.
+      // Its end is somewhere else if something other than its content extends it.
+      const isContentEnd = Math.abs(max + innerHeight - startBottom) < 200;
+      if (isContentEnd) max += Math.min(0, bottom - startBottom);
       // It is negative in right-to-left pages
       const isRtl = getComputedStyle(html).direction == "rtl";
       return {
         x: { min: isRtl ? -maxScroll.x : 0, max: isRtl ? 0 : maxScroll.x },
-        y: { min: 0, max: Math.max(maxScroll.y, bottom - window.innerHeight) },
+        y: { min: 0, max: Math.max(0, max, bottom - innerHeight) },
       };
     },
     /* Something else scrolled the page, e.g. the keyboard or a script */
@@ -1187,6 +1188,18 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           y: y * window.innerHeight * 0.875,
         };
       return { x, y };
+    },
+    getContentBottom() {
+      let bottom = 0;
+      for (const el of [...(document.body?.children || [])] as HTMLElement[])
+        if (!changedStyles.has(el) && el.offsetHeight)
+          bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
+      const { body } = document;
+      // In quirks mode, it is the height of the whole page, with fixed elements
+      const isStandard = document.compatMode == "CSS1Compat";
+      if (body && isStandard && !changedStyles.has(body))
+        bottom = Math.max(bottom, body.offsetTop + body.scrollHeight);
+      return bottom;
     },
     /* If the wheel can't scroll the page, e.g. behind a modal. Chrome uses the
     overflow of body if html doesn't have its own. */
