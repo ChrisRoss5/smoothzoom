@@ -225,6 +225,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     /* Handles fixed elements that appear or change while zoomed */
     onMutation(records: MutationRecord[]) {
       if (!state.inZoom || state.isExitingZoom) return;
+      // E.g. when a router replaces all attributes of html
+      const isReplaced = zoomLevel && !html.style.transform;
+      if (isReplaced || !html.hasAttribute("in-zoom"))
+        return control.stopZoom();
       const elements = new Set<HTMLElement>();
       const trees = new Set<Element>();
       let isTopLayerChanged = false;

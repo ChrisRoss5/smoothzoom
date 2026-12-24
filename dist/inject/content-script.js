@@ -225,6 +225,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         onMutation(records) {
             if (!state.inZoom || state.isExitingZoom)
                 return;
+            // E.g. when a router replaces all attributes of html
+            const isReplaced = zoomLevel && !html.style.transform;
+            if (isReplaced || !html.hasAttribute("in-zoom"))
+                return control.stopZoom();
             const elements = new Set();
             const trees = new Set();
             let isTopLayerChanged = false;
