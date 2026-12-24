@@ -156,6 +156,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     onMousemove(e: MouseEvent) {
       if ((e as PointerEvent).pointerType == "touch") return;
+      if (helpers.isReleaseMissed(e)) {
+        state.isRightClickPressed = false;
+        if (state.inZoom && helpers.isHoldMode() && !state.inFullscreenZoom)
+          control.exitZoom(true);
+      }
       if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
         return;
       control.transformOrigin(e, 0);
@@ -916,6 +921,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (e.ctrlKey && storage.activationKey == "ctrlKey") ||
         (e.shiftKey && storage.activationKey == "shiftKey")
       );
+    },
+    /* E.g. the key was released in another tab or window */
+    isReleaseMissed(e: MouseEvent) {
+      if ((e as any).isFrameEvent || !e.isTrusted) return false;
+      if (storage.activationKey == "rightClick")
+        return state.isRightClickPressed && !(e.buttons & 2);
+      return state.inZoom && !e[storage.activationKey];
     },
     isZoomOver(e: KeyboardEvent) {
       return (

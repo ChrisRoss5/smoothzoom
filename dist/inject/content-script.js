@@ -140,6 +140,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         onMousemove(e) {
             if (e.pointerType == "touch")
                 return;
+            if (helpers.isReleaseMissed(e)) {
+                state.isRightClickPressed = false;
+                if (state.inZoom && helpers.isHoldMode() && !state.inFullscreenZoom)
+                    control.exitZoom(true);
+            }
             if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
                 return;
             control.transformOrigin(e, 0);
@@ -943,6 +948,14 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 (e.altKey && storage.activationKey == "altKey") ||
                 (e.ctrlKey && storage.activationKey == "ctrlKey") ||
                 (e.shiftKey && storage.activationKey == "shiftKey"));
+        },
+        /* E.g. the key was released in another tab or window */
+        isReleaseMissed(e) {
+            if (e.isFrameEvent || !e.isTrusted)
+                return false;
+            if (storage.activationKey == "rightClick")
+                return state.isRightClickPressed && !(e.buttons & 2);
+            return state.inZoom && !e[storage.activationKey];
         },
         isZoomOver(e) {
             return ((e.key == "Alt" && storage.activationKey == "altKey") ||
