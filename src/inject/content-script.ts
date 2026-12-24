@@ -76,6 +76,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Open modal dialogs and popovers. They are rendered above the page, so the
   zoom of html doesn't affect them and they have to be zoomed separately. */
   let topLayer: TopLayerElement[] = [];
+  const extensionDOM = (chrome as any).dom;
   const topLayerSelector = [":modal:not(:fullscreen)", ":popover-open"]
     .filter((selector) => CSS.supports(`selector(${selector})`))
     .join(",");
@@ -1022,7 +1023,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     getTopLayer(): HTMLElement[] {
       if (!topLayerSelector) return [];
       const elements: HTMLElement[] = [];
-      for (const root of utils.getRoots())
+      // Already known while zoomed. Finding them is slow on large pages.
+      for (const root of roots.length ? roots : utils.getRoots())
         for (const el of root.querySelectorAll(topLayerSelector))
           elements.push(el as HTMLElement);
       return elements.filter((el) => {
@@ -1267,12 +1269,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     /* Closed ones are only checked on custom elements, to keep it fast */
     getShadowRoot(el: Element): ShadowRoot | null {
-      if (el.shadowRoot || !el.localName.includes("-")) return el.shadowRoot;
-      try {
-        return (chrome as any).dom.openOrClosedShadowRoot(el);
-      } catch {
-        return null;
-      }
+      const { shadowRoot } = el;
+      if (shadowRoot || !el.localName.includes("-")) return shadowRoot;
+      return extensionDOM?.openOrClosedShadowRoot(el) || null;
     },
     /* Yields the document and all shadow roots */
     getRoots: function* getRoots(
