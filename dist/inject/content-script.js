@@ -323,6 +323,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (inFullscreenZoom)
                 control.removeFullscreenZoom();
         },
+        /* The page can be shown again later in the same state, by going back */
+        onPagehide() {
+            if (state.inZoom)
+                control.stopZoom();
+            state.isRightClickPressed = false;
+        },
         onStopZoom() {
             control
                 .exitZoom(true)
@@ -1378,6 +1384,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
     window.addEventListener("toggle", listeners.onToggle, true);
     window.addEventListener("beforeprint", listeners.onBeforeprint);
+    window.addEventListener("pagehide", listeners.onPagehide);
     window.addEventListener("stop-zoom", listeners.onStopZoom);
     window.addEventListener("message", listeners.onMessage);
 })();

@@ -308,6 +308,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.stopZoom();
       if (inFullscreenZoom) control.removeFullscreenZoom();
     },
+    /* The page can be shown again later in the same state, by going back */
+    onPagehide() {
+      if (state.inZoom) control.stopZoom();
+      state.isRightClickPressed = false;
+    },
     onStopZoom() {
       control
         .exitZoom(true)
@@ -1322,6 +1327,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
   window.addEventListener("toggle", listeners.onToggle, true);
   window.addEventListener("beforeprint", listeners.onBeforeprint);
+  window.addEventListener("pagehide", listeners.onPagehide);
   window.addEventListener("stop-zoom", listeners.onStopZoom);
   window.addEventListener("message", (listeners as any).onMessage);
 })();
