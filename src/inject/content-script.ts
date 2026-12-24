@@ -797,6 +797,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("left", "0");
       this.setStyleProperty("width", "100vw");
       this.setStyleProperty("height", "100vh");
+      // The page can limit the size when the element isn't fullscreen by itself
+      this.setStyleProperty("min-width", "0");
+      this.setStyleProperty("max-width", "none");
+      this.setStyleProperty("min-height", "0");
+      this.setStyleProperty("max-height", "none");
+      this.setStyleProperty("box-sizing", "border-box");
       this.setStyleProperty("margin", "0");
       this.setStyleProperty("padding", "0");
       this.setStyleProperty("border", "none");
