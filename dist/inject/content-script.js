@@ -12,6 +12,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let zoomLevel = 0;
     let lastZoomOrigin = { x: 0, y: 0 };
     let lastScroll = { x: 0, y: 0 };
+    let maxScroll = { x: 0, y: 0 };
     let isDoubleClick = false;
     /* Frames problem */
     const sharedState = {
@@ -181,6 +182,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 const { top, left } = el.getBoundingClientRect();
                 return { el, top, left, width, height };
             });
+            const scroller = document.scrollingElement || html;
+            maxScroll = {
+                x: scroller.scrollWidth - scroller.clientWidth,
+                y: scroller.scrollHeight - scroller.clientHeight,
+            };
             const { x, y } = utils.getHTMLScrollbarsWidth();
             helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
             helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
@@ -207,13 +213,24 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             }
             fixedElements = measured.map(({ el, top, left }) => {
                 const rect = el.getBoundingClientRect();
+                // Elements hidden below the viewport are parked above the page, where they
+                // can't be scrolled to
+                if (top >= window.innerHeight)
+                    return { el, top: -1e5, left: 0 };
                 return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
             });
         },
+        /* Limited to the original page size, because elements that reach outside the
+        viewport extend the page, which would make it scroll endlessly */
         moveFixedElements() {
+            var _a;
+            const bodyHeight = ((_a = document.body) === null || _a === void 0 ? void 0 : _a.offsetHeight) || 0;
+            const maxY = Math.max(maxScroll.y, bodyHeight - window.innerHeight);
+            const x = Math.min(window.scrollX, maxScroll.x);
+            const y = Math.min(window.scrollY, maxY);
             for (const { el, top, left } of fixedElements) {
-                helpers.setStyleProperty("top", top + window.scrollY + "px", el);
-                helpers.setStyleProperty("left", left + window.scrollX + "px", el);
+                helpers.setStyleProperty("top", top + y + "px", el);
+                helpers.setStyleProperty("left", left + x + "px", el);
             }
         },
         disableZoom() {
