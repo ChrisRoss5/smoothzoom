@@ -90,6 +90,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         for (const key of Object.keys(changes))
             helpers.updateStorage(key, changes[key].newValue);
         control.updateOutline();
+        if (state.inZoom || state.isPreparingZoom)
+            helpers.applyInteractivity();
     });
     // In our own pages, the popup is in the same document
     const isOwnPage = /-extension:$/.test(location.protocol);
@@ -362,8 +364,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             fullscreenEl = (document.fullscreenElement || html);
             if (fullscreenEl != html)
                 await control.setFullscreenZoom();
-            if (storage.disableInteractivity)
-                html.setAttribute("no-events", "");
+            helpers.applyInteractivity();
             if (!(storage.useScreenshot || state.inFullscreenZoom))
                 await control.enableZoom();
             state.isPreparingZoom = false;
@@ -1056,6 +1057,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         getBackground() {
             const { customBackground, backgroundColor } = Object.assign(Object.assign({}, storage), preview);
             return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
+        },
+        applyInteractivity() {
+            // Undefined after the storage gets cleared, which would flip it
+            const isDisabled = !!storage.disableInteractivity;
+            html.toggleAttribute("no-events", isDisabled);
         },
         applyOutline() {
             const { showOutline, outlineColor, customBackground } = Object.assign(Object.assign({}, storage), preview);
