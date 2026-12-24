@@ -22,7 +22,7 @@ label {
 label:hover {
   cursor: pointer;
 }
-label:hover:not(:has([type=color]:hover)) input::after {
+label:hover:not(:has([type=color]:hover, .info:hover)) input::after {
   box-shadow: 0 0 13px 0 #97a6c4;
 }
 label input {
@@ -70,15 +70,18 @@ label input:not([type=range], [type=color])::after {
   align-items: center;
   top: 0;
   right: 0;
-  width: calc(100% - 20px);
+  z-index: 1; /* above the checkbox, which "order" paints last */
+  box-sizing: border-box;
+  width: calc(100% + 20px);
   height: 100%;
-  padding: 0 20px;
+  padding: 0 15px;
   background: #e5ebf7;
   color: #707070;
-  font-size: 0.75em;
-  box-shadow: 0 0 10px #97a6c4;
+  font-size: 12px;
+  line-height: 15px;
+  box-shadow: 0 0 7px #97a6c4;
   transform: translateX(calc(100% + 16px));
-  transition: transform 350ms;
+  transition: transform 250ms;
 }
 .info::before {
   content: "?";
@@ -88,12 +91,13 @@ label input:not([type=range], [type=color])::after {
   transform: translateY(-50%);
   width: 25px;
   height: 30px;
+  font-size: 13.5px;
   line-height: 30px;
   text-align: center;
   font-weight: bold;
   border-radius: 9px 0 0 9px;
   background: #e5ebf7;
-  box-shadow: 0 0 10px #97a6c4;
+  box-shadow: 0 0 7px #97a6c4;
 }
 .info:hover {
   transform: translateX(15px);
@@ -168,7 +172,7 @@ label input:not([type=range], [type=color])::after {
 #review {
   color: #707070;
   background: linear-gradient(45deg, white, #e5ebf7);
-  box-shadow: 0 0 10px #97a6c4;
+  box-shadow: 0 0 7px #97a6c4;
   padding: 10px 15px;
   font-style: italic;
 }

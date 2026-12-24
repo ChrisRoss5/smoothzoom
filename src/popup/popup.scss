@@ -5,6 +5,7 @@ $title-bg: #e5ebf7;
 $main-text: #595959;
 $brighter-text: #707070;
 $shadow: #97a6c4;
+$shadow-radius: 7px;
 body {
   margin: 0;
   padding: 0;
@@ -23,7 +24,7 @@ label {
   &:hover {
     cursor: pointer;
   }
-  &:hover:not(:has([type="color"]:hover)) input::after {
+  &:hover:not(:has([type="color"]:hover, .info:hover)) input::after {
     box-shadow: 0 0 13px 0 $shadow;
   }
   input {
@@ -69,15 +70,18 @@ label {
   align-items: center;
   top: 0;
   right: 0;
-  width: calc(100% - 20px);
+  z-index: 1; /* above the checkbox, which "order" paints last */
+  box-sizing: border-box;
+  width: calc(100% + 20px);
   height: 100%;
-  padding: 0 20px;
+  padding: 0 15px;
   background: $title-bg;
   color: $brighter-text;
-  font-size: 0.75em;
-  box-shadow: 0 0 10px $shadow;
+  font-size: 12px;
+  line-height: 15px;
+  box-shadow: 0 0 $shadow-radius $shadow;
   transform: translateX(calc(100% + 16px));
-  transition: transform 350ms;
+  transition: transform 250ms;
   &::before {
     content: "?";
     position: absolute;
@@ -86,12 +90,13 @@ label {
     transform: translateY(-50%);
     width: 25px;
     height: 30px;
+    font-size: 13.5px;
     line-height: 30px;
     text-align: center;
     font-weight: bold;
     border-radius: 9px 0 0 9px;
     background: $title-bg;
-    box-shadow: 0 0 10px $shadow;
+    box-shadow: 0 0 $shadow-radius $shadow;
   }
   &:hover {
     transform: translateX(15px);
@@ -161,7 +166,7 @@ label {
 #review {
   color: $brighter-text;
   background: linear-gradient(45deg, white, $title-bg);
-  box-shadow: 0 0 10px $shadow;
+  box-shadow: 0 0 $shadow-radius $shadow;
   padding: 10px 15px;
   font-style: italic;
   img {
