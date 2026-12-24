@@ -107,7 +107,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
       if (!state.inZoom) {
-        await control.prepareZoom();
+        try {
+          await control.prepareZoom();
+        } catch (error) {
+          // Zoom and the context menu would otherwise stay blocked
+          control.disableZoom();
+          state.isPreparingZoom = false;
+          throw error;
+        }
         // The key was released before the screenshot was ready
         if (isDoubleClick && storage.holdToZoom && !state.inFullscreenZoom)
           return control.exitZoom(true);
@@ -659,9 +666,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       for (const root of utils.getRoots()) {
         // Reading rules is faster, but checking each element always works
         const selectors = utils.getFixedElementSelectors(root)?.join(",");
-        const candidates = [...root.querySelectorAll(selectors || "*")];
-        if (root instanceof ShadowRoot) candidates.push(root.host);
-        elements.push(...(candidates as HTMLElement[]).filter(helpers.isFixed));
+        const candidates = utils.queryAll(root, selectors || "*");
+        if (root instanceof ShadowRoot) candidates.push(root.host as HTMLElement);
+        elements.push(...candidates.filter(helpers.isFixed));
       }
       return [...new Set(elements)];
     },
@@ -826,6 +833,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const namespace = "http://www.w3.org/1999/xhtml";
       return document.createElementNS(namespace, "p").style;
     },
+    /* Some selectors are only valid in stylesheets, e.g. with a namespace */
+    queryAll(root: ParentNode, selectors: string): HTMLElement[] {
+      try {
+        return [...root.querySelectorAll<HTMLElement>(selectors)];
+      } catch {
+        return [...root.querySelectorAll<HTMLElement>("*")];
+      }
+    },
     getCSSZoom(el: Element): number {
       return (el as any).currentCSSZoom || 1;
     },
@@ -885,7 +900,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: rect.top + (top + clientY) * scale,
       };
     },
-    /* Returns undefined if a stylesheet can't be read because of CORS */
+    /* Returns undefined if a stylesheet can't be read because of CORS, or if it
+    has selectors that only work inside of @scope */
     getFixedElementSelectors(root: Document | ShadowRoot) {
       const selectors = ["[style*='position:fixed'],[style*='position: fixed']"];
       // Rules can be nested in @media, @supports, @layer, @import or other rules
@@ -899,6 +915,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           // Includes CSSNestedDeclarations, e.g. @media inside of a style rule
           const position = (rule as CSSStyleRule).style?.position;
           if (selector && /fixed|var\(/.test(position)) selectors.push(selector);
+          const isScope = rule.constructor.name == "CSSScopeRule";
+          if (isScope && /fixed|var\(/.test(rule.cssText)) throw rule;
           if (rule instanceof CSSImportRule && rule.styleSheet)
             readRules(rule.styleSheet.cssRules);
           const { cssRules } = rule as CSSGroupingRule;

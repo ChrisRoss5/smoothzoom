@@ -92,7 +92,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (state.isPreparingZoom || state.isExitingZoom)
                 return;
             if (!state.inZoom) {
-                await control.prepareZoom();
+                try {
+                    await control.prepareZoom();
+                }
+                catch (error) {
+                    // Zoom and the context menu would otherwise stay blocked
+                    control.disableZoom();
+                    state.isPreparingZoom = false;
+                    throw error;
+                }
                 // The key was released before the screenshot was ready
                 if (isDoubleClick && storage.holdToZoom && !state.inFullscreenZoom)
                     return control.exitZoom(true);
@@ -676,7 +684,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             for (const root of utils.getRoots()) {
                 // Reading rules is faster, but checking each element always works
                 const selectors = (_a = utils.getFixedElementSelectors(root)) === null || _a === void 0 ? void 0 : _a.join(",");
-                const candidates = [...root.querySelectorAll(selectors || "*")];
+                const candidates = utils.queryAll(root, selectors || "*");
                 if (root instanceof ShadowRoot)
                     candidates.push(root.host);
                 elements.push(...candidates.filter(helpers.isFixed));
@@ -854,6 +862,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const namespace = "http://www.w3.org/1999/xhtml";
             return document.createElementNS(namespace, "p").style;
         },
+        /* Some selectors are only valid in stylesheets, e.g. with a namespace */
+        queryAll(root, selectors) {
+            try {
+                return [...root.querySelectorAll(selectors)];
+            }
+            catch (_a) {
+                return [...root.querySelectorAll("*")];
+            }
+        },
         getCSSZoom(el) {
             return el.currentCSSZoom || 1;
         },
@@ -917,7 +934,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 y: rect.top + (top + clientY) * scale,
             };
         },
-        /* Returns undefined if a stylesheet can't be read because of CORS */
+        /* Returns undefined if a stylesheet can't be read because of CORS, or if it
+        has selectors that only work inside of @scope */
         getFixedElementSelectors(root) {
             const selectors = ["[style*='position:fixed'],[style*='position: fixed']"];
             // Rules can be nested in @media, @supports, @layer, @import or other rules
@@ -934,6 +952,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     const position = (_a = rule.style) === null || _a === void 0 ? void 0 : _a.position;
                     if (selector && /fixed|var\(/.test(position))
                         selectors.push(selector);
+                    const isScope = rule.constructor.name == "CSSScopeRule";
+                    if (isScope && /fixed|var\(/.test(rule.cssText))
+                        throw rule;
                     if (rule instanceof CSSImportRule && rule.styleSheet)
                         readRules(rule.styleSheet.cssRules);
                     const { cssRules } = rule;
