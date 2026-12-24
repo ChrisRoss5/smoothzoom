@@ -51,6 +51,10 @@ if (isPresentation) {
       inputEl.addEventListener("change", inputClicked); // Includes arrow keys
     else inputEl.addEventListener("click", inputClicked);
 
+  // They are inside of labels, so clicking them would change the option
+  for (const infoEl of document.querySelectorAll(".info"))
+    infoEl.addEventListener("click", (e) => e.preventDefault());
+
   /* Current site */
 
   const siteEl = document.querySelector("#site") as HTMLElement;
