@@ -558,7 +558,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     too far and jump back, and pages that fit in the window couldn't scroll. */
     scrollView(e: WheelEvent) {
       const limits = control.getScrollLimits();
-      const delta = { x: e.deltaX, y: e.deltaY };
+      const delta = helpers.getWheelDelta(e);
       const start = scrollTarget || { x: window.scrollX, y: window.scrollY };
       const target = { ...start };
       const viewDelta = { x: 0, y: 0 };
@@ -595,8 +595,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.moveView(viewDelta, isSmooth);
     },
     moveView(delta: { x: number; y: number }, isSmooth: boolean) {
-      const x = lastZoomOrigin.x - window.scrollX;
-      const y = lastZoomOrigin.y - window.scrollY;
+      // The origin follows the page only after the scroll event
+      const x = lastZoomOrigin.x - lastScroll.x;
+      const y = lastZoomOrigin.y - lastScroll.y;
       const { innerWidth, innerHeight } = window;
       const moveX = Math.max(0, Math.min(x + delta.x, innerWidth)) - x;
       const moveY = Math.max(0, Math.min(y + delta.y, innerHeight)) - y;
@@ -853,8 +854,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (e.key == "Shift" && storage.activationKey == "shiftKey")
       );
     },
+    /* Chrome scrolls sideways with Shift, but still reports it as deltaY */
+    getWheelDelta({ shiftKey, deltaX, deltaY }: WheelEvent) {
+      const isSideways = shiftKey && !deltaX;
+      return isSideways ? { x: deltaY, y: 0 } : { x: deltaX, y: deltaY };
+    },
     /* If the wheel scrolls an element inside of the page */
     isNestedScroll(e: WheelEvent) {
+      const delta = helpers.getWheelDelta(e);
       const canScroll = (position: number, max: number, delta: number) =>
         (delta < 0 && Math.abs(position) >= 1) ||
         (delta > 0 && max - Math.abs(position) >= 1);
@@ -862,13 +869,15 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         if (!(el instanceof HTMLElement) || el == html) continue;
         const isBodyScroller = html.getAttribute("in-zoom") == "body-scroller";
         if (el == document.body && !isBodyScroller) continue;
-        const { overflowX, overflowY } = getComputedStyle(el);
+        const { overflowX, overflowY, direction } = getComputedStyle(el);
         const maxX = el.scrollWidth - el.clientWidth;
         const maxY = el.scrollHeight - el.clientHeight;
+        // It goes from -maxX to 0 in right-to-left elements
+        const left = el.scrollLeft + (direction == "rtl" ? maxX : 0);
         if (/auto|scroll/.test(overflowY))
-          if (canScroll(el.scrollTop, maxY, e.deltaY)) return true;
+          if (canScroll(el.scrollTop, maxY, delta.y)) return true;
         if (/auto|scroll/.test(overflowX))
-          if (canScroll(el.scrollLeft, maxX, e.deltaX)) return true;
+          if (canScroll(left, maxX, delta.x)) return true;
       }
       return false;
     },
