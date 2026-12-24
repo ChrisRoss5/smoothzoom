@@ -747,7 +747,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       });
     },
     isFixed(el: HTMLElement) {
-      if (getComputedStyle(el).position != "fixed") return false;
+      const style = getComputedStyle(el);
+      if (style.position != "fixed") return false;
+      // Positioned next to another element, which also works while zoomed
+      const anchor = (style as any).positionAnchor;
+      if (anchor?.startsWith("--")) return false;
       if (topLayerSelector && el.closest(topLayerSelector)) return false;
       if (!el.getClientRects().length) return false;
       // With an offsetParent, it's fixed to that element and not the viewport.

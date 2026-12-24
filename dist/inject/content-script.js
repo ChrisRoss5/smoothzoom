@@ -764,7 +764,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             });
         },
         isFixed(el) {
-            if (getComputedStyle(el).position != "fixed")
+            const style = getComputedStyle(el);
+            if (style.position != "fixed")
+                return false;
+            // Positioned next to another element, which also works while zoomed
+            const anchor = style.positionAnchor;
+            if (anchor === null || anchor === void 0 ? void 0 : anchor.startsWith("--"))
                 return false;
             if (topLayerSelector && el.closest(topLayerSelector))
                 return false;
