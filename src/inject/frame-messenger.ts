@@ -152,8 +152,12 @@ function run() {
       utils.shareState(newState);
     },
     onMessage(e: MessageEvent) {
-      if (e.data?.listener != undefined) messenger.propagateUp(e as any);
-      else if (e.data?.inZoom != undefined) messenger.propagateDown(e.data);
+      const isFromParent = e.source == window.parent;
+      // Messages of the page could otherwise circulate between frames forever
+      if (e.data?.event?.isFrameEvent) {
+        if (!isFromParent && e.source != window) messenger.propagateUp(e as any);
+      } else if (isFromParent && e.data?.inZoom != undefined)
+        messenger.propagateDown(e.data);
     },
   };
   const utils = {

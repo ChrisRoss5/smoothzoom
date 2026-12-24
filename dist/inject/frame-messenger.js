@@ -146,10 +146,14 @@ function run() {
             utils.shareState(newState);
         },
         onMessage(e) {
-            var _a, _b;
-            if (((_a = e.data) === null || _a === void 0 ? void 0 : _a.listener) != undefined)
-                messenger.propagateUp(e);
-            else if (((_b = e.data) === null || _b === void 0 ? void 0 : _b.inZoom) != undefined)
+            var _a, _b, _c;
+            const isFromParent = e.source == window.parent;
+            // Messages of the page could otherwise circulate between frames forever
+            if ((_b = (_a = e.data) === null || _a === void 0 ? void 0 : _a.event) === null || _b === void 0 ? void 0 : _b.isFrameEvent) {
+                if (!isFromParent && e.source != window)
+                    messenger.propagateUp(e);
+            }
+            else if (isFromParent && ((_c = e.data) === null || _c === void 0 ? void 0 : _c.inZoom) != undefined)
                 messenger.propagateDown(e.data);
         },
     };
