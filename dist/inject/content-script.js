@@ -17,6 +17,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     window.stop();
 }
 (() => {
+    var _a;
     const html = document.documentElement;
     const changedStyles = new Map();
     let targetEl = html;
@@ -34,6 +35,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     /* Page coordinates of the area inside html, which can have its own margin */
     let htmlOffset = { x: 0, y: 0 };
     let isDoubleClick = false;
+    /* Colors that are being picked in the popup and aren't saved yet */
+    let preview = {};
     /* Frames problem */
     const sharedState = {
         inZoom: false,
@@ -86,10 +89,17 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     chrome.storage.onChanged.addListener((changes) => {
         for (const key of Object.keys(changes))
             helpers.updateStorage(key, changes[key].newValue);
-        // Empty after the zoom ends, and before it starts
-        if (changedStyles.has(targetEl))
-            helpers.applyOutline();
+        control.updateOutline();
     });
+    // In our own pages, the popup is in the same document
+    const isOwnPage = /-extension:$/.test(location.protocol);
+    if (isOwnPage || !((_a = chrome.runtime) === null || _a === void 0 ? void 0 : _a.onConnect))
+        window.addEventListener("preview-color", (e) => control.previewColor(e.detail));
+    else
+        chrome.runtime.onConnect.addListener((port) => {
+            port.onMessage.addListener(control.previewColor);
+            port.onDisconnect.addListener(control.endPreview);
+        });
     /* Functions */
     const listeners = {
         async onWheel(e) {
@@ -542,6 +552,31 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 helpers.setStyleProperty("translate", `${x}px ${y}px`, el);
                 helpers.setStyleProperty("scale", scale, el);
             }
+        },
+        previewColor(color) {
+            preview = Object.assign(Object.assign({}, preview), color);
+            control.updateOutline();
+        },
+        /* The popup was closed. It could have saved the color just before that, so
+        the last saved one is read again instead of going back to the known one. */
+        endPreview() {
+            void chrome.runtime.lastError; // E.g. the page went into the bfcache
+            const ended = preview;
+            chrome.storage.sync.get(null, (response) => {
+                storage = Object.assign(Object.assign({}, storage), response);
+                if (preview == ended)
+                    preview = {};
+                control.updateOutline();
+            });
+        },
+        updateOutline() {
+            // Saved or canceled. Until then, the old color would show up for a moment.
+            for (const key of Object.keys(preview))
+                if (preview[key] == storage[key])
+                    delete preview[key];
+            // Empty after the zoom ends, and before it starts
+            if (changedStyles.has(targetEl))
+                helpers.applyOutline();
         },
         moveOutline() {
             const zoom = utils.getCSSZoom(html);
@@ -1013,16 +1048,17 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             return 1 + 6 * (percentage - 0.5);
         },
         getOutline() {
-            return storage.showOutline ? "3px solid " + storage.outlineColor : "none";
+            const { showOutline, outlineColor } = Object.assign(Object.assign({}, storage), preview);
+            return showOutline ? "3px solid " + outlineColor : "none";
         },
         /* A box-shadow big enough to cover everything outside the viewport, even
         at the minimum zoom level (0.1) */
         getBackground() {
-            const { customBackground, backgroundColor } = storage;
+            const { customBackground, backgroundColor } = Object.assign(Object.assign({}, storage), preview);
             return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
         },
         applyOutline() {
-            const { showOutline, outlineColor, customBackground } = storage;
+            const { showOutline, outlineColor, customBackground } = Object.assign(Object.assign({}, storage), preview);
             const outline = helpers.getOutline();
             const background = helpers.getBackground();
             if (targetEl == html) {

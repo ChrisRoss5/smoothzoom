@@ -49,6 +49,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
   let isDoubleClick = false;
+  /* Colors that are being picked in the popup and aren't saved yet */
+  let preview: Partial<ChromeStorage> = {};
   /* Frames problem */
   const sharedState = {
     inZoom: false,
@@ -107,9 +109,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   chrome.storage.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
-    // Empty after the zoom ends, and before it starts
-    if (changedStyles.has(targetEl)) helpers.applyOutline();
+    control.updateOutline();
   });
+  // In our own pages, the popup is in the same document
+  const isOwnPage = /-extension:$/.test(location.protocol);
+  if (isOwnPage || !chrome.runtime?.onConnect)
+    window.addEventListener("preview-color", (e) =>
+      control.previewColor((e as CustomEvent).detail)
+    );
+  else
+    chrome.runtime.onConnect.addListener((port) => {
+      port.onMessage.addListener(control.previewColor);
+      port.onDisconnect.addListener(control.endPreview);
+    });
 
   /* Functions */
 
@@ -531,6 +543,28 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         helpers.setStyleProperty("translate", `${x}px ${y}px`, el);
         helpers.setStyleProperty("scale", scale, el);
       }
+    },
+    previewColor(color: Partial<ChromeStorage>) {
+      preview = { ...preview, ...color };
+      control.updateOutline();
+    },
+    /* The popup was closed. It could have saved the color just before that, so
+    the last saved one is read again instead of going back to the known one. */
+    endPreview() {
+      void chrome.runtime.lastError; // E.g. the page went into the bfcache
+      const ended = preview;
+      chrome.storage.sync.get(null, (response) => {
+        storage = { ...storage, ...(response as ChromeStorage) };
+        if (preview == ended) preview = {};
+        control.updateOutline();
+      });
+    },
+    updateOutline() {
+      // Saved or canceled. Until then, the old color would show up for a moment.
+      for (const key of Object.keys(preview) as (keyof ChromeStorage)[])
+        if (preview[key] == storage[key]) delete preview[key];
+      // Empty after the zoom ends, and before it starts
+      if (changedStyles.has(targetEl)) helpers.applyOutline();
     },
     moveOutline() {
       const zoom = utils.getCSSZoom(html);
@@ -979,16 +1013,20 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       return 1 + 6 * (percentage - 0.5);
     },
     getOutline() {
-      return storage.showOutline ? "3px solid " + storage.outlineColor : "none";
+      const { showOutline, outlineColor } = { ...storage, ...preview };
+      return showOutline ? "3px solid " + outlineColor : "none";
     },
     /* A box-shadow big enough to cover everything outside the viewport, even
     at the minimum zoom level (0.1) */
     getBackground() {
-      const { customBackground, backgroundColor } = storage;
+      const { customBackground, backgroundColor } = { ...storage, ...preview };
       return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
     },
     applyOutline() {
-      const { showOutline, outlineColor, customBackground } = storage;
+      const { showOutline, outlineColor, customBackground } = {
+        ...storage,
+        ...preview,
+      };
       const outline = helpers.getOutline();
       const background = helpers.getBackground();
       if (targetEl == html) {

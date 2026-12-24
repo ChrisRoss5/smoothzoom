@@ -41,21 +41,29 @@ if (isPresentation) {
         : chrome.tabs.create({ url: "../index.html" });
     reviewEl.href = webstoreURL + "/reviews";
     for (const inputEl of document.querySelectorAll("input"))
-        if (inputEl.type == "color")
+        if (inputEl.type == "color") {
+            inputEl.addEventListener("input", colorPicked);
             inputEl.addEventListener("change", colorChanged);
+        }
         else
             inputEl.addEventListener("click", inputClicked);
     /* Current site */
     const siteEl = document.querySelector("#site");
     let hostname = "";
+    let tabId;
     if (!isPresentation)
         chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+            tabId = tab === null || tab === void 0 ? void 0 : tab.id;
             if (!/^https?:/.test((tab === null || tab === void 0 ? void 0 : tab.url) || ""))
                 return;
             hostname = new URL(tab.url).hostname;
             siteEl.style.display = "";
             setInputValues();
         });
+    /* Colors that are being picked. Chrome fires "input" for each of them, and
+    "change" only once the picker closes. */
+    const pickedInputs = new Set();
+    let port;
     /* Storage */
     let storage = {
         activationKey: "rightClick",
@@ -98,7 +106,8 @@ if (isPresentation) {
                 inputEl.checked = value;
             }
             else if (inputEl.type == "color") {
-                inputEl.value = value;
+                if (!pickedInputs.has(inputEl))
+                    inputEl.value = value;
             }
             else if (key == "strength") {
                 inputEl.value = strength.toFixed(2);
@@ -110,7 +119,33 @@ if (isPresentation) {
             }
         }
     }
+    /* Not saved here, because Chrome allows only 120 writes per minute */
+    function colorPicked() {
+        const key = this.getAttribute("key");
+        // Escape brings back the saved color, without a "change" event
+        if (this.value == storage[key])
+            pickedInputs.delete(this);
+        else
+            pickedInputs.add(this);
+        previewColor({ [key]: this.value });
+    }
+    function previewColor(detail) {
+        // Outside of the real popup, the zoomed page is this one
+        if (document.querySelector("#available"))
+            window.dispatchEvent(new CustomEvent("preview-color", { detail }));
+        else if (tabId != undefined) {
+            if (!port) {
+                port = chrome.tabs.connect(tabId, { frameId: 0 });
+                port.onDisconnect.addListener(() => {
+                    void chrome.runtime.lastError; // E.g. pages without a content script
+                    port = undefined;
+                });
+            }
+            port.postMessage(detail);
+        }
+    }
     function colorChanged() {
+        pickedInputs.delete(this);
         chrome.storage.sync.set({ [this.getAttribute("key")]: this.value });
     }
     function inputClicked() {
