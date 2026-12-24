@@ -28,6 +28,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     /* The page gets shorter by the bottom margin of body, so it can scroll up */
     let scrollShift = { from: 0, to: 0 };
     let isTabPressed = false;
+    let lastClickTime = -1e5;
     /* If another key was pressed along with the activation key, e.g. Ctrl + C */
     let isShortcut = false;
     /* Wheel steps that are still moving the page, see glide() */
@@ -226,8 +227,28 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 control.stopGlide(); // The key can scroll the page
         },
         /* Links can scroll the page */
-        onClick() {
+        onClick(e) {
             control.stopGlide();
+            lastClickTime = e.timeStamp;
+        },
+        /* Chrome measures the distance on the zoomed page, so it scrolls too far. It
+        also happens when going back, but then it restores the scroll position. */
+        onHashchange(e) {
+            if (!state.inZoom || state.isExitingZoom)
+                return;
+            if (e.timeStamp - lastClickTime > 500)
+                return;
+            if (!helpers.isScrollMode())
+                return;
+            const el = document.querySelector(":target");
+            if (!el || fixedElements.some((fixed) => fixed.el.contains(el)))
+                return;
+            control.followPage();
+            const { scrollMarginTop } = getComputedStyle(el);
+            const { scrollPaddingTop } = getComputedStyle(html);
+            const margin = (parseFloat(scrollMarginTop) || 0) + (parseFloat(scrollPaddingTop) || 0);
+            const distance = el.getBoundingClientRect().top / (1 + zoomLevel) - margin;
+            window.scrollTo({ top: window.scrollY + distance });
         },
         async onKeyup(e) {
             isTabPressed = false;
@@ -1809,6 +1830,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         window.addEventListener("contextmenu", listeners.onContextmenu, true);
         window.addEventListener("keydown", listeners.onKeydown, true);
         window.addEventListener("click", listeners.onClick, true);
+        window.addEventListener("hashchange", listeners.onHashchange);
         window.addEventListener("keyup", listeners.onKeyup, true);
         window.addEventListener("scroll", listeners.onScroll, true);
         window.addEventListener("focus", listeners.onFocus, true);
