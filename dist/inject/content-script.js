@@ -444,7 +444,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         /* Starts zooming opened elements, and stops zooming closed ones */
         updateTopLayer() {
-            const elements = helpers.getTopLayer();
+            // Popovers that open while zoomed are placed next to the zoomed button by
+            // the page, so they keep their size
+            const elements = helpers
+                .getTopLayer()
+                .filter((el) => el.matches(":modal") || topLayer.some((known) => known.el == el));
             for (const { el } of topLayer)
                 if (!elements.includes(el))
                     helpers.restoreStyle(el);
@@ -780,7 +784,19 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             for (const root of utils.getRoots())
                 for (const el of root.querySelectorAll(topLayerSelector))
                     elements.push(el);
-            return elements;
+            return elements.filter((el) => {
+                // Chrome already moves these along with the zoomed element
+                const { positionAnchor, positionArea } = getComputedStyle(el);
+                if (positionAnchor === null || positionAnchor === void 0 ? void 0 : positionAnchor.startsWith("--"))
+                    return false;
+                if (positionArea && positionArea != "none")
+                    return false;
+                // Zooming would make these fixed to the dialog instead of the viewport
+                const root = el.getRootNode();
+                return !helpers
+                    .queryFixed(root, el)
+                    .some((child) => getComputedStyle(child).position == "fixed");
+            });
         },
         /* If an element below the viewport has content that extends into it */
         isContentVisible(el, top) {
@@ -800,7 +816,13 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const anchor = style.positionAnchor;
             if (anchor === null || anchor === void 0 ? void 0 : anchor.startsWith("--"))
                 return false;
-            if (topLayerSelector && el.closest(topLayerSelector))
+            // Elements stay in the top layer while they fade out
+            const host = el.closest("dialog, [popover]");
+            if (host === null || host === void 0 ? void 0 : host.hasAttribute("popover"))
+                return false;
+            if (host && topLayerSelector && host.matches(topLayerSelector))
+                return false;
+            if (host && getComputedStyle(host).overlay == "auto")
                 return false;
             if (!el.getClientRects().length)
                 return false;

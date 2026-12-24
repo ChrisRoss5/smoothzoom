@@ -428,7 +428,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     /* Starts zooming opened elements, and stops zooming closed ones */
     updateTopLayer() {
-      const elements = helpers.getTopLayer();
+      // Popovers that open while zoomed are placed next to the zoomed button by
+      // the page, so they keep their size
+      const elements = helpers
+        .getTopLayer()
+        .filter(
+          (el) =>
+            el.matches(":modal") || topLayer.some((known) => known.el == el)
+        );
       for (const { el } of topLayer)
         if (!elements.includes(el)) helpers.restoreStyle(el);
       topLayer = elements.map(
@@ -762,7 +769,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       for (const root of utils.getRoots())
         for (const el of root.querySelectorAll(topLayerSelector))
           elements.push(el as HTMLElement);
-      return elements;
+      return elements.filter((el) => {
+        // Chrome already moves these along with the zoomed element
+        const { positionAnchor, positionArea } = getComputedStyle(el) as any;
+        if (positionAnchor?.startsWith("--")) return false;
+        if (positionArea && positionArea != "none") return false;
+        // Zooming would make these fixed to the dialog instead of the viewport
+        const root = el.getRootNode() as Document | ShadowRoot;
+        return !helpers
+          .queryFixed(root, el)
+          .some((child) => getComputedStyle(child).position == "fixed");
+      });
     },
     /* If an element below the viewport has content that extends into it */
     isContentVisible(el: HTMLElement, top: number) {
@@ -780,7 +797,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // Positioned next to another element, which also works while zoomed
       const anchor = (style as any).positionAnchor;
       if (anchor?.startsWith("--")) return false;
-      if (topLayerSelector && el.closest(topLayerSelector)) return false;
+      // Elements stay in the top layer while they fade out
+      const host = el.closest("dialog, [popover]");
+      if (host?.hasAttribute("popover")) return false;
+      if (host && topLayerSelector && host.matches(topLayerSelector))
+        return false;
+      if (host && (getComputedStyle(host) as any).overlay == "auto") return false;
       if (!el.getClientRects().length) return false;
       // With an offsetParent, it's fixed to that element and not the viewport.
       // While zoomed, everything is fixed to html, reported as html or body.
