@@ -59,6 +59,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let isHtmlFullscreen = false;
   /* Elements with fixed position problem */
   let fixedElements: FixedElement[] = [];
+  /* The document and its shadow roots, found when the zoom started */
+  let roots: (Document | ShadowRoot)[] = [];
+  const selectorCache = new WeakMap<
+    Document | ShadowRoot,
+    { signature: string; selectors?: string }
+  >();
   /* Open modal dialogs and popovers. They are rendered above the page, so the
   zoom of html doesn't affect them and they have to be zoomed separately. */
   let topLayer: TopLayerElement[] = [];
@@ -171,18 +177,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     onMutation(records: MutationRecord[]) {
       if (!state.inZoom || state.isExitingZoom) return;
       const elements = new Set<HTMLElement>();
-      const addTree = (el: Element) => {
-        elements.add(el as HTMLElement);
-        for (const child of el.querySelectorAll("*"))
-          elements.add(child as HTMLElement);
-      };
+      const trees = new Set<Element>();
       let isTopLayerChanged = false;
       for (const { type, target, addedNodes, attributeName } of records) {
         if (attributeName == "open") isTopLayerChanged = true;
         const el = target as HTMLElement;
         if (type == "childList") {
           for (const node of addedNodes)
-            if (node instanceof Element) addTree(node);
+            if (node instanceof Element) trees.add(node);
         } else if (attributeName == "style") {
           if (!changedStyles.has(el)) elements.add(el);
           else if (
@@ -194,7 +196,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
             fixedElements = fixedElements.filter((fixed) => fixed.el != el);
           }
         } else if (el == html || el == document.body) {
-          for (const fixedEl of helpers.getFixedElements())
+          for (const fixedEl of helpers.getFixedElements(roots))
             elements.add(fixedEl);
         } else {
           if (el != targetEl && changedStyles.has(el)) {
@@ -209,8 +211,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           fixedElements = fixedElements.filter((fixed) =>
             changedStyles.has(fixed.el)
           );
-          addTree(el);
+          trees.add(el);
         }
+      }
+      for (const el of trees) {
+        let parent = el.parentElement;
+        while (parent && !trees.has(parent)) parent = parent.parentElement;
+        if (parent) continue; // Already included
+        elements.add(el as HTMLElement);
+        for (const child of helpers.queryFixed(document, el))
+          elements.add(child);
       }
       if (isTopLayerChanged) listeners.onToggle();
       control.freezeAppeared(elements);
@@ -287,7 +297,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     async enableZoom() {
       // Measured before the scrollbars get hidden, because that moves elements
-      const measured = control.measureFixedElements(helpers.getFixedElements());
+      roots = [...utils.getRoots()];
+      const measured = control.measureFixedElements(
+        helpers.getFixedElements(roots)
+      );
       const topLayerBefore = helpers.getTopLayer().map(control.measureTopLayer);
       const scroller = document.scrollingElement || html;
       maxScroll = {
@@ -491,6 +504,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       html.removeAttribute("no-events");
       html.removeAttribute("in-zoom");
       topLayer = [];
+      roots = [];
       const elements = [...changedStyles.keys()];
       for (const el of elements) helpers.restoreStyle(el);
       helpers.skipTransitions(elements);
@@ -673,12 +687,22 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { scrollInZoom, holdToZoom } = storage;
       return scrollInZoom && !holdToZoom && targetEl == html;
     },
-    getFixedElements() {
-      const elements: HTMLElement[] = [];
-      for (const root of utils.getRoots()) {
-        // Reading rules is faster, but checking each element always works
+    /* Elements that could be fixed. Reading rules is faster, but checking each
+    element always works. */
+    queryFixed(root: Document | ShadowRoot, parent: ParentNode = root) {
+      const signature = utils.getStylesSignature(root);
+      let cached = selectorCache.get(root);
+      if (cached?.signature != signature || !signature) {
         const selectors = utils.getFixedElementSelectors(root)?.join(",");
-        const candidates = utils.queryAll(root, selectors || "*");
+        cached = { signature, selectors };
+        selectorCache.set(root, cached);
+      }
+      return utils.queryAll(parent, cached!.selectors || "*");
+    },
+    getFixedElements(searchedRoots: (Document | ShadowRoot)[]) {
+      const elements: HTMLElement[] = [];
+      for (const root of searchedRoots) {
+        const candidates = helpers.queryFixed(root);
         if (root instanceof ShadowRoot) candidates.push(root.host as HTMLElement);
         elements.push(...candidates.filter(helpers.isFixed));
       }
@@ -914,6 +938,21 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: rect.top + (top + clientY) * scale,
       };
     },
+    getStyleSheets(root: Document | ShadowRoot): CSSStyleSheet[] {
+      const { adoptedStyleSheets = [] } = root as any;
+      return [...root.styleSheets, ...adoptedStyleSheets];
+    },
+    /* Changes when rules get added or removed. Empty if they can't be read. */
+    getStylesSignature(root: Document | ShadowRoot) {
+      try {
+        return utils
+          .getStyleSheets(root)
+          .map((sheet) => (sheet.disabled ? "-" : sheet.cssRules.length))
+          .join();
+      } catch {
+        return "";
+      }
+    },
     /* Returns undefined if a stylesheet can't be read because of CORS, or if it
     has selectors that only work inside of @scope */
     getFixedElementSelectors(root: Document | ShadowRoot) {
@@ -937,9 +976,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           if (cssRules?.length) readRules(cssRules, selector);
         }
       };
-      const { adoptedStyleSheets = [] } = root as any;
       try {
-        for (const sheet of [...root.styleSheets, ...adoptedStyleSheets])
+        for (const sheet of utils.getStyleSheets(root))
           if (!sheet.disabled) readRules(sheet.cssRules);
       } catch {
         return;

@@ -44,6 +44,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let isHtmlFullscreen = false;
     /* Elements with fixed position problem */
     let fixedElements = [];
+    /* The document and its shadow roots, found when the zoom started */
+    let roots = [];
+    const selectorCache = new WeakMap();
     /* Open modal dialogs and popovers. They are rendered above the page, so the
     zoom of html doesn't affect them and they have to be zoomed separately. */
     let topLayer = [];
@@ -173,11 +176,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (!state.inZoom || state.isExitingZoom)
                 return;
             const elements = new Set();
-            const addTree = (el) => {
-                elements.add(el);
-                for (const child of el.querySelectorAll("*"))
-                    elements.add(child);
-            };
+            const trees = new Set();
             let isTopLayerChanged = false;
             for (const { type, target, addedNodes, attributeName } of records) {
                 if (attributeName == "open")
@@ -186,7 +185,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 if (type == "childList") {
                     for (const node of addedNodes)
                         if (node instanceof Element)
-                            addTree(node);
+                            trees.add(node);
                 }
                 else if (attributeName == "style") {
                     if (!changedStyles.has(el))
@@ -199,7 +198,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     }
                 }
                 else if (el == html || el == document.body) {
-                    for (const fixedEl of helpers.getFixedElements())
+                    for (const fixedEl of helpers.getFixedElements(roots))
                         elements.add(fixedEl);
                 }
                 else {
@@ -214,8 +213,18 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                         if (child != el && el.contains(child))
                             helpers.restoreStyle(child);
                     fixedElements = fixedElements.filter((fixed) => changedStyles.has(fixed.el));
-                    addTree(el);
+                    trees.add(el);
                 }
+            }
+            for (const el of trees) {
+                let parent = el.parentElement;
+                while (parent && !trees.has(parent))
+                    parent = parent.parentElement;
+                if (parent)
+                    continue; // Already included
+                elements.add(el);
+                for (const child of helpers.queryFixed(document, el))
+                    elements.add(child);
             }
             if (isTopLayerChanged)
                 listeners.onToggle();
@@ -307,7 +316,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         async enableZoom() {
             // Measured before the scrollbars get hidden, because that moves elements
-            const measured = control.measureFixedElements(helpers.getFixedElements());
+            roots = [...utils.getRoots()];
+            const measured = control.measureFixedElements(helpers.getFixedElements(roots));
             const topLayerBefore = helpers.getTopLayer().map(control.measureTopLayer);
             const scroller = document.scrollingElement || html;
             maxScroll = {
@@ -508,6 +518,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             html.removeAttribute("no-events");
             html.removeAttribute("in-zoom");
             topLayer = [];
+            roots = [];
             const elements = [...changedStyles.keys()];
             for (const el of elements)
                 helpers.restoreStyle(el);
@@ -692,13 +703,23 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const { scrollInZoom, holdToZoom } = storage;
             return scrollInZoom && !holdToZoom && targetEl == html;
         },
-        getFixedElements() {
+        /* Elements that could be fixed. Reading rules is faster, but checking each
+        element always works. */
+        queryFixed(root, parent = root) {
             var _a;
-            const elements = [];
-            for (const root of utils.getRoots()) {
-                // Reading rules is faster, but checking each element always works
+            const signature = utils.getStylesSignature(root);
+            let cached = selectorCache.get(root);
+            if ((cached === null || cached === void 0 ? void 0 : cached.signature) != signature || !signature) {
                 const selectors = (_a = utils.getFixedElementSelectors(root)) === null || _a === void 0 ? void 0 : _a.join(",");
-                const candidates = utils.queryAll(root, selectors || "*");
+                cached = { signature, selectors };
+                selectorCache.set(root, cached);
+            }
+            return utils.queryAll(parent, cached.selectors || "*");
+        },
+        getFixedElements(searchedRoots) {
+            const elements = [];
+            for (const root of searchedRoots) {
+                const candidates = helpers.queryFixed(root);
                 if (root instanceof ShadowRoot)
                     candidates.push(root.host);
                 elements.push(...candidates.filter(helpers.isFixed));
@@ -951,6 +972,22 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 y: rect.top + (top + clientY) * scale,
             };
         },
+        getStyleSheets(root) {
+            const { adoptedStyleSheets = [] } = root;
+            return [...root.styleSheets, ...adoptedStyleSheets];
+        },
+        /* Changes when rules get added or removed. Empty if they can't be read. */
+        getStylesSignature(root) {
+            try {
+                return utils
+                    .getStyleSheets(root)
+                    .map((sheet) => (sheet.disabled ? "-" : sheet.cssRules.length))
+                    .join();
+            }
+            catch (_a) {
+                return "";
+            }
+        },
         /* Returns undefined if a stylesheet can't be read because of CORS, or if it
         has selectors that only work inside of @scope */
         getFixedElementSelectors(root) {
@@ -979,9 +1016,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                         readRules(cssRules, selector);
                 }
             };
-            const { adoptedStyleSheets = [] } = root;
             try {
-                for (const sheet of [...root.styleSheets, ...adoptedStyleSheets])
+                for (const sheet of utils.getStyleSheets(root))
                     if (!sheet.disabled)
                         readRules(sheet.cssRules);
             }
