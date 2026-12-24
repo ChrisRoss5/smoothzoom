@@ -39,6 +39,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let zoomLevel = 0;
   let lastZoomOrigin = { x: 0, y: 0 };
   let lastScroll = { x: 0, y: 0 };
+  let isTabPressed = false;
   let maxScroll = { x: 0, y: 0 };
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
@@ -154,7 +155,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     onContextmenu(e: Event) {
       if (storage.activationKey == "rightClick") listeners.stopEvent(e);
     },
+    onKeydown(e: KeyboardEvent) {
+      isTabPressed = e.key == "Tab";
+    },
     async onKeyup(e: KeyboardEvent) {
+      isTabPressed = false;
       if (!helpers.isZoomOver(e)) return;
       listeners.stopEvent(e);
       if (state.inZoom) control.exitZoom();
@@ -165,7 +170,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const isFollowing = helpers.isScrollMode() && !state.isExitingZoom;
       // The zoomed page is wider, so scrollIntoView() can also scroll sideways
       const excess = Math.abs(window.scrollX) - maxScroll.x;
-      if (excess > (isFollowing ? 100 : 0)) control.undoScroll();
+      if (!isFollowing && excess > 0) control.undoScroll();
       if (isFollowing) control.limitScroll();
       control.moveOutline();
       if (isFollowing) control.followScroll();
@@ -183,7 +188,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         parent = parent.parentElement;
       const isField =
         /^(INPUT|TEXTAREA)$/.test(el.nodeName) || el.isContentEditable;
-      const isLocked = !helpers.isScrollMode() && !state.isExitingZoom;
+      const isLocked =
+        !helpers.isScrollMode() && !state.isExitingZoom && !isTabPressed;
       if (parent || (isField && isLocked)) control.undoScroll();
     },
     /* Handles fixed elements that appear or change while zoomed */
@@ -1065,6 +1071,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   window.addEventListener("pointerup", listeners.onMouseup, true);
   window.addEventListener("mouseup", listeners.onMouseup, true);
   window.addEventListener("contextmenu", listeners.onContextmenu, true);
+  window.addEventListener("keydown", listeners.onKeydown, true);
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("scroll", listeners.onScroll, true);
   window.addEventListener("focus", listeners.onFocus, true);

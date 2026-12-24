@@ -24,6 +24,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     let zoomLevel = 0;
     let lastZoomOrigin = { x: 0, y: 0 };
     let lastScroll = { x: 0, y: 0 };
+    let isTabPressed = false;
     let maxScroll = { x: 0, y: 0 };
     /* Page coordinates of the area inside html, which can have its own margin */
     let htmlOffset = { x: 0, y: 0 };
@@ -142,7 +143,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (storage.activationKey == "rightClick")
                 listeners.stopEvent(e);
         },
+        onKeydown(e) {
+            isTabPressed = e.key == "Tab";
+        },
         async onKeyup(e) {
+            isTabPressed = false;
             if (!helpers.isZoomOver(e))
                 return;
             listeners.stopEvent(e);
@@ -157,7 +162,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const isFollowing = helpers.isScrollMode() && !state.isExitingZoom;
             // The zoomed page is wider, so scrollIntoView() can also scroll sideways
             const excess = Math.abs(window.scrollX) - maxScroll.x;
-            if (excess > (isFollowing ? 100 : 0))
+            if (!isFollowing && excess > 0)
                 control.undoScroll();
             if (isFollowing)
                 control.limitScroll();
@@ -180,7 +185,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             while (parent && getComputedStyle(parent).position != "fixed")
                 parent = parent.parentElement;
             const isField = /^(INPUT|TEXTAREA)$/.test(el.nodeName) || el.isContentEditable;
-            const isLocked = !helpers.isScrollMode() && !state.isExitingZoom;
+            const isLocked = !helpers.isScrollMode() && !state.isExitingZoom && !isTabPressed;
             if (parent || (isField && isLocked))
                 control.undoScroll();
         },
@@ -1111,6 +1116,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     window.addEventListener("pointerup", listeners.onMouseup, true);
     window.addEventListener("mouseup", listeners.onMouseup, true);
     window.addEventListener("contextmenu", listeners.onContextmenu, true);
+    window.addEventListener("keydown", listeners.onKeydown, true);
     window.addEventListener("keyup", listeners.onKeyup, true);
     window.addEventListener("scroll", listeners.onScroll, true);
     window.addEventListener("focus", listeners.onFocus, true);
