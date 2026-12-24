@@ -48,6 +48,18 @@ if (isPresentation) {
       inputEl.addEventListener("change", colorChanged);
     else inputEl.addEventListener("click", inputClicked);
 
+  /* Current site */
+
+  const siteEl = document.querySelector("#site") as HTMLElement;
+  let hostname = "";
+  if (!isPresentation)
+    chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+      if (!/^https?:/.test(tab?.url || "")) return;
+      hostname = new URL(tab.url!).hostname;
+      siteEl.style.display = "";
+      setInputValues();
+    });
+
   /* Storage */
 
   let storage = {
@@ -62,6 +74,7 @@ if (isPresentation) {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
+    disabledSites: [],
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
@@ -82,7 +95,9 @@ if (isPresentation) {
       const key = inputEl.getAttribute("key")!;
       const { activationKey, strength, transition } = storage;
       const value = storage[key as keyof ChromeStorage];
-      if (key == activationKey) {
+      if (key == "disabledSites") {
+        inputEl.checked = storage.disabledSites.includes(hostname);
+      } else if (key == activationKey) {
         inputEl.checked = true;
       } else if (typeof value == "boolean") {
         inputEl.checked = value;
@@ -102,7 +117,11 @@ if (isPresentation) {
   }
   function inputClicked(this: HTMLInputElement) {
     const key = this.getAttribute("key")!;
-    if (this.type == "radio") {
+    if (key == "disabledSites") {
+      const sites = storage.disabledSites.filter((site) => site != hostname);
+      if (this.checked) sites.push(hostname);
+      chrome.storage.sync.set({ disabledSites: sites });
+    } else if (this.type == "radio") {
       chrome.storage.sync.set({ activationKey: key });
     } else if (key == "strength") {
       const strength = parseFloat(this.value);

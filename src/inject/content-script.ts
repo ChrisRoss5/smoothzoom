@@ -48,6 +48,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
+    disabledSites: [],
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
@@ -317,6 +318,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   };
   const helpers = {
     isZoomReady(e: WheelEvent) {
+      if (storage.disabledSites.includes(location.hostname)) return false;
       return (
         (state.isRightClickPressed && storage.activationKey == "rightClick") ||
         (e.altKey && storage.activationKey == "altKey") ||

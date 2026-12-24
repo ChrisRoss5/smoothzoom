@@ -12,6 +12,8 @@ function run() {
     isRightClickPressed: false,
   };
   const framePosition = { x: -1, y: -1 };
+  const topOrigin = [...location.ancestorOrigins].pop() || "";
+  const topHostname = topOrigin.replace(/^.*:\/\/|:\d+$/g, "");
 
   /* Storage */
 
@@ -27,6 +29,7 @@ function run() {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
+    disabledSites: [],
     strength: 0.5,
     transition: 200,
   } as DefaultStorage as ChromeStorage;
@@ -88,6 +91,7 @@ function run() {
   };
   const helpers = {
     isZoomReady(e: WheelEvent) {
+      if (storage.disabledSites.includes(topHostname)) return false;
       return (
         (state.isRightClickPressed && storage.activationKey == "rightClick") ||
         (e.altKey && storage.activationKey == "altKey") ||
