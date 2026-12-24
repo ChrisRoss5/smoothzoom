@@ -35,7 +35,7 @@ interface DefaultStorage {
 }
 
 interface MessageData {
-  listener: "onWheel" | "onMousemove" | "onMousedown" | "onMouseup" | "onKeyup";
+  listener: "onWheel" | "onMousemove" | "onMousedown" | "onMouseup" | "onKeyup" | "onFrameReady";
   event: any;
   frameId?: number;
 }

@@ -13,6 +13,9 @@ function run() {
     };
     const topOrigin = [...location.ancestorOrigins].pop() || "";
     const topHostname = topOrigin.replace(/^.*:\/\/|:\d+$/g, "");
+    /* Frames that sent a message. This includes the ones in shadow roots, which
+    can't be found with document.querySelectorAll(). */
+    const frames = new Map();
     /* Storage */
     let storage = {
         activationKey: "rightClick",
@@ -116,6 +119,12 @@ function run() {
             this.propagateUp({ data: { listener, event } });
         },
         propagateUp({ data, source }) {
+            if (source && !frames.has(source))
+                frames.set(source, undefined);
+            if (data.listener == "onFrameReady") {
+                source === null || source === void 0 ? void 0 : source.postMessage(state, "*");
+                return;
+            }
             if (source && /onWheel|onMousemove/.test(data.listener)) {
                 const frame = utils.findFrame(source);
                 if (!frame)
@@ -128,11 +137,7 @@ function run() {
         },
         propagateDown(newState) {
             state = newState;
-            for (const frame of document.querySelectorAll("frame, iframe")) {
-                const { contentWindow } = frame;
-                if (contentWindow)
-                    contentWindow.postMessage(newState, "*");
-            }
+            utils.shareState(newState);
         },
         onMessage(e) {
             var _a, _b;
@@ -143,10 +148,37 @@ function run() {
         },
     };
     const utils = {
+        /* Yields the document and all open shadow roots */
+        getRoots: function* getRoots(root = document) {
+            yield root;
+            for (const { shadowRoot } of root.querySelectorAll("*"))
+                if (shadowRoot)
+                    yield* getRoots(shadowRoot);
+        },
         findFrame(source) {
-            for (const frame of document.querySelectorAll("frame, iframe"))
-                if (frame.contentWindow == source)
-                    return frame;
+            let frame = frames.get(source);
+            if (frame === null || frame === void 0 ? void 0 : frame.isConnected)
+                return frame;
+            for (const root of utils.getRoots())
+                for (const el of root.querySelectorAll("frame, iframe"))
+                    if (el.contentWindow == source) {
+                        frame = el;
+                        frames.set(source, frame);
+                        return frame;
+                    }
+        },
+        shareState(newState) {
+            const windows = new Set(frames.keys());
+            for (const frame of document.querySelectorAll("frame, iframe")) {
+                const { contentWindow } = frame;
+                if (contentWindow)
+                    windows.add(contentWindow);
+            }
+            for (const frameWindow of windows)
+                if (frameWindow.closed)
+                    frames.delete(frameWindow);
+                else
+                    frameWindow.postMessage(newState, "*");
         },
         /* Converts the cursor position inside a frame to one in this document */
         getFramePoint(frame, { clientX, clientY }) {
@@ -176,4 +208,6 @@ function run() {
     window.addEventListener("contextmenu", listeners.onContextmenu, true);
     window.addEventListener("keyup", listeners.onKeyup, true);
     window.addEventListener("message", messenger.onMessage);
+    const event = { isFrameEvent: true };
+    window.parent.postMessage({ listener: "onFrameReady", event }, "*");
 }

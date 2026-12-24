@@ -20,6 +20,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         isExitingZoom: false,
         isRightClickPressed: false,
     };
+    /* Frames that sent a message. This includes the ones in shadow roots, which
+    can't be found with document.querySelectorAll(). */
+    const frames = new Map();
     /* Fullscreen problem */
     let inFullscreenZoom = false;
     let fullscreenEl;
@@ -119,6 +122,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             var _a;
             if (!((_a = data === null || data === void 0 ? void 0 : data.event) === null || _a === void 0 ? void 0 : _a.isFrameEvent) || !source)
                 return;
+            if (!frames.has(source))
+                frames.set(source, undefined);
+            if (data.listener == "onFrameReady") {
+                source.postMessage(sharedState, "*");
+                return;
+            }
             if (/onWheel|onMousemove/.test(data.listener)) {
                 const frame = utils.findFrame(source);
                 if (!frame)
@@ -133,11 +142,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         onStateChange(target, key, value) {
             target[key] = value;
-            for (const frame of document.querySelectorAll("frame, iframe")) {
-                const { contentWindow } = frame;
-                if (contentWindow)
-                    contentWindow.postMessage(target, "*");
-            }
+            utils.shareState(target);
             return true;
         },
         stopEvent(e, force) {
@@ -448,10 +453,37 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const { innerWidth, innerHeight } = window;
             return { x: innerWidth - clientWidth, y: innerHeight - clientHeight };
         },
+        /* Yields the document and all open shadow roots */
+        getRoots: function* getRoots(root = document) {
+            yield root;
+            for (const { shadowRoot } of root.querySelectorAll("*"))
+                if (shadowRoot)
+                    yield* getRoots(shadowRoot);
+        },
         findFrame(source) {
-            for (const frame of document.querySelectorAll("frame, iframe"))
-                if (frame.contentWindow == source)
-                    return frame;
+            let frame = frames.get(source);
+            if (frame === null || frame === void 0 ? void 0 : frame.isConnected)
+                return frame;
+            for (const root of utils.getRoots())
+                for (const el of root.querySelectorAll("frame, iframe"))
+                    if (el.contentWindow == source) {
+                        frame = el;
+                        frames.set(source, frame);
+                        return frame;
+                    }
+        },
+        shareState(newState) {
+            const windows = new Set(frames.keys());
+            for (const frame of document.querySelectorAll("frame, iframe")) {
+                const { contentWindow } = frame;
+                if (contentWindow)
+                    windows.add(contentWindow);
+            }
+            for (const frameWindow of windows)
+                if (frameWindow.closed)
+                    frames.delete(frameWindow);
+                else
+                    frameWindow.postMessage(newState, "*");
         },
         /* Converts the cursor position inside a frame to one in this document */
         getFramePoint(frame, { clientX, clientY }) {
