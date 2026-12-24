@@ -30,15 +30,12 @@
         display: none !important; /* Safari and Chrome */
       }
     }
+    /* Position and outline are set in the content script */
     &::before {
       content: "" !important;
       position: absolute !important;
-      top: var(--zoom-top) !important;
-      left: var(--zoom-left) !important;
       width: 100vw !important;
       height: 100vh !important;
-      outline: var(--zoom-outline) !important;
-      box-shadow: var(--zoom-background) !important;
       z-index: 9999999999999999999 !important;
       pointer-events: none !important;
     }

@@ -72,6 +72,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     .filter((selector) => CSS.supports(`selector(${selector})`))
     .join(",");
 
+  /* Setting CSS variables on html instead would recalculate the style of every
+  element, which takes a second on large pages */
+  const outlineSheet = new CSSStyleSheet();
+  outlineSheet.insertRule(":root[in-zoom][in-zoom]::before {}");
+
   /* Storage */
 
   let storage = {
@@ -331,8 +336,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: rect.top + window.scrollY + html.clientTop,
       };
       control.moveOutline();
-      helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
-      helpers.setStyleProperty("--zoom-background", helpers.getBackground());
+      helpers.setOutlineProperty("outline", helpers.getOutline());
+      helpers.setOutlineProperty("box-shadow", helpers.getBackground());
       lastScroll = { x: window.scrollX, y: window.scrollY };
       fixedElements = control.freezeFixedElements(measured);
       topLayer = topLayerBefore.map((before) => {
@@ -475,8 +480,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const zoom = utils.getCSSZoom(html);
       const top = (window.scrollY - htmlOffset.y) / zoom;
       const left = (window.scrollX - htmlOffset.x) / zoom;
-      helpers.setStyleProperty("--zoom-top", top + "px");
-      helpers.setStyleProperty("--zoom-left", left + "px");
+      helpers.setOutlineProperty("top", top + "px");
+      helpers.setOutlineProperty("left", left + "px");
     },
     moveFixedElements() {
       for (const { el, top, left } of fixedElements) {
@@ -513,6 +518,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       zoomLevel = 0;
       html.removeAttribute("no-events");
       html.removeAttribute("in-zoom");
+      const { adoptedStyleSheets = [] } = document as any;
+      if (adoptedStyleSheets.includes(outlineSheet))
+        (document as any).adoptedStyleSheets = [...adoptedStyleSheets].filter(
+          (sheet) => sheet != outlineSheet
+        );
       topLayer = [];
       roots = [];
       const elements = [...changedStyles.keys()];
@@ -797,6 +807,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("box-shadow", shadow);
       this.setStyleProperty("z-index", "9999999999999999999");
       if (state.inFullscreenZoom) this.setStyleProperty("background", "black");
+    },
+    setOutlineProperty(key: string, value: string) {
+      const { adoptedStyleSheets = [] } = document as any;
+      if (!adoptedStyleSheets.includes(outlineSheet))
+        (document as any).adoptedStyleSheets = [
+          ...adoptedStyleSheets,
+          outlineSheet,
+        ];
+      const rule = outlineSheet.cssRules[0] as CSSStyleRule;
+      rule.style.setProperty(key, value, "important");
     },
     setTransformOrigin(x: number, y: number) {
       if (targetEl == html) {

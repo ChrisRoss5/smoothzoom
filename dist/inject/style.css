@@ -18,6 +18,7 @@
     *:not([some-ancestor]) { display: none ;}  // Hide everything else when in fullscreen zoom -- todo feature
     [some-ancestor] * {display: revert; }
   */
+  /* Position and outline are set in the content script */
 }
 :root[in-zoom], :root[in-zoom]:not([in-zoom=body-scroller]) body {
   scrollbar-width: none !important; /* Firefox */
@@ -28,12 +29,8 @@
 :root[in-zoom]::before {
   content: "" !important;
   position: absolute !important;
-  top: var(--zoom-top) !important;
-  left: var(--zoom-left) !important;
   width: 100vw !important;
   height: 100vh !important;
-  outline: var(--zoom-outline) !important;
-  box-shadow: var(--zoom-background) !important;
   z-index: 10000000000000000000 !important;
   pointer-events: none !important;
 }

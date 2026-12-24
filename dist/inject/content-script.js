@@ -53,6 +53,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     const topLayerSelector = [":modal:not(:fullscreen)", ":popover-open"]
         .filter((selector) => CSS.supports(`selector(${selector})`))
         .join(",");
+    /* Setting CSS variables on html instead would recalculate the style of every
+    element, which takes a second on large pages */
+    const outlineSheet = new CSSStyleSheet();
+    outlineSheet.insertRule(":root[in-zoom][in-zoom]::before {}");
     /* Storage */
     let storage = {
         activationKey: "rightClick",
@@ -349,8 +353,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 y: rect.top + window.scrollY + html.clientTop,
             };
             control.moveOutline();
-            helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
-            helpers.setStyleProperty("--zoom-background", helpers.getBackground());
+            helpers.setOutlineProperty("outline", helpers.getOutline());
+            helpers.setOutlineProperty("box-shadow", helpers.getBackground());
             lastScroll = { x: window.scrollX, y: window.scrollY };
             fixedElements = control.freezeFixedElements(measured);
             topLayer = topLayerBefore.map((before) => {
@@ -488,8 +492,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const zoom = utils.getCSSZoom(html);
             const top = (window.scrollY - htmlOffset.y) / zoom;
             const left = (window.scrollX - htmlOffset.x) / zoom;
-            helpers.setStyleProperty("--zoom-top", top + "px");
-            helpers.setStyleProperty("--zoom-left", left + "px");
+            helpers.setOutlineProperty("top", top + "px");
+            helpers.setOutlineProperty("left", left + "px");
         },
         moveFixedElements() {
             for (const { el, top, left } of fixedElements) {
@@ -528,6 +532,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             zoomLevel = 0;
             html.removeAttribute("no-events");
             html.removeAttribute("in-zoom");
+            const { adoptedStyleSheets = [] } = document;
+            if (adoptedStyleSheets.includes(outlineSheet))
+                document.adoptedStyleSheets = [...adoptedStyleSheets].filter((sheet) => sheet != outlineSheet);
             topLayer = [];
             roots = [];
             const elements = [...changedStyles.keys()];
@@ -823,6 +830,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("z-index", "9999999999999999999");
             if (state.inFullscreenZoom)
                 this.setStyleProperty("background", "black");
+        },
+        setOutlineProperty(key, value) {
+            const { adoptedStyleSheets = [] } = document;
+            if (!adoptedStyleSheets.includes(outlineSheet))
+                document.adoptedStyleSheets = [
+                    ...adoptedStyleSheets,
+                    outlineSheet,
+                ];
+            const rule = outlineSheet.cssRules[0];
+            rule.style.setProperty(key, value, "important");
         },
         setTransformOrigin(x, y) {
             if (targetEl == html) {
