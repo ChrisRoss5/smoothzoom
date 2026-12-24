@@ -464,7 +464,9 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             for (const el of [...(((_a = document.body) === null || _a === void 0 ? void 0 : _a.children) || [])])
                 if (!changedStyles.has(el) && el.offsetHeight)
                     bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
-            const left = Math.min(window.scrollX, maxScroll.x);
+            // It is negative in right-to-left pages
+            const maxX = Math.min(window.scrollX, maxScroll.x);
+            const left = Math.max(-maxScroll.x, maxX);
             const maxY = Math.max(maxScroll.y, bottom - window.innerHeight);
             const top = Math.min(window.scrollY, maxY);
             if (left == window.scrollX && top == window.scrollY)

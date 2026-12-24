@@ -449,7 +449,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       for (const el of [...(document.body?.children || [])] as HTMLElement[])
         if (!changedStyles.has(el) && el.offsetHeight)
           bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
-      const left = Math.min(window.scrollX, maxScroll.x);
+      // It is negative in right-to-left pages
+      const maxX = Math.min(window.scrollX, maxScroll.x);
+      const left = Math.max(-maxScroll.x, maxX);
       const maxY = Math.max(maxScroll.y, bottom - window.innerHeight);
       const top = Math.min(window.scrollY, maxY);
       if (left == window.scrollX && top == window.scrollY) return;
