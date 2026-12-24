@@ -527,6 +527,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
     disableZoom() {
+      const { scrollX: left, scrollY: top } = window;
       observer.disconnect();
       state.inZoom = false;
       zoomLevel = 0;
@@ -542,6 +543,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const elements = [...changedStyles.keys()];
       for (const el of elements) helpers.restoreStyle(el);
       helpers.skipTransitions(elements);
+      // Chrome first lays out the page without its scrollbar, which can make it
+      // shorter, so it scrolls up if it was at the end
+      if (window.scrollY != top)
+        window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
       fixedElements = [];
     },
     scale(e: WheelEvent) {

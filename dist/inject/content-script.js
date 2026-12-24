@@ -542,6 +542,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             window.scrollTo({ left, top, behavior: "instant" });
         },
         disableZoom() {
+            const { scrollX: left, scrollY: top } = window;
             observer.disconnect();
             state.inZoom = false;
             zoomLevel = 0;
@@ -556,6 +557,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             for (const el of elements)
                 helpers.restoreStyle(el);
             helpers.skipTransitions(elements);
+            // Chrome first lays out the page without its scrollbar, which can make it
+            // shorter, so it scrolls up if it was at the end
+            if (window.scrollY != top)
+                window.scrollTo({ left, top, behavior: "instant" });
             fixedElements = [];
         },
         scale(e) {
