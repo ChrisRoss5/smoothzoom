@@ -20,12 +20,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         isPreparingZoom: false,
         isExitingZoom: false,
         isRightClickPressed: false,
+        inFullscreenZoom: false,
     };
     /* Frames that sent a message. This includes the ones in shadow roots, which
     can't be found with document.querySelectorAll(). */
     const frames = new Map();
     /* Fullscreen problem */
-    let inFullscreenZoom = false;
     let fullscreenEl;
     let isHtmlFullscreen = false;
     /* Elements with fixed position problem */
@@ -166,7 +166,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         onFullscreenchange() {
             const wasHtmlFullscreen = isHtmlFullscreen;
             isHtmlFullscreen = document.fullscreenElement == html;
-            if (!inFullscreenZoom || !state.inZoom || state.isExitingZoom)
+            if (!state.inFullscreenZoom || !state.inZoom || state.isExitingZoom)
                 return;
             // The first event only means that fullscreenEl was replaced with html
             if (wasHtmlFullscreen && !isHtmlFullscreen)
@@ -223,7 +223,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 await control.setFullscreenZoom();
             if (storage.disableInteractivity)
                 html.setAttribute("no-events", "");
-            if (!(storage.useScreenshot || inFullscreenZoom))
+            if (!(storage.useScreenshot || state.inFullscreenZoom))
                 await control.enableZoom();
             state.isPreparingZoom = false;
             state.inZoom = true;
@@ -344,7 +344,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         transformOrigin(e, zoomType, started) {
             const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;
-            const useClient = storage.useScreenshot || inFullscreenZoom;
+            const useClient = storage.useScreenshot || state.inFullscreenZoom;
             let [x, y] = useClient ? [e.clientX, e.clientY] : [e.pageX, e.pageY];
             let transition = `transform ${storage.transition}ms`;
             if (!storage.alwaysFollowCursor) {
@@ -383,7 +383,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         async exitZoom(force) {
             if (state.isExitingZoom)
                 return;
-            const cancel = !isDoubleClick && (!storage.holdToZoom || inFullscreenZoom);
+            const cancel = !isDoubleClick && (!storage.holdToZoom || state.inFullscreenZoom);
             if (cancel && !force) {
                 isDoubleClick = true;
                 return;
@@ -393,7 +393,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             const transition = `transform ${storage.transition}ms`;
             helpers.setStyleProperty("transition", transition);
             helpers.setStyleProperty("transform", "none");
-            if (inFullscreenZoom)
+            if (state.inFullscreenZoom)
                 await control.removeFullscreenZoom();
             else
                 await utils.sleep(storage.transition);
@@ -406,7 +406,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             state.isExitingZoom = false;
         },
         async setFullscreenZoom() {
-            inFullscreenZoom = true;
+            state.inFullscreenZoom = true;
             await utils.switchToFullscreenEl(html); // This "eats" the first event
             if (storage.useScreenshot)
                 return;
@@ -415,7 +415,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             helpers.setTargetEl(fullscreenEl);
         },
         async removeFullscreenZoom() {
-            inFullscreenZoom = false;
+            state.inFullscreenZoom = false;
             if (!document.fullscreenElement)
                 return;
             await utils.switchToFullscreenEl(fullscreenEl); // New event is required to allow this action
@@ -475,7 +475,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         },
         isScrollMode() {
             const { scrollInZoom, holdToZoom, useScreenshot } = storage;
-            return (scrollInZoom && !holdToZoom && !useScreenshot && !inFullscreenZoom);
+            return (scrollInZoom && !holdToZoom && !useScreenshot && !state.inFullscreenZoom);
         },
         getFixedElements() {
             var _a;
@@ -547,7 +547,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             this.setStyleProperty("outline", this.getOutline());
             this.setStyleProperty("box-shadow", shadow);
             this.setStyleProperty("z-index", "9999999999999999999");
-            if (inFullscreenZoom)
+            if (state.inFullscreenZoom)
                 this.setStyleProperty("background", "black");
         },
         setStyleProperty(key, value, el = targetEl) {

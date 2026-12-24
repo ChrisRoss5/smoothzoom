@@ -10,6 +10,7 @@ function run() {
     isPreparingZoom: false,
     isExitingZoom: false,
     isRightClickPressed: false,
+    inFullscreenZoom: false,
   };
   const topOrigin = [...location.ancestorOrigins].pop() || "";
   const topHostname = topOrigin.replace(/^.*:\/\/|:\d+$/g, "");
@@ -112,7 +113,12 @@ function run() {
     },
     isScrollMode() {
       const { scrollInZoom, holdToZoom, useScreenshot } = storage;
-      return scrollInZoom && !holdToZoom && !useScreenshot;
+      return (
+        scrollInZoom &&
+        !holdToZoom &&
+        !useScreenshot &&
+        !state.inFullscreenZoom
+      );
     },
     updateStorage<Key extends keyof ChromeStorage>(
       key: Key,
