@@ -69,8 +69,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             listeners.stopEvent(e, true);
             if (state.isPreparingZoom || state.isExitingZoom)
                 return;
-            if (!state.inZoom)
+            if (!state.inZoom) {
                 await control.prepareZoom();
+                // The key was released before the screenshot was ready
+                if (isDoubleClick && storage.holdToZoom && !state.inFullscreenZoom)
+                    return control.exitZoom(true);
+            }
             control.scale(e);
         },
         onMousemove(e) {

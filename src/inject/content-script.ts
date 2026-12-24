@@ -85,7 +85,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       }
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
-      if (!state.inZoom) await control.prepareZoom();
+      if (!state.inZoom) {
+        await control.prepareZoom();
+        // The key was released before the screenshot was ready
+        if (isDoubleClick && storage.holdToZoom && !state.inFullscreenZoom)
+          return control.exitZoom(true);
+      }
       control.scale(e);
     },
     onMousemove(e: MouseEvent) {
