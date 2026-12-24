@@ -432,17 +432,30 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       return { x, y };
     },
     getFixedElementSelectors() {
-      let selectors: string[] = [];
-      for (const stylesheet of document.styleSheets) {
-        if (stylesheet.disabled) continue;
+      const selectors: string[] = [];
+      const readRules = (sheet: CSSStyleSheet | null, parent = "") => {
+        if (!sheet || sheet.disabled) return;
         try {
-          for (const rule of stylesheet.cssRules) {
-            if (!(rule instanceof CSSStyleRule)) continue;
-            if (rule.style.position == "fixed")
-              selectors.push(rule.selectorText);
-          }
+          readRuleList(sheet.cssRules, parent);
         } catch {} // CORS
-      }
+      };
+      // Rules can be nested in @media, @supports, @layer, @import or other rules
+      const readRuleList = (rules: CSSRuleList, parent: string) => {
+        for (const rule of rules) {
+          let selector = parent;
+          if (rule instanceof CSSStyleRule) {
+            selector = rule.selectorText;
+            if (parent) selector = selector.replace(/&/g, `:is(${parent})`);
+            if (rule.style.position == "fixed") selectors.push(selector);
+          }
+          if (rule instanceof CSSImportRule) readRules(rule.styleSheet);
+          const { cssRules } = rule as CSSGroupingRule;
+          if (cssRules?.length) readRuleList(cssRules, selector);
+        }
+      };
+      const { adoptedStyleSheets = [] } = document as any;
+      for (const sheet of [...document.styleSheets, ...adoptedStyleSheets])
+        readRules(sheet);
       return selectors;
     },
     // prettier-ignore
