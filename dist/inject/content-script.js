@@ -315,6 +315,14 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             control.updateTopLayer();
             control.zoomTopLayer("none");
         },
+        onBeforeprint() {
+            if (!state.inZoom)
+                return;
+            const { inFullscreenZoom } = state;
+            control.stopZoom();
+            if (inFullscreenZoom)
+                control.removeFullscreenZoom();
+        },
         onStopZoom() {
             control
                 .exitZoom(true)
@@ -706,6 +714,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             if (window.scrollY != top)
                 window.scrollTo({ left, top, behavior: "instant" });
             fixedElements = [];
+        },
+        /* Exits immediately, without the animation */
+        stopZoom() {
+            control.disableZoom();
+            screenshotEl === null || screenshotEl === void 0 ? void 0 : screenshotEl.remove();
+            screenshotEl = undefined;
+            targetEl = html;
+            state.inFullscreenZoom = false;
+            isDoubleClick = false;
         },
         scale(e) {
             const started = !zoomLevel;
@@ -1360,6 +1377,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     window.addEventListener("animationend", listeners.onAnimationend, true);
     document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
     window.addEventListener("toggle", listeners.onToggle, true);
+    window.addEventListener("beforeprint", listeners.onBeforeprint);
     window.addEventListener("stop-zoom", listeners.onStopZoom);
     window.addEventListener("message", listeners.onMessage);
 })();
