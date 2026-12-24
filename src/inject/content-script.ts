@@ -283,7 +283,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         while (parent && !trees.has(parent)) parent = parent.parentElement;
         if (parent) continue; // Already included
         elements.add(el as HTMLElement);
-        for (const child of helpers.queryFixed(document, el))
+        const root = el.getRootNode() as Document | ShadowRoot;
+        for (const child of helpers.queryFixed(root, el)) elements.add(child);
+        // Custom elements that appeared can have fixed elements inside
+        const appeared = [];
+        for (const child of [el, ...el.querySelectorAll("*")]) {
+          const shadowRoot = utils.getShadowRoot(child);
+          if (shadowRoot && !roots.includes(shadowRoot))
+            appeared.push(...utils.getRoots(shadowRoot));
+        }
+        if (!appeared.length) continue;
+        appeared.forEach(control.observe);
+        roots.push(...appeared);
+        for (const child of helpers.getFixedElements(appeared))
           elements.add(child);
       }
       if (isTopLayerChanged) listeners.onToggle();
@@ -420,7 +432,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         return { ...after, shiftX, shiftY };
       });
       control.moveFixedElements();
-      observer.observe(html, {
+      for (const root of roots) control.observe(root == document ? html : root);
+    },
+    observe(root: Node) {
+      observer.observe(root, {
         subtree: true,
         childList: true,
         attributeOldValue: true,

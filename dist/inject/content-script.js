@@ -291,7 +291,21 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 if (parent)
                     continue; // Already included
                 elements.add(el);
-                for (const child of helpers.queryFixed(document, el))
+                const root = el.getRootNode();
+                for (const child of helpers.queryFixed(root, el))
+                    elements.add(child);
+                // Custom elements that appeared can have fixed elements inside
+                const appeared = [];
+                for (const child of [el, ...el.querySelectorAll("*")]) {
+                    const shadowRoot = utils.getShadowRoot(child);
+                    if (shadowRoot && !roots.includes(shadowRoot))
+                        appeared.push(...utils.getRoots(shadowRoot));
+                }
+                if (!appeared.length)
+                    continue;
+                appeared.forEach(control.observe);
+                roots.push(...appeared);
+                for (const child of helpers.getFixedElements(appeared))
                     elements.add(child);
             }
             if (isTopLayerChanged)
@@ -444,7 +458,11 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 return Object.assign(Object.assign({}, after), { shiftX, shiftY });
             });
             control.moveFixedElements();
-            observer.observe(html, {
+            for (const root of roots)
+                control.observe(root == document ? html : root);
+        },
+        observe(root) {
+            observer.observe(root, {
                 subtree: true,
                 childList: true,
                 attributeOldValue: true,
