@@ -404,7 +404,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const rect = helpers.getViewportOffset(el);
         // Elements hidden below the viewport are parked above the page, where they
         // can't be scrolled to
-        if (top >= window.innerHeight && !helpers.isContentVisible(el, top))
+        // Ones that appear while zoomed could be about to slide in
+        const isBelow = !state.inZoom && top >= window.innerHeight;
+        if (isBelow && !helpers.isContentVisible(el, top))
           return { el, top: -1e5, left: 0 };
         return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
       });
