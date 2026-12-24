@@ -244,6 +244,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       helpers.setStyleProperty("margin-right", right + "px");
       helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
       html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
+      // Resizing html would snap to a different position
+      helpers.setStyleProperty("scroll-snap-type", "none");
       const rect = html.getBoundingClientRect();
       htmlOffset = {
         x: rect.left + window.scrollX + html.clientLeft,

@@ -257,6 +257,8 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             helpers.setStyleProperty("margin-right", right + "px");
             helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
             html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
+            // Resizing html would snap to a different position
+            helpers.setStyleProperty("scroll-snap-type", "none");
             const rect = html.getBoundingClientRect();
             htmlOffset = {
                 x: rect.left + window.scrollX + html.clientLeft,
