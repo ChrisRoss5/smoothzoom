@@ -1034,6 +1034,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 const { positionAnchor, positionArea } = getComputedStyle(el);
                 if (positionAnchor === null || positionAnchor === void 0 ? void 0 : positionAnchor.startsWith("--"))
                     return false;
+                // Attached to the button that opened it. It used to be the default.
+                const { positionAnchor: initial } = getComputedStyle(html);
+                if (positionAnchor == "auto" && initial != "auto")
+                    return false;
                 if (positionArea && positionArea != "none")
                     return false;
                 // Zooming would make these fixed to the dialog instead of the viewport

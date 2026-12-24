@@ -1001,6 +1001,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         // Chrome already moves these along with the zoomed element
         const { positionAnchor, positionArea } = getComputedStyle(el) as any;
         if (positionAnchor?.startsWith("--")) return false;
+        // Attached to the button that opened it. It used to be the default.
+        const { positionAnchor: initial } = getComputedStyle(html) as any;
+        if (positionAnchor == "auto" && initial != "auto") return false;
         if (positionArea && positionArea != "none") return false;
         // Zooming would make these fixed to the dialog instead of the viewport
         const root = el.getRootNode() as Document | ShadowRoot;
