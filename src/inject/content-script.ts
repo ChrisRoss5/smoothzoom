@@ -102,8 +102,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     onScroll() {
       if (!state.inZoom || storage.useScreenshot) return;
-      helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
-      helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+      helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
+      helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
       if (helpers.isScrollMode() && !state.isExitingZoom)
         control.followScroll();
     },
@@ -168,16 +168,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       helpers.setStyleProperty("width", "calc(100vw - " + x + "px)");
       helpers.setStyleProperty("height", "calc(100vh - " + y + "px)");
       html.setAttribute("in-zoom", "");
-      helpers.setStyleProperty("--zoom-top", html.scrollTop + "px");
-      helpers.setStyleProperty("--zoom-left", html.scrollLeft + "px");
+      helpers.setStyleProperty("--zoom-top", window.scrollY + "px");
+      helpers.setStyleProperty("--zoom-left", window.scrollX + "px");
       helpers.setStyleProperty("--zoom-outline", helpers.getOutline());
       helpers.setStyleProperty("--zoom-background", helpers.getBackground());
-      lastScroll = { x: html.scrollLeft, y: html.scrollTop };
+      lastScroll = { x: window.scrollX, y: window.scrollY };
       fixedElements = (await helpers.getFixedElements()).map((el) => {
         const rect = el.getBoundingClientRect();
         const elInfo = { el, style: el.getAttribute("style") || "", rect };
-        const newTop = rect.top + html.scrollTop + "px";
-        const newLeft = rect.left + html.scrollLeft + "px";
+        const newTop = rect.top + window.scrollY + "px";
+        const newLeft = rect.left + window.scrollX + "px";
         helpers.setStyleProperty("top", newTop, el);
         helpers.setStyleProperty("left", newLeft, el);
         helpers.setStyleProperty("height", rect.height + "px", el);
@@ -235,17 +235,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     /* Moves the zoom origin and fixed elements along with the page */
     followScroll() {
-      const { scrollLeft, scrollTop } = html;
-      const x = lastZoomOrigin.x + scrollLeft - lastScroll.x;
-      const y = lastZoomOrigin.y + scrollTop - lastScroll.y;
+      const { scrollX, scrollY } = window;
+      const x = lastZoomOrigin.x + scrollX - lastScroll.x;
+      const y = lastZoomOrigin.y + scrollY - lastScroll.y;
       if (x == lastZoomOrigin.x && y == lastZoomOrigin.y) return;
       lastZoomOrigin = { x, y };
-      lastScroll = { x: scrollLeft, y: scrollTop };
+      lastScroll = { x: scrollX, y: scrollY };
       helpers.setStyleProperty("transition", "none");
       helpers.setStyleProperty("transform-origin", `${x}px ${y}px`);
       for (const { el, rect } of fixedElements) {
-        helpers.setStyleProperty("top", rect!.top + scrollTop + "px", el);
-        helpers.setStyleProperty("left", rect!.left + scrollLeft + "px", el);
+        helpers.setStyleProperty("top", rect!.top + scrollY + "px", el);
+        helpers.setStyleProperty("left", rect!.left + scrollX + "px", el);
       }
     },
     async exitZoom(force?: boolean) {
