@@ -425,13 +425,15 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             state.isPreparingZoom = true;
             if (storage.disableJavascript)
                 await control.toggleJavascript(false);
-            if (storage.useScreenshot)
+            // SVG documents can't contain it
+            const hasScreenshot = storage.useScreenshot && html instanceof HTMLElement;
+            if (hasScreenshot)
                 await control.createScreenshot();
             fullscreenEl = (document.fullscreenElement || html);
             if (fullscreenEl != html)
                 await control.setFullscreenZoom();
             helpers.applyInteractivity();
-            if (!(storage.useScreenshot || state.inFullscreenZoom))
+            if (!(hasScreenshot || state.inFullscreenZoom))
                 await control.enableZoom();
             state.isPreparingZoom = false;
             state.inZoom = true;

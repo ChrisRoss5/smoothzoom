@@ -397,11 +397,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     async prepareZoom() {
       state.isPreparingZoom = true;
       if (storage.disableJavascript) await control.toggleJavascript(false);
-      if (storage.useScreenshot) await control.createScreenshot();
+      // SVG documents can't contain it
+      const hasScreenshot = storage.useScreenshot && html instanceof HTMLElement;
+      if (hasScreenshot) await control.createScreenshot();
       fullscreenEl = (document.fullscreenElement || html) as HTMLElement;
       if (fullscreenEl != html) await control.setFullscreenZoom();
       helpers.applyInteractivity();
-      if (!(storage.useScreenshot || state.inFullscreenZoom))
+      if (!(hasScreenshot || state.inFullscreenZoom))
         await control.enableZoom();
       state.isPreparingZoom = false;
       state.inZoom = true;
