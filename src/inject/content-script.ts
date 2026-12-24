@@ -10,6 +10,17 @@ interface MeasuredElement extends FixedElement {
   height: string;
   padding: string;
 }
+interface TopLayerElement {
+  el: HTMLElement;
+  originX: number;
+  originY: number;
+  translateX: number;
+  translateY: number;
+  scale: number[];
+  /* How much it moved because the scrollbars were hidden */
+  shiftX: number;
+  shiftY: number;
+}
 interface ChangedStyle {
   original: string | null;
   properties: Map<string, string>;
@@ -48,6 +59,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let isHtmlFullscreen = false;
   /* Elements with fixed position problem */
   let fixedElements: FixedElement[] = [];
+  /* Open modal dialogs and popovers. They are rendered above the page, so the
+  zoom of html doesn't affect them and they have to be zoomed separately. */
+  let topLayer: TopLayerElement[] = [];
+  const topLayerSelector = [":modal:not(:fullscreen)", ":popover-open"]
+    .filter((selector) => CSS.supports(`selector(${selector})`))
+    .join(",");
 
   /* Storage */
 
@@ -102,6 +119,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
         return;
       control.transformOrigin(e, 0);
+      control.zoomTopLayer("none");
     },
     onMousedown(e: MouseEvent) {
       if (e.button == 2 && !state.isRightClickPressed)
@@ -140,7 +158,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         for (const child of el.querySelectorAll("*"))
           elements.add(child as HTMLElement);
       };
+      let isTopLayerChanged = false;
       for (const { type, target, addedNodes, attributeName } of records) {
+        if (attributeName == "open") isTopLayerChanged = true;
         const el = target as HTMLElement;
         if (type == "childList") {
           for (const node of addedNodes)
@@ -154,10 +174,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           if (el != targetEl && changedStyles.has(el)) {
             helpers.restoreStyle(el);
             fixedElements = fixedElements.filter((fixed) => fixed.el != el);
+            topLayer = topLayer.filter((known) => known.el != el);
+            isTopLayerChanged = true;
           }
           addTree(el);
         }
       }
+      if (isTopLayerChanged) listeners.onToggle();
       const appeared = [...elements].filter(
         (el) => el.isConnected && !changedStyles.has(el) && helpers.isFixed(el)
       );
@@ -176,6 +199,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!state.inFullscreenZoom || !state.inZoom || state.isExitingZoom) return;
       // The first event only means that fullscreenEl was replaced with html
       if (wasHtmlFullscreen && !isHtmlFullscreen) control.exitZoom(true);
+    },
+    /* A dialog or popover was opened or closed */
+    onToggle() {
+      if (!state.inZoom || state.isExitingZoom || targetEl != html) return;
+      control.updateTopLayer();
+      control.zoomTopLayer("none");
     },
     onStopZoom() {
       control
@@ -227,6 +256,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     async enableZoom() {
       // Measured before the scrollbars get hidden, because that moves elements
       const measured = control.measureFixedElements(helpers.getFixedElements());
+      const topLayerBefore = helpers.getTopLayer().map(control.measureTopLayer);
       const scroller = document.scrollingElement || html;
       maxScroll = {
         x: scroller.scrollWidth - scroller.clientWidth,
@@ -256,6 +286,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       helpers.setStyleProperty("--zoom-background", helpers.getBackground());
       lastScroll = { x: window.scrollX, y: window.scrollY };
       fixedElements = control.freezeFixedElements(measured);
+      topLayer = topLayerBefore.map((before) => {
+        const after = control.measureTopLayer(before.el);
+        const shiftX = before.originX - after.originX;
+        const shiftY = before.originY - after.originY;
+        return { ...after, shiftX, shiftY };
+      });
       control.moveFixedElements();
       observer.observe(html, {
         subtree: true,
@@ -305,6 +341,73 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
       });
     },
+    /* Starts zooming opened elements, and stops zooming closed ones */
+    updateTopLayer() {
+      const elements = helpers.getTopLayer();
+      for (const { el } of topLayer)
+        if (!elements.includes(el)) helpers.restoreStyle(el);
+      topLayer = elements.map(
+        (el) =>
+          topLayer.find((known) => known.el == el) ||
+          control.measureTopLayer(el)
+      );
+    },
+    measureTopLayer(el: HTMLElement): TopLayerElement {
+      helpers.setStyleProperty("transition", "none", el);
+      const { style } = el;
+      const current = style.cssText;
+      // Without our own values, because it can be already zoomed
+      for (const key of ["translate", "scale"]) {
+        const original = changedStyles.get(el)!.original || "";
+        const originalStyle = utils.createStyle();
+        originalStyle.cssText = original;
+        const value = originalStyle.getPropertyValue(key);
+        const priority = originalStyle.getPropertyPriority(key);
+        style.setProperty(key, value, priority);
+      }
+      const computed = getComputedStyle(el);
+      const [x, y] = computed.transformOrigin.split(" ").map(parseFloat);
+      const ownScale = (computed as any).scale;
+      const scale = /\d/.test(ownScale)
+        ? ownScale.split(" ").map(parseFloat)
+        : [1];
+      for (const key of ["transform", "rotate", "scale"])
+        style.setProperty(key, "none", "important");
+      const translated = el.getBoundingClientRect();
+      style.setProperty("translate", "none", "important");
+      const rect = el.getBoundingClientRect();
+      style.cssText = current;
+      return {
+        el,
+        originX: rect.left + x,
+        originY: rect.top + y,
+        translateX: translated.left - rect.left,
+        translateY: translated.top - rect.top,
+        scale,
+        shiftX: 0,
+        shiftY: 0,
+      };
+    },
+    /* Uses translate and scale, so that the element can keep its transform */
+    zoomTopLayer(transition?: "none") {
+      if (!topLayer.length || targetEl != html) return;
+      const zoom = 1 + zoomLevel;
+      const cursorX = lastZoomOrigin.x - window.scrollX;
+      const cursorY = lastZoomOrigin.y - window.scrollY;
+      const duration = storage.transition + "ms";
+      for (const { el, originX, originY, ...own } of topLayer) {
+        const x = (zoom - 1) * (originX - cursorX) + zoom * (own.translateX + own.shiftX);
+        const y = (zoom - 1) * (originY - cursorY) + zoom * (own.translateY + own.shiftY);
+        const scale = own.scale.map((value) => value * zoom).join(" ");
+        helpers.setStyleProperty(
+          "transition",
+          transition || `translate ${duration}, scale ${duration}`,
+          el
+        );
+        helpers.setStyleProperty("translate", `${x}px ${y}px`, el);
+        helpers.setStyleProperty("scale", scale, el);
+      }
+    },
     moveOutline() {
       const zoom = utils.getCSSZoom(html);
       const top = (window.scrollY - htmlOffset.y) / zoom;
@@ -340,6 +443,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       zoomLevel = 0;
       html.removeAttribute("no-events");
       html.removeAttribute("in-zoom");
+      topLayer = [];
       const elements = [...changedStyles.keys()];
       for (const el of elements) helpers.restoreStyle(el);
       helpers.skipTransitions(elements);
@@ -357,6 +461,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       zoomLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
       this.transformOrigin(e, zoomType, started);
       helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
+      control.zoomTopLayer();
     },
     transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
       const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;
@@ -392,6 +497,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       helpers.setStyleProperty("transition", "none");
       helpers.setTransformOrigin(x, y);
       control.moveFixedElements();
+      // Popovers can be attached to the page and scroll with it
+      topLayer = topLayer.map(({ el, shiftX, shiftY }) => ({
+        ...control.measureTopLayer(el),
+        shiftX,
+        shiftY,
+      }));
+      control.zoomTopLayer("none");
     },
     async exitZoom(force?: boolean) {
       if (state.isExitingZoom) return;
@@ -406,6 +518,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const transition = `transform ${storage.transition}ms`;
       helpers.setStyleProperty("transition", transition);
       helpers.setStyleProperty("transform", "none");
+      zoomLevel = 0;
+      control.zoomTopLayer();
       if (state.inFullscreenZoom) await control.removeFullscreenZoom();
       else await utils.sleep(storage.transition);
       if (storage.disableJavascript) await control.toggleJavascript(true);
@@ -517,8 +631,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       }
       return [...new Set(elements)];
     },
+    getTopLayer(): HTMLElement[] {
+      if (!topLayerSelector) return [];
+      const elements: HTMLElement[] = [];
+      for (const root of utils.getRoots())
+        for (const el of root.querySelectorAll(topLayerSelector))
+          elements.push(el as HTMLElement);
+      return elements;
+    },
     isFixed(el: HTMLElement) {
       if (getComputedStyle(el).position != "fixed") return false;
+      if (topLayerSelector && el.closest(topLayerSelector)) return false;
       if (!el.getClientRects().length) return false;
       // With an offsetParent, it's fixed to that element and not the viewport.
       // While zoomed, everything is fixed to html, reported as html or body.
@@ -596,6 +719,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     /* Restores the original style, but keeps what the page itself changed in
     the meantime, e.g. a dialog that was closed while zoomed */
     restoreStyle(el: HTMLElement) {
+      if (!changedStyles.has(el)) return;
       const { original, properties } = changedStyles.get(el)!;
       changedStyles.delete(el);
       const before = utils.createStyle();
@@ -768,6 +892,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("scroll", listeners.onScroll, true);
   document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
+  window.addEventListener("toggle", listeners.onToggle, true);
   window.addEventListener("stop-zoom", listeners.onStopZoom);
   window.addEventListener("message", (listeners as any).onMessage);
 })();
