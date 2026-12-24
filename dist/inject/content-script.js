@@ -183,6 +183,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 else if (attributeName == "style") {
                     if (!changedStyles.has(el))
                         elements.add(el);
+                    else if (fixedElements.some((fixed) => fixed.el == el) &&
+                        getComputedStyle(el).position != "fixed") {
+                        // E.g. a pinned section that was released by scrolling
+                        helpers.restoreStyle(el);
+                        fixedElements = fixedElements.filter((fixed) => fixed.el != el);
+                    }
                 }
                 else if (el == html || el == document.body) {
                     for (const fixedEl of helpers.getFixedElements())
