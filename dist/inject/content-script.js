@@ -353,7 +353,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 const rect = helpers.getViewportOffset(el);
                 // Elements hidden below the viewport are parked above the page, where they
                 // can't be scrolled to
-                if (top >= window.innerHeight)
+                if (top >= window.innerHeight && !helpers.isContentVisible(el, top))
                     return { el, top: -1e5, left: 0 };
                 return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
             });
@@ -664,6 +664,16 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 for (const el of root.querySelectorAll(topLayerSelector))
                     elements.push(el);
             return elements;
+        },
+        /* If an element below the viewport has content that extends into it */
+        isContentVisible(el, top) {
+            const elTop = el.getBoundingClientRect().top;
+            const scale = html.getBoundingClientRect().width / html.offsetWidth || 1;
+            return [...el.querySelectorAll("*")].some((child) => {
+                const rect = child.getBoundingClientRect();
+                const childTop = top + (rect.top - elTop) / scale;
+                return rect.width && rect.height && childTop < window.innerHeight;
+            });
         },
         isFixed(el) {
             if (getComputedStyle(el).position != "fixed")

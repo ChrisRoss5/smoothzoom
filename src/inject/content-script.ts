@@ -337,7 +337,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const rect = helpers.getViewportOffset(el);
         // Elements hidden below the viewport are parked above the page, where they
         // can't be scrolled to
-        if (top >= window.innerHeight) return { el, top: -1e5, left: 0 };
+        if (top >= window.innerHeight && !helpers.isContentVisible(el, top))
+          return { el, top: -1e5, left: 0 };
         return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
       });
     },
@@ -644,6 +645,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         for (const el of root.querySelectorAll(topLayerSelector))
           elements.push(el as HTMLElement);
       return elements;
+    },
+    /* If an element below the viewport has content that extends into it */
+    isContentVisible(el: HTMLElement, top: number) {
+      const elTop = el.getBoundingClientRect().top;
+      const scale = html.getBoundingClientRect().width / html.offsetWidth || 1;
+      return [...el.querySelectorAll("*")].some((child) => {
+        const rect = child.getBoundingClientRect();
+        const childTop = top + (rect.top - elTop) / scale;
+        return rect.width && rect.height && childTop < window.innerHeight;
+      });
     },
     isFixed(el: HTMLElement) {
       if (getComputedStyle(el).position != "fixed") return false;
