@@ -181,8 +181,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const started = !zoomLevel;
       const zoomType = -Math.sign(e.deltaY) as -1 | 1;
       const strength = zoomType * helpers.getStrength(storage.strength);
-      const divisor = zoomLevel < 0 || (!zoomLevel && zoomType == -1) ? 10 : 1;
-      zoomLevel = Math.max(-0.9, zoomLevel + strength / divisor);
+      const divisor = zoomLevel < 0 || (started && zoomType == -1) ? 10 : 1;
+      let newLevel = zoomLevel + strength / divisor;
+      // Steps are 10x smaller below the original size, so never step over it
+      if (zoomLevel * newLevel < 0) newLevel = 0;
+      // Rounding removes leftovers like 5e-17, which would count as zoomed in
+      zoomLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
       this.transformOrigin(e, zoomType, started);
       helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
     },
