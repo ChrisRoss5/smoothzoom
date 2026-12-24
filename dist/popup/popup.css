@@ -22,13 +22,20 @@ label {
 label:hover {
   cursor: pointer;
 }
-label:hover:not(:has([type=color]:hover, .info:hover)) input::after {
+label:hover:not(:has([type=color]:hover, .info:hover, :disabled)) input::after {
   box-shadow: 0 0 13px 0 #97a6c4;
+}
+label:has(input:disabled) {
+  color: rgba(89, 89, 89, 0.5);
+  cursor: default;
 }
 label input {
   width: 18px;
   height: 18px;
   cursor: pointer;
+}
+label input:disabled {
+  cursor: default;
 }
 label input[type=color] {
   width: 30px;

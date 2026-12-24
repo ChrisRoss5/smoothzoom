@@ -109,11 +109,8 @@ function run() {
                 (e.key == "Shift" && storage.activationKey == "shiftKey"));
         },
         isScrollMode() {
-            const { scrollInZoom, holdToZoom, useScreenshot } = storage;
-            return (scrollInZoom &&
-                !holdToZoom &&
-                !useScreenshot &&
-                !state.inFullscreenZoom);
+            const { scrollInZoom, useScreenshot } = storage;
+            return scrollInZoom && !useScreenshot && !state.inFullscreenZoom;
         },
         updateStorage(key, value) {
             storage[key] = value;

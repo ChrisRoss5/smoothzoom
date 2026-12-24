@@ -102,6 +102,11 @@ if (isPresentation) {
             else if (key == activationKey) {
                 inputEl.checked = true;
             }
+            else if (key == "holdToZoom") {
+                // Scrolling needs the zoom to stay after the key is released
+                inputEl.disabled = storage.scrollInZoom;
+                inputEl.checked = storage.holdToZoom && !storage.scrollInZoom;
+            }
             else if (typeof value == "boolean") {
                 inputEl.checked = value;
             }

@@ -130,7 +130,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     throw error;
                 }
                 // The key was released before the screenshot was ready
-                if (isDoubleClick && storage.holdToZoom && !state.inFullscreenZoom)
+                if (isDoubleClick && helpers.isHoldMode() && !state.inFullscreenZoom)
                     return control.exitZoom(true);
             }
             control.scale(e);
@@ -795,7 +795,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         async exitZoom(force) {
             if (state.isExitingZoom)
                 return;
-            const cancel = !isDoubleClick && (!storage.holdToZoom || state.inFullscreenZoom);
+            const cancel = !isDoubleClick && (!helpers.isHoldMode() || state.inFullscreenZoom);
             if (cancel && !force) {
                 isDoubleClick = true;
                 return;
@@ -940,9 +940,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             }
             return false;
         },
+        /* The popup disables "Hold to zoom" while "Scroll while zoomed" is on */
+        isHoldMode() {
+            return storage.holdToZoom && !storage.scrollInZoom;
+        },
         isScrollMode() {
-            const { scrollInZoom, holdToZoom } = storage;
-            return scrollInZoom && !holdToZoom && targetEl == html;
+            return storage.scrollInZoom && targetEl == html;
         },
         /* Elements that could be fixed. Reading rules is faster, but checking each
         element always works. */

@@ -24,13 +24,20 @@ label {
   &:hover {
     cursor: pointer;
   }
-  &:hover:not(:has([type="color"]:hover, .info:hover)) input::after {
+  &:hover:not(:has([type="color"]:hover, .info:hover, :disabled)) input::after {
     box-shadow: 0 0 13px 0 $shadow;
+  }
+  &:has(input:disabled) {
+    color: rgba($main-text, 0.5);
+    cursor: default;
   }
   input {
     width: 18px;
     height: 18px;
     cursor: pointer;
+    &:disabled {
+      cursor: default;
+    }
     &[type="color"] {
       width: 30px;
       margin: 0 12px 0 auto;
