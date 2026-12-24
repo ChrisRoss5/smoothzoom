@@ -72,12 +72,14 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             control.scale(e);
         },
         onMousemove(e) {
+            if (e.pointerType == "touch")
+                return;
             if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
                 return;
             control.transformOrigin(e, 0);
         },
         onMousedown(e) {
-            if (e.button == 2)
+            if (e.button == 2 && !state.isRightClickPressed)
                 state.isRightClickPressed = true;
         },
         onMouseup(e) {
@@ -557,8 +559,12 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     const state = new Proxy(sharedState, { set: listeners.onStateChange });
     const options = { passive: false, capture: true };
     window.addEventListener("wheel", listeners.onWheel, options);
-    window.addEventListener("mousemove", listeners.onMousemove, true);
+    /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
+    and pointerup don't fire while another button is pressed. */
+    window.addEventListener("pointermove", listeners.onMousemove, true);
+    window.addEventListener("pointerdown", listeners.onMousedown, true);
     window.addEventListener("mousedown", listeners.onMousedown, true);
+    window.addEventListener("pointerup", listeners.onMouseup, true);
     window.addEventListener("mouseup", listeners.onMouseup, true);
     window.addEventListener("contextmenu", listeners.onContextmenu, true);
     window.addEventListener("keyup", listeners.onKeyup, true);

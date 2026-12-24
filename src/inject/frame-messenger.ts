@@ -63,6 +63,7 @@ function run() {
       messenger.createMessage("onWheel", customEvent);
     },
     onMousemove(e: MouseEvent) {
+      if ((e as PointerEvent).pointerType == "touch") return;
       if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
         return;
       // nosonar throttle = true; setTimeout(() => (throttle = false), 10);
@@ -205,9 +206,13 @@ function run() {
 
   const options = { passive: false, capture: true };
   window.addEventListener("wheel", listeners.onWheel, options);
-  window.addEventListener("mousemove", listeners.onMousemove);
-  window.addEventListener("mousedown", listeners.onMousedown);
-  window.addEventListener("mouseup", listeners.onMouseup);
+  /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
+  and pointerup don't fire while another button is pressed. */
+  window.addEventListener("pointermove", listeners.onMousemove, true);
+  window.addEventListener("pointerdown", listeners.onMousedown, true);
+  window.addEventListener("mousedown", listeners.onMousedown, true);
+  window.addEventListener("pointerup", listeners.onMouseup, true);
+  window.addEventListener("mouseup", listeners.onMouseup, true);
   window.addEventListener("contextmenu", listeners.onContextmenu, true);
   window.addEventListener("keyup", listeners.onKeyup, true);
   window.addEventListener("message", messenger.onMessage);
