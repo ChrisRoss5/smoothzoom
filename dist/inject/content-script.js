@@ -332,8 +332,10 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             zoomLevel = 0;
             html.removeAttribute("no-events");
             html.removeAttribute("in-zoom");
-            for (const el of changedStyles.keys())
+            const elements = [...changedStyles.keys()];
+            for (const el of elements)
                 helpers.restoreStyle(el);
+            helpers.skipTransitions(elements);
             fixedElements = [];
         },
         scale(e) {
@@ -595,6 +597,20 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                 const value = before.getPropertyValue(key);
                 el.style.setProperty(key, value, before.getPropertyPriority(key));
             }
+        },
+        /* Elements with a CSS transition would fly back to their position */
+        skipTransitions(elements) {
+            const styles = elements.map((el) => el.getAttribute("style"));
+            for (const el of elements)
+                el.style.setProperty("transition", "none", "important");
+            html.getBoundingClientRect(); // Applies the styles
+            elements.forEach((el, i) => {
+                const style = styles[i];
+                if (style == null)
+                    el.removeAttribute("style");
+                else
+                    el.setAttribute("style", style);
+            });
         },
         disableContainingBlock(el) {
             this.setStyleProperty("filter", "none", el);

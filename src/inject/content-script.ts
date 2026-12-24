@@ -316,7 +316,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       zoomLevel = 0;
       html.removeAttribute("no-events");
       html.removeAttribute("in-zoom");
-      for (const el of changedStyles.keys()) helpers.restoreStyle(el);
+      const elements = [...changedStyles.keys()];
+      for (const el of elements) helpers.restoreStyle(el);
+      helpers.skipTransitions(elements);
       fixedElements = [];
     },
     scale(e: WheelEvent) {
@@ -567,6 +569,18 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const value = before.getPropertyValue(key);
         el.style.setProperty(key, value, before.getPropertyPriority(key));
       }
+    },
+    /* Elements with a CSS transition would fly back to their position */
+    skipTransitions(elements: HTMLElement[]) {
+      const styles = elements.map((el) => el.getAttribute("style"));
+      for (const el of elements)
+        el.style.setProperty("transition", "none", "important");
+      html.getBoundingClientRect(); // Applies the styles
+      elements.forEach((el, i) => {
+        const style = styles[i];
+        if (style == null) el.removeAttribute("style");
+        else el.setAttribute("style", style);
+      });
     },
     disableContainingBlock(el: HTMLElement) {
       this.setStyleProperty("filter", "none", el);
