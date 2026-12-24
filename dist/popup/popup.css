@@ -79,7 +79,7 @@ label input:not([type=range], [type=color])::after {
   color: #707070;
   font-size: 12px;
   line-height: 15px;
-  box-shadow: 0 0 7px #97a6c4;
+  box-shadow: 0 0 4px #97a6c4;
   transform: translateX(calc(100% + 16px));
   transition: transform 250ms;
 }
@@ -95,9 +95,9 @@ label input:not([type=range], [type=color])::after {
   line-height: 30px;
   text-align: center;
   font-weight: bold;
-  border-radius: 9px 0 0 9px;
+  border-radius: 4px 0 0 4px;
   background: #e5ebf7;
-  box-shadow: 0 0 7px #97a6c4;
+  box-shadow: 0 0 4px #97a6c4;
 }
 .info:hover {
   transform: translateX(15px);
@@ -172,7 +172,7 @@ label input:not([type=range], [type=color])::after {
 #review {
   color: #707070;
   background: linear-gradient(45deg, white, #e5ebf7);
-  box-shadow: 0 0 7px #97a6c4;
+  box-shadow: 0 0 4px #97a6c4;
   padding: 10px 15px;
   font-style: italic;
 }

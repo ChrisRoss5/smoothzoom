@@ -5,7 +5,7 @@ $title-bg: #e5ebf7;
 $main-text: #595959;
 $brighter-text: #707070;
 $shadow: #97a6c4;
-$shadow-radius: 7px;
+$shadow-radius: 4px;
 body {
   margin: 0;
   padding: 0;
@@ -94,7 +94,7 @@ label {
     line-height: 30px;
     text-align: center;
     font-weight: bold;
-    border-radius: 9px 0 0 9px;
+    border-radius: 4px 0 0 4px;
     background: $title-bg;
     box-shadow: 0 0 $shadow-radius $shadow;
   }
