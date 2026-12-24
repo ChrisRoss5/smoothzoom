@@ -74,8 +74,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!(state.isRightClickPressed && e.button == 2)) return;
       state.isRightClickPressed = false;
       if (storage.activationKey != "rightClick") return;
-      // Using setTimeout to allow onContextmenu() before state.inZoom == false;
-      if (state.inZoom) setTimeout(control.exitZoom);
+      // Using sleep to allow onContextmenu() before state.inZoom == false;
+      if (state.inZoom) utils.sleep(0).then(() => control.exitZoom());
       else if (state.isPreparingZoom) isDoubleClick = true;
     },
     onContextmenu(e: Event) {
@@ -351,8 +351,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
   };
   const utils = {
+    /* Not using setTimeout because it never fires on pages with blocked
+    JavaScript, which made it impossible to exit the zoom. */
     sleep(ms: number) {
-      return new Promise((resolve) => setTimeout(resolve, ms));
+      const animation = new Animation(new KeyframeEffect(null, null, ms));
+      animation.play();
+      return animation.finished;
     },
     getAncestors: function* getAncestors(el: HTMLElement) {
       while ((el = el.parentElement!)) yield el;
