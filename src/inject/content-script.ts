@@ -265,8 +265,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!(state.isRightClickPressed && e.button == 2)) return;
       state.isRightClickPressed = false;
       if (storage.activationKey != "rightClick") return;
-      // Using sleep to allow onContextmenu() before state.inZoom == false;
-      if (state.inZoom) utils.sleep(0).then(() => control.exitZoom());
+      // Using sleep to allow onContextmenu() before state.inZoom == false. With 0,
+      // it would continue before the next event if the transition is also 0.
+      if (state.inZoom) utils.sleep(1).then(() => control.exitZoom());
       else if (state.isPreparingZoom) isDoubleClick = true;
     },
     /* Some pages open their own menu here instead of on contextmenu, e.g. Google

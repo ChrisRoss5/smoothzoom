@@ -94,6 +94,17 @@ async function run(page) {
   await sleep(600);
   await expectEnd("ends when hold mode gets enabled");
 
+  await page.evaluate("addEventListener('contextmenu', () => (window.hasMenu = true))");
+  for (const transition of [200, 0]) {
+    await zoomer.setOptions({ transition });
+    await press(cursor);
+    await wheel(cursor, -100);
+    await release(cursor);
+    await expectEnd(`ends with a transition of ${transition} ms`);
+    expect("doesn't open the context menu", await page.evaluate("!!window.hasMenu"), false);
+  }
+  await zoomer.setOptions({ transition: 200 });
+
   await zoomer.setOptions({ noZoomOut: true });
   await press(cursor);
   await wheel(cursor, 100);
