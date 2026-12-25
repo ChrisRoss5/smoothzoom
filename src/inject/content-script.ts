@@ -1225,7 +1225,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const property = helpers.getZoomProperty();
       const transition = `${property} ${storage.transition}ms`;
       helpers.setStyleProperty("transition", transition);
-      helpers.setStyleProperty(property, "none");
+      // With "none", fixed elements would be positioned in the viewport again
+      // before the zoom ends, and could end up under the cursor
+      const isPage = property == "transform";
+      helpers.setStyleProperty(property, isPage ? "scale(1)" : "none");
       control.changeZoomLevel(0);
       control.zoomTopLayer();
       await utils.sleep(storage.transition);
