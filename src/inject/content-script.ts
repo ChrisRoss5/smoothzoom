@@ -60,6 +60,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let lastClickTime = -1e5;
   /* If another key was pressed along with the activation key, e.g. Ctrl + C */
   let isShortcut = false;
+  /* The key was used for zooming, so its release still shouldn't open a menu */
+  let isWheelIgnored = false;
   /* Wheel steps that are still moving the page, see glide() */
   let wheelSteps: WheelStep[] = [];
   let glideFrame = 0;
@@ -224,7 +226,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const zoomDelta = helpers.getZoomDelta(e);
       if (!zoomDelta) return; // Sideways
       if (!state.inZoom) {
-        if (storage.noZoomOut && zoomDelta > 0) return;
+        if (storage.noZoomOut && zoomDelta > 0) {
+          isWheelIgnored = true;
+          return;
+        }
         try {
           await control.prepareZoom();
         } catch (error) {
@@ -256,6 +261,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     onMousedown(e: MouseEvent) {
       if (e.isTrusted === false) return;
+      isWheelIgnored = false;
       if (e.button == 2 && !state.isRightClickPressed)
         state.isRightClickPressed = true;
     },
@@ -281,6 +287,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (storage.activationKey == "rightClick") listeners.stopEvent(e);
     },
     onKeydown(e: KeyboardEvent) {
+      if (!e.repeat) isWheelIgnored = false;
       isTabPressed = e.key == "Tab";
       isShortcut = !helpers.isZoomOver(e);
       const isModifier = /^(Alt|AltGraph|Control|Meta|Shift)$/.test(e.key);
@@ -527,7 +534,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     stopEvent(e: Event, force?: boolean) {
       if ((e as any).isFrameEvent) return;
       const { inZoom, isPreparingZoom, isExitingZoom } = state;
-      if (inZoom || isPreparingZoom || isExitingZoom || force) {
+      const isActive = inZoom || isPreparingZoom || isExitingZoom;
+      if (isActive || isWheelIgnored || force) {
         e.stopPropagation();
         e.stopImmediatePropagation();
         e.preventDefault();

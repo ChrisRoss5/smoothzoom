@@ -6,6 +6,8 @@ if (window.self != window.top) run();
 function run() {
   /* setInterval(() => document.body.innerHTML = "", 1000) */
   let isShortcut = false;
+  /* The same as in content-script.ts */
+  let isWheelIgnored = false;
   let state = {
     inZoom: false,
     isPreparingZoom: false,
@@ -63,6 +65,9 @@ function run() {
       if (!(isKeyPressed || state.inZoom)) return;
       if (!isKeyPressed && helpers.isScrollMode()) return;
       listeners.stopEvent(e, true);
+      const isZoomOut = helpers.isZoomOut(e);
+      if (isKeyPressed && !state.inZoom && storage.noZoomOut && isZoomOut)
+        isWheelIgnored = true;
       const customEvent = utils.pick(e as any, [
         "altKey",
         "ctrlKey",
@@ -94,6 +99,7 @@ function run() {
     },
     onMousedown(e: MouseEvent) {
       if (!e.isTrusted) return;
+      isWheelIgnored = false;
       messenger.createMessage("onMousedown", { button: e.button });
     },
     onMouseup(e: MouseEvent) {
@@ -103,6 +109,7 @@ function run() {
       if (storage.activationKey == "rightClick") listeners.stopEvent(e);
     },
     onKeydown(e: KeyboardEvent) {
+      if (!e.repeat) isWheelIgnored = false;
       isShortcut = !helpers.isZoomOver(e);
     },
     onKeyup(e: KeyboardEvent) {
@@ -114,7 +121,8 @@ function run() {
     },
     stopEvent(e: Event, force?: boolean) {
       const { inZoom, isPreparingZoom, isExitingZoom } = state;
-      if (inZoom || isPreparingZoom || isExitingZoom || force) {
+      const isActive = inZoom || isPreparingZoom || isExitingZoom;
+      if (isActive || isWheelIgnored || force) {
         e.stopPropagation();
         e.stopImmediatePropagation();
         e.preventDefault();
@@ -122,6 +130,9 @@ function run() {
     },
   };
   const helpers = {
+    isZoomOut({ shiftKey, deltaX, deltaY }: WheelEvent) {
+      return (deltaY || (shiftKey ? deltaX : 0)) > 0;
+    },
     isZoomReady(e: WheelEvent) {
       if (storage.disabledSites.includes(topHostname)) return false;
       return (

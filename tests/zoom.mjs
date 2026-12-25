@@ -94,7 +94,8 @@ async function run(page) {
   await sleep(600);
   await expectEnd("ends when hold mode gets enabled");
 
-  await page.evaluate("addEventListener('contextmenu', () => (window.hasMenu = true))");
+  await page.evaluate(`for (const view of [window, frames[0]])
+    view.addEventListener("contextmenu", () => (view.hasMenu = true))`);
   for (const transition of [200, 0]) {
     await zoomer.setOptions({ transition });
     await press(cursor);
@@ -109,6 +110,16 @@ async function run(page) {
   await press(cursor);
   await wheel(cursor, 100);
   await expectEnd("noZoomOut doesn't start by zooming out");
+  await release(cursor);
+  await press(inFrame);
+  await wheel(inFrame, 100);
+  await release(inFrame);
+  const hasMenu = "!!window.hasMenu || !!frames[0].hasMenu";
+  expect("and doesn't open the context menu", await page.evaluate(hasMenu), false);
+  await press(cursor);
+  await release(cursor);
+  expect("a normal right click opens it", await page.evaluate(hasMenu), true);
+  await press(cursor);
   await wheel(cursor, -100);
   await wheel(cursor, 100);
   await wheel(cursor, 100);
