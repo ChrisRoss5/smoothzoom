@@ -165,11 +165,26 @@ canvas {
 }
 /* Tells what the extension is, before anything else */
 .reminder {
+  --left: max(28px, 5vw);
+  --width: calc(var(--focus-x) - 640 * var(--unit) - var(--left));
   position: absolute;
   top: calc(26px + 3.4em);
-  left: max(28px, 5vw);
-  max-width: calc(var(--focus-x) - 640 * var(--unit) - max(28px, 5vw));
+  left: var(--left);
+  max-width: var(--width);
   text-wrap: balance;
+  /* The corner of a browser window. It comes from the left edge of the page and
+  stays attached to it, so nobody sees where the picture is cut. */
+  img {
+    display: block;
+    width: min(var(--left) + var(--width) - 1.5em, 4.4em * 700 / 107);
+    height: 4.4em;
+    margin-left: calc(-1 * var(--left));
+    object-fit: cover;
+    object-position: right;
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 6px 24px rgba($ink, 0.22);
+    transition: transform 1100ms 500ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
 }
 #tiny {
   display: inline-block;
@@ -357,6 +372,9 @@ nav,
   transition: opacity 500ms, color 300ms;
 }
 .intro {
+  .reminder img {
+    transform: translateX(-110%);
+  }
   header,
   nav,
   .caption > * {
