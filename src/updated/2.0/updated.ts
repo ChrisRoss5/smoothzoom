@@ -685,6 +685,8 @@ interface Stop {
   for (const el of findAll("[data-close]")) el.onclick = close;
   for (const el of findAll(".alt-key")) el.textContent = altKey;
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
+  // Some Linux desktops do, e.g. Xfce
+  for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";
   find("#shortcuts").onclick = openShortcuts;
   find("#freeze").onclick = toggleFreeze;
   find("#fullscreen").onclick = toggleFullscreen;
