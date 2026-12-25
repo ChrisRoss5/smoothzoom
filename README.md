@@ -68,6 +68,8 @@ Then open `chrome://extensions` → Load unpacked → `dist/`.
 | `src/donate/` | Page behind "Donate" in the popup. All names, links and addresses are in `methods.ts`. |
 | `dist/` | Build output, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
+| `scripts/chrome.mjs` | Starts Chrome with the extension, for the tests and the store images |
+| `tests/` | `npm test` starts and ends the zoom in every way. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store |
 | `store/images/` | Images for the Chrome Web Store and this readme. All of them are rendered. |
 | `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |

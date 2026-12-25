@@ -1,0 +1,104 @@
+// Starts and ends the zoom in every way, on a local page.
+// Usage: npm test
+import { createServer } from "node:http";
+import { openZoomer, sleep } from "./zoomer.mjs";
+
+const pages = {
+  "/": `<!DOCTYPE html>
+    <style>header { position: fixed; top: 0; width: 100%; height: 50px }</style>
+    <header>Header</header>
+    <div style="height: 3000px; padding: 80px">
+      <iframe src="/frame" style="width: 800px; height: 450px"></iframe>
+    </div>`,
+  "/frame": `<body style="height: 3000px">Frame</body>`,
+};
+const server = createServer(({ url }, response) => {
+  response.writeHead(pages[url] ? 200 : 404, { "Content-Type": "text/html" });
+  response.end(pages[url]);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+
+const cursor = { x: 1050, y: 650 };
+const inFrame = { x: 400, y: 300 };
+const zoomer = await openZoomer();
+let failed = 0;
+
+try {
+  await run(await zoomer.openPage(`http://127.0.0.1:${server.address().port}/`));
+} finally {
+  await zoomer.close();
+  server.close();
+}
+expect("no errors in the extension", zoomer.errors.length, 0);
+console.log(failed ? `${failed} failed` : "All passed");
+process.exit(failed ? 1 : 0);
+
+function expect(name, value, expected) {
+  const isEqual =
+    typeof expected == "number" ? Math.abs(value - expected) < 0.1 : value == expected;
+  if (!isEqual) failed++;
+  console.log(isEqual ? `ok      ${name}` : `FAILED  ${name}: ${value} instead of ${expected}`);
+}
+async function run(page) {
+  const { press, release, wheel, move, getState } = page;
+  const expectScale = async (name, scale) => expect(name, (await getState()).scale, scale);
+  const expectEnd = async (name) => expect(name, (await getState()).isZoomed, false);
+
+  for (const key of ["rightClick", "altKey", "ctrlKey", "shiftKey"]) {
+    await zoomer.setOptions({ activationKey: key });
+    await press(cursor, key);
+    await wheel(cursor, -100, key);
+    await expectScale(`${key} zooms`, 2);
+    await release(cursor, key);
+    await expectEnd(`${key} ends the zoom`);
+    if (key == "rightClick") continue;
+    await press(cursor, key);
+    await wheel(cursor, -100, key);
+    await wheel(cursor, -100); // The key was released in another window
+    await sleep(400);
+    await expectEnd(`${key} ends the zoom if its release was missed`);
+    await release(cursor, key);
+  }
+
+  await press(cursor, "shiftKey");
+  await wheel(cursor, 0, "shiftKey", -100);
+  await expectScale("shiftKey zooms on Mac, where the wheel turns sideways", 2);
+  await release(cursor, "shiftKey");
+
+  await zoomer.setOptions({ activationKey: "rightClick" });
+  await press(cursor);
+  await wheel(cursor, 0, "rightClick", -100);
+  await expectEnd("a sideways wheel doesn't zoom");
+  for (let i = 0; i < 20; i++) await wheel(cursor, -5);
+  await expectScale("20 small steps of a touchpad are one step", 2);
+  await release(cursor);
+
+  await press(inFrame);
+  await wheel(inFrame, -100);
+  await expectScale("zooms over an iframe", 2);
+  await move({ x: inFrame.x + 20, y: inFrame.y });
+  await sleep(600);
+  await expectEnd("ends over an iframe if the release was missed");
+  await release(inFrame);
+
+  await zoomer.setOptions({ scrollInZoom: true });
+  await press(cursor);
+  await wheel(cursor, -100);
+  await release(cursor);
+  await expectScale("stays zoomed with scrollInZoom", 2);
+  await wheel(cursor, 300);
+  await sleep(300);
+  const { scale, scrollY } = await getState();
+  expect("the wheel scrolls", scrollY > 0 && scale == 2, true);
+  await zoomer.setOptions({ scrollInZoom: false });
+  await sleep(600);
+  await expectEnd("ends when hold mode gets enabled");
+
+  await page.evaluate("scrollTo(0, 300)");
+  await press(cursor);
+  await wheel(cursor, -100);
+  await release(cursor);
+  expect("keeps the scroll position", (await getState()).scrollY, 300);
+  const top = "document.querySelector('header').getBoundingClientRect().top";
+  expect("keeps the fixed header in place", await page.evaluate(top), 0);
+}

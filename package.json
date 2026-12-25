@@ -4,6 +4,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",
+    "test": "node tests/zoom.mjs",
+    "check": "node tests/site.mjs",
     "store": "node store/render.mjs"
   },
   "devDependencies": {
