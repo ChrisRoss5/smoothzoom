@@ -47,6 +47,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   const changedStyles = new Map<HTMLElement, ChangedStyle>();
   let targetEl = html;
   let screenshotEl: HTMLElement | undefined;
+  /* The image inside of screenshotEl */
+  let screenshotImg: HTMLElement | undefined;
+  /* Filters the page around the viewport, because a box-shadow can't do it */
+  let backdropEl: HTMLElement | undefined;
   let zoomLevel = 0;
   let lastZoomOrigin = { x: 0, y: 0 };
   let lastScroll = { x: 0, y: 0 };
@@ -75,7 +79,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
   let isDoubleClick = false;
-  /* Colors that are being picked in the popup and aren't saved yet */
+  /* Values that are being picked in the popup and aren't saved yet */
   let preview: Partial<ChromeStorage> = {};
   /* Frames problem */
   const sharedState = {
@@ -151,6 +155,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
+    backgroundOpacity: 1,
+    backgroundBlur: 0,
+    backgroundGrayscale: 0,
+    backgroundCorners: 0,
+    backgroundGlow: 0,
     disabledSites: [],
     strength: 0.5,
     transition: 200,
@@ -169,12 +178,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   // In our own pages, the popup is in the same document
   const isOwnPage = /-extension:$/.test(location.protocol);
   if (isOwnPage || !chrome.runtime?.onConnect)
-    window.addEventListener("preview-color", (e) =>
-      control.previewColor((e as CustomEvent).detail)
+    window.addEventListener("preview-options", (e) =>
+      control.previewOptions((e as CustomEvent).detail)
     );
   else
     chrome.runtime.onConnect.addListener((port) => {
-      port.onMessage.addListener(control.previewColor);
+      port.onMessage.addListener(control.previewOptions);
       port.onDisconnect.addListener(control.endPreview);
     });
 
@@ -354,7 +363,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const el = target as HTMLElement;
         if (type == "childList") {
           for (const node of addedNodes)
-            if (node instanceof Element) trees.add(node);
+            if (node instanceof Element && node != backdropEl) trees.add(node);
           // Ones at the bottom have to grow upwards, e.g. lists of messages
           const parents = fixedElements
             .map((fixed) => fixed.el)
@@ -440,6 +449,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!state.inZoom || state.isExitingZoom || targetEl != html) return;
       control.updateTopLayer();
       control.zoomTopLayer("none");
+    },
+    onResize() {
+      control.resizeBackdrop();
     },
     onBeforeprint() {
       if (state.inZoom) control.stopZoom();
@@ -727,11 +739,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         helpers.setStyleProperty("scale", scale, el);
       }
     },
-    previewColor(color: Partial<ChromeStorage>) {
-      preview = { ...preview, ...color };
+    previewOptions(changes: Partial<ChromeStorage>) {
+      preview = { ...preview, ...changes };
       control.updateOutline();
     },
-    /* The popup was closed. It could have saved the color just before that, so
+    /* The popup was closed. It could have saved a value just before that, so
     the last saved one is read again instead of going back to the known one. */
     endPreview() {
       void chrome.runtime.lastError; // E.g. the page went into the bfcache
@@ -743,11 +755,68 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       });
     },
     updateOutline() {
-      // Saved or canceled. Until then, the old color would show up for a moment.
+      // Saved or canceled. Until then, the old value would show up for a moment.
       for (const key of Object.keys(preview) as (keyof ChromeStorage)[])
         if (preview[key] == storage[key]) delete preview[key];
       // Empty after the zoom ends, and before it starts
-      if (changedStyles.has(targetEl)) helpers.applyOutline();
+      if (!changedStyles.has(targetEl)) return;
+      helpers.applyOutline();
+      control.resizeBackdrop();
+    },
+    /* Creates or removes it, depending on the options */
+    updateBackdrop() {
+      const filter = helpers.getBackdropFilter();
+      // SVG documents can't contain it. In fullscreen, the page isn't visible.
+      const isPossible = html instanceof HTMLElement && !state.inFullscreenZoom;
+      if (!filter || !isPossible) return control.removeBackdrop();
+      if (!backdropEl?.isConnected) {
+        backdropEl?.remove();
+        backdropEl = document.createElement("smoothzoom-background");
+        const zIndex = screenshotImg ? -1 : 2147483646; // Below the outline
+        // Without "contain", it would extend the scrollable area
+        backdropEl.style.cssText = `
+          all: initial !important;
+          --smoothzoom-top: inherit;
+          --smoothzoom-left: inherit;
+          position: absolute !important;
+          top: var(--smoothzoom-top) !important;
+          left: var(--smoothzoom-left) !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          z-index: ${zIndex} !important;
+          contain: layout !important;
+          pointer-events: none !important;
+        `;
+        const filterEl = document.createElement("div");
+        filterEl.style.position = "absolute";
+        backdropEl.attachShadow({ mode: "open" }).appendChild(filterEl);
+        (screenshotImg?.parentNode || html).appendChild(backdropEl);
+        control.resizeBackdrop();
+      }
+      const filterEl = backdropEl.shadowRoot!.firstChild as HTMLElement;
+      filterEl.style.setProperty("backdrop-filter", filter);
+    },
+    removeBackdrop() {
+      backdropEl?.remove();
+      backdropEl = undefined;
+    },
+    /* Chrome can't cut a hole in an area much bigger than the window, so it's
+    only as big as the window can show at the current zoom level */
+    resizeBackdrop(isZoomingIn?: boolean) {
+      if (!backdropEl) return;
+      const { style } = backdropEl.shadowRoot!.firstChild as HTMLElement;
+      // Until the page stops moving, the old size is still needed
+      const transition = `all 0s ${storage.transition}ms`;
+      style.transition = isZoomingIn ? transition : "none";
+      style.visibility = zoomLevel < 0 ? "visible" : "hidden";
+      if (zoomLevel >= 0) return;
+      const size = 1.02 * (1 / (1 + zoomLevel) - 1);
+      style.setProperty("inset", -100 * size + "%");
+      if (screenshotImg) return; // It covers the middle on its own
+      const { offsetWidth: width, offsetHeight: height } = backdropEl;
+      const radius = helpers.getCornerRadius();
+      const hole = utils.getHolePath(width, height, size, radius);
+      style.setProperty("clip-path", `path(evenodd, "${hole}")`);
     },
     moveOutline({ top, left } = helpers.getOutlinePosition()) {
       helpers.addOutlineSheet();
@@ -946,6 +1015,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (document as any).adoptedStyleSheets = [...adoptedStyleSheets].filter(
           (sheet) => sheet != outlineSheet
         );
+      control.removeBackdrop();
       topLayer = [];
       roots = [];
       const elements = [...changedStyles.keys()];
@@ -961,7 +1031,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     stopZoom() {
       control.disableZoom();
       screenshotEl?.remove();
-      screenshotEl = undefined;
+      screenshotEl = screenshotImg = undefined;
       targetEl = html;
       state.inFullscreenZoom = false;
       isDoubleClick = false;
@@ -977,7 +1047,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // Steps are 10x smaller below the original size, so never step over it
       if (zoomLevel * newLevel < 0) newLevel = 0;
       // Rounding removes leftovers like 5e-17, which would count as zoomed in
-      zoomLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
+      newLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
+      control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;
       const value = isFullscreen ? `${1 + zoomLevel}` : `scale(${1 + zoomLevel})`;
@@ -985,6 +1056,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.zoomTopLayer();
       // The page could have replaced its stylesheets, including ours
       if (targetEl == html) control.moveOutline();
+    },
+    changeZoomLevel(level: number) {
+      const lastLevel = zoomLevel;
+      zoomLevel = level;
+      // The corners are only rounded while zoomed out
+      const isCrossed = lastLevel < 0 != level < 0;
+      if (isCrossed && helpers.hasCorners()) helpers.applyOutline();
+      control.resizeBackdrop(level > lastLevel);
     },
     transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
       const isPage = targetEl == html;
@@ -1083,12 +1162,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const transition = `${property} ${storage.transition}ms`;
       helpers.setStyleProperty("transition", transition);
       helpers.setStyleProperty(property, "none");
-      zoomLevel = 0;
+      control.changeZoomLevel(0);
       control.zoomTopLayer();
       await utils.sleep(storage.transition);
       control.disableZoom();
       screenshotEl?.remove();
-      screenshotEl = undefined;
+      screenshotEl = screenshotImg = undefined;
       targetEl = html;
       state.inFullscreenZoom = false;
       state.isExitingZoom = false;
@@ -1105,6 +1184,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           img.style.cssText = "display: block; width: 100%; height: 100%";
           el.attachShadow({ mode: "closed" }).appendChild(img);
           screenshotEl = el;
+          screenshotImg = img;
           html.appendChild(el);
           // Open dialogs and fullscreen elements would otherwise cover it
           if (document.fullscreenElement || helpers.getTopLayer().length) {
@@ -1395,35 +1475,74 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (percentage < 0.5) return 0.25 + 1.5 * percentage;
       return 1 + 6 * (percentage - 0.5);
     },
+    /* Including the ones that aren't saved yet */
+    getOptions() {
+      return { ...storage, ...preview };
+    },
     getOutline() {
-      const { showOutline, outlineColor } = { ...storage, ...preview };
+      const { showOutline, outlineColor } = helpers.getOptions();
       return showOutline ? "3px solid " + outlineColor : "none";
     },
     /* A box-shadow big enough to cover everything outside the viewport, even
     at the minimum zoom level (0.1) */
     getBackground() {
-      const { customBackground, backgroundColor } = { ...storage, ...preview };
-      return customBackground ? "0 0 0 1000vmax " + backgroundColor : "none";
+      const options = helpers.getOptions();
+      if (!options.customBackground) return "none";
+      const { backgroundColor, backgroundOpacity, backgroundGlow } = options;
+      const alpha = Math.round(backgroundOpacity * 255).toString(16);
+      const color = backgroundColor + alpha.padStart(2, "0");
+      const background = "0 0 0 1000vmax " + color;
+      if (!backgroundGlow) return background;
+      const [blur, spread] = [backgroundGlow, backgroundGlow / 4];
+      return `0 0 ${blur}px ${spread}px ${options.outlineColor}, ${background}`;
+    },
+    getBackdropFilter() {
+      const { customBackground, backgroundOpacity, ...options } =
+        helpers.getOptions();
+      const { backgroundBlur, backgroundGrayscale } = options;
+      if (!customBackground || backgroundOpacity == 1) return "";
+      const blur = backgroundBlur ? `blur(${backgroundBlur}px) ` : "";
+      return blur + (backgroundGrayscale ? `grayscale(${backgroundGrayscale})` : "");
+    },
+    hasCorners() {
+      const { customBackground, backgroundCorners } = helpers.getOptions();
+      return customBackground && backgroundCorners > 0;
+    },
+    getCornerRadius() {
+      const isShown = helpers.hasCorners() && zoomLevel < 0;
+      return isShown ? helpers.getOptions().backgroundCorners : 0;
     },
     applyInteractivity() {
       html.toggleAttribute("no-events", storage.disableInteractivity);
     },
     applyOutline() {
-      const { showOutline, outlineColor, customBackground } = {
-        ...storage,
-        ...preview,
-      };
+      const { showOutline, outlineColor, customBackground } = helpers.getOptions();
       const outline = helpers.getOutline();
       const background = helpers.getBackground();
+      const radius = helpers.getCornerRadius() + "px";
+      control.updateBackdrop();
       if (targetEl == html) {
+        const transition = `border-radius ${storage.transition}ms`;
         helpers.setOutlineProperty("outline", outline);
         helpers.setOutlineProperty("box-shadow", background);
+        helpers.setOutlineProperty("border-radius", radius);
+        if (helpers.hasCorners())
+          helpers.setOutlineProperty("transition", transition);
         return;
       }
       const glow = showOutline ? `0 0 15px 3px ${outlineColor}` : "none";
       const shadow = customBackground ? background : glow;
       helpers.setStyleProperty("outline", outline);
-      helpers.setStyleProperty("box-shadow", shadow);
+      // On the image it's above backdropEl, which would otherwise filter it too
+      helpers.setStyleProperty("box-shadow", shadow, screenshotImg);
+      const { properties } = changedStyles.get(targetEl)!;
+      if (!helpers.hasCorners() && !properties.has("border-radius")) return;
+      helpers.setStyleProperty("border-radius", radius);
+      if (screenshotImg)
+        helpers.setStyleProperty("border-radius", radius, screenshotImg);
+      // Otherwise, the content would stick out of the corners
+      else if (getComputedStyle(targetEl).overflow == "visible")
+        helpers.setStyleProperty("overflow", "clip");
     },
     setTargetEl(el: HTMLElement) {
       targetEl = el;
@@ -1680,6 +1799,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: rect.top + (top + clientY) * scale,
       };
     },
+    /* Path of an area that is bigger than the rectangle inside of it by the
+    given number of its sizes on each side, and doesn't include it */
+    getHolePath(width: number, height: number, size: number, radius: number) {
+      const [x, y] = [width * size, height * size];
+      const r = Math.min(radius, width / 2, height / 2);
+      const [w, h] = [width - 2 * r, height - 2 * r];
+      const arc = `a${r} ${r} 0 0 1`;
+      return (
+        `M0 0H${width + 2 * x}V${height + 2 * y}H0Z` +
+        `M${x + r} ${y}h${w}${arc} ${r} ${r}v${h}${arc} ${-r} ${r}` +
+        `h${-w}${arc} ${-r} ${-r}v${-h}${arc} ${r} ${-r}Z`
+      );
+    },
     getStyleSheets(root: Document | ShadowRoot): CSSStyleSheet[] {
       const { adoptedStyleSheets = [] } = root as any;
       return [...root.styleSheets, ...adoptedStyleSheets];
@@ -1755,6 +1887,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     window.addEventListener("fullscreenchange", listeners.onFullscreenchange, true);
     window.addEventListener("toggle", listeners.onToggle, true);
     window.addEventListener("beforeprint", listeners.onBeforeprint);
+    window.addEventListener("resize", listeners.onResize);
     window.addEventListener("pagehide", listeners.onPagehide);
     window.addEventListener("stop-zoom", listeners.onStopZoom);
     window.addEventListener("message", (listeners as any).onMessage);

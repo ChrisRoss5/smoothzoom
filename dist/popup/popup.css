@@ -224,27 +224,66 @@ visible there are only a few pixels left */
   color: #21a0ff;
 }
 
-#more {
+#more,
+#background {
   display: grid;
   grid-template-rows: 0fr;
-  margin-right: -15px; /* room for the info tabs, which would be cut off */
   visibility: hidden;
   transition: grid-template-rows 200ms, visibility 200ms;
 }
-#more > div {
+#more > div,
+#background > div {
   min-height: 0;
-  padding-right: 15px;
-  overflow: clip;
-  overflow-clip-margin: 4px;
+  /* Unlike overflow, it can leave room for the info tabs on the right */
+  clip-path: inset(-4px -20px);
+}
+
+.expanded #more,
+.expanded.has-background #background {
+  grid-template-rows: 1fr;
+  visibility: visible;
 }
 
 .expanded #more {
-  grid-template-rows: 1fr;
   margin-bottom: 4px;
-  visibility: visible;
 }
+
 .expanded #more-toggle::before {
   transform: translateY(-1px) rotate(45deg);
+}
+
+#background > div {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 0 35px 0 20px;
+}
+
+#background label {
+  flex: 1;
+  height: 36px;
+  padding: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-size: 12px;
+  line-height: 16px;
+  /* The value replaces the name while it's being changed */
+}
+#background label::before {
+  content: attr(data-value);
+  display: none;
+}
+#background label:hover span, #background label:has(:active) span {
+  display: none;
+}
+#background label:hover::before, #background label:has(:active)::before {
+  display: block;
+}
+
+#background input {
+  zoom: 0.75;
+  width: 100%;
+  margin: 0;
 }
 
 #content:not(.expanded).disabled #site-note {

@@ -11,6 +11,11 @@ interface ChromeStorage {
   outlineColor: string;
   customBackground: boolean;
   backgroundColor: string;
+  backgroundOpacity: number; // 0 - 1
+  backgroundBlur: number; // px
+  backgroundGrayscale: number; // 0 - 1
+  backgroundCorners: number; // px
+  backgroundGlow: number; // px
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
@@ -28,6 +33,11 @@ interface DefaultStorage {
   outlineColor: "#ff0000";
   customBackground: false;
   backgroundColor: "#000000";
+  backgroundOpacity: 1;
+  backgroundBlur: 0;
+  backgroundGrayscale: 0;
+  backgroundCorners: 0;
+  backgroundGlow: 0;
   disabledSites: [];
   strength: 0.5;
   transition: 200;

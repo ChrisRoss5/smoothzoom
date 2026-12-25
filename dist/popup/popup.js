@@ -10,11 +10,12 @@ if (isPresentation) {
     chrome.storage = {
         sync: {
             get: (keys, callback) => callback({}),
-            set: (pair) => {
+            set: (pairs) => {
+                const changes = {};
+                for (const key of Object.keys(pairs))
+                    changes[key] = { newValue: pairs[key] };
                 for (const listener of chrome.storage.onChanged.listeners)
-                    listener({
-                        [Object.keys(pair)[0]]: { newValue: Object.values(pair)[0] },
-                    });
+                    listener(changes);
             },
             remove: (keys) => {
                 const changes = {};
@@ -48,9 +49,9 @@ if (isPresentation) {
         : chrome.tabs.create({ url: "../index.html" });
     reviewEl.href = webstoreURL + "/reviews";
     for (const inputEl of document.querySelectorAll("input[key]"))
-        if (inputEl.type == "color") {
-            inputEl.addEventListener("input", colorPicked);
-            inputEl.addEventListener("change", colorChanged);
+        if (inputEl.matches("[type='color'], #background input")) {
+            inputEl.addEventListener("input", valuePicked);
+            inputEl.addEventListener("change", valueChanged);
         }
         else if (inputEl.type == "range")
             inputEl.addEventListener("change", inputClicked); // Includes arrow keys
@@ -98,8 +99,8 @@ if (isPresentation) {
             siteEl.style.display = "";
             setInputValues();
         });
-    /* Colors that are being picked. Chrome fires "input" for each of them, and
-    "change" only once the picker closes. */
+    /* Values that are being picked. Chrome fires "input" for each of them, and
+    "change" only once the picker closes or the slider is released. */
     const pickedInputs = new Set();
     let port;
     /* Storage */
@@ -114,6 +115,11 @@ if (isPresentation) {
         outlineColor: "#ff0000",
         customBackground: false,
         backgroundColor: "#000000",
+        backgroundOpacity: 1,
+        backgroundBlur: 0,
+        backgroundGrayscale: 0,
+        backgroundCorners: 0,
+        backgroundGlow: 0,
         disabledSites: [],
         strength: 0.5,
         transition: 200,
@@ -155,6 +161,10 @@ if (isPresentation) {
                 if (!pickedInputs.has(inputEl))
                     inputEl.value = value;
             }
+            else if (inputEl.matches("#background input")) {
+                if (!pickedInputs.has(inputEl))
+                    showValue(inputEl, value);
+            }
             else if (key == "strength") {
                 inputEl.value = strength.toFixed(2);
                 strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
@@ -164,8 +174,9 @@ if (isPresentation) {
                 transitionValueEl.textContent = transition + "ms";
             }
         }
-        const { showMoreOptions, disabledSites } = storage;
+        const { showMoreOptions, customBackground, disabledSites } = storage;
         contentEl.classList.toggle("expanded", showMoreOptions);
+        contentEl.classList.toggle("has-background", customBackground);
         contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
         moreToggleEl.setAttribute("aria-expanded", String(showMoreOptions));
         updateSteps();
@@ -197,20 +208,45 @@ if (isPresentation) {
             inputEl.click();
         updateSteps(); // The option can also refuse to change
     }
+    function showValue(inputEl, value) {
+        inputEl.value = String(value);
+        inputEl.parentElement.dataset.value =
+            inputEl.max == "1" ? Math.round(value * 100) + "%" : value + "px";
+    }
+    /* Blur and grayscale can't be seen through an opaque color, so it becomes
+    transparent as soon as one of them is used */
+    function getChanges(inputEl) {
+        const key = inputEl.getAttribute("key");
+        if (inputEl.type == "color")
+            return { [key]: inputEl.value };
+        const value = parseFloat(inputEl.value);
+        if (!/Blur|Grayscale/.test(key))
+            return { [key]: value };
+        let { backgroundOpacity } = storage;
+        if (backgroundOpacity == 1 && value && value != storage[key])
+            backgroundOpacity = 0.5;
+        return { [key]: value, backgroundOpacity };
+    }
     /* Not saved here, because Chrome allows only 120 writes per minute */
-    function colorPicked() {
+    function valuePicked() {
         const key = this.getAttribute("key");
+        const changes = getChanges(this);
         // Escape brings back the saved color, without a "change" event
-        if (this.value == storage[key])
+        if (changes[key] == storage[key])
             pickedInputs.delete(this);
         else
             pickedInputs.add(this);
-        previewColor({ [key]: this.value });
+        for (const inputEl of document.querySelectorAll("#background input")) {
+            const value = changes[inputEl.getAttribute("key")];
+            if (value != undefined)
+                showValue(inputEl, value);
+        }
+        previewOptions(changes);
     }
-    function previewColor(detail) {
+    function previewOptions(detail) {
         // Outside of the real popup, the zoomed page is this one
         if (document.querySelector("#available"))
-            window.dispatchEvent(new CustomEvent("preview-color", { detail }));
+            window.dispatchEvent(new CustomEvent("preview-options", { detail }));
         else if (tabId != undefined) {
             if (!port) {
                 port = chrome.tabs.connect(tabId, { frameId: 0 });
@@ -222,9 +258,9 @@ if (isPresentation) {
             port.postMessage(detail);
         }
     }
-    function colorChanged() {
+    function valueChanged() {
         pickedInputs.delete(this);
-        chrome.storage.sync.set({ [this.getAttribute("key")]: this.value });
+        chrome.storage.sync.set(getChanges(this));
     }
     function inputClicked() {
         const key = this.getAttribute("key");
