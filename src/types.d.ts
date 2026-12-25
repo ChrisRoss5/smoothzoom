@@ -6,7 +6,6 @@ interface ChromeStorage {
   alwaysFollowCursor: boolean;
   scrollInZoom: boolean;
   disableInteractivity: boolean;
-  disableJavascript: boolean; // todo-feature
   useScreenshot: boolean;
   showOutline: boolean;
   outlineColor: string;
@@ -23,7 +22,6 @@ interface DefaultStorage {
   alwaysFollowCursor: true;
   scrollInZoom: false;
   disableInteractivity: false;
-  disableJavascript: false;
   useScreenshot: false;
   showOutline: true;
   outlineColor: "#ff0000";

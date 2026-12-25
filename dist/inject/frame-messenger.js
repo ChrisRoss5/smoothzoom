@@ -25,7 +25,6 @@ function run() {
         alwaysFollowCursor: true,
         scrollInZoom: false,
         disableInteractivity: false,
-        disableJavascript: false,
         useScreenshot: false,
         showOutline: true,
         outlineColor: "#ff0000",

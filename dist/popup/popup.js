@@ -76,7 +76,6 @@ if (isPresentation) {
         alwaysFollowCursor: true,
         scrollInZoom: false,
         disableInteractivity: false,
-        disableJavascript: false,
         useScreenshot: false,
         showOutline: true,
         outlineColor: "#ff0000",
@@ -185,28 +184,8 @@ if (isPresentation) {
                 this.checked = false;
                 return alert("Install the extension to use this feature.");
             }
-            if (key == "disableJavascript")
-                toggleJavascript(this);
-            else
-                chrome.storage.sync.set({ [key]: this.checked });
+            chrome.storage.sync.set({ [key]: this.checked });
         }
-    }
-    function toggleJavascript(inputEl) {
-        const disableJavascript = inputEl.checked;
-        const permissions = ["contentSettings"];
-        /* https://developer.chrome.com/docs/extensions/reference/permissions */
-        chrome.permissions.contains({ permissions }, (contains) => {
-            if (contains)
-                chrome.storage.sync.set({ disableJavascript });
-            else
-                chrome.permissions.request({ permissions }, (granted) => {
-                    if (granted)
-                        chrome.storage.sync.set({ disableJavascript });
-                    else
-                        inputEl.checked = false;
-                });
-        });
-        /* "optional_permissions": [ "contentSettings" ], */
     }
     /* Shared functions from content-script */
     function getStrength(percentage) {

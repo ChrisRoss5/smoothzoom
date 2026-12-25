@@ -109,7 +109,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         alwaysFollowCursor: true,
         scrollInZoom: false,
         disableInteractivity: false,
-        disableJavascript: false,
         useScreenshot: false,
         showOutline: true,
         outlineColor: "#ff0000",
@@ -508,8 +507,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
     const control = {
         async prepareZoom() {
             state.isPreparingZoom = true;
-            if (storage.disableJavascript)
-                await control.toggleJavascript(false);
             // SVG documents can't contain it
             const hasScreenshot = storage.useScreenshot && html instanceof HTMLElement;
             if (hasScreenshot)
@@ -1114,8 +1111,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
             zoomLevel = 0;
             control.zoomTopLayer();
             await utils.sleep(storage.transition);
-            if (storage.disableJavascript)
-                await control.toggleJavascript(true);
             control.disableZoom();
             screenshotEl === null || screenshotEl === void 0 ? void 0 : screenshotEl.remove();
             screenshotEl = undefined;
@@ -1152,15 +1147,6 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
                     img.onload = resolve;
                     img.src = dataUrl;
                 });
-            });
-        },
-        toggleJavascript(enable) {
-            return new Promise((resolve) => {
-                const request = {
-                    message: "TOGGLE_JAVASCRIPT",
-                    details: { enable, primaryPattern: location.origin + "/*" },
-                };
-                chrome.runtime.sendMessage(request, resolve);
             });
         },
     };
