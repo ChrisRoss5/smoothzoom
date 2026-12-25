@@ -579,10 +579,24 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const right = parseFloat(marginRight) + (isMoved ? x : 0);
       // If not visible, body scrolls on its own and has to keep its scrollbar
       const isBodyScroller = htmlStyle.overflowY != "visible";
+      const top = html.getBoundingClientRect().top + scrollY;
+      const isContentBox = htmlStyle.boxSizing == "content-box";
+      const edges = isContentBox
+        ? html.offsetHeight - parseFloat(htmlStyle.height)
+        : 0;
+      const pageHeight = maxScroll.y + window.innerHeight - (isReserved ? y : 0);
+      const bottom = (pageHeight - top) / utils.getCSSZoom(html) - edges;
       helpers.setStyleProperty("width", width);
       helpers.setStyleProperty("margin-left", marginLeft);
       helpers.setStyleProperty("margin-right", right + "px");
       helpers.setStyleProperty("height", height);
+      // It isn't scaled, so the end of the page stays in reach. Otherwise, Chrome
+      // would scroll up when the page gets shorter, e.g. when zooming out.
+      if (maxScroll.y >= 1)
+        helpers.setStyleProperty(
+          "margin-bottom",
+          `max(0px, ${bottom}px - (${height}))`
+        );
       if (isReserved) control.keepScrollbars();
       html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
       // Resizing html would snap to a different position
