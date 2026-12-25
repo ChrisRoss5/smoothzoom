@@ -101,8 +101,20 @@ body {
     margin: 15px auto; /* 20px auto 10px; */
     width: 50px;
   }
-  span {
+  span,
+  button {
     color: $blue;
+  }
+  button {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    &:enabled {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
   }
   ul {
     padding: 0;

@@ -1,5 +1,6 @@
 const box = document.querySelector("#box") as HTMLElement;
 const moreInfo = box.querySelector("#more-info") as HTMLElement;
+const shortcutEl = document.querySelector("#shortcut") as HTMLButtonElement;
 const overlayEl = document.querySelector("#overlay") as HTMLElement;
 const secretEl = document.querySelector("#secret") as HTMLElement;
 const authorEl = document.querySelector("#author") as HTMLElement;
@@ -9,6 +10,12 @@ const versionEl = authorEl.querySelector("#version") as HTMLSelectElement;
 closeAuthorEl.onclick = hideOverlay;
 versionEl.onchange = showVersion;
 moreInfo.onclick = showMoreInfo;
+// Not at zoom.k1k1.dev
+if (window.chrome?.tabs) {
+  shortcutEl.disabled = false;
+  // Pages can't link to it
+  shortcutEl.onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+}
 secretEl.onclick = () => window.dispatchEvent(new Event("stop-zoom"));
 window.addEventListener("zoom-stopped", showAuthor);
 
