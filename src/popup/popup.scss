@@ -12,7 +12,7 @@ body {
   padding: 0;
   color: $main-text;
   font-size: 18px;
-  font-family: Segoe UI, Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   overflow: hidden;
   &.no-mouse {
     text-align: center;
@@ -129,7 +129,6 @@ label {
   background-size: cover;
   background-repeat: no-repeat;
   overflow: hidden;
-  font-family: Ubuntu, Arial, Helvetica, sans-serif;
 }
 #title {
   margin: 5px auto 0;
@@ -151,6 +150,7 @@ label {
     display: flex;
     flex-direction: column;
     align-items: center;
+    line-height: 21px;
   }
   input {
     margin-bottom: 3px;
