@@ -172,10 +172,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     storage = { ...storage, ...(response as ChromeStorage) };
   });
   chrome.storage.onChanged.addListener((changes) => {
+    const wasHoldMode = helpers.isHoldMode();
     for (const key of Object.keys(changes))
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
     control.updateOutline();
     if (state.inZoom || state.isPreparingZoom) helpers.applyInteractivity();
+    // No key is held, so there is no release that would exit the zoom
+    if (state.inZoom && !wasHoldMode && helpers.isHoldMode())
+      control.exitZoom(true);
   });
   // In our own pages, the popup is in the same document
   const isOwnPage = /-extension:$/.test(location.protocol);
@@ -212,7 +216,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       }
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
-      if (!helpers.getZoomDelta(e)) return;
+      // The key was released in another window
+      if (state.inZoom && !isKeyPressed && helpers.isHoldMode())
+        return control.exitZoom(true);
+      if (!helpers.getZoomDelta(e)) return; // Sideways
       if (!state.inZoom) {
         try {
           await control.prepareZoom();
@@ -236,6 +243,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           listeners.onMouseup({ button: 2 } as MouseEvent);
         else if (helpers.isHoldMode())
           control.exitZoom(true);
+        else if (!state.isExitingZoom) isDoubleClick = true; // As if released
       }
       if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
         return;
