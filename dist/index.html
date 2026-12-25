@@ -393,10 +393,30 @@
           For low-end PCs or heavy websites, try making these changes in the
           following order:
           <ul>
-            <li>Uncheck <span>Always follow cursor</span></li>
-            <li>Check <span>Disable interactivity</span></li>
-            <li>Reduce <span>Smoothness</span> to 0ms</li>
-            <li>Check <span>Use screenshot</span></li>
+            <li>
+              <label>
+                <input tabindex="-1" type="checkbox" data-key="alwaysFollowCursor" value="false" />
+                Uncheck <span>Always follow cursor</span>
+              </label>
+            </li>
+            <li>
+              <label>
+                <input tabindex="-1" type="checkbox" data-key="disableInteractivity" value="true" />
+                Check <span>Disable interactivity</span>
+              </label>
+            </li>
+            <li>
+              <label>
+                <input tabindex="-1" type="checkbox" data-key="transition" value="0" />
+                Reduce <span>Smoothness</span> to 0ms
+              </label>
+            </li>
+            <li>
+              <label>
+                <input tabindex="-1" type="checkbox" data-key="useScreenshot" value="true" />
+                Check <span>Use screenshot</span>
+              </label>
+            </li>
           </ul>
         </div>
       </div>

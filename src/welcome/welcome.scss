@@ -63,6 +63,7 @@ body {
       opacity: 1;
       width: 380px;
       margin-right: 100px;
+      pointer-events: auto;
     }
   }
 }
@@ -84,6 +85,7 @@ body {
   opacity: 0;
   width: 0;
   margin-right: 0;
+  pointer-events: none;
   transition: opacity 0.5s 0.7s, width 0.5s 0.4s, margin-right 0.5s 0.4s;
 }
 #welcome {
@@ -95,6 +97,18 @@ body {
   }
   span {
     color: $blue;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    margin: 6px 0;
+    user-select: none;
+  }
+  input {
+    margin: 0 6px 0 0;
+    vertical-align: -3px;
   }
 }
 #popup {

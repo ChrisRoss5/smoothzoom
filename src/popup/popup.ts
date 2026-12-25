@@ -43,13 +43,19 @@ if (isPresentation) {
       ? location.assign(webstoreURL)
       : chrome.tabs.create({ url: "../index.html" });
   reviewEl.href = webstoreURL + "/reviews";
-  for (const inputEl of document.querySelectorAll("input"))
+  for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))
     if (inputEl.type == "color") {
       inputEl.addEventListener("input", colorPicked);
       inputEl.addEventListener("change", colorChanged);
     } else if (inputEl.type == "range")
       inputEl.addEventListener("change", inputClicked); // Includes arrow keys
     else inputEl.addEventListener("click", inputClicked);
+
+  /* Suggested changes on the welcome page. They work through the inputs above,
+  and are checked while the option has the suggested value. */
+  const stepEls = document.querySelectorAll<HTMLInputElement>("[data-key]");
+  let previousTransition = "200";
+  for (const stepEl of stepEls) stepEl.addEventListener("click", stepClicked);
 
   // They are inside of labels, so clicking them would change the option
   for (const infoEl of document.querySelectorAll(".info"))
@@ -106,7 +112,7 @@ if (isPresentation) {
   /* Functions */
 
   function setInputValues() {
-    for (const inputEl of document.querySelectorAll("input")) {
+    for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]")) {
       const key = inputEl.getAttribute("key")!;
       const { activationKey, strength, transition } = storage;
       const value = storage[key as keyof ChromeStorage];
@@ -130,6 +136,27 @@ if (isPresentation) {
         transitionValueEl.textContent = transition + "ms";
       }
     }
+    updateSteps();
+  }
+  function getStepInput(stepEl: HTMLInputElement) {
+    const selector = `[key="${stepEl.dataset.key}"]`;
+    return document.querySelector(selector) as HTMLInputElement;
+  }
+  function updateSteps() {
+    for (const stepEl of stepEls) {
+      const { type, value, checked } = getStepInput(stepEl);
+      const current = type == "range" ? value : String(checked);
+      stepEl.checked = current == stepEl.value;
+    }
+  }
+  function stepClicked(this: HTMLInputElement) {
+    const inputEl = getStepInput(this);
+    if (inputEl.type == "range") {
+      if (this.checked) previousTransition = inputEl.value;
+      inputEl.value = this.checked ? this.value : previousTransition;
+      inputEl.dispatchEvent(new Event("change"));
+    } else inputEl.click();
+    updateSteps(); // The option can also refuse to change
   }
   /* Not saved here, because Chrome allows only 120 writes per minute */
   function colorPicked(this: HTMLInputElement) {
