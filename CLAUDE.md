@@ -1,0 +1,32 @@
+# SmoothZoom
+
+Lessons that aren't obvious from the code. Setup, structure and releases are in `README.md`.
+
+## Before you change something
+
+- The user's own Chrome loads `dist/` from this folder. Rebuild after each change, and never leave it broken. Agents work in their own worktree.
+- `src/index.html` has a copy of the popup's markup: change both. It's also the demo at zoom.k1k1.dev, where most `chrome.*` APIs don't exist.
+- Chrome cuts off popups above 600px, and with all options open ours is at 594px.
+- No new permissions, network requests or remote files. If the handling of data changes, update `store/privacy.md` and the privacy part of `store/listing.md`.
+- After a visible change in the popup, the store images need `npm run store`.
+- A new version gets its own folder in `src/updated/` and a link in `src/index.html`.
+- `feedback/` is private: never commit it, and never copy personal details from it. It's the best source for what to fix next.
+
+## The zoom
+
+- Nothing may move by itself when the zoom starts or ends. Most bugs were fixed elements, scrollbars, and the end of the page.
+- Try each change in hold mode and with "Scroll while zoomed", on a scrolled page, and over iframes, dialogs and fullscreen videos.
+- Inherited CSS variables or new rules on `<html>` recalculate the style of the whole page, up to a second on large ones. See the comments near `outlineSheet`.
+- Wheel events differ a lot. Touchpads send many small steps, which must not count as full ones. On Mac, Shift turns the wheel into `deltaX`.
+- Only Windows opens the context menu when the right button is released. Mac and Linux open it on press, before the wheel can move.
+- Google Docs and other canvas apps get blurry. An extension can't fix that.
+
+## Testing
+
+- `npm test` tries all ways to start and end the zoom. `npm run check [url...]` checks real sites for elements that move. Run both after changes in `src/inject/`, and build first.
+- Look at screenshots too. An element can be in the right place and still look wrong.
+- Show that a bug happens without the fix before you call it fixed.
+- Only use a headless Chrome with a temporary profile. `scripts/chrome.mjs` starts one.
+- Chrome stops drawing a page that is covered by another tab. Activate the page first, or animations and screenshots hang.
+- Headless Chrome has no real GPU, touchpad or toolbar. Ask the user to try these by hand.
+- Measure speed only while nothing else is running.
