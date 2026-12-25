@@ -41,6 +41,7 @@ if (isPresentation) {
 
   const titleEl = document.querySelector("#title") as HTMLElement;
   const reviewEl = document.querySelector("#review") as HTMLAnchorElement;
+  const donateEl = document.querySelector("#donate") as HTMLElement;
   const strengthValueEl = document.querySelector("#strength-value")!;
   const transitionValueEl = document.querySelector("#transition-value")!;
   titleEl.onclick = () =>
@@ -48,6 +49,7 @@ if (isPresentation) {
       ? location.assign(webstoreURL)
       : chrome.tabs.create({ url: "../index.html" });
   reviewEl.href = webstoreURL + "/reviews";
+  donateEl.hidden = !(donation.kofi || donation.iban || donation.address);
   for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))
     if (inputEl.matches("[type='color'], #background input")) {
       inputEl.addEventListener("input", valuePicked);

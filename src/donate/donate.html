@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../inject/style.css" />
+    <link rel="stylesheet" href="donate.css" />
+    <link rel="shortcut icon" href="../img/icon-48.png" type="image/x-icon" />
+    <title>Support SmoothZoom</title>
+  </head>
+  <body>
+    <div id="stage">
+      <!-- Zooms into one of the panels, which are really that small -->
+      <main id="scene">
+        <header>
+          <a href="../index.html"><img src="../img/smooth-zoom.png" alt="SmoothZoom" /></a>
+          <button id="close" hidden>Close</button>
+        </header>
+
+        <section id="text" aria-live="polite">
+          <div id="ask">
+            <h1><span>SmoothZoom is free.</span> <span>Coffee isn't.</span></h1>
+            <p>
+              I'm Kristijan, and I make it on my own, without ads or tracking. If
+              it saves you some squinting, you can treat me to a coffee.
+            </p>
+            <p class="small">
+              A <a class="review" target="_blank">review</a> helps too, and costs
+              nothing.
+            </p>
+          </div>
+          <div id="thanks" hidden>
+            <h1>Thank you!</h1>
+            <p>
+              This page tracks nothing, so I can't tell if you sent something. If
+              you did, you made my day. The cat's too.
+            </p>
+            <p>Kristijan</p>
+            <p class="small">
+              Want to tell others? Write a
+              <a class="review" target="_blank">review</a>.
+            </p>
+          </div>
+        </section>
+
+        <section id="holder" aria-label="Ways to pay">
+          <svg id="rings" viewBox="-400 -430 800 860" aria-hidden="true">
+            <use href="../img/cat.svg#rings" />
+          </svg>
+          <svg id="cat" viewBox="-220 -310 440 310" aria-hidden="true">
+            <use href="../img/cat.svg#cat" />
+          </svg>
+          <div id="card">
+            <div id="main">
+              <a id="kofi" target="_blank">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path class="steam" d="M11 9q-2.500-2.500 0-5M17 9q-2.500-2.500 0-5" />
+                  <path d="M5 12h18v9a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6zM23 14h2a4 4 0 0 1 0 8h-2" />
+                </svg>
+                <span>Treat me to a coffee</span>
+              </a>
+              <p>You pick the amount on Ko-fi, without signing up.</p>
+            </div>
+            <div id="others">
+              <div class="method" id="bank">
+                <div class="panel" role="group" tabindex="-1" aria-label="Bank transfer">
+                  <svg class="code" role="img" aria-label="QR code with the bank details"></svg>
+                  <div>
+                    <h2>Bank transfer</h2>
+                    <p>
+                      In euros, from any European bank (SEPA). Scan the code with
+                      your banking app, or copy the details.
+                    </p>
+                    <fieldset>
+                      <legend>Amount</legend>
+                      <label><input type="radio" name="amount" value="3" /><span>3 €</span></label>
+                      <label><input type="radio" name="amount" value="5" checked /><span>5 €</span></label>
+                      <label><input type="radio" name="amount" value="10" /><span>10 €</span></label>
+                      <label><input type="radio" name="amount" value="" /><span>Other</span></label>
+                    </fieldset>
+                    <dl>
+                      <dt>Name</dt>
+                      <dd><span id="iban-name"></span> <button class="copy">Copy</button></dd>
+                      <dt>IBAN</dt>
+                      <dd><span id="iban"></span> <button class="copy">Copy</button></dd>
+                    </dl>
+                    <footer>
+                      <button class="sent">I sent it</button>
+                      <button class="back">Zoom out</button>
+                    </footer>
+                  </div>
+                </div>
+                <button class="open"><span>Bank transfer</span></button>
+              </div>
+
+              <div class="method" id="crypto">
+                <div class="panel" role="group" tabindex="-1" aria-label="Crypto">
+                  <svg class="code" role="img" aria-label="QR code with the address"></svg>
+                  <div>
+                    <h2><span class="coin"></span> on <span class="network"></span></h2>
+                    <p>
+                      Send only <b class="coin"></b>, and only on the
+                      <b class="network"></b> network. Anything else can get lost.
+                    </p>
+                    <dl>
+                      <dt>Address</dt>
+                      <dd><span id="address"></span> <button class="copy">Copy</button></dd>
+                    </dl>
+                    <footer>
+                      <button class="sent">I sent it</button>
+                      <button class="back">Zoom out</button>
+                    </footer>
+                  </div>
+                </div>
+                <button class="open"><span>Crypto</span></button>
+              </div>
+            </div>
+          </div>
+          <svg id="paws" viewBox="-220 -50 440 110" aria-hidden="true">
+            <use href="../img/cat.svg#paws" />
+          </svg>
+        </section>
+      </main>
+    </div>
+
+    <script src="methods.js"></script>
+    <script src="qr.js"></script>
+    <script src="donate.js"></script>
+  </body>
+</html>

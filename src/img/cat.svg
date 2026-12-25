@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -430 800 860" color="#c3d5f0">
+  <!-- The cat from the store images (store/source/art.js), in parts for <use>.
+  0, 0 is between its paws, on the top edge of the thing that it holds. The CSS
+  variables below move its eyes, and with "open" at 0 it closes them. -->
+  <g id="rings" fill="none" stroke="currentColor">
+    <circle r="305" stroke-width="16" opacity="0.5" />
+    <path d="M-131.48 -309.75A336.5 336.5 0 0 1 -26.4 -335.46M58.43 -331.39A336.5 336.5 0 0 1 160.56 -295.72M222.97 -252.02A336.5 336.5 0 0 1 291.42 -168.25M321.8 -98.38A336.5 336.5 0 0 1 336.38 8.81M324.57 88.79A336.5 336.5 0 0 1 279.63 187.19M232.06 243.68A336.5 336.5 0 0 1 142.74 304.72M64.21 330.32A336.5 336.5 0 0 1 -43.92 333.62M-120.59 314.15A336.5 336.5 0 0 1 -214.04 259.65M-268.03 203.45A336.5 336.5 0 0 1 -318.74 107.89M-335.22 29.33A336.5 336.5 0 0 1 -327.2 -78.55M-288.44 -173.31A336.5 336.5 0 0 1 -218.54 -255.88" stroke-width="17" />
+    <path d="M-137.93 -324.94A353 353 0 0 1 -27.7 -351.91M61.3 -347.64A353 353 0 0 1 168.44 -310.22M233.9 -264.38A353 353 0 0 1 305.71 -176.5M337.58 -103.21A353 353 0 0 1 352.88 9.24M340.49 93.15A353 353 0 0 1 293.34 196.37M243.44 255.63A353 353 0 0 1 149.74 319.67M67.36 346.51A353 353 0 0 1 -46.08 349.98M-126.5 329.55A353 353 0 0 1 -224.54 272.38M-281.18 213.42A353 353 0 0 1 -334.37 113.18M-351.66 30.77A353 353 0 0 1 -343.25 -82.41M-302.58 -181.81A353 353 0 0 1 -229.26 -268.42" stroke-width="6" />
+    <path d="M-184.9 -340.54A387.5 387.5 0 0 1 23.66 -386.78M287.97 -259.29A387.5 387.5 0 0 1 381.61 -67.29M319.35 219.48A387.5 387.5 0 0 1 154.52 355.36M-138.87 361.76A387.5 387.5 0 0 1 -309.47 233.2M-383.73 -53.93A387.5 387.5 0 0 1 -296.84 -249.08M116.52 -369.57A387.5 387.5 0 0 1 143.28 -360.04M214.44 -322.76A387.5 387.5 0 0 1 237.5 -306.19M386.56 27.03A387.5 387.5 0 0 1 383.54 55.27M363.2 135.07A387.5 387.5 0 0 1 352.33 161.31M60.62 382.73A387.5 387.5 0 0 1 32.43 386.14M-47.22 384.61A387.5 387.5 0 0 1 -75.27 380.12M-358.52 147.04A387.5 387.5 0 0 1 -368.32 120.39M-385.38 40.5A387.5 387.5 0 0 1 -387.31 12.17M-224.47 -315.86A387.5 387.5 0 0 1 -200.74 -331.45"
+    stroke-width="29" opacity="0.75" />
+  </g>
+  <g id="cat">
+    <path d="M-150 260C-196 120-150-20 0-20S196 120 150 260Z" fill="#262b40" />
+    <g transform="scale(-1 1)">
+      <path d="M46-226C74-262 122-300 146-304C158-280 164-216 154-166Z" fill="#2a2f45" />
+      <path d="M80-230C100-254 124-272 136-275C142-256 146-222 140-192Z" fill="#c97f8f" />
+    </g>
+    <g transform="scale(1 1)">
+      <path d="M46-226C74-262 122-300 146-304C158-280 164-216 154-166Z" fill="#2a2f45" />
+      <path d="M80-230C100-254 124-272 136-275C142-256 146-222 140-192Z" fill="#c97f8f" />
+    </g>
+    <ellipse cy="-122" rx="166" ry="124" fill="#2a2f45" />
+    <path d="M-30-238Q-26-214-28-196M0-244V-198M30-238Q26-214 28-196" fill="none" stroke="#1d2134" stroke-width="13" stroke-linecap="round" />
+    <g transform="translate(-68 -128)">
+      <g style="opacity: var(--open, 1); transition: opacity 150ms">
+        <ellipse rx="46" ry="43" fill="#e3f28a" stroke="#1a1d2c" stroke-width="5" />
+        <g style="transform: translate(var(--look-x, 0px), var(--look-y, 0px)) scale(var(--pupil, 1)); transition: transform 150ms">
+          <circle cy="6" r="30" fill="#11131f" />
+          <circle cx="-11" cy="-7" r="10" fill="white" />
+          <circle cx="12" cy="17" r="5" fill="white" opacity="0.8" />
+        </g>
+      </g>
+      <path d="M-38 14Q0-44 38 14" style="opacity: calc(1 - var(--open, 1)); transition: opacity 150ms" fill="none" stroke="#e3f28a" stroke-width="11" stroke-linecap="round" />
+    </g>
+    <g transform="translate(68 -128)">
+      <g style="opacity: var(--open, 1); transition: opacity 150ms">
+        <ellipse rx="46" ry="43" fill="#e3f28a" stroke="#1a1d2c" stroke-width="5" />
+        <g style="transform: translate(var(--look-x, 0px), var(--look-y, 0px)) scale(var(--pupil, 1)); transition: transform 150ms">
+          <circle cy="6" r="30" fill="#11131f" />
+          <circle cx="-11" cy="-7" r="10" fill="white" />
+          <circle cx="12" cy="17" r="5" fill="white" opacity="0.8" />
+        </g>
+      </g>
+      <path d="M-38 14Q0-44 38 14" style="opacity: calc(1 - var(--open, 1)); transition: opacity 150ms" fill="none" stroke="#e3f28a" stroke-width="11" stroke-linecap="round" />
+    </g>
+    <path d="M-17-84Q0-92 17-84Q12-66 0-62Q-12-66-17-84Z" fill="#f2a4a4" />
+    <path d="M0-62V-50M-34-52Q-18-32 0-50Q18-32 34-52" fill="none" stroke="#8b93b5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-74 -83Q-140 -96 -206 -104M-74 -74Q-140 -78 -206 -70M-74 -65Q-140 -60 -206 -36M74 -83Q140 -96 206 -104M74 -74Q140 -78 206 -70M74 -65Q140 -60 206 -36" fill="none" stroke="#aab3d6" stroke-width="3" stroke-linecap="round" />
+  </g>
+  <g id="paws">
+    <g transform="translate(-132 8)">
+      <path d="M-44 6C-46-34-26-48 0-48S46-34 44 6C44 34 26 42 0 42S-44 34-44 6Z" fill="#2a2f45" />
+      <path d="M-15 14V36M15 14V36" stroke="#151828" stroke-width="6" stroke-linecap="round" />
+    </g>
+    <g transform="translate(132 8)">
+      <path d="M-44 6C-46-34-26-48 0-48S46-34 44 6C44 34 26 42 0 42S-44 34-44 6Z" fill="#2a2f45" />
+      <path d="M-15 14V36M15 14V36" stroke="#151828" stroke-width="6" stroke-linecap="round" />
+    </g>
+  </g>
+</svg>

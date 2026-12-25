@@ -1,0 +1,527 @@
+$blue: #21a0ff;
+$ink: #1f2d3d;
+$text: #4a5a70;
+$paper: #fff9ec;
+
+html {
+  color-scheme: only light;
+}
+body {
+  margin: 0;
+  color: $text;
+  background: white;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+h1,
+h2 {
+  margin: 0;
+  color: $ink;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+}
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid $blue;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* Everything grows with the window, and there is nothing to scroll unless it is
+very small */
+#stage {
+  --unit: max(0.8px, min(100vw / 1280, 100vh / 740));
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at 71% 50%, #cfeaff, #ecf6ff 45%, white 75%);
+  font-size: calc(20 * var(--unit));
+  line-height: 1.5;
+}
+#scene {
+  display: grid;
+  grid-template: auto 1fr / 1fr calc(620 * var(--unit));
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 0 calc(40 * var(--unit)) calc(24 * var(--unit)) max(28px, 5vw);
+  transform-origin: 0 0;
+  transition: transform 900ms cubic-bezier(0.6, 0, 0.15, 1);
+}
+header {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.2em;
+  padding-top: 18px;
+  font-size: clamp(15px, 0.85vw, 20px);
+  img {
+    display: block;
+    height: 2.2em;
+  }
+  button {
+    padding: 4px 0;
+    border: none;
+    background: none;
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+}
+
+/* Text */
+
+#text {
+  align-self: center;
+  max-width: calc(500 * var(--unit));
+  padding-bottom: calc(30 * var(--unit));
+  h1 {
+    margin-bottom: 0.35em;
+    font-size: calc(58 * var(--unit));
+    white-space: nowrap;
+  }
+  h1 span {
+    display: block;
+  }
+  p {
+    margin: 0 0 0.9em;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+  }
+  .small {
+    font-size: 0.85em;
+  }
+}
+#thanks {
+  animation: appear 700ms;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Cat. In here, everything is placed around the middle of the top edge of the
+card, and 1em is one unit of the drawing. */
+
+#holder {
+  align-self: center;
+  position: relative;
+  height: 616em;
+  font-size: calc(1.04 * var(--unit));
+  &::before,
+  > * {
+    position: absolute;
+    top: 304em;
+    left: 50%;
+  }
+}
+#holder::before {
+  content: "";
+  width: 584em;
+  height: 584em;
+  margin: -292em;
+  border-radius: 50%;
+  background: #ffd36b;
+}
+#rings {
+  width: 800em;
+  height: 860em;
+  margin: -430em 0 0 -400em;
+  color: #b9cff0;
+  pointer-events: none;
+  /* The text is there */
+  mask: linear-gradient(to right, transparent 5%, black 28%);
+  use {
+    transition: rotate 1.2s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .zoomed & use,
+  .thanked & use {
+    rotate: 60deg;
+  }
+}
+#cat {
+  width: 440em;
+  height: 310em;
+  margin: -310em 0 0 -220em;
+  overflow: visible;
+  /* The rest of its body is behind the card */
+  clip-path: inset(-10em -10em -190em);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: transform 350ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  #holder:has(#kofi[href]:hover, #kofi[href]:focus-visible, .open:enabled:hover) & {
+    --pupil: 1.22;
+    transform: scale(1.03);
+  }
+  .thanked & {
+    --open: 0;
+    transform: scale(1.05);
+  }
+}
+#paws {
+  width: 440em;
+  height: 110em;
+  margin: -50em 0 0 -220em;
+  pointer-events: none;
+}
+#card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  box-sizing: border-box;
+  width: 440em;
+  height: 312em;
+  margin-left: -220em;
+  padding: 50em 30em 8em;
+  border: 3em solid red;
+  background: $paper;
+  box-shadow: 0 12em 40em rgba($ink, 0.22);
+  &:not(:has(.method:not([hidden]))) {
+    height: 210em;
+  }
+}
+#main {
+  text-align: center;
+  p {
+    margin: 0;
+    font-size: 15em;
+    line-height: 1.4;
+  }
+}
+#kofi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  height: 2.6em;
+  margin-bottom: 0.35em;
+  border-radius: 0.35em;
+  background: $blue;
+  color: #04223c;
+  font-size: 24em;
+  font-weight: 600;
+  text-decoration: none;
+  svg {
+    width: 1.35em;
+    height: 1.35em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .steam {
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 300ms, transform 500ms;
+  }
+  &[href]:hover,
+  &[href]:focus-visible {
+    background: #52b5ff;
+    .steam {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* The other methods. A panel has its real size after zooming in. */
+
+#others {
+  --mini: 0.22;
+  display: flex;
+  justify-content: center;
+  gap: 18em;
+  /* Nothing above them */
+  #main[hidden] + & {
+    --mini: 0.235;
+  }
+  &:not(:has(.method:not([hidden]) ~ .method:not([hidden]))) {
+    --mini: 0.24;
+  }
+  #main[hidden] + &:not(:has(.method:not([hidden]) ~ .method:not([hidden]))) {
+    --mini: 0.45;
+  }
+}
+.method {
+  position: relative;
+  width: calc(800em * var(--mini));
+  height: calc(440em * var(--mini) + 26em);
+}
+.panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 340em 1fr;
+  align-items: center;
+  gap: 36em;
+  box-sizing: border-box;
+  width: 800em;
+  height: 440em;
+  padding: 0 36em 0 30em;
+  border-radius: 14em;
+  outline: none;
+  background: white;
+  box-shadow: 0 0 0 3em #e4dcc8;
+  transform: scale(var(--mini));
+  transform-origin: 0 0;
+  > div {
+    font-size: 17em;
+    line-height: 1.45;
+  }
+  h2 {
+    font-size: 2.3em;
+  }
+  p {
+    margin: 0.5em 0 1em;
+  }
+  b {
+    font-weight: 600;
+  }
+}
+.code {
+  width: 340em;
+  height: 340em;
+  shape-rendering: crispEdges;
+}
+.open {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 4em;
+  background: none;
+  cursor: zoom-in;
+  span {
+    font-size: 15em;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  &:hover span {
+    text-decoration-thickness: 2px;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 26em;
+    border-radius: 3em;
+    transition: box-shadow 150ms;
+  }
+  /* Like the outline of the extension */
+  &:hover::before {
+    box-shadow: 0 0 0 2.5em red;
+  }
+}
+fieldset {
+  display: flex;
+  gap: 0.5em;
+  margin: 0 0 0.9em;
+  padding: 0;
+  border: none;
+  legend {
+    float: left;
+    width: 4.1em;
+    padding: 0.2em 0;
+  }
+  label {
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+  span {
+    display: block;
+    padding: 0.2em 0.65em;
+    border: 1px solid #9fb0c8;
+    border-radius: 4px;
+  }
+  label:hover span {
+    border-color: $blue;
+  }
+  :checked + span {
+    border-color: $blue;
+    background: $blue;
+    color: #04223c;
+  }
+  :focus-visible + span {
+    outline: 3px solid $blue;
+    outline-offset: 3px;
+  }
+}
+dl {
+  display: grid;
+  grid-template-columns: 4.6em 1fr;
+  row-gap: 0.55em;
+  margin: 0;
+}
+dd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8em;
+  margin: 0;
+  color: $ink;
+  overflow-wrap: anywhere;
+}
+#address {
+  font-family: Consolas, monospace;
+}
+.copy {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #0a6fc9;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+.panel footer {
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+  margin-top: 1.5em;
+}
+.sent {
+  padding: 0.4em 1em;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  background: none;
+  color: $ink;
+  font-weight: 600;
+  &:hover {
+    border-color: $blue;
+    background: $blue;
+  }
+}
+.back {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-out;
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* Zoomed in. Only the panel should be left on the paper. */
+
+#main,
+.method {
+  transition: opacity 300ms 500ms;
+}
+.open {
+  transition: opacity 200ms 700ms;
+}
+.zoomed {
+  #main,
+  .method:not(.current),
+  .open {
+    opacity: 0;
+    transition: opacity 250ms;
+  }
+  .current .open {
+    visibility: hidden;
+  }
+}
+html:has(.zoomed) {
+  overflow: hidden;
+}
+
+/* Not filled in yet, see methods.ts */
+
+.unset {
+  .panel {
+    visibility: hidden;
+  }
+  .open {
+    cursor: not-allowed;
+    span {
+      text-decoration: none;
+    }
+    &:hover::before {
+      box-shadow: none;
+    }
+  }
+  .open::before {
+    content: "Not set up yet";
+    bottom: 2em;
+    display: grid;
+    place-items: center;
+    border-radius: 0.3em;
+    font-size: 13em;
+    font-weight: 600;
+  }
+  .open::before,
+  #kofi {
+    border: 1px dashed #b3a680;
+    background: repeating-linear-gradient(-45deg, #f3e9cf 0 6px, #fbf4e2 6px 12px);
+    color: #6b5f3d;
+  }
+  #kofi + p {
+    display: none;
+  }
+}
+
+/* The cat goes below the text */
+
+@media (max-aspect-ratio: 11/10) {
+  #stage {
+    --unit: max(0.8px, min(100vw / 620, 100vh / 1045));
+    background: radial-gradient(circle at 50% 68%, #cfeaff, #ecf6ff 45%, white 75%);
+  }
+  #scene {
+    grid-template: auto auto 1fr / 1fr;
+    padding-right: max(28px, 5vw);
+  }
+  header {
+    grid-column: 1;
+  }
+  #text {
+    max-width: calc(560 * var(--unit));
+    padding: calc(28 * var(--unit)) 0 calc(20 * var(--unit));
+    h1 {
+      font-size: calc(60 * var(--unit));
+    }
+  }
+  #rings {
+    mask-image: linear-gradient(transparent 12%, black 30%);
+  }
+}
+@media (prefers-reduced-motion) {
+  *,
+  ::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
