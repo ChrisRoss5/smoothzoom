@@ -609,10 +609,3 @@ html:has(.zoomed) {
     mask-image: linear-gradient(transparent 12%, black 30%);
   }
 }
-@media (prefers-reduced-motion) {
-  *,
-  ::before {
-    animation: none !important;
-    transition: none !important;
-  }
-}
