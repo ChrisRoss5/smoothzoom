@@ -13,6 +13,9 @@ body {
   color: $main-text;
   font-size: 18px;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  /* Other systems have wider fonts. 0.5 is the one of Segoe UI, so it changes
+  only the others. */
+  font-size-adjust: 0.5;
   overflow: hidden;
   &.no-mouse {
     text-align: center;

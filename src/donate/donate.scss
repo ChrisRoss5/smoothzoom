@@ -11,6 +11,7 @@ body {
   color: $text;
   background: white;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size-adjust: 0.5;
 }
 h1,
 h2 {
@@ -394,6 +395,7 @@ dd {
 }
 #address {
   font-family: Consolas, monospace;
+  font-size-adjust: none;
 }
 .copy {
   flex-shrink: 0;
