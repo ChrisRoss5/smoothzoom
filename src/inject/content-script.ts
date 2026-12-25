@@ -1516,7 +1516,23 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         return rect.width && rect.height && childTop < window.innerHeight;
       });
     },
+    /* Sometimes this checks every element of the page, so the slow parts, like
+    getComputedStyle(), are at the end */
     isFixed(el: HTMLElement) {
+      // Only the outer element of an SVG can be fixed
+      if ((el as Element as SVGElement).ownerSVGElement) return false;
+      // With an offsetParent, it's fixed to that element and not the viewport.
+      // While zoomed, everything is fixed to html, reported as html or body.
+      const { offsetParent } = el;
+      const isInViewport =
+        !offsetParent ||
+        offsetParent == html ||
+        // It is also set if an ancestor has a different CSS zoom
+        utils.getCSSZoom(offsetParent) != utils.getCSSZoom(el) ||
+        (offsetParent == document.body &&
+          helpers.isTransformed() &&
+          getComputedStyle(offsetParent).transform == "none");
+      if (!isInViewport || !el.getClientRects().length) return false;
       const style = getComputedStyle(el);
       if (style.position != "fixed") return false;
       // Positioned next to another element, which also works while zoomed
@@ -1527,19 +1543,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (host?.hasAttribute("popover")) return false;
       if (host && topLayerSelector && host.matches(topLayerSelector))
         return false;
-      if (host && (getComputedStyle(host) as any).overlay == "auto") return false;
-      if (!el.getClientRects().length) return false;
-      // With an offsetParent, it's fixed to that element and not the viewport.
-      // While zoomed, everything is fixed to html, reported as html or body.
-      const { offsetParent } = el;
-      if (!offsetParent || offsetParent == html) return true;
-      // It is also set if an ancestor has a different CSS zoom
-      if (utils.getCSSZoom(offsetParent) != utils.getCSSZoom(el)) return true;
-      return (
-        helpers.isTransformed() &&
-        offsetParent == document.body &&
-        getComputedStyle(offsetParent).transform == "none"
-      );
+      return !host || (getComputedStyle(host) as any).overlay != "auto";
     },
     /* Chrome ignores the transform of fullscreen elements, but not their scale */
     getZoomProperty() {
