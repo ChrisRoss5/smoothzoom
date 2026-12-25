@@ -405,6 +405,13 @@
       </div>
     </div>
 
+    <!-- The rings of the logo. The biggest ones can only be seen from outside: the
+    whole page is in the middle of the logo. The dot next to "More info" shows
+    the same, but much smaller. -->
+    <svg id="world" viewBox="-4 -4 8 8" aria-hidden="true">
+      <use href="img/cat.svg#rings" />
+    </svg>
+
     <div id="hint">Zoom out to find the Secret Button</div>
     <div id="secret">Secret Button! (click me)</div>
 
@@ -416,7 +423,27 @@
       <img src="img/available.png" />
     </a>
     <div id="box">
-      <div id="more-info">More info</div>
+      <svg id="dial" viewBox="-4 -4 8 8" aria-hidden="true">
+        <use class="rings" href="img/cat.svg#rings" />
+        <g class="ticks">
+          <circle r="279" pathLength="360" />
+          <circle r="275" pathLength="360" />
+          <g class="dot">
+            <circle r="480" />
+            <use href="img/cat.svg#rings" />
+            <path class="page" d="M-262-125H262V125H-262Z" />
+            <use href="img/cat.svg#rings" transform="scale(0.26)" />
+            <path class="card" d="M-49-62H49V62H-49Z" />
+            <path class="lines" d="M-34-44H34M-38-12H14M-38 0H20M-38 12H8M-38 24H16M-49 45H49M-30 114H30" />
+          </g>
+        </g>
+      </svg>
+      <button id="more-info">
+        <svg viewBox="-4 -4 8 8">
+          <path id="arc" d="M-188 168A252 252 0 0 1-188-168" />
+          <text><textPath href="#arc" startOffset="50%">More info</textPath></text>
+        </svg>
+      </button>
 
       <div id="welcome-container">
         <div id="welcome">

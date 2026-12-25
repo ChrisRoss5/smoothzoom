@@ -29,61 +29,156 @@ body {
 #available {
   display: none;
   position: absolute;
+  z-index: 1;
   top: 20px;
+  background: white;
 }
 #box {
+  /* Of the drawing around the popup, which reaches 402 units far. Above and below
+  it, there's space for the hint. */
+  --space: 50px;
+  --unit: clamp(0.78px, (50vh - var(--space)) / 402, 0.935px);
   position: relative;
   @extend .flex-center;
-  transition: padding 0.5s;
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    left: -20px;
-    z-index: -1;
-  }
-  &::before {
-    top: 0;
-    bottom: -20px;
-    width: 20px;
-    clip-path: polygon(100% 0, 0% 100%, 100% calc(100% - 20px));
-    background: #dbe0eb;
-    transition: bottom 0.5s;
-  }
-  &::after {
-    top: 100%;
-    right: 0;
-    height: 20px;
-    background: #8b8e94;
-    clip-path: polygon(20px 0, 0% 100%, 100% 0);
-  }
   &.opened {
-    padding: 0 0 50px 50px;
-    &::before {
-      bottom: 0;
-    }
     #welcome-container {
       opacity: 1;
       grid-template-rows: 1fr;
       width: 380px;
-      margin-right: 100px;
+      margin-right: clamp(60px, 100vw - 800px, 190px);
       pointer-events: auto;
+    }
+    #more-info {
+      opacity: 0;
+      visibility: hidden;
+    }
+    /* The text is on top of it in narrow windows */
+    #dial {
+      @media (max-width: 1150px) {
+        opacity: 0.35;
+      }
+    }
+    .rings {
+      rotate: 60deg;
+    }
+    .ticks {
+      rotate: 180deg;
     }
   }
 }
+/* The banner at zoom.k1k1.dev needs more */
+#available[style*="block"] + #box {
+  --space: 120px;
+}
 @media screen and (max-height: 850px) {
   #box {
+    --unit: clamp(0.78px, (50vh - var(--space)) / 402 / 0.8, 0.935px);
     transform: scale(0.8);
+  }
+}
+/* Around the middle of the popup, which is always on the right side of the box.
+Like in #world, the content of the pictures is much bigger than themselves,
+because that doesn't make the page scrollable. */
+#dial,
+#more-info svg {
+  --size: calc(8 * var(--unit));
+  position: absolute;
+  top: calc(50% - var(--size) / 2);
+  right: calc(178px - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  pointer-events: none;
+}
+#dial {
+  color: #cbdbf2;
+  .rings,
+  .ticks {
+    transition: rotate 0.9s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+}
+.ticks > circle {
+  fill: none;
+  stroke: #a9c3ea;
+  stroke-width: 6;
+  stroke-dasharray: 0.3 2.7;
+  + circle {
+    stroke-width: 14;
+    stroke-dasharray: 0.3 29.7;
+  }
+}
+/* The whole page once more, as big as its logo in img/cat.svg */
+.dot {
+  translate: -241px 91px;
+  scale: 0.017;
+  color: white;
+  fill: $blue;
+  transition: scale 250ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  #box:has(#more-info:hover, #more-info:focus-visible) & {
+    scale: 0.026;
+  }
+  /* White would look like a "no entry" sign from far away */
+  .page {
+    fill: #7cc6ff;
+    stroke: red;
+    stroke-width: 3;
+  }
+  .card {
+    fill: white;
+  }
+  .lines {
+    fill: none;
+    stroke: $blue;
+    stroke-width: 2;
   }
 }
 #more-info {
   position: absolute;
-  bottom: 57px;
-  left: -122px;
-  letter-spacing: 10px;
-  transform: rotate(272deg);
-  transition: opacity 1s;
+  top: calc(50% - 130 * var(--unit));
+  right: calc(178px + 190 * var(--unit));
+  width: calc(80 * var(--unit));
+  height: calc(270 * var(--unit));
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 7px;
+  transition: opacity 0.5s, visibility 0.5s, color 150ms;
   cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    color: #0a6fc9;
+  }
+  &:focus-visible {
+    outline: 3px solid $blue;
+  }
+  svg {
+    /* The same middle as #dial */
+    top: calc(130 * var(--unit) - var(--size) / 2);
+    right: calc(-190 * var(--unit) - var(--size) / 2);
+  }
+  path {
+    fill: none;
+  }
+  text {
+    fill: currentColor;
+    font-size: 19px;
+    text-anchor: middle;
+  }
+}
+/* The corners of the window are close to the inner ring, but still inside */
+#world {
+  --size: calc(1.02vw + 1.02vh);
+  position: absolute;
+  z-index: -1;
+  top: calc(50vh - var(--size) / 2);
+  left: calc(50vw - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  overflow: visible;
+  color: $blue;
+  pointer-events: none;
 }
 #welcome-container {
   display: grid;
@@ -148,7 +243,7 @@ body {
   }
 }
 #popup {
-  box-shadow: 1px 1px 3px 2px #aeaeae;
+  box-shadow: 0 0 0 1px rgba($ink, 0.12), 0 6px 24px rgba($ink, 0.22);
   z-index: 1;
 }
 #overlay {

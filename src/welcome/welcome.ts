@@ -180,5 +180,4 @@ function hideOverlay() {
 }
 function showMoreInfo() {
   box.classList.add("opened");
-  moreInfo.style.opacity = "0";
 }
