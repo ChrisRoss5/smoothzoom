@@ -307,7 +307,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       else if (state.isPreparingZoom) isDoubleClick = true;
     },
     onScroll(e: Event) {
-      if (!state.inZoom || targetEl != html || e.target != document) return;
+      if (!state.inZoom || targetEl != html) return;
+      if (e.target != document) return control.endPageScroll(e.target);
       if (helpers.isScrollMode() && !state.isExitingZoom) {
         control.followPage();
         return;
@@ -925,6 +926,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const duration = isSmooth ? storage.transition : 0;
       wheelSteps.push({ ...delta, duration, progress: 0 });
       if (!glideFrame) glideFrame = requestAnimationFrame(control.glide);
+    },
+    /* Some pages scroll an element with their own wheel listener, but don't
+    cancel the event, e.g. Google Sheets. The view would otherwise move too. */
+    endPageScroll(target: EventTarget | null) {
+      if (!wheelSteps.length || !(target instanceof Element)) return;
+      const canPageScroll = (["x", "y"] as const).some((axis) => {
+        const { min, max } = scrollLimits[axis];
+        const isUsed = wheelSteps.some((step) => step[axis]);
+        return isUsed && max - min >= 1 && !isPageLocked[axis];
+      });
+      if (canPageScroll) return;
+      control.stopGlide();
+      lastWheel.nestedEl = target; // Until the wheel stops, see onScrollWheel()
     },
     /* Runs in each frame until all wheel steps are done. Steps are added up, so
     the speed doesn't jump when a new one starts before the last one ends. */
