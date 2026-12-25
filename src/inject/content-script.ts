@@ -72,6 +72,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let scrollRest = { x: 0, y: 0 };
   /* The previous wheel event, and the element that it scrolled in the page */
   let lastWheel = { time: -1e5, x: 0, y: 0, nestedEl: null as Element | null };
+  /* The last wheel event, see isGestureReady() */
+  let gesture = { time: -1e5, isRegular: true, isReady: false };
   /* How far the wheel moved the view from the cursor, see moveView() */
   let viewOffset = { x: 0, y: 0 };
   let lastCursor = { x: 0, y: 0 };
@@ -202,12 +204,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   const listeners = {
     async onWheel(e: WheelEvent) {
       if (e.isTrusted === false) return; // Created by the page
-      const isKeyPressed = helpers.isZoomReady(e);
-      if (!(isKeyPressed || state.inZoom)) return;
+      const isPressed = helpers.isZoomReady(e);
+      const isReady = helpers.isGestureReady(e, isPressed);
+      const isKeyPressed = isPressed && isReady;
+      if (!(isReady || state.inZoom)) return;
       // Chrome replaces the root of XML documents
       if (!html.isConnected || !html.style) return;
       if (helpers.isScrollMode()) {
-        if (!isKeyPressed) {
+        if (!isReady) {
           // The page scrolls instead. Adding the listener again moves it after
           // the ones that the page added to window.
           window.removeEventListener("wheel", listeners.onScrollWheel);
@@ -216,13 +220,15 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           });
           return;
         }
-        isDoubleClick = false; // Stay in zoom when the key is released
+        // Stay in zoom when the key is released
+        if (isKeyPressed) isDoubleClick = false;
       }
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
       // The key was released in another window
       if (state.inZoom && !isKeyPressed && helpers.isHoldMode())
         return control.exitZoom(true);
+      if (isReady && !isPressed) return;
       const zoomDelta = helpers.getZoomDelta(e);
       if (!zoomDelta) return; // Sideways
       if (!state.inZoom) {
@@ -1351,6 +1357,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (e.shiftKey && storage.activationKey == "shiftKey")
       );
     },
+    /* Touchpads and Magic Mouse keep sending events for a while after the fingers
+    lift. If the key was pressed or released in the meantime, those still belong
+    to what the gesture did before. */
+    isGestureReady(e: WheelEvent, isKeyPressed: boolean) {
+      const time = performance.now();
+      const isRecent = time - gesture.time < 200;
+      const isRegular = helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
+      const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
+      gesture = { time, isRegular, isReady };
+      return isReady;
+    },
     /* E.g. the key was released in another tab or window */
     isReleaseMissed(e: MouseEvent) {
       if (!(e as any).isFrameEvent && !e.isTrusted) return false;
@@ -1598,20 +1615,33 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         };
       });
     },
+    isRegularWheel(e: WheelEvent, isAfterTouchpad: boolean) {
+      const distance = Math.abs(e.deltaY || e.deltaX);
+      const { devicePixelRatio: ratio } = window;
+      // On Mac, they are accelerated and always send multiples of this
+      const steps = (distance * ratio) / 4.000244140625;
+      const isMultiple = steps > 0.5 && Math.abs(steps - Math.round(steps)) < 1e-5;
+      if (e.deltaMode || isMultiple) return true;
+      // On other systems, however far they scroll. Pinching sends it as 120 too,
+      // but with a small deltaY. Touchpads can also send it by chance.
+      if (distance < 20 || isAfterTouchpad) return false;
+      const { wheelDeltaX, wheelDeltaY } = e as any;
+      const wheelDelta = Math.abs(wheelDeltaY || wheelDeltaX);
+      // Chrome divides it by the zoom of the page and rounds it down. The scale of
+      // the display is also a part of the ratio, so more than one zoom can fit.
+      const scales = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3];
+      const zooms = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500];
+      return [1, ...scales.map((scale) => ratio / scale)].some((zoom) => {
+        if (!zooms.includes(Math.round(zoom * 100))) return false;
+        const step = Math.round((wheelDelta * zoom) / 120) * 120;
+        return step && wheelDelta == Math.floor(step / zoom + 1e-3);
+      });
+    },
     /* Touchpads, Magic Mouse and wheels that spin freely send many small events
     instead of one per step, so each of them is only a part of a step */
-    getStepSize(e: any) {
-      const distance = Math.abs(helpers.getZoomDelta(e));
-      // On Mac, regular wheels are accelerated and always send multiples of this
-      if (e.deltaMode || distance % 4.000244140625 == 0) return 1;
-      // Regular wheels, however far they scroll. Pinching sends it as 120 too,
-      // but with a small deltaY. The browser zoom divides both of them, and
-      // rounds wheelDeltaY down, e.g. to 109 at 110%.
-      const ratio = window.devicePixelRatio;
-      const missing = 120 - ((Math.abs(e.wheelDeltaY) * ratio) % 120);
-      const isFullStep = e.wheelDeltaY % 120 == 0 || missing % 120 < ratio;
-      if (distance >= 20 && isFullStep) return 1;
-      return Math.min(1, distance / 100);
+    getStepSize(e: WheelEvent) {
+      if (gesture.isRegular) return 1;
+      return Math.min(1, Math.abs(helpers.getZoomDelta(e)) / 100);
     },
     getStrength(percentage: number) {
       if (percentage < 0.5) return 0.25 + 1.5 * percentage;

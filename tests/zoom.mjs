@@ -141,6 +141,27 @@ async function run(page) {
   const top = "document.querySelector('header').getBoundingClientRect().top";
   expect("keeps the fixed header in place", await page.evaluate(top), 0);
 
+  const flick = {
+    ...cursor,
+    yDistance: -900,
+    speed: 700,
+    gestureSourceType: "mouse",
+  };
+  await page.evaluate("scrollTo(0, 0)");
+  await press(cursor);
+  let scrolled = page.send("Input.synthesizeScrollGesture", flick);
+  await sleep(500);
+  await release(cursor);
+  await scrolled;
+  expect("a touchpad doesn't scroll after the release", (await getState()).scrollY, 0);
+  await sleep(300);
+  scrolled = page.send("Input.synthesizeScrollGesture", flick);
+  await sleep(500);
+  await press(cursor);
+  await scrolled;
+  await expectEnd("a touchpad that already scrolls doesn't start the zoom");
+  await release(cursor);
+
   await zoomer.worker.evaluate("chrome.storage.sync.remove('activationKey')");
   for (const [platform, key] of [["Win32", "rightClick"], ["MacIntel", "altKey"]]) {
     const { userAgent } = await zoomer.send("Browser.getVersion");

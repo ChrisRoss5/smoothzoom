@@ -8,6 +8,8 @@ function run() {
   let isShortcut = false;
   /* The same as in content-script.ts */
   let isWheelIgnored = false;
+  /* The last wheel event, see isGestureReady() */
+  let gesture = { time: -1e5, isRegular: true, isReady: false };
   let state = {
     inZoom: false,
     isPreparingZoom: false,
@@ -61,13 +63,15 @@ function run() {
   const listeners = {
     onWheel(e: WheelEvent) {
       if (!e.isTrusted) return; // Created by the page
-      const isKeyPressed = helpers.isZoomReady(e);
-      if (!(isKeyPressed || state.inZoom)) return;
-      if (!isKeyPressed && helpers.isScrollMode()) return;
+      const isPressed = helpers.isZoomReady(e);
+      const isReady = helpers.isGestureReady(e, isPressed);
+      if (!(isReady || state.inZoom)) return;
+      if (!isReady && helpers.isScrollMode()) return;
       listeners.stopEvent(e, true);
       const isZoomOut = helpers.isZoomOut(e);
-      if (isKeyPressed && !state.inZoom && storage.noZoomOut && isZoomOut)
+      if (isPressed && !state.inZoom && storage.noZoomOut && isZoomOut)
         isWheelIgnored = true;
+      if (!isPressed && !state.inZoom) return;
       const customEvent = utils.pick(e as any, [
         "altKey",
         "ctrlKey",
@@ -75,6 +79,7 @@ function run() {
         "deltaX",
         "deltaY",
         "deltaMode",
+        "wheelDeltaX",
         "wheelDeltaY",
         "clientX",
         "clientY",
@@ -141,6 +146,39 @@ function run() {
         (e.ctrlKey && storage.activationKey == "ctrlKey") ||
         (e.shiftKey && storage.activationKey == "shiftKey")
       );
+    },
+    /* Touchpads and Magic Mouse keep sending events for a while after the fingers
+    lift. If the key was pressed or released in the meantime, those still belong
+    to what the gesture did before. */
+    isGestureReady(e: WheelEvent, isKeyPressed: boolean) {
+      const time = performance.now();
+      const isRecent = time - gesture.time < 200;
+      const isRegular = helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
+      const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
+      gesture = { time, isRegular, isReady };
+      return isReady;
+    },
+    isRegularWheel(e: WheelEvent, isAfterTouchpad: boolean) {
+      const distance = Math.abs(e.deltaY || e.deltaX);
+      const { devicePixelRatio: ratio } = window;
+      // On Mac, they are accelerated and always send multiples of this
+      const steps = (distance * ratio) / 4.000244140625;
+      const isMultiple = steps > 0.5 && Math.abs(steps - Math.round(steps)) < 1e-5;
+      if (e.deltaMode || isMultiple) return true;
+      // On other systems, however far they scroll. Pinching sends it as 120 too,
+      // but with a small deltaY. Touchpads can also send it by chance.
+      if (distance < 20 || isAfterTouchpad) return false;
+      const { wheelDeltaX, wheelDeltaY } = e as any;
+      const wheelDelta = Math.abs(wheelDeltaY || wheelDeltaX);
+      // Chrome divides it by the zoom of the page and rounds it down. The scale of
+      // the display is also a part of the ratio, so more than one zoom can fit.
+      const scales = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3];
+      const zooms = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500];
+      return [1, ...scales.map((scale) => ratio / scale)].some((zoom) => {
+        if (!zooms.includes(Math.round(zoom * 100))) return false;
+        const step = Math.round((wheelDelta * zoom) / 120) * 120;
+        return step && wheelDelta == Math.floor(step / zoom + 1e-3);
+      });
     },
     /* E.g. the key was released in another tab or window */
     isReleaseMissed(e: MouseEvent) {
