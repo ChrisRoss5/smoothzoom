@@ -671,6 +671,7 @@ interface Stop {
     el.addEventListener("change", onChange);
   }
   for (const el of findAll("[data-close]")) el.onclick = close;
+  find(".alt-key").textContent = altKey;
   find("#shortcuts").onclick = openShortcuts;
   find("#freeze").onclick = toggleFreeze;
   find("#fullscreen").onclick = toggleFullscreen;
