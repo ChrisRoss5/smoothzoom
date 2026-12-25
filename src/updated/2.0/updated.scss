@@ -394,7 +394,7 @@ nav,
   background: white;
   font-size: clamp(18px, 1.05vw, 26px);
   h2 {
-    margin-bottom: 0.7em;
+    margin-bottom: 0.3em;
     font-size: clamp(38px, 4.4vw, 80px);
   }
   h3 {
@@ -415,6 +415,12 @@ nav,
   }
   b {
     color: $ink;
+  }
+  h2 + p {
+    margin: 0;
+  }
+  .groups {
+    margin-top: 2.4em;
   }
   footer {
     display: flex;
