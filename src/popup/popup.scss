@@ -72,7 +72,7 @@ label {
 .line {
   width: 30%;
   border-top: 1px solid rgba($main-text, 0.4);
-  margin: 9px auto;
+  margin: 8px auto;
 }
 .bright {
   transition: filter 150ms;
@@ -254,13 +254,13 @@ visible there are only a few pixels left */
   visibility: visible;
 }
 .expanded #more {
-  margin-bottom: 2px;
+  margin-bottom: 10px;
 }
 .expanded #actions {
   padding-bottom: 4px;
 }
 #more .options > label {
-  height: 27px;
+  height: 26px;
   font-size: 16px;
 }
 .expanded #more-toggle::before {
