@@ -1,0 +1,129 @@
+# Chrome Web Store listing
+
+The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. The images are in `images/`, and `node store/render.mjs` renders them again.
+
+## Title
+
+It comes from `name` in `src/manifest.json`. At most 75 characters.
+
+**SmoothZoom – Quick Page Zoom** (28, no change)
+
+People already search for it by this name, and it says what it does.
+
+Alternatives:
+
+- **SmoothZoom: Zoom into Any Page** (30) - matches the first screenshot, but "page zoom" is what people type.
+- **SmoothZoom - Page Zoom with the Mouse Wheel** (43) - says how, but it gets cut off in narrow places.
+
+## Summary
+
+It comes from `description` in `src/manifest.json`. At most 132 characters. It's shown in search results, and right above the description.
+
+**Hold right click and spin the wheel to zoom into any page. Like pinching on a phone, and the layout stays as it is.** (115)
+
+It says what to do and what happens, so nobody has to open the page to understand it.
+
+Alternatives:
+
+- **Pinch-to-zoom for your mouse: hold right click, spin the wheel, and any page comes closer. Its layout doesn't change.** (117) - starts with the words that most people know, but reads slower.
+- **Pinch-to-zoom convenience, now on your desktop.** (47) - the current one. Short, but doesn't tell how it works.
+
+## Description
+
+Plain text. Only the first lines are visible at first, right under the summary, so it doesn't repeat it.
+
+```text
+SmoothZoom is a browser extension that zooms into any page, right where your cursor is. Hold right click, spin the wheel, and look around. Let go, and you're back where you were.
+
+Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu.
+
+GOOD FOR
+• Small print, charts, maps and pictures
+• Videos, also in fullscreen
+• Showing details while you teach or share your screen
+• Checking every pixel of a page that you build
+
+MAKE IT YOURS
+• Pick the key: right click, Alt, Ctrl or Shift. With Ctrl, it also works with pinching on many touchpads.
+• Stay close after you let go, and scroll on.
+• Set how far each step of the wheel goes, and how smooth it is.
+• Choose the colors of the outline and the background, with blur, round corners and glow.
+• Turn it off on the sites where you don't need it.
+
+NEW IN 1.3
+• Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
+• Alt+Shift+F freezes the view. Press it again, and it follows your cursor.
+• Fullscreen videos stay in fullscreen, and dialogs grow together with the page.
+• Smaller steps, your own colors, and a button that resets everything.
+• Works on many more sites, and in tabs that were open before you installed it.
+
+NO ADS, NO ACCOUNT, NO TRACKING
+SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Chrome's own storage, and Chrome syncs them if you use its sync.
+
+WHY IT ASKS FOR ACCESS TO ALL SITES
+Because it works on all of them. It has to change how a page is shown, and it can't know in advance where you will need it.
+
+WHERE IT DOESN'T WORK
+Chrome doesn't let extensions run on its own pages, in its PDF viewer and here in the Web Store. So try it in any other tab.
+
+Try it without installing: https://zoom.k1k1.dev
+Code, questions and ideas: https://github.com/ChrisRoss5/smoothzoom
+
+P.S. The five screenshots are one single page. Each one is hidden inside the one before it, and SmoothZoom itself went all the way in, to 1,088×. The last one contains the first one again.
+```
+
+## Images
+
+| Field | File | Size |
+| --- | --- | --- |
+| Screenshots, in this order | `images/screenshot-1.png` to `screenshot-5.png` | 1280 x 800 |
+| Small promo tile | `images/tile-small.png` | 440 x 280 |
+| Marquee promo tile | `images/tile-marquee.png` | 1400 x 560 |
+| Icon | `src/img/icon-128.png`, comes with the zip | 128 x 128 |
+
+## Other fields
+
+| Field | Value |
+| --- | --- |
+| Category | Accessibility (no change) |
+| Language | English |
+| Official URL | None, or `zoom.k1k1.dev` if it's verified in Google Search Console |
+| Homepage URL | https://zoom.k1k1.dev |
+| Support URL | https://github.com/ChrisRoss5/smoothzoom/issues |
+| Mature content | No |
+
+## Privacy tab
+
+**Single purpose**
+
+```text
+SmoothZoom zooms into the page that you are looking at, toward the cursor, while you hold a key and turn the mouse wheel. All of its options only change how this zoom works and looks.
+```
+
+**Permission justification: storage**
+
+```text
+Saves the user's settings from the popup (e.g. the activation key, strength and colors) and the list of sites where the user turned the extension off. Nothing else is stored.
+```
+
+**Permission justification: scripting**
+
+```text
+Used once, right after the installation: it starts the extension in tabs that are already open, so that the user doesn't have to refresh them. Only files from the package are injected.
+```
+
+**Permission justification: host permissions (<all_urls>)**
+
+```text
+Users can zoom into any page, so the content script has to run on every page: it listens to the activation key and the mouse wheel, and applies a CSS transform to the page. The optional setting "Use screenshot" also needs this access to capture the visible tab, which is shown while zoomed in and removed afterwards. No page content is stored or sent anywhere.
+```
+
+**Are you using remote code?** No.
+
+**Data usage:** check nothing in the list of collected data, and check all three certifications (not sold, not used for something unrelated, not used for creditworthiness).
+
+**Privacy policy URL**
+
+```text
+https://github.com/ChrisRoss5/smoothzoom/blob/master/store/privacy.md
+```

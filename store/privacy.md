@@ -11,12 +11,13 @@ Last updated: December 25, 2026. It applies to version 1.3 and later of the brow
 
 They are stored with Chrome's storage for extensions (`chrome.storage.sync`). If you use Chrome's sync, Google copies them to your other devices. The developer of SmoothZoom can't see them.
 
-"Reset all" in the popup deletes both. Chrome also deletes them from your device when you remove the extension.
+"Reset all" in the popup deletes both, except for whether "More options" is open. Chrome also deletes them from your device when you remove the extension.
 
 ## What it uses, but never stores or sends
 
-- **The page that you zoom.** The extension changes how the page is shown, so it reads its layout and styles. It listens to the mouse and the keyboard to know when to zoom. All of this stays in the tab.
+- **The page that you zoom.** The extension changes how the page is shown, so it reads its layout and styles. It listens to the mouse and the keyboard to know when to zoom, also in the frames of the page. All of this stays in the tab.
 - **The address of the open tab.** The popup uses it to offer "Disable on this site".
+- **The list of open tabs**, once after the installation, so that you don't have to refresh them.
 - **A picture of the tab**, only if you turn on "Use screenshot". It is shown while you are zoomed in, and removed after that.
 
 ## What leaves your browser
