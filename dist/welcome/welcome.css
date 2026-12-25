@@ -186,6 +186,14 @@ body {
   color: rgb(0, 123, 255);
   text-align: left;
 }
+#author select {
+  padding: 0;
+  border: none;
+  background: none;
+  color: rgb(0, 123, 255);
+  font: inherit;
+  cursor: pointer;
+}
 #author details {
   border: 1px solid #aaa;
   padding: 0.5em 0.5em 0;

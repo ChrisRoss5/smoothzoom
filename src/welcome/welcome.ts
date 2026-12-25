@@ -4,8 +4,10 @@ const overlayEl = document.querySelector("#overlay") as HTMLElement;
 const secretEl = document.querySelector("#secret") as HTMLElement;
 const authorEl = document.querySelector("#author") as HTMLElement;
 const closeAuthorEl = authorEl.querySelector("button") as HTMLElement;
+const versionEl = authorEl.querySelector("#version") as HTMLSelectElement;
 
 closeAuthorEl.onclick = hideOverlay;
+versionEl.onchange = showVersion;
 moreInfo.onclick = showMoreInfo;
 secretEl.onclick = () => window.dispatchEvent(new Event("stop-zoom"));
 window.addEventListener("zoom-stopped", showAuthor);
@@ -37,6 +39,12 @@ function showAuthor() {
   showOverlay().then(() => {
     authorEl.style.opacity = "1";
     authorEl.style.transform = "none";
+  });
+}
+/* Shows the notes as they were on the selected date */
+function showVersion() {
+  authorEl.querySelectorAll<HTMLElement>(".notes").forEach((notesEl, i) => {
+    notesEl.hidden = i != versionEl.selectedIndex;
   });
 }
 function showOverlay() {
