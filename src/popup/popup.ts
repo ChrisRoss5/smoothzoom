@@ -110,19 +110,14 @@ if (isPresentation) {
   const siteEl = document.querySelector("#site") as HTMLElement;
   let hostname = "";
   let tabId: number | undefined;
-  if (!isPresentation)
-    chrome.tabs.query({ active: true, currentWindow: true }, async ([tab]) => {
-      tabId = tab?.id;
-      if (await isBlocked(tab)) {
-        const blockedEl = document.querySelector<HTMLElement>("#blocked");
-        if (blockedEl) blockedEl.hidden = false; // Only in the real popup
-        return;
-      }
-      if (!/^https?:/.test(tab?.url || "")) return;
-      hostname = new URL(tab.url!).hostname;
-      siteEl.style.display = "";
-      setInputValues();
+  let siteUpdates = 0;
+  if (!isPresentation) {
+    updateSite();
+    // It can still be loading, e.g. while the new tab page is shown
+    chrome.tabs.onUpdated.addListener((id, { status }) => {
+      if (id == tabId && status) updateSite();
     });
+  }
 
   /* Values that are being picked. Chrome fires "input" for each of them, and
   "change" only once the picker closes or the slider is released. */
@@ -175,9 +170,26 @@ if (isPresentation) {
     document.body.classList.remove("no-mouse");
     window.removeEventListener("pointermove", mouseMoved);
   }
+  async function updateSite() {
+    const update = ++siteUpdates;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    tabId = tab?.id;
+    const isSite = /^https?:/.test(tab?.url || "");
+    hostname = isSite ? new URL(tab.url!).hostname : "";
+    siteEl.style.display = isSite ? "" : "none";
+    setInputValues();
+    // Pages that are busy or show an alert answer later
+    const isPageBlocked = await isBlocked(tab);
+    if (update != siteUpdates) return; // Another page opened in the meantime
+    const blockedEl = document.querySelector<HTMLElement>("#blocked");
+    if (blockedEl) blockedEl.hidden = !isPageBlocked; // Only in the real popup
+    if (isPageBlocked) siteEl.style.display = "none";
+  }
   /* Other extensions, the Chrome Web Store, and pages of the browser */
   async function isBlocked(tab?: chrome.tabs.Tab) {
-    if (!tab?.id || tab.url?.startsWith(location.origin)) return false;
+    // Until another page opens, the previous one is still shown
+    if (!tab?.id || tab.pendingUrl || tab.url?.startsWith(location.origin))
+      return false;
     const script = {
       target: { tabId: tab.id },
       func: () => document.contentType,
