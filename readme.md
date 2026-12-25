@@ -21,14 +21,7 @@ npm install
 npm run watch    # or "npm run build" to build it once
 ```
 
-- Chrome: `chrome://extensions` → Load unpacked → `dist/`
-- Firefox: `web-ext run` from `firefox/`
-
-```
-npm install --global web-ext
-cd firefox
-web-ext run
-```
+Then open `chrome://extensions` → Load unpacked → `dist/`.
 
 ### Structure
 
@@ -41,7 +34,6 @@ web-ext run
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
 | `src/updated/` | Page that opens after updating to 1.3 |
 | `dist/` | Build output, not in git |
-| `firefox/` | Separate MV2 pack of an older version |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
 | `store/` | Images and texts for the Chrome Web Store |
 
@@ -54,6 +46,8 @@ Cloudflare Pages deploys the demo from `master`. It needs the build command `npm
 3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with the zip. Publish it, and upload the same zip to the Chrome Web Store.
 
 ### Removed code
+
+The Firefox version: an old compiled MV2 copy in `firefox/`. To see it, run `git show 30fd399:firefox/` or check that commit out.
 
 Unused code that was deleted in `1254243` ("Remove unused debugger and JavaScript blocking code."). To see it, run `git show 1254243`.
 
