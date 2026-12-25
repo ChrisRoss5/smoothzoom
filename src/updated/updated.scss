@@ -169,14 +169,7 @@ canvas {
   top: calc(26px + 3.4em);
   left: max(28px, 5vw);
   max-width: calc(var(--focus-x) - 640 * var(--unit) - max(28px, 5vw));
-  b {
-    display: block;
-    margin-bottom: 0.2em;
-    color: $ink;
-    font-size: 1.2em;
-    line-height: 1.35;
-    text-wrap: balance;
-  }
+  text-wrap: balance;
 }
 #tiny {
   display: inline-block;
