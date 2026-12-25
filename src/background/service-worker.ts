@@ -12,8 +12,8 @@ const listeners = {
       const previousVersion = details.previousVersion || "";
       const { version } = chrome.runtime.getManifest();
       // Only once, and not after the smaller updates that follow
-      const isBefore = utils.cmpVersions(previousVersion, "1.3") < 0;
-      if (isBefore && utils.cmpVersions(version, "1.3") >= 0)
+      const isBefore = utils.cmpVersions(previousVersion, "2.0") < 0;
+      if (isBefore && utils.cmpVersions(version, "2.0") >= 0)
         chrome.tabs.create({ url: "../updated/updated.html" });
     }
   },

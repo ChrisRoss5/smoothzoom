@@ -1,6 +1,6 @@
 # Privacy policy of SmoothZoom
 
-Last updated: December 25, 2026. It applies to version 1.3 and later of the browser extension SmoothZoom.
+Last updated: December 25, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
 **In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics.**
 

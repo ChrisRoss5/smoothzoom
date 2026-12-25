@@ -26,7 +26,7 @@ It says what to do and what happens, so nobody has to open the page to understan
 Alternatives:
 
 - **Pinch-to-zoom for your mouse: hold right click, spin the wheel, and any page comes closer. Its layout doesn't change.** (117) - starts with the words that most people know, but reads slower.
-- **Pinch-to-zoom convenience, now on your desktop.** (47) - the current one. Short, but doesn't tell how it works.
+- **Pinch-to-zoom convenience, now on your desktop.** (47) - the one up to 1.2. Short, but doesn't tell how it works.
 
 ## Description
 
@@ -50,7 +50,7 @@ MAKE IT YOURS
 • Choose the colors of the outline and the background, with blur, round corners and glow.
 • Turn it off on the sites where you don't need it.
 
-NEW IN 1.3
+NEW IN 2.0
 • Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
 • Alt+Shift+F freezes the view. Press it again, and it follows your cursor.
 • Fullscreen videos stay in fullscreen, and dialogs grow together with the page.

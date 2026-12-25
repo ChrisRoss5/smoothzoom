@@ -1,4 +1,4 @@
-# Pushing a tag like v1.3 builds the extension and creates a draft release with
+# Pushing a tag like v2.0 builds the extension and creates a draft release with
 # the zip for the Chrome Web Store
 name: Release
 on:

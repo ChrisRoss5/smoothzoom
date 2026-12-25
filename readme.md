@@ -64,7 +64,7 @@ Then open `chrome://extensions` → Load unpacked → `dist/`.
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
-| `src/updated/` | Page that opens after updating to 1.3 |
+| `src/updated/` | Page that opens after updating to 2.0 |
 | `dist/` | Build output, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store |
@@ -87,7 +87,7 @@ The five screenshots are one page, `store/source/page.html`. Each one is inside 
 ### Release
 
 1. Raise `version` in `src/manifest.json` and commit it.
-2. Push a tag with the same version, e.g. `git tag v1.3 && git push origin tag v1.3`.
+2. Push a tag with the same version, e.g. `git tag v2.0 && git push origin tag v2.0`.
 3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with the zip. Publish it, and upload the same zip to the Chrome Web Store.
 
 ### Removed code
@@ -96,5 +96,5 @@ The Firefox version: an old compiled MV2 copy in `firefox/`. To see it, run `git
 
 Unused code that was deleted in `1254243` ("Remove unused debugger and JavaScript blocking code."). To see it, run `git show 1254243`.
 
-- **Finding fixed elements with `chrome.debugger`** (`getFixedElements()` and `findSelectors()` in `service-worker.ts`): read all stylesheets of a page, including cross-origin ones. Not needed since 1.3, which checks every element if a stylesheet can't be read. It required the `debugger` permission and showed the "started debugging this browser" bar.
+- **Finding fixed elements with `chrome.debugger`** (`getFixedElements()` and `findSelectors()` in `service-worker.ts`): read all stylesheets of a page, including cross-origin ones. Not needed since 2.0, which checks every element if a stylesheet can't be read. It required the `debugger` permission and showed the "started debugging this browser" bar.
 - **"Disable JavaScript" option with `chrome.contentSettings`** (`toggleJavascript()` in `service-worker.ts`, `content-script.ts` and `popup.ts`): blocked JavaScript while zoomed. It was never shown in the popup, because the change only takes effect after a reload and applies to the whole website. It required `contentSettings` as an optional permission.
