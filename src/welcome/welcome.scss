@@ -61,6 +61,7 @@ body {
     }
     #welcome-container {
       opacity: 1;
+      grid-template-rows: 1fr;
       width: 380px;
       margin-right: 100px;
       pointer-events: auto;
@@ -82,14 +83,19 @@ body {
   cursor: pointer;
 }
 #welcome-container {
+  display: grid;
+  /* While hidden, the box should only be as high as the popup */
+  grid-template-rows: 0fr;
   opacity: 0;
   width: 0;
   margin-right: 0;
   pointer-events: none;
-  transition: opacity 0.5s 0.7s, width 0.5s 0.4s, margin-right 0.5s 0.4s;
+  transition: opacity 0.5s 0.7s, grid-template-rows 0.5s 0.4s, width 0.5s 0.4s,
+    margin-right 0.5s 0.4s;
 }
 #welcome {
   width: 380px;
+  min-height: 0;
   img {
     display: block;
     margin: 15px auto; /* 20px auto 10px; */
