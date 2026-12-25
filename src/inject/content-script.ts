@@ -1315,7 +1315,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     /* E.g. the key was released in another tab or window */
     isReleaseMissed(e: MouseEvent) {
-      if ((e as any).isFrameEvent || !e.isTrusted) return false;
+      if (!(e as any).isFrameEvent && !e.isTrusted) return false;
       if (storage.activationKey == "rightClick")
         return state.isRightClickPressed && !(e.buttons & 2);
       return state.inZoom && !e[storage.activationKey];

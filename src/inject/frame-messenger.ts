@@ -76,10 +76,18 @@ function run() {
     },
     onMousemove(e: MouseEvent) {
       if ((e as PointerEvent).pointerType == "touch") return;
-      if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
-        return;
+      const isFollowing =
+        state.inZoom && !state.isExitingZoom && storage.alwaysFollowCursor;
+      if (!isFollowing && !helpers.isReleaseMissed(e)) return;
       // nosonar throttle = true; setTimeout(() => (throttle = false), 10);
-      const customEvent = utils.pick(e, ["clientX", "clientY"]);
+      const customEvent = utils.pick(e, [
+        "altKey",
+        "ctrlKey",
+        "shiftKey",
+        "buttons",
+        "clientX",
+        "clientY",
+      ]);
       messenger.createMessage("onMousemove", customEvent);
     },
     onMousedown(e: MouseEvent) {
@@ -120,6 +128,13 @@ function run() {
         (e.ctrlKey && storage.activationKey == "ctrlKey") ||
         (e.shiftKey && storage.activationKey == "shiftKey")
       );
+    },
+    /* E.g. the key was released in another tab or window */
+    isReleaseMissed(e: MouseEvent) {
+      if (!e.isTrusted) return false;
+      if (storage.activationKey == "rightClick")
+        return state.isRightClickPressed && !(e.buttons & 2);
+      return state.inZoom && !e[storage.activationKey];
     },
     isZoomOver(e: KeyboardEvent) {
       return (
