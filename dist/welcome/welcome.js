@@ -13,7 +13,7 @@ secretEl.onclick = () => window.dispatchEvent(new Event("stop-zoom"));
 window.addEventListener("zoom-stopped", showAuthor);
 if (location.hash == "#author")
     showAuthor();
-else if (/#installed|#updated/.test(location.hash))
+else if (location.hash == "#installed")
     showWelcome();
 function showWelcome() {
     const installedEl = overlayEl.querySelector(location.hash);

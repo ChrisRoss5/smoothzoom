@@ -152,39 +152,32 @@ body {
   color: #21a0ff;
 }
 
-#installed,
-#updated {
+#installed {
   width: 550px;
   display: none;
 }
-#installed strong,
-#updated strong {
+#installed strong {
   display: block;
   font-size: 1.5rem;
   color: rgb(70, 214, 70);
   margin-bottom: 20px;
 }
-#installed blockquote,
-#updated blockquote {
+#installed blockquote {
   position: relative;
   margin: 0;
 }
-#installed blockquote p,
-#updated blockquote p {
+#installed blockquote p {
   padding: 15px;
   background: #eee;
   border-radius: 5px;
 }
-#installed blockquote p::before,
-#updated blockquote p::before {
+#installed blockquote p::before {
   content: "“";
 }
-#installed blockquote p::after,
-#updated blockquote p::after {
+#installed blockquote p::after {
   content: "”";
 }
-#installed blockquote::after,
-#updated blockquote::after {
+#installed blockquote::after {
   content: "— Chrome Web Store Description";
   position: absolute;
   right: 0;

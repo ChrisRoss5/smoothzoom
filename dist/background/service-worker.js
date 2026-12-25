@@ -8,9 +8,11 @@ const listeners = {
         }
         else if (details.reason == chrome.runtime.OnInstalledReason.UPDATE) {
             const previousVersion = details.previousVersion || "";
-            // const newVersion: string = chrome.runtime.getManifest().version;
-            if (utils.cmpVersions(previousVersion, "1.1") < 0)
-                chrome.tabs.create({ url: "../index.html#updated" });
+            const { version } = chrome.runtime.getManifest();
+            // Only once, and not after the smaller updates that follow
+            const isBefore = utils.cmpVersions(previousVersion, "1.3") < 0;
+            if (isBefore && utils.cmpVersions(version, "1.3") >= 0)
+                chrome.tabs.create({ url: "../updated/updated.html" });
         }
     },
     onMessage(request, sender, sendResponse) {

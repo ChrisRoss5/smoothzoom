@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="../inject/style.css" />
+    <link rel="stylesheet" href="updated.css" />
+    <link rel="shortcut icon" href="../img/icon-48.png" type="image/x-icon" />
+    <title>What's new in SmoothZoom 1.3</title>
+  </head>
+  <body>
+    <main id="track">
+      <div id="stage" class="intro">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <canvas id="previous" aria-hidden="true"></canvas>
+
+        <!-- In the same order as the scenes in scenes.ts -->
+        <section class="caption sentence">
+          <h1>
+            <span>Everything new</span>
+            <span>in 1.3 is inside</span>
+            <span>this dot</span>
+          </h1>
+          <div class="note">
+            <p class="only-motion">Scroll to zoom in.</p>
+            <p class="only-calm">
+              Animations are turned off in your system, so this page won't move.
+              <button class="solid" data-motion="on">Let it move</button>
+            </p>
+          </div>
+        </section>
+
+        <section class="caption light">
+          <h2>Scroll while zoomed</h2>
+          <p>
+            The wheel can now scroll the page while you are zoomed in. It's
+            smooth, and with <kbd>Shift</kbd> it goes sideways.
+          </p>
+          <label class="option">
+            <input type="checkbox" data-key="scrollInZoom" />
+            Scroll while zoomed
+          </label>
+          <p class="try">
+            This is the real option from the popup. Check it,
+            <span class="gesture">hold right click and spin the wheel</span>, let
+            go, and keep scrolling.
+          </p>
+        </section>
+
+        <section class="caption">
+          <h2>Pick your colors</h2>
+          <p>
+            Choose the color of the outline and of the background around the
+            page. Changes show live while you are zoomed in.
+          </p>
+          <div class="options">
+            <label class="option">
+              <input type="checkbox" data-key="showOutline" />
+              Outline
+              <input type="color" data-key="outlineColor" aria-label="Outline color" />
+            </label>
+            <label class="option">
+              <input type="checkbox" data-key="customBackground" />
+              Background
+              <input type="color" data-key="backgroundColor" aria-label="Background color" />
+            </label>
+          </div>
+          <!-- MORE OPTIONS (1/2): add the line about the new popup options here:
+          <p>...</p> -->
+          <p class="try">
+            Tried too much? <b>Reset all</b> in the popup brings the defaults back.
+          </p>
+        </section>
+
+        <section class="caption">
+          <h2>Freeze the view</h2>
+          <p>
+            While you are zoomed in, the view follows your cursor. This shortcut
+            stops it, and lets it go again.
+          </p>
+          <button id="freeze" aria-label="Freeze or release the view">
+            <kbd>Alt</kbd><kbd>Shift</kbd><kbd>F</kbd>
+          </button>
+          <p id="freeze-state" role="status"></p>
+          <p class="try">
+            Don't like the keys?
+            <button class="link" id="shortcuts">Change the shortcut</button>
+          </p>
+        </section>
+
+        <section class="caption light">
+          <h2>Fullscreen stays fullscreen</h2>
+          <p>
+            Zoom into fullscreen videos without leaving fullscreen. It also works
+            with <kbd>Alt</kbd>, <kbd>Ctrl</kbd> and <kbd>Shift</kbd> as the zoom
+            key.
+          </p>
+          <button class="solid" id="fullscreen">Try it in fullscreen</button>
+          <p class="try">Somebody left the light on in that house.</p>
+        </section>
+
+        <section class="caption">
+          <h2>Dialogs zoom too</h2>
+          <p>
+            Dialogs and popovers now zoom together with the page behind them.
+          </p>
+          <button class="solid" id="open-dialog">Open a dialog</button>
+          <p class="try">
+            Then <span class="gesture">hold right click and spin the wheel</span>.
+          </p>
+        </section>
+
+        <section class="caption light">
+          <h2>Works on many more sites</h2>
+          <p>
+            Fixed headers stay in place. Embedded frames, web components and
+            right-to-left pages work. Large pages start faster.
+          </p>
+          <p>
+            Don't want it somewhere? Check <b>Disable on this site</b> in the
+            popup.
+          </p>
+          <p class="try">These ones you can turn off by clicking on them.</p>
+        </section>
+
+        <section class="caption">
+          <h2>Gentler steps</h2>
+          <p>
+            The lowest strength is now 1.05 instead of 1.25. Zooming out no longer
+            jumps all the way out.
+          </p>
+          <label class="range">
+            <span>Strength <output id="strength"></output></span>
+            <input type="range" min="-0.1333" max="1" step="any" data-key="strength" />
+          </label>
+          <p class="try">Every blue ring is one step of your wheel.</p>
+        </section>
+
+        <section class="caption sentence">
+          <h2>
+            <span>And that's all.</span>
+            <span>You are back at</span>
+            <span>the same dot</span>
+          </h2>
+          <div class="note">
+            <p>
+              <button class="solid" id="again">Go again</button>
+              <a class="link" href="#list">Read it as a list</a>
+            </p>
+            <p class="try">
+              There is a line of tiny text here:
+              <span id="tiny">If you can read this, SmoothZoom works.</span>
+              <br />
+              <span class="gesture">Hold right click and spin the wheel</span> over
+              it.
+            </p>
+          </div>
+        </section>
+
+        <header>
+          <img src="../img/smooth-zoom.png" alt="SmoothZoom" />
+          <span>Updated to 1.3</span>
+          <a href="#list">Plain list</a>
+          <button data-motion="off" class="only-motion">Stop motion</button>
+          <button data-motion="on" class="only-calm">Allow motion</button>
+          <button data-close>Close</button>
+        </header>
+        <nav aria-label="What's new"></nav>
+      </div>
+    </main>
+
+    <section id="list">
+      <h2>What's new in 1.3</h2>
+      <div class="groups">
+        <div>
+          <h3>Zooming</h3>
+          <ul>
+            <li>
+              <b>Scroll while zoomed.</b> The wheel scrolls the zoomed page, and
+              with <kbd>Shift</kbd> it goes sideways. Turn it on in the popup.
+            </li>
+            <li>
+              <b><span class="shortcut">Alt+Shift+F</span></b> freezes the view and
+              lets it follow the cursor again. The keys can be changed in
+              <button class="link" data-shortcuts>Chrome's shortcuts</button>.
+            </li>
+            <li>
+              <b>Fullscreen videos</b> zoom without leaving fullscreen, also with
+              <kbd>Alt</kbd>, <kbd>Ctrl</kbd> and <kbd>Shift</kbd>.
+            </li>
+            <li>
+              <b>Dialogs and popovers</b> zoom together with the page.
+            </li>
+            <li>
+              <b>Gentler steps.</b> The lowest strength is 1.05 instead of 1.25,
+              and zooming out no longer jumps all the way out.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Popup</h3>
+          <ul>
+            <li>
+              <b>Outline and background color</b> can be chosen. Changes show live
+              on the page.
+            </li>
+            <!-- MORE OPTIONS (2/2): add the same line here:
+            <li>...</li> -->
+            <li><b>Disable on this site</b> turns the extension off where you don't need it.</li>
+            <li><b>Reset all</b> brings back the default settings.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Websites</h3>
+          <ul>
+            <li>Fixed headers stay in place on many more sites.</li>
+            <li>Embedded frames, web components and right-to-left pages work.</li>
+            <li>Large pages start zooming faster.</li>
+            <li>No refresh is needed after installing.</li>
+          </ul>
+        </div>
+      </div>
+      <footer>
+        <button class="solid" data-close>Close</button>
+        <button class="link" id="top">Back to the dot</button>
+        <a class="link" href="../index.html">All settings on a test page</a>
+      </footer>
+    </section>
+
+    <dialog id="dialog">
+      <h2>Hi</h2>
+      <p>
+        <span class="gesture">Hold right click and spin the wheel</span>. This
+        dialog and the page behind it stay together.
+      </p>
+      <form method="dialog"><button class="solid">Nice</button></form>
+    </dialog>
+
+    <script src="scenes.js"></script>
+    <script src="updated.js"></script>
+    <script src="../inject/content-script.js"></script>
+  </body>
+</html>
