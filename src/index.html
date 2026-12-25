@@ -430,7 +430,13 @@
           title to come back here.
           <img src="img/icon-128.png" />
           Settings sync to your browser account. While zoomed,
-          <button id="shortcut" tabindex="-1" disabled>Alt+Shift+F</button>
+          <button
+            id="shortcut"
+            class="shortcut"
+            data-unset="a shortcut you choose"
+            tabindex="-1"
+            disabled
+          >Alt+Shift+F</button>
           freezes the view and releases it.
           <br /><br />
           If a website is slow, try these in order:
@@ -510,9 +516,10 @@
               Always follow cursor:
               <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
               <div class="info">
-                Allows a viewport to always follow the mouse cursor while in
-                zoom. Shortcut:
-                Alt+Shift+F.
+                <span>
+                  Allows a viewport to always follow the mouse cursor while in zoom.
+                  Shortcut: <span class="shortcut" data-unset="not set">Alt+Shift+F</span>.
+                </span>
               </div>
             </label>
             <label>

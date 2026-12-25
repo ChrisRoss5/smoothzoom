@@ -615,21 +615,21 @@ interface Stop {
     updateSettings();
   }
   /* It can be changed or removed by the user */
-  function updateShortcut(commands: chrome.commands.Command[]) {
-    const shortcut = commands.find(
-      ({ name }) => name == "toggle-follow-cursor"
-    )?.shortcut;
-    if (!shortcut) return;
-    // Separated with a plus, except on Macs
-    const keys = shortcut.includes("+") ? shortcut.split("+") : [...shortcut];
-    find("#freeze").replaceChildren(
-      ...keys.map((key) => {
-        const el = document.createElement("kbd");
-        el.textContent = key;
-        return el;
-      })
-    );
-    find(".shortcut").textContent = shortcut;
+  function updateShortcut() {
+    chrome.commands.getAll((commands) => {
+      const command = commands.find(({ name }) => name == "toggle-follow-cursor");
+      const shortcut = command?.shortcut || "";
+      // Separated with a plus, except on Macs
+      const keys = shortcut.includes("+") ? shortcut.split("+") : [...shortcut];
+      find("#freeze").replaceChildren(
+        ...(shortcut ? keys : ["Click here"]).map((key) => {
+          const el = document.createElement("kbd");
+          el.textContent = key;
+          return el;
+        })
+      );
+      find(".shortcut").textContent = shortcut || "A shortcut you choose";
+    });
   }
   function toggleFreeze() {
     chrome.storage.sync.set({ alwaysFollowCursor: !storage.alwaysFollowCursor });
@@ -706,7 +706,10 @@ interface Stop {
     for (const key of Object.keys(changes)) values[key] = changes[key].newValue;
     updateStorage(values);
   });
-  chrome.commands.getAll(updateShortcut);
+  updateShortcut();
+  // There's no event for a changed shortcut, but the user has to come back
+  window.addEventListener("focus", updateShortcut);
+  document.addEventListener("visibilitychange", updateShortcut);
 
   history.scrollRestoration = "manual";
   layout();

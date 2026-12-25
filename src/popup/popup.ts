@@ -86,6 +86,14 @@ if (isPresentation) {
     chrome.storage.sync.set({ showMoreOptions });
   };
 
+  /* The shortcut can be changed or removed in Chrome's settings. There's no event
+  for that, but the user has to come back from there. */
+  if (!isPresentation) {
+    updateShortcut();
+    window.addEventListener("focus", updateShortcut);
+    document.addEventListener("visibilitychange", updateShortcut);
+  }
+
   // They are inside of labels, so clicking them would change the option
   for (const infoEl of document.querySelectorAll(".info"))
     infoEl.addEventListener("click", (e) => e.preventDefault());
@@ -186,6 +194,13 @@ if (isPresentation) {
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
     moreToggleEl.setAttribute("aria-expanded", String(showMoreOptions));
     updateSteps();
+  }
+  function updateShortcut() {
+    chrome.commands.getAll((commands) => {
+      const command = commands.find(({ name }) => name == "toggle-follow-cursor");
+      for (const el of document.querySelectorAll<HTMLElement>(".shortcut"))
+        el.textContent = command?.shortcut || el.dataset.unset!;
+    });
   }
   function confirmReset(isConfirmed: boolean) {
     isResetConfirmed = isConfirmed;
