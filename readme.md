@@ -87,7 +87,7 @@ The five screenshots are one page, `store/source/page.html`. Each one is inside 
 ### Release
 
 1. Raise `version` in `src/manifest.json` and commit it.
-2. Push a tag with the same version, e.g. `git tag v1.3 && git push origin v1.3`.
+2. Push a tag with the same version, e.g. `git tag v1.3 && git push origin tag v1.3`.
 3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with the zip. Publish it, and upload the same zip to the Chrome Web Store.
 
 ### Removed code
