@@ -97,10 +97,16 @@
                 <div class="panel" role="group" tabindex="-1" aria-label="Crypto">
                   <svg class="code" role="img" aria-label="QR code with the address"></svg>
                   <div>
-                    <h2><span class="coin"></span> on <span class="network"></span></h2>
+                    <h2>Crypto</h2>
+                    <fieldset>
+                      <legend>Wallet</legend>
+                      <template id="wallet">
+                        <label><input type="radio" name="wallet" /><span></span></label>
+                      </template>
+                    </fieldset>
                     <p>
-                      Send only <b class="coin"></b>, and only on the
-                      <b class="network"></b> network. Anything else can get lost.
+                      For <b id="coins"></b>, on <b id="networks"></b>. Anything
+                      else can get lost.
                     </p>
                     <dl>
                       <dt>Address</dt>

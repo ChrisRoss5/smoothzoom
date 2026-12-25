@@ -1,7 +1,8 @@
 /* The page behind "Donate" in the popup. All values are in methods.ts. */
 
 (() => {
-  const { kofi, iban, ibanName, ibanText, coin, network, address } = donation;
+  const { kofi, iban, ibanName, ibanText } = donation;
+  const wallets = donation.crypto.filter(({ address }) => address);
   const find = <T extends HTMLElement>(selector: string) =>
     document.querySelector(selector) as T;
   const findAll = <T extends Element = HTMLElement>(selector: string) =>
@@ -21,7 +22,7 @@
   /* Values. Placeholders and typos must never look like something real. */
 
   const isKofiReady = /^\w+$/.test(kofi);
-  const isAddressReady = /^[0-9a-z]{26,90}$/i.test(address) && !!coin && !!network;
+  const areWalletsReady = wallets.every(({ address, format }) => format.test(address));
   const isBankReady = isIban(iban) && !!ibanName && !/^TODO/.test(ibanName);
 
   /* The last two digits of an IBAN are a check of the rest */
@@ -40,7 +41,7 @@
   function setInert(el: Element, isInert: boolean) {
     el.toggleAttribute("inert", isInert);
   }
-  function showMethod(el: HTMLElement, value: string, isReady: boolean) {
+  function showMethod(el: HTMLElement, value: string | boolean, isReady: boolean) {
     el.hidden = !value;
     el.classList.toggle("unset", !isReady);
     el.querySelector<HTMLButtonElement>(".open")!.disabled = !isReady;
@@ -65,14 +66,28 @@
       showCopyable("#iban", compact, compact.replace(/.{4}(?=.)/g, "$& "));
       drawBankCode();
     }
-    showMethod(find("#crypto"), address, isAddressReady);
-    if (isAddressReady) {
-      for (const el of findAll(".coin")) el.textContent = coin;
-      for (const el of findAll(".network")) el.textContent = network;
-      showCopyable("#address", address);
-      // Only the address, because wallets don't agree on more than that
-      qr.draw(find("#crypto .code"), address);
+    showMethod(find("#crypto"), wallets.length > 0, areWalletsReady);
+    if (wallets.length && areWalletsReady) {
+      const templateEl = find<HTMLTemplateElement>("#wallet");
+      wallets.forEach((wallet, i) => {
+        const optionEl = templateEl.content.cloneNode(true) as DocumentFragment;
+        const inputEl = optionEl.querySelector("input")!;
+        inputEl.checked = i == 0;
+        inputEl.onchange = () => showWallet(wallet);
+        optionEl.querySelector("span")!.textContent = wallet.name;
+        templateEl.parentElement!.append(optionEl);
+      });
+      templateEl.parentElement!.hidden = wallets.length == 1;
+      showWallet(wallets[0]);
     }
+  }
+  function showWallet({ coins, networks, address }: typeof wallets[number]) {
+    find("#coins").textContent = coins;
+    find("#networks").textContent = networks;
+    showCopyable("#address", address);
+    for (const el of findAll(".copy")) el.textContent = "Copy";
+    // Only the address, because wallets don't agree on more than that
+    qr.draw(find("#crypto .code"), address);
   }
   /* https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation */
   function drawBankCode() {
@@ -164,7 +179,7 @@
   }
 
   // Without any method, nothing links to this page
-  if (!kofi && !iban && !address) location.replace("../index.html");
+  if (!kofi && !iban && !wallets.length) location.replace("../index.html");
   showValues();
   for (const el of findAll<HTMLAnchorElement>(".review")) el.href = reviewURL;
   for (const el of methodEls) {

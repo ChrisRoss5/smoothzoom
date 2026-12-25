@@ -343,6 +343,9 @@ fieldset {
   margin: 0 0 0.9em;
   padding: 0;
   border: none;
+  h2 + & {
+    margin-top: 0.7em;
+  }
   legend {
     float: left;
     width: 4.1em;

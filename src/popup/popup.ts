@@ -49,7 +49,8 @@ if (isPresentation) {
       ? location.assign(webstoreURL)
       : chrome.tabs.create({ url: "../index.html" });
   reviewEl.href = webstoreURL + "/reviews";
-  donateEl.hidden = !(donation.kofi || donation.iban || donation.address);
+  const hasCrypto = donation.crypto.some(({ address }) => address);
+  donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
   for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))
     if (inputEl.matches("[type='color'], #background input")) {
       inputEl.addEventListener("input", valuePicked);
