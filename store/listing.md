@@ -58,7 +58,7 @@ NEW IN 2.0
 • Works on many more sites, and in tabs that were open before you installed it.
 
 NO ADS, NO ACCOUNT, NO TRACKING
-SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Chrome's own storage, and Chrome syncs them if you use its sync.
+SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Chrome's own storage, and Chrome syncs them if you use its sync. If you remove SmoothZoom, an optional feedback form opens, with the versions of SmoothZoom, your system and your browser filled in.
 
 WHY IT ASKS FOR ACCESS TO ALL SITES
 Because it works on all of them. It has to change how a page is shown, and it can't know in advance where you will need it.

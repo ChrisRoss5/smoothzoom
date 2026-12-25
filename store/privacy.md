@@ -2,7 +2,7 @@
 
 Last updated: December 25, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
-**In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics.**
+**In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in.**
 
 ## What it stores
 
@@ -22,13 +22,15 @@ They are stored with Chrome's storage for extensions (`chrome.storage.sync`). If
 
 ## What leaves your browser
 
-Nothing is sent by the extension. It makes no network requests.
+Nothing, as long as SmoothZoom is installed. It makes no network requests.
 
-When you remove it, Chrome opens a feedback form on Google Forms. Filling it out is optional, and the extension adds no information to the link. You can simply close that tab.
+When you remove it, Chrome opens a feedback form on Google Forms. The link fills in its last question with the versions of SmoothZoom, your system and your browser, for example `SmoothZoom 2.0 | Windows 11 | Chrome 159`, and nothing else.
+
+Google receives that line as soon as the form opens ([Google's privacy policy](https://policies.google.com/privacy)). The developer of SmoothZoom only gets it if you submit the form. Filling it out is optional: you can delete the line before you submit it, or simply close the tab.
 
 ## Limited use
 
-SmoothZoom uses the data above only for zooming and for its settings. It is not sold, not shared, and not used for ads, for credit checks or for anything else. This follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
+SmoothZoom uses the data above only for zooming and for its settings. It is not sold, not shared with anyone except Google as described above, and not used for ads, for credit checks or for anything else. This follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
 
 ## Changes and questions
 

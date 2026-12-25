@@ -3,9 +3,10 @@ interface Request {
 }
 
 const listeners = {
+  /* Also runs after updates of the browser */
   onInstalled(details: chrome.runtime.InstalledDetails) {
+    control.updateUninstallURL();
     if (details.reason == chrome.runtime.OnInstalledReason.INSTALL) {
-      chrome.runtime.setUninstallURL("https://forms.gle/w4wf7qwWE3ZkavhD7");
       chrome.tabs.create({ url: "../index.html#installed" });
       control.injectIntoOpenTabs();
     } else if (details.reason == chrome.runtime.OnInstalledReason.UPDATE) {
@@ -50,6 +51,30 @@ const listeners = {
   },
 };
 const control = {
+  /* Fills in the last question of the form that opens after uninstalling */
+  async updateUninstallURL() {
+    // The short forms.gle link would drop the parameters
+    const formURL =
+      "https://docs.google.com/forms/d/e/1FAIpQLScerwWZY9yb_nvCBm4cxoHLGB3pjX1Vr5oxkbp7f98bUAr47w/viewform";
+    // Stays like this if something below fails
+    chrome.runtime.setUninstallURL(formURL);
+    try {
+      const info = encodeURIComponent(await control.getVersions());
+      chrome.runtime.setUninstallURL(`${formURL}?usp=pp_url&entry.1718235294=${info}`);
+    } catch {}
+  },
+  /* E.g. "SmoothZoom 2.0 | Windows 11 | Chrome 159". Nothing else should be added:
+  Google gets it as soon as the form opens. See store/privacy.md. */
+  async getVersions() {
+    const { version } = chrome.runtime.getManifest();
+    const { userAgentData } = navigator as any;
+    const { platformVersion } = await userAgentData.getHighEntropyValues([
+      "platformVersion",
+    ]);
+    const system = utils.getSystem(userAgentData.platform, platformVersion);
+    const browser = utils.getBrowser(userAgentData.brands);
+    return `SmoothZoom ${version} | ${system} | ${browser}`;
+  },
   /* Chrome only injects manifest content scripts into pages loaded after the
   installation, so tabs that are already open would need a refresh. */
   async injectIntoOpenTabs() {
@@ -71,6 +96,28 @@ const control = {
   },
 };
 const utils = {
+  getSystem(platform: string, version: string) {
+    const major = parseInt(version, 10);
+    if (platform == "macOS" && major) return "macOS " + major;
+    if (platform != "Windows" || !major) return platform;
+    // https://learn.microsoft.com/microsoft-edge/web-platform/how-to-detect-win11
+    return major >= 13 ? "Windows 11" : "Windows 10";
+  },
+  getBrowser(brands: { brand: string; version: string }[]) {
+    const chromium = brands.find(({ brand }) => brand == "Chromium");
+    // One of them is made up, e.g. "Not_A Brand", and Yandex has two of its own
+    const own = brands.find(
+      ({ brand }) => !/^Chromium$|Not.*Brand|Yowser/.test(brand)
+    );
+    const { brand, version } = (own || chromium)!;
+    const name = brand
+      .replace(/^(Google|Microsoft) /, "")
+      .replace("YaBrowser", "Yandex");
+    // E.g. Opera counts its versions on its own
+    const isDifferent = chromium && chromium.version != version;
+    const engine = isDifferent ? ` (Chromium ${chromium!.version})` : "";
+    return `${name} ${version}${engine}`;
+  },
   cmpVersions(a: string, b: string) {
     /* Return values:
       - a number < 0 if a < b
