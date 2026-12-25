@@ -13,17 +13,65 @@
   <body>
     <div id="overlay">
       <div id="installed">
-        <strong>SmoothZoom – Quick Page Zoom installed!</strong>
-        <blockquote>
-          <p>
-            Hold right-click and spin the mouse wheel to zoom toward the cursor.
-            Enjoy the convenience of pinch-to-zoom functionality from touch
-            screens, now available on your desktop.
+        <header>
+          <img src="img/smooth-zoom.png" alt="SmoothZoom" />
+          <span>is installed</span>
+          <button class="skip">Skip</button>
+        </header>
+        <section id="try">
+          <svg viewBox="0 0 120 150" aria-hidden="true">
+            <path class="right-button" d="M60 5h5a50 50 0 0 1 50 50v10H60z" />
+            <rect class="outline" x="5" y="5" width="110" height="140" rx="50" />
+            <path class="outline" d="M5 65h110M60 5v60" />
+            <rect class="wheel" x="50" y="22" width="20" height="34" rx="10" />
+            <path class="spin" d="M60 28v5M60 37v5M60 46v5" />
+          </svg>
+          <div>
+            <h1 aria-live="polite"></h1>
+            <p id="tip"></p>
+          </div>
+          <p id="other-keys">
+            Nothing happens? Use another key:
+            <button data-activation-key="rightClick">Right click</button>
+            <button data-activation-key="altKey">Alt</button>
+            <button data-activation-key="ctrlKey">Ctrl</button>
+            <button data-activation-key="shiftKey">Shift</button>
           </p>
-        </blockquote>
-        <br />
-        It already works in your open tabs, no refresh needed.
-        <button>I understand</button>
+        </section>
+        <section id="choose" hidden>
+          <h1>What should happen when you let go?</h1>
+          <div>
+            <button class="choice" data-mode="hold">
+              <span class="picture"><span></span></span>
+              <b>Zoom back out</b>
+              <span>For a quick look at something small.</span>
+            </button>
+            <button class="choice" data-mode="stay">
+              <span class="picture"><span></span></span>
+              <b>Stay zoomed in</b>
+              <span>
+                The wheel scrolls the page. <span class="how-to-exit"></span> to
+                zoom out.
+              </span>
+            </button>
+          </div>
+        </section>
+        <section id="find" hidden>
+          <h1>Everything else is behind this icon</h1>
+          <div class="toolbar">
+            <img src="img/toolbar.png" alt="The icon in the toolbar of Chrome" />
+            <span class="icon"><img src="img/icon-128.png" alt="" /></span>
+          </div>
+          <p id="pin">
+            Can't see it? Click the puzzle piece next to it, and then the pin next
+            to SmoothZoom.
+          </p>
+          <p>
+            It already works in your open tabs. Only the Chrome Web Store and
+            Chrome's own pages don't allow it.
+          </p>
+          <button class="done">Start zooming</button>
+        </section>
       </div>
       <div id="author">
         <strong>
