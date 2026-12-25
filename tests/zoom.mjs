@@ -101,4 +101,16 @@ async function run(page) {
   expect("keeps the scroll position", (await getState()).scrollY, 300);
   const top = "document.querySelector('header').getBoundingClientRect().top";
   expect("keeps the fixed header in place", await page.evaluate(top), 0);
+
+  await zoomer.worker.evaluate("chrome.storage.sync.remove('activationKey')");
+  for (const [platform, key] of [["Win32", "rightClick"], ["MacIntel", "altKey"]]) {
+    const { userAgent } = await zoomer.send("Browser.getVersion");
+    await page.send("Emulation.setUserAgentOverride", { userAgent, platform });
+    await page.open(await page.evaluate("location.href"));
+    await sleep(500);
+    await press(cursor, key);
+    await wheel(cursor, -100, key);
+    await expectScale(`${key} is the default on ${platform}`, 2);
+    await release(cursor, key);
+  }
 }

@@ -147,7 +147,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Storage */
 
   const defaultStorage = {
-    activationKey: "rightClick",
+    // Mac and Linux open the menu as soon as the right button is pressed
+    activationKey: /^Win/.test(navigator.platform) ? "rightClick" : "altKey",
     holdToZoom: true,
     alwaysFollowCursor: true,
     scrollInZoom: false,

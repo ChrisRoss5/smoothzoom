@@ -61,8 +61,10 @@ interface Stop {
   let lens = { x: 0, y: 0, zoom: 1 };
   let isPicking = false;
 
+  const isWindows = /^Win/.test(navigator.platform);
+  const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
   const storage = {
-    activationKey: "rightClick" as ActivationKey,
+    activationKey: (isWindows ? "rightClick" : "altKey") as ActivationKey,
     alwaysFollowCursor: true,
     scrollInZoom: false,
     showOutline: true,
@@ -575,7 +577,7 @@ interface Stop {
       ? "holds the view still while the cursor moves."
       : "Frozen. Press again to release it.";
     if (current == filmStop) world.playFilm();
-    const keys = { altKey: "Alt", ctrlKey: "Ctrl", shiftKey: "Shift" } as any;
+    const keys = { altKey, ctrlKey: "Ctrl", shiftKey: "Shift" } as any;
     const key = keys[storage.activationKey] || "right click";
     for (const el of findAll(".gesture")) {
       const isStart = /^\s*Hold/.test(el.textContent!);

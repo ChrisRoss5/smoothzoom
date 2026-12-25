@@ -50,13 +50,14 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
   const keyEls = installedEl.querySelectorAll<HTMLElement>("[data-activation-key]");
   const keyNames = {
     rightClick: "right click",
-    altKey: "Alt",
+    altKey: /^Mac/.test(navigator.platform) ? "Option" : "Alt",
     ctrlKey: "Ctrl",
     shiftKey: "Shift",
   };
+  const isWindows = /^Win/.test(navigator.platform);
   // The options can already be different if they were synced
   const options = {
-    activationKey: "rightClick" as ActivationKey,
+    activationKey: (isWindows ? "rightClick" : "altKey") as ActivationKey,
     holdToZoom: true,
     scrollInZoom: false,
   };

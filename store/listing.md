@@ -35,7 +35,7 @@ Plain text. Only the first lines are visible at first, right under the summary, 
 ```text
 SmoothZoom is a browser extension that zooms into any page, right where your cursor is. Hold right click, spin the wheel, and look around. Let go, and you're back where you were.
 
-Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu.
+Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu. On Mac and Linux, hold Option or Alt instead.
 
 GOOD FOR
 • Small print, charts, maps and pictures

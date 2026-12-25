@@ -58,6 +58,12 @@ if (isPresentation) {
       inputEl.addEventListener("change", inputClicked); // Includes arrow keys
     else inputEl.addEventListener("click", inputClicked);
 
+  if (!/^Win/.test(navigator.platform)) {
+    const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
+    for (const el of document.querySelectorAll(".alt-key")) el.textContent = altKey;
+    document.querySelector("#default-key")!.textContent = altKey;
+  }
+
   /* Suggested changes on the welcome page. They work through the inputs above,
   and are checked while the option has the suggested value. */
   const stepEls = document.querySelectorAll<HTMLInputElement>("[data-key]");
@@ -121,7 +127,8 @@ if (isPresentation) {
   /* Storage */
 
   const defaultStorage = {
-    activationKey: "rightClick",
+    // Mac and Linux open the menu as soon as the right button is pressed
+    activationKey: /^Win/.test(navigator.platform) ? "rightClick" : "altKey",
     holdToZoom: true,
     alwaysFollowCursor: true,
     scrollInZoom: false,

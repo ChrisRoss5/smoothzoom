@@ -14,8 +14,10 @@ const listeners = {
       const { version } = chrome.runtime.getManifest();
       // Only once, and not after the smaller updates that follow
       const isBefore = utils.cmpVersions(previousVersion, "2.0") < 0;
-      if (isBefore && utils.cmpVersions(version, "2.0") >= 0)
+      if (isBefore && utils.cmpVersions(version, "2.0") >= 0) {
+        control.keepActivationKey();
         chrome.tabs.create({ url: "../updated/2.0/updated.html" });
+      }
     }
   },
   onMessage(
@@ -74,6 +76,12 @@ const control = {
     const system = utils.getSystem(userAgentData.platform, platformVersion);
     const browser = utils.getBrowser(userAgentData.brands);
     return `SmoothZoom ${version} | ${system} | ${browser}`;
+  },
+  /* Before 2.0, right click was the default on all systems */
+  async keepActivationKey() {
+    if (/^Win/.test(navigator.platform)) return;
+    const { activationKey } = await chrome.storage.sync.get("activationKey");
+    if (!activationKey) chrome.storage.sync.set({ activationKey: "rightClick" });
   },
   /* Chrome only injects manifest content scripts into pages loaded after the
   installation, so tabs that are already open would need a refresh. */

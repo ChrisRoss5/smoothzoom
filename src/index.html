@@ -33,7 +33,7 @@
           <p id="other-keys">
             Nothing happens? Use another key:
             <button data-activation-key="rightClick">Right click</button>
-            <button data-activation-key="altKey">Alt</button>
+            <button data-activation-key="altKey" class="alt-key">Alt</button>
             <button data-activation-key="ctrlKey">Ctrl</button>
             <button data-activation-key="shiftKey">Shift</button>
           </p>
@@ -486,7 +486,7 @@
             </label>
             <label>
               <input tabindex="-1" type="radio" name="key" key="altKey" />
-              Alt
+              <span class="alt-key">Alt</span>
             </label>
             <label>
               <input tabindex="-1" type="radio" name="key" key="ctrlKey" />
@@ -497,8 +497,10 @@
               Shift
             </label>
             <div class="info">
-              Choose a key, hold it, and use mousewheel to zoom. Default: Right
-              Mouse Click (RClick)
+              <span>
+                Choose a key, hold it, and use mousewheel to zoom. Default:
+                <span id="default-key">Right Mouse Click (RClick)</span>
+              </span>
             </div>
           </div>
 

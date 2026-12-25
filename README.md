@@ -21,7 +21,7 @@ How far can you go? This is one single page. The real extension zooms into it, f
 
 | To | Do this |
 | --- | --- |
-| **Zoom** | Hold right click and spin the wheel. A normal right click still opens the menu. |
+| **Zoom** | Hold right click and spin the wheel. A normal right click still opens the menu. On Mac and Linux, hold <kbd>Option</kbd> or <kbd>Alt</kbd> instead. |
 | **Look around** | Move the mouse. The view follows the cursor. |
 | **Go back** | Let go. |
 | **Freeze the view** | <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>, and once more to let it follow again. |
@@ -34,7 +34,7 @@ Click the icon of the extension to change them.
 
 | Option | What it does |
 | --- | --- |
-| **RClick, Alt, Ctrl, Shift** | The key that you hold. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse. |
+| **RClick, Alt, Ctrl, Shift** | The key that you hold. Right click is the default only on Windows, because Mac and Linux open the menu as soon as you press it. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse. |
 | **Hold to zoom** | Turn it off to stay zoomed after you let go. Press the key again to go back. |
 | **Always follow cursor** | Turn it off to keep the view where it is. |
 | **Scroll while zoomed** | The wheel scrolls the page, sideways with <kbd>Shift</kbd>, and zooms only while you hold the key. |

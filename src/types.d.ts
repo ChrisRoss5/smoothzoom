@@ -23,7 +23,7 @@ interface ChromeStorage {
 }
 
 interface DefaultStorage {
-  activationKey: "rightClick";
+  activationKey: ActivationKey; // depends on the system
   holdToZoom: true;
   alwaysFollowCursor: true;
   scrollInZoom: false;

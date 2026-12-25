@@ -21,7 +21,7 @@
           </label>
           <label>
             <input tabindex="-1" type="radio" name="key" key="altKey" />
-            Alt
+            <span class="alt-key">Alt</span>
           </label>
           <label>
             <input tabindex="-1" type="radio" name="key" key="ctrlKey" />
@@ -32,8 +32,10 @@
             Shift
           </label>
           <div class="info">
-            Choose a key, hold it, and use mousewheel to zoom. Default: Right
-            Mouse Click (RClick)
+            <span>
+              Choose a key, hold it, and use mousewheel to zoom. Default:
+              <span id="default-key">Right Mouse Click (RClick)</span>
+            </span>
           </div>
         </div>
 
