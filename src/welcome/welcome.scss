@@ -125,11 +125,18 @@ body {
     padding: 0;
     list-style: none;
   }
-  #versions a {
-    display: inline;
-    color: $blue;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  #versions {
+    margin-top: 20px;
+    a {
+      display: inline;
+      color: #8a94a3;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      transition: color 150ms;
+      &:hover {
+        color: $blue;
+      }
+    }
   }
   li {
     margin: 6px 0;
