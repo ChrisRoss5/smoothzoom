@@ -1596,8 +1596,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // On Mac, regular wheels are accelerated and always send multiples of this
       if (e.deltaMode || distance % 4.000244140625 == 0) return 1;
       // Regular wheels, however far they scroll. Pinching sends it as 120 too,
-      // but with a small deltaY.
-      if (distance >= 20 && e.wheelDeltaY % 120 == 0) return 1;
+      // but with a small deltaY. The browser zoom divides both of them, and
+      // rounds wheelDeltaY down, e.g. to 109 at 110%.
+      const ratio = window.devicePixelRatio;
+      const missing = 120 - ((Math.abs(e.wheelDeltaY) * ratio) % 120);
+      const isFullStep = e.wheelDeltaY % 120 == 0 || missing % 120 < ratio;
+      if (distance >= 20 && isFullStep) return 1;
       return Math.min(1, distance / 100);
     },
     getStrength(percentage: number) {
