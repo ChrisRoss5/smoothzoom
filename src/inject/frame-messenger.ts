@@ -110,8 +110,12 @@ function run() {
     onMouseup(e: MouseEvent) {
       messenger.createMessage("onMouseup", { button: e.button });
     },
-    onContextmenu(e: Event) {
-      if (storage.activationKey == "rightClick") listeners.stopEvent(e);
+    async onContextmenu(e: Event) {
+      if (storage.activationKey != "rightClick") return;
+      listeners.stopEvent(e);
+      await new Promise((resolve) => setTimeout(resolve));
+      // The menu gets the release on Mac and Linux
+      if (!e.defaultPrevented) messenger.createMessage("onMouseup", { button: 2 });
     },
     onKeydown(e: KeyboardEvent) {
       if (!e.repeat) isWheelIgnored = false;

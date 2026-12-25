@@ -289,8 +289,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       listeners.stopEvent(e);
       if (e.defaultPrevented) html.dispatchEvent(new MouseEvent(e.type, e));
     },
-    onContextmenu(e: Event) {
-      if (storage.activationKey == "rightClick") listeners.stopEvent(e);
+    async onContextmenu(e: Event) {
+      if (storage.activationKey != "rightClick") return;
+      listeners.stopEvent(e);
+      await utils.sleep(1); // Until the page had a chance to prevent it
+      // On Mac and Linux, the button is still pressed, but the menu gets its
+      // release. The next wheel would zoom on its own.
+      if (!e.defaultPrevented) state.isRightClickPressed = false;
     },
     onKeydown(e: KeyboardEvent) {
       if (!e.repeat) isWheelIgnored = false;
