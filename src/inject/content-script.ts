@@ -247,12 +247,21 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         state.isRightClickPressed = true;
     },
     onMouseup(e: MouseEvent) {
+      if (e.isTrusted === false) return;
+      if (e.type == "mouseup") listeners.hideRelease(e);
       if (!(state.isRightClickPressed && e.button == 2)) return;
       state.isRightClickPressed = false;
       if (storage.activationKey != "rightClick") return;
       // Using sleep to allow onContextmenu() before state.inZoom == false;
       if (state.inZoom) utils.sleep(0).then(() => control.exitZoom());
       else if (state.isPreparingZoom) isDoubleClick = true;
+    },
+    /* Some pages open their own menu here instead of on contextmenu, e.g. Google
+    Maps. They still get the event on html, because it can end dragging. */
+    hideRelease(e: MouseEvent) {
+      if (e.button != 2 || storage.activationKey != "rightClick") return;
+      listeners.stopEvent(e);
+      if (e.defaultPrevented) html.dispatchEvent(new MouseEvent(e.type, e));
     },
     onContextmenu(e: Event) {
       if (storage.activationKey == "rightClick") listeners.stopEvent(e);
