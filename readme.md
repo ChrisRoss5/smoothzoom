@@ -70,6 +70,7 @@ Then open `chrome://extensions` → Load unpacked → `dist/`.
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store |
 | `store/images/` | Images for the Chrome Web Store and this readme. All of them are rendered. |
 | `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |
+| `feedback/` | Exported responses of the uninstall form, with the date in the name. Not in git, because they can contain email addresses. |
 
 Cloudflare Pages deploys the demo from `master`. It needs the build command `npm run build` and the output directory `dist`.
 
