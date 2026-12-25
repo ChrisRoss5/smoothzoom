@@ -101,8 +101,8 @@ body {
   min-height: 0;
   img {
     display: block;
-    margin: 15px auto; /* 20px auto 10px; */
-    width: 50px;
+    margin: 10px auto;
+    width: 46px;
   }
   span,
   button {
@@ -119,9 +119,17 @@ body {
       cursor: pointer;
     }
   }
+  /* The text shouldn't be higher than the popup next to it */
   ul {
+    margin: 10px 0;
     padding: 0;
     list-style: none;
+  }
+  #versions a {
+    display: inline;
+    color: $blue;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   li {
     margin: 6px 0;

@@ -12,6 +12,7 @@ versionEl.onchange = showVersion;
 moreInfo.onclick = showMoreInfo;
 // Not at zoom.k1k1.dev
 if (window.chrome?.tabs) {
+  document.querySelector<HTMLElement>("#versions")!.hidden = false;
   shortcutEl.disabled = false;
   // Pages can't link to it
   shortcutEl.onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
