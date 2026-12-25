@@ -63,7 +63,9 @@ const control = {
         // Rejects on protected pages, e.g. the Chrome Web Store
         const ignore = () => {};
         if (css) chrome.scripting.insertCSS({ target, files: css }).catch(ignore);
-        if (js) chrome.scripting.executeScript({ target, files: js }).catch(ignore);
+        // Otherwise, it waits for pages that are still loading
+        const script = { target, files: js || [], injectImmediately: true };
+        if (js) chrome.scripting.executeScript(script).catch(ignore);
       }
     }
   },
