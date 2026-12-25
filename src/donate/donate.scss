@@ -287,6 +287,7 @@ card, and 1em is one unit of the drawing. */
   transform: scale(var(--mini));
   transform-origin: 0 0;
   > div {
+    min-width: 0;
     font-size: 17em;
     line-height: 1.45;
   }
@@ -376,6 +377,16 @@ fieldset {
   :focus-visible + span {
     outline: 3px solid $blue;
     outline-offset: 3px;
+  }
+}
+/* Two rows, next to the legend */
+#crypto fieldset {
+  position: relative;
+  flex-wrap: wrap;
+  padding-left: 4.6em;
+  legend {
+    position: absolute;
+    left: 0;
   }
 }
 dl {
