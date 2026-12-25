@@ -2,7 +2,7 @@
 
 - An empty value ("") hides its method. If all of them are empty, the button in
   the popup is hidden too.
-- Anything that can't be real, like the TODOs below, is shown as "Not set up
+- Anything that can't be real, e.g. "TODO", is shown as "Not set up
   yet", and nobody can open, copy or scan it. */
 
 const donation: Record<
@@ -10,7 +10,7 @@ const donation: Record<
   string
 > = {
   /* Only the name from the link: ko-fi.com/NAME */
-  kofi: "TODO: name on Ko-fi",
+  kofi: "kristijanros",
 
   /* Everyone can see these two. The name has to be the one that the bank knows,
   because banks compare it with the IBAN before they send anything. */
