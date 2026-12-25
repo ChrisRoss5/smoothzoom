@@ -33,11 +33,10 @@ if (isPresentation) {
 }
 
 (() => {
+  // In tablet mode, Chrome reports this even if a mouse is connected
   if (window.matchMedia("(any-hover: none)").matches) {
-    document.body.textContent =
-      "The extension requires a mouse (pointing device).";
-    document.body.style.textAlign = "center";
-    return;
+    document.body.classList.add("no-mouse");
+    window.addEventListener("pointermove", mouseMoved);
   }
 
   const titleEl = document.querySelector("#title") as HTMLElement;
@@ -147,6 +146,11 @@ if (isPresentation) {
 
   /* Functions */
 
+  function mouseMoved({ pointerType }: PointerEvent) {
+    if (pointerType != "mouse") return;
+    document.body.classList.remove("no-mouse");
+    window.removeEventListener("pointermove", mouseMoved);
+  }
   function setInputValues() {
     for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]")) {
       const key = inputEl.getAttribute("key")!;

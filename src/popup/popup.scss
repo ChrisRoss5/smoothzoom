@@ -14,6 +14,15 @@ body {
   font-size: 18px;
   font-family: Segoe UI, Arial, Helvetica, sans-serif;
   overflow: hidden;
+  &.no-mouse {
+    text-align: center;
+    &::before {
+      content: "The extension requires a mouse (pointing device).";
+    }
+    > * {
+      display: none !important;
+    }
+  }
 }
 a {
   display: block;
