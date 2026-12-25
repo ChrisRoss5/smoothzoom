@@ -1,18 +1,50 @@
+<div align="center">
+
+<a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="store/images/tile-marquee.png" width="840" alt="Zoom into any page. A cat holds a page, on which the cat holds a page, on which the cat holds a page."></a>
+
 # SmoothZoom – Quick Page Zoom
 
-A browser extension that enables zooming into content (mouse pinch-to-zoom). Try now without installation: zoom.k1k1.dev. Deployed on Cloudflare Pages.
+A browser extension that zooms into any page, right where your cursor is.<br>
+**Hold right click and spin the wheel.** Let go, and you're back.
 
-###### Zoom anywhere, on any page, without changing the page layout!
+**[Add it to Chrome](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg)** &nbsp;·&nbsp; **[Try it without installing](https://zoom.k1k1.dev)**
 
-The smoothest page zoom on the internet - highly customizable with many features.
+</div>
 
-Simply position the cursor and use the mouse wheel to zoom in/out at the desired location. You can compare this extension to pinch-to-zoom functionality on touch screens, or the Windows Magnifier.
+It's like pinching on a phone, but with a mouse. The layout stays as it is: lines don't wrap again, menus stay in place, and text stays sharp.
 
-Many touchpads support pinch-to-zoom in a way that they trigger the built-in page zoom. You can intercept this action if you change the zoom activation key from "RClick" to "Ctrl". This way, you don't need a mouse wheel to use Smooth Zoom!
+How far can you go? This is one single page. The real extension zooms into it, frame by frame, until it finds the same page again:
 
-**Install:**
-[Chrome Web Store](https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg) ·
-[Demo without install](https://zoom.k1k1.dev)
+<p align="center"><img src="store/images/zoom.webp" width="720" alt="Zooming into a page: through the window of a cabin, into a page that a cat holds, into the options of the extension, and back to the first page"></p>
+
+## How to use it
+
+| To | Do this |
+| --- | --- |
+| **Zoom** | Hold right click and spin the wheel. A normal right click still opens the menu. |
+| **Look around** | Move the mouse. The view follows the cursor. |
+| **Go back** | Let go. |
+| **Freeze the view** | <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>, and once more to let it follow again. |
+
+It doesn't work where Chrome allows no extensions: on its own pages, in its PDF viewer, and in the Chrome Web Store.
+
+## Options
+
+Click the icon of the extension to change them.
+
+| Option | What it does |
+| --- | --- |
+| **RClick, Alt, Ctrl, Shift** | The key that you hold. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse. |
+| **Hold to zoom** | Turn it off to stay zoomed after you let go. Press the key again to go back. |
+| **Always follow cursor** | Turn it off to keep the view where it is. |
+| **Scroll while zoomed** | The wheel scrolls the page, sideways with <kbd>Shift</kbd>, and zooms only while you hold the key. |
+| **Disable interactivity** | The page ignores the mouse while you are zoomed in. |
+| **Use screenshot** | Zooms a picture of the page. Good for slow pages. |
+| **Strength, Smoothness** | How far each step of the wheel goes, and how long it takes. |
+| **Outline, Custom background** | Colors of the frame and of everything around the page, with opacity, blur, gray, round corners and glow. |
+| **Disable on this site** | Turns the extension off where you don't need it. |
+
+No ads, no account, no tracking. See the [privacy policy](store/privacy.md).
 
 ## Dev
 
@@ -35,9 +67,22 @@ Then open `chrome://extensions` → Load unpacked → `dist/`.
 | `src/updated/` | Page that opens after updating to 1.3 |
 | `dist/` | Build output, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
-| `store/` | Images and texts for the Chrome Web Store |
+| `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store |
+| `store/images/` | Images for the Chrome Web Store and this readme. All of them are rendered. |
+| `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |
 
 Cloudflare Pages deploys the demo from `master`. It needs the build command `npm run build` and the output directory `dist`.
+
+### Store images
+
+```
+npm run build
+npm run store
+```
+
+After changing a word in `store/source/`, this renders all images again (about 4 minutes, most of it for the animation). It starts the installed Chrome in the background with a temporary profile, loads `dist/`, and zooms with the real extension. Set `CHROME` to its path if it isn't found. The animation also needs [ffmpeg](https://ffmpeg.org). `node store/render.mjs --skip-animation` leaves it out, and takes about 30 seconds.
+
+The five screenshots are one page, `store/source/page.html`. Each one is inside the red frame of the one before it. The `data-` attributes in it say where the next one is, and how much smaller.
 
 ### Release
 
