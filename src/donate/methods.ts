@@ -14,14 +14,14 @@ const donation: Record<
 
   /* Everyone can see these two. The name has to be the one that the bank knows,
   because banks compare it with the IBAN before they send anything. */
-  iban: "TODO: IBAN",
-  ibanName: "TODO: owner of the account",
+  iban: "",
+  ibanName: "",
   /* What the transfer says */
   ibanText: "SmoothZoom",
 
   /* From your own wallet, not from an exchange: these can change or stop
   accepting deposits. The coin and the network are only shown as text. */
-  address: "TODO: address of the wallet",
+  address: "",
   coin: "USDC",
   network: "Base",
 };
