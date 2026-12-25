@@ -263,6 +263,14 @@ visible there are only a few pixels left */
   height: 26px;
   font-size: 16px;
 }
+/* As high as the ones above, which are higher than these rows */
+#more .info {
+  top: calc(50% - 16px);
+  height: 32px;
+  &:hover {
+    z-index: 2;
+  }
+}
 .expanded #more-toggle::before {
   transform: translateY(-1px) rotate(45deg);
 }
