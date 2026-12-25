@@ -1,14 +1,13 @@
 {
+  "name": "smoothzoom",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch"
+  },
   "devDependencies": {
     "@types/chrome": "^0.0.179",
+    "sass": "^1.62.1",
     "typescript": "^4.6.2"
-  },
-  "scripts": {
-    "multi-watch": "tsc -w | sass -w --no-source-map src:dist",
-    "ts-watch": "tsc -w",
-    "sass-watch": "sass -w --no-source-map src:dist"
-  },
-  "dependencies": {
-    "sass": "^1.62.1"
   }
 }

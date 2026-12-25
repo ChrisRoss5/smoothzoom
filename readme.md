@@ -16,11 +16,9 @@ Many touchpads support pinch-to-zoom in a way that they trigger the built-in pag
 
 ## Dev
 
-TypeScript + SCSS compile into `dist/` (Chrome MV3). `firefox/` is a separate MV2 pack.
-
 ```
 npm install
-npm run multi-watch    # tsc -w | sass -w --no-source-map src:dist
+npm run watch    # or "npm run build" to build it once
 ```
 
 - Chrome: `chrome://extensions` → Load unpacked → `dist/`
@@ -31,6 +29,29 @@ npm install --global web-ext
 cd firefox
 web-ext run
 ```
+
+### Structure
+
+| Path | Content |
+| --- | --- |
+| `src/` | The Chrome extension (MV3). Every file keeps its path in `dist/`: `.ts` and `.scss` get compiled, everything else is copied. |
+| `src/background/` | Service worker |
+| `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
+| `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
+| `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
+| `src/updated/` | Page that opens after updating to 1.3 |
+| `dist/` | Build output, not in git |
+| `firefox/` | Separate MV2 pack of an older version |
+| `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
+| `store/` | Images and texts for the Chrome Web Store |
+
+Cloudflare Pages deploys the demo from `master`. It needs the build command `npm run build` and the output directory `dist`.
+
+### Release
+
+1. Raise `version` in `src/manifest.json` and commit it.
+2. Push a tag with the same version, e.g. `git tag v1.3 && git push origin v1.3`.
+3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with the zip. Publish it, and upload the same zip to the Chrome Web Store.
 
 ### Removed code
 
