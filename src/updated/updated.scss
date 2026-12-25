@@ -66,10 +66,6 @@ header a {
     text-decoration-thickness: 2px;
   }
 }
-html.calm .only-motion,
-html:not(.calm) .only-calm {
-  display: none;
-}
 
 /* Stage */
 
@@ -88,7 +84,7 @@ canvas {
   height: 100%;
   transform-origin: 0 0;
 }
-#previous {
+#warm-up {
   opacity: 0;
   pointer-events: none;
 }
@@ -167,6 +163,21 @@ canvas {
     text-align: right;
   }
 }
+/* Tells what the extension is, before anything else */
+.reminder {
+  position: absolute;
+  top: calc(26px + 3.4em);
+  left: max(28px, 5vw);
+  max-width: calc(var(--focus-x) - 640 * var(--unit) - max(28px, 5vw));
+  b {
+    display: block;
+    margin-bottom: 0.2em;
+    color: $ink;
+    font-size: 1.2em;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+}
 #tiny {
   display: inline-block;
   color: $ink;
@@ -222,26 +233,36 @@ input[type="color"] {
 output {
   color: #0a6fc9;
 }
+/* Like the credits of a film */
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75em 1.3em;
+  margin: 0 0 1.1em;
+}
+dt {
+  font-weight: 600;
+  text-align: right;
+}
+dd {
+  margin: 0;
+}
 #freeze {
-  display: flex;
-  gap: 0.5em;
-  margin: 0.4em 0 1em;
+  display: inline-flex;
+  gap: 0.3em;
+  margin-right: 0.4em;
   padding: 0;
   border: none;
   background: none;
   kbd {
-    display: grid;
-    align-items: end;
-    min-width: 1.5em;
-    height: 2.4em;
-    padding: 0 0.6em 0.3em;
+    min-width: 0.8em;
+    padding: 0 0.5em;
     border: 1px solid #b9cbe4;
-    border-radius: 8px;
+    border-radius: 6px;
     background: white;
-    box-shadow: 0 0.28em 0 #b9cbe4;
+    box-shadow: 0 0.2em 0 #90a9cc;
     color: $ink;
-    font-size: 1.25em;
-    text-align: left;
+    line-height: 1.35;
     transition: transform 80ms, box-shadow 80ms, background 250ms;
   }
   &:hover kbd {
@@ -249,16 +270,12 @@ output {
   }
   &:active kbd,
   kbd.pressed {
-    transform: translateY(0.22em);
-    box-shadow: 0 0.06em 0 #b9cbe4;
+    transform: translateY(0.15em);
+    box-shadow: 0 0.05em 0 #90a9cc;
   }
   &[aria-pressed="true"] kbd {
     background: #dcebf8;
   }
-}
-#freeze-state {
-  font-weight: 600;
-  color: $ink;
 }
 
 /* Around the stage */
@@ -357,18 +374,6 @@ nav,
   }
 }
 
-/* Without motion */
-
-.calm .caption {
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 450ms, visibility 450ms;
-  &.current {
-    visibility: visible;
-    opacity: 1;
-  }
-}
-
 /* List */
 
 #list {
@@ -421,11 +426,11 @@ dialog {
   border: none;
   border-radius: 10px;
   color: $text;
-  box-shadow: 0 12px 40px rgba(84, 58, 14, 0.35);
+  box-shadow: 0 12px 40px rgba(5, 14, 32, 0.4);
   h2 {
     font-size: 48px;
   }
   &::backdrop {
-    background: rgba(84, 58, 14, 0.3);
+    background: rgba(5, 14, 32, 0.4);
   }
 }

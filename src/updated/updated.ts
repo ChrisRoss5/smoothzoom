@@ -13,6 +13,7 @@ interface Stop {
   const { min, max, abs, exp, log, round, hypot } = Math;
   const { scenes, state, smooth } = world;
   const lastStop = scenes.length; // Shows the first scene again
+  const [colorStop, filmStop, siteStop] = [2, 3, 4];
   const degreesPerPixel = 0.0011;
 
   const find = <T extends HTMLElement>(selector: string) =>
@@ -24,16 +25,12 @@ interface Stop {
   const trackEl = find("#track");
   const stageEl = find("#stage");
   const canvas = find<HTMLCanvasElement>("#world");
-  const previousCanvas = find<HTMLCanvasElement>("#previous");
+  const warmUpCanvas = find<HTMLCanvasElement>("#warm-up");
   const listEl = find("#list");
   const navEl = find("nav");
   const captionEls = findAll(".caption");
   const ctx = canvas.getContext("2d", { alpha: false })!;
-  const previousCtx = previousCanvas.getContext("2d")!;
-
-  const systemMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  /* Without motion, scenes fade into each other instead of zooming */
-  let isCalm = systemMotion.matches;
+  const warmUpCtx = warmUpCanvas.getContext("2d")!;
 
   /* Size of the stage, and the point where it zooms in */
   let width = 0;
@@ -51,7 +48,7 @@ interface Stop {
   let stiffness = 12;
   let current = -1;
   /* From 1 to 0 while the page zooms out through all scenes at the start */
-  let intro = 0;
+  let intro = 1;
   /* How many pictures were already drawn before the start, see warmUp() */
   let warmedUp = 0;
   let frame = 0;
@@ -102,14 +99,13 @@ interface Stop {
     stops = [];
     depths = [0];
     // How long the page stays at each scene
-    const pauses = [0, 620, 160, 160, 160, 320, 360, 160, 0];
+    const pauses = [0, 440, 120, 260, 220, 120, 0];
     let start = 0;
     for (let i = 0; i <= lastStop; i++) {
-      const pause = isCalm ? max(150, pauses[i]) : pauses[i];
-      stops.push({ start, end: start + pause });
+      stops.push({ start, end: start + pauses[i] });
       const depth = log(scenes[i % lastStop].hole(1).ratio);
       depths.push(depths[i] + depth);
-      start += pause + round(isCalm ? 100 : 180 + depth * 75);
+      start += pauses[i] + round(140 + depth * 60);
     }
     const captionWidth = focus.x - 345 * unit - max(28, width * 0.05) - 24;
     stageEl.style.setProperty("--unit", unit + "px");
@@ -147,7 +143,7 @@ interface Stop {
     if (index == lastStop) return { index, progress: 1, dive: 0 };
     const progress = end > start ? max(0, min((y - start) / (end - start), 1)) : 1;
     // Moves a bit all the time, so that each step of the wheel does something
-    const drift = isCalm ? 0 : 0.012;
+    const drift = 0.012;
     if (y < end) return { index, progress, dive: progress * drift };
     const x = (y - end) / (stops[index + 1].start - end);
     // Mostly even, but starts and ends slowly
@@ -165,12 +161,10 @@ interface Stop {
     frame = 0;
     // The page could have been in the background in the meantime
     const seconds = lastFrame ? min((now - lastFrame) / 1000, 0.05) : 1 / 60;
-    let isMoving = isCalm ? moveCalmly() : move(seconds);
-    if (isCalm) world.moveNeedles(Infinity);
-    else if (abs(getDepth() - 3) < 1 && world.moveNeedles(seconds))
+    let isMoving = move(seconds);
+    if (abs(getDepth() - filmStop) < 1 && world.moveFilm(seconds)) isMoving = true;
+    if (current == siteStop && world.moveBulge(seconds, isPointerInside))
       isMoving = true;
-    const isBulging = current == 6 && !isCalm;
-    if (isBulging && world.moveBulge(seconds, isPointerInside)) isMoving = true;
     if (moveLens()) isMoving = true;
     if (now < busyUntil) isMoving = true;
     draw();
@@ -182,9 +176,9 @@ interface Stop {
     const target = getTarget();
     if (intro) {
       if (warmUp()) return true;
-      intro = max(0, intro - seconds / 3.6);
+      intro = max(0, intro - seconds / 3.2);
       position = getIntroPosition(intro);
-      if (!intro) stageEl.classList.remove("intro");
+      stageEl.classList.toggle("intro", isFlying());
       return true;
     }
     // Nothing to animate if the list covers it
@@ -223,24 +217,21 @@ interface Stop {
   drawn once on the hidden canvas while the page still stands still, one picture
   per frame. Returns if there is something left. */
   function warmUp() {
-    const step = 0.5;
+    const step = 0.4;
     const depth = warmedUp * step;
     if (depth >= lastStop) return false;
-    warmedUp++;
     const index = Math.floor(depth);
     const { start, end } = stops[index];
     const { start: next } = stops[index + 1];
     const y = depth == index ? start : end + (next - end) * (depth - index);
-    copyCanvas();
-    drawPicture(previousCtx, y);
+    const { width, height } = canvas;
+    if (!warmedUp++) Object.assign(warmUpCanvas, { width, height });
+    drawPicture(warmUpCtx, y);
     return true;
   }
-  function copyCanvas() {
-    const { width, height } = canvas;
-    if (previousCanvas.width != width || previousCanvas.height != height)
-      Object.assign(previousCanvas, { width, height });
-    previousCtx.setTransform(1, 0, 0, 1, 0, 0);
-    previousCtx.drawImage(canvas, 0, 0);
+  /* At the end it's so slow that the text can already appear */
+  function isFlying() {
+    return intro > 0.12;
   }
   /* Slow at the start and even slower at the end */
   function getIntroPosition(left: number) {
@@ -259,19 +250,6 @@ interface Stop {
       else high = middle;
     }
     return end + low * (stops[index + 1].start - end);
-  }
-  function moveCalmly() {
-    const target = getTarget();
-    const { index, dive } = locate(target);
-    const next = index + (dive > 0.5 ? 1 : 0);
-    if (next != current && current >= 0) {
-      copyCanvas();
-      previousCanvas.style.transform = canvas.style.transform;
-      const keyframes = { opacity: [1, 0] };
-      previousCanvas.animate(keyframes, { duration: 450, easing: "ease-in-out" });
-    }
-    position = max(stops[next].start, min(target, stops[next].end));
-    return false;
   }
   function getDepth() {
     const { index, dive } = locate(position);
@@ -318,7 +296,7 @@ interface Stop {
     const { index, dive, x, y, ratio, zoom, moved } = drawPicture(ctx, position);
     const next = index + (dive > 0.5 ? 1 : 0);
     if (next != current) setCurrent(next);
-    if (intro || isCalm) return;
+    if (isFlying()) return;
     captionEls.forEach((el, i) => {
       if (i == index) {
         const opacity = 1 - smooth(dive, 0.03, 0.24);
@@ -395,7 +373,7 @@ interface Stop {
       pixels * (y - lens.y)
     );
     scene.draw({ ctx, area, zoom: scale / unit, progress });
-    scene.cut(ctx, progress);
+    scene.cut(ctx, progress, scale / unit);
     if (visibility) drawScene(ctx, index + 1, 0, nextX, nextY, nextScale);
     if (visibility < 1) {
       ctx.globalAlpha = 1 - visibility;
@@ -416,7 +394,7 @@ interface Stop {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     });
-    const isLight = [1, 4, 6].includes(round(scene));
+    const isLight = [1, filmStop, siteStop].includes(round(scene));
     const pixels = resolution * lens.zoom;
     ctx.setTransform(pixels, 0, 0, pixels, -lens.x * pixels, -lens.y * pixels);
     ctx.font = `600 ${max(13, 17 * unit)}px "Segoe UI", system-ui, sans-serif`;
@@ -436,6 +414,7 @@ interface Stop {
       else el.removeAttribute("aria-current");
     });
     stageEl.classList.toggle("light", captionEls[index].matches(".light"));
+    if (index == filmStop) world.playFilm();
   }
 
   /* Listeners */
@@ -445,6 +424,7 @@ interface Stop {
     direction = Math.sign(scrollY - lastScroll.y) || direction;
     lastScroll = { time: performance.now(), y: scrollY };
     if (scrollY) endIntro();
+    if (current == filmStop) world.playFilm();
     requestFrame();
   }
   function onWheel() {
@@ -498,7 +478,8 @@ interface Stop {
     state.pointer = { x: (x - focus.x) / unit, y: (y - focus.y) / unit };
     isPointerInside = true;
     if (isPicking) pickColor(false);
-    const isInteractive = current == 3 || (current == 6 && !isCalm);
+    if (current == filmStop) world.playFilm();
+    const isInteractive = current == filmStop || current == siteStop;
     const isZoomed = html.hasAttribute("in-zoom") || isFullscreenZoomed();
     if (isInteractive || isPicking || isZoomed) requestFrame();
     else if (e.target != canvas) return;
@@ -509,11 +490,14 @@ interface Stop {
     const { pointer } = state;
     if (!pointer || intro) return;
     const { x, y } = scenes[current % lastStop].hole(1);
-    const size = current == 6 ? 40 : 60;
+    const size = { [filmStop]: 26, [siteStop]: 40 }[current] || 60;
     if (hypot(pointer.x - x, pointer.y - y) < size)
       return () => (current == lastStop ? goAgain() : goTo(current + 1));
-    if (current == 2 && world.getRingColor(pointer)) return () => pickColor(false);
-    const site = current == 6 && world.getSiteAt(pointer);
+    if (current == colorStop && world.getRingColor(pointer))
+      return () => pickColor(false);
+    const part = current == filmStop && world.getFilmPart(pointer);
+    if (part) return part == "dialog" ? openDialog : toggleFreeze;
+    const site = current == siteStop && world.getSiteAt(pointer);
     if (site) return () => world.toggleSite(site);
   }
   function onPointerdown(e: PointerEvent) {
@@ -522,7 +506,7 @@ interface Stop {
     if (e.button || e.target != canvas) return;
     const action = getAction();
     if (!action) return;
-    isPicking = current == 2 && !!world.getRingColor(state.pointer!);
+    isPicking = current == colorStop && !!world.getRingColor(state.pointer!);
     if (isPicking) canvas.setPointerCapture(e.pointerId);
     action();
     requestFrame();
@@ -547,14 +531,6 @@ interface Stop {
 
   /* Intro */
 
-  function startIntro() {
-    stageEl.classList.toggle("intro", !isCalm);
-    if (isCalm) return;
-    intro = 1;
-    speed = 0;
-    position = stops[lastStop].start;
-    requestFrame();
-  }
   function endIntro() {
     if (!intro) return;
     intro = 0;
@@ -565,18 +541,8 @@ interface Stop {
   function goAgain() {
     // Looks the same as the end
     scrollTo(0);
-    if (isCalm) return;
     position = speed = 0;
     goTo(1);
-  }
-  function setCalm(calm: boolean) {
-    isCalm = calm;
-    html.classList.toggle("calm", isCalm);
-    intro = 0;
-    stageEl.classList.remove("intro");
-    for (const { style } of captionEls)
-      style.visibility = style.opacity = style.transform = "";
-    layout();
   }
 
   /* Settings. They are the real ones, the same as in the popup. */
@@ -597,8 +563,9 @@ interface Stop {
     find("#strength").textContent = (1 + state.strength).toFixed(2);
     find("#freeze").setAttribute("aria-pressed", String(!state.isFollowing));
     find("#freeze-state").textContent = state.isFollowing
-      ? "Following your cursor."
-      : "Frozen. Move the cursor, nothing follows.";
+      ? "holds the view still while the cursor moves."
+      : "Frozen. Press again to release it.";
+    if (current == filmStop) world.playFilm();
     const keys = { altKey: "Alt", ctrlKey: "Ctrl", shiftKey: "Shift" } as any;
     const key = keys[storage.activationKey] || "right click";
     for (const el of findAll(".gesture")) {
@@ -655,6 +622,18 @@ interface Stop {
     );
     find(".shortcut").textContent = shortcut;
   }
+  function toggleFreeze() {
+    chrome.storage.sync.set({ alwaysFollowCursor: !storage.alwaysFollowCursor });
+  }
+  async function toggleFullscreen() {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await stageEl.requestFullscreen();
+  }
+  async function openDialog() {
+    // Only the element that is fullscreen gets zoomed there
+    if (document.fullscreenElement) await document.exitFullscreen();
+    (find<HTMLDialogElement>("#dialog") as any).showModal();
+  }
   function openShortcuts() {
     // Pages can't link to it
     chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
@@ -666,7 +645,7 @@ interface Stop {
 
   /* Start */
 
-  const names = "Start,Scroll,Colors,Freeze,Fullscreen,Dialogs,Websites,Steps,End";
+  const names = "Start,Scroll,Colors,Film,Websites,Steps,End";
   names.split(",").forEach((name, i) => {
     const el = document.createElement("button");
     el.innerHTML = `<span>${name}</span>`;
@@ -680,22 +659,13 @@ interface Stop {
     el.addEventListener("input", onInput);
     el.addEventListener("change", onChange);
   }
-  for (const el of findAll("[data-motion]"))
-    el.onclick = () => {
-      setCalm(el.dataset.motion == "off");
-      if (window.scrollY == 0) startIntro();
-    };
   for (const el of findAll("[data-close]")) el.onclick = close;
-  for (const el of findAll("#shortcuts, [data-shortcuts]"))
-    el.onclick = openShortcuts;
-  find("#freeze").onclick = () =>
-    chrome.storage.sync.set({ alwaysFollowCursor: !storage.alwaysFollowCursor });
-  find("#fullscreen").onclick = () => stageEl.requestFullscreen();
-  find("#open-dialog").onclick = () =>
-    (find<HTMLDialogElement>("#dialog") as any).showModal();
+  find("#shortcuts").onclick = openShortcuts;
+  find("#freeze").onclick = toggleFreeze;
+  find("#fullscreen").onclick = toggleFullscreen;
+  find("#open-dialog").onclick = openDialog;
   find("#again").onclick = goAgain;
   find("#top").onclick = () => scrollTo(0);
-  systemMotion.addEventListener("change", () => setCalm(systemMotion.matches));
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("wheel", onWheel, { passive: true, capture: true });
@@ -705,12 +675,16 @@ interface Stop {
   window.addEventListener("blur", () => {
     for (const el of findAll("#freeze kbd")) el.classList.remove("pressed");
   });
+  document.addEventListener("fullscreenchange", () => {
+    const isFullscreen = !!document.fullscreenElement;
+    find("#fullscreen").textContent = isFullscreen ? "Leave" : "Try it";
+  });
   window.addEventListener("pointermove", onPointermove);
   window.addEventListener("pointerdown", onPointerdown);
   window.addEventListener("pointerup", onPointerup);
   document.addEventListener("pointerleave", () => {
     isPointerInside = false;
-    if (current == 6) requestFrame();
+    if (current == siteStop) requestFrame();
   });
   // The extension changes these when it zooms
   const zoomObserver = new MutationObserver(requestFrame);
@@ -726,9 +700,8 @@ interface Stop {
   chrome.commands.getAll(updateShortcut);
 
   history.scrollRestoration = "manual";
-  html.classList.toggle("calm", isCalm);
   layout();
+  position = stops[lastStop].start;
   new ResizeObserver(onResize).observe(stageEl);
   updateSettings();
-  startIntro();
 })();

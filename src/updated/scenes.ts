@@ -27,14 +27,18 @@ interface Scene {
   draw: (view: SceneView) => void;
   /* Where the next scene is, and how many times smaller */
   hole: (progress: number) => Point & { ratio: number };
-  cut: (ctx: CanvasRenderingContext2D, progress: number) => void;
+  cut: (
+    ctx: CanvasRenderingContext2D,
+    progress: number,
+    zoom: number
+  ) => void;
 }
 
 const world = (() => {
   const blue = "#21a0ff";
   const ink = "#1f2d3d";
   const ringColor = "#c3d5f0";
-  const { PI, sin, cos, hypot, min, max, abs, exp, round } = Math;
+  const { PI, sin, cos, hypot, min, max, abs, exp, log, round } = Math;
   const degree = PI / 180;
 
   /* Things that the scenes react to, see updated.ts */
@@ -92,9 +96,11 @@ const world = (() => {
     ctx.fillRect(area.left, area.top, end - area.left, area.bottom - area.top);
   }
   /* The links and buttons around the page are on top of the scene */
-  function fadeEdges({ ctx, area }: SceneView, rgb: string) {
+  function fadeEdges({ ctx, area }: SceneView, rgb: string, alpha = 1) {
     const { top, right, bottom } = state.area;
     const width = area.right - area.left;
+    ctx.save();
+    ctx.globalAlpha = alpha;
     ctx.fillStyle = fade(ctx.createLinearGradient(0, top, 0, top + 130), rgb, [
       [0, 0.95],
       [0.5, 0.8],
@@ -115,6 +121,7 @@ const world = (() => {
     ]);
     const x = right - 110;
     ctx.fillRect(x, area.top, area.right - x, area.bottom - area.top);
+    ctx.restore();
   }
   function write(
     ctx: Context,
@@ -540,154 +547,58 @@ const world = (() => {
     return "#" + channels.map((n) => n.toString(16).padStart(2, "0")).join("");
   }
 
-  /* 3. Needles that follow the cursor until they are frozen */
+  /* 3. A film with the smaller features. The pixel before it is its curtain. */
 
-  interface Needle extends Point {
-    angle: number;
-    size: number;
-  }
-  const mainNeedle: Needle = { x: 0, y: 0, angle: -0.9, size: 1 };
-  const needles: Needle[] = [];
-  for (let row = -6; row <= 6; row++)
-    for (let column = -14; column <= 8; column++) {
-      const x = column * 92 + (row % 2 ? 46 : 0);
-      const y = row * 84;
-      if (hypot(x, y) < 330) continue;
-      needles.push({ x, y, angle: -0.9, size: 1 });
-    }
-  let frost = 0;
-
-  const follow: Scene = {
-    cover: () => state.outlineColor,
-    ...roundHole(9),
-    draw(view) {
-      const { ctx, zoom, area } = view;
-      fill(view, "#eef5fe");
-      if (zoom < 6) {
-        const front = mixColors([33, 160, 255], [150, 180, 205], frost);
-        for (const [color, side] of [
-          [front, 1],
-          ["#c4d4ea", -1],
-        ] as const) {
-          ctx.fillStyle = color;
-          for (const { x, y, angle } of needles) {
-            if (x < area.left - 40 || x > area.right + 40) continue;
-            if (y < area.top - 40 || y > area.bottom + 40) continue;
-            const [dx, dy] = [cos(angle), sin(angle)];
-            ctx.beginPath();
-            ctx.moveTo(x + dy * 4.5, y - dx * 4.5);
-            ctx.lineTo(x + dx * 27 * side, y + dy * 27 * side);
-            ctx.lineTo(x - dy * 4.5, y + dx * 4.5);
-            ctx.fill();
-          }
-        }
-        // The caption is on top of them
-        const { left } = state.area;
-        const color = "238, 245, 254";
-        ctx.fillStyle = fade(ctx.createLinearGradient(left, 0, -260, 0), color, [
-          [0, 0.94],
-          [0.75, 0.88],
-          [1, 0],
-        ]);
-        fillLeft(view, -260);
-        fadeEdges(view, color);
-        ctx.fillStyle = "white";
-        circle(ctx, 0, 0, 240);
-        ctx.fill();
-        const ring = mixColors([176, 203, 240], [122, 160, 196], frost);
-        drawRings(view, 240, ring, {
-          alpha: 1.2,
-          locked: frost,
-          turn: state.turn * 0.4,
-        });
-        drawTicks(view, 222, ring);
-      }
-      drawMainNeedle(ctx);
-    },
+  const film = {
+    /* How many seconds of it were shown */
+    time: 0,
+    /* It slows down and stops this many seconds after the last move */
+    left: 0,
+    speed: 0,
+    /* From 0 to 1 while the picture freezes */
+    frost: 0,
+    /* The camera follows the cursor, and so do the eyes of the cat */
+    look: { x: 0, y: 0 },
   };
-  function drawMainNeedle(ctx: Context) {
-    const facets = [
-      { tip: 188, side: 1, from: [33, 160, 255], to: [139, 172, 200] },
-      { tip: 188, side: -1, from: [12, 124, 214], to: [106, 141, 172] },
-      { tip: -150, side: 1, from: [205, 219, 240], to: [218, 229, 240] },
-      { tip: -150, side: -1, from: [178, 197, 225], to: [195, 210, 226] },
-    ];
-    ctx.save();
-    ctx.rotate(mainNeedle.angle);
-    for (const { tip, side, from, to } of facets) {
-      ctx.fillStyle = mixColors(from, to, frost);
-      ctx.beginPath();
-      ctx.moveTo(tip, 0);
-      ctx.lineTo(0, 25 * side);
-      ctx.lineTo(0, 0);
-      ctx.fill();
-    }
-    ctx.restore();
-    ctx.fillStyle = "white";
-    circle(ctx, 0, 0, 14);
-    ctx.fill();
-  }
-  function mixColors(from: number[], to: number[], amount: number) {
-    const mixed = from.map((value, i) => round(value + (to[i] - value) * amount));
-    return `rgb(${mixed.join()})`;
-  }
-  /* Returns if something is still moving */
-  function moveNeedles(seconds: number) {
-    const target = state.isFollowing ? 0 : 1;
-    const isInstant = !isFinite(seconds);
-    const step = isInstant ? 1 : seconds * 4;
-    const isFreezing = frost != target;
-    frost = target ? min(1, frost + step) : max(0, frost - step);
-    if (!state.isFollowing || !state.pointer) return isFreezing;
-    const { x, y } = state.pointer;
-    let isMoving = isFreezing;
-    for (const needle of [mainNeedle, ...needles]) {
-      const wanted = Math.atan2(y - needle.y, x - needle.x);
-      const turn = wanted - needle.angle;
-      const shortest = Math.atan2(sin(turn), cos(turn));
-      // The ones further from the cursor are slower, which looks like a wave
-      const distance = hypot(x - needle.x, y - needle.y);
-      const speed = 16 / (1 + distance / 450);
-      needle.angle += shortest * (1 - exp(-seconds * speed));
-      if (abs(shortest) > 0.002) isMoving = !isInstant;
-    }
-    return isMoving;
-  }
-
-  /* 4. A fullscreen video, with a house in the distance */
-
-  const stars = Array.from({ length: 150 }, (_, i) => ({
+  const house = { x: 250, y: 225, scale: 1.8 };
+  const stars = Array.from({ length: 170 }, (_, i) => ({
     x: -1300 + random(i) * 2100,
-    y: -640 + random(i + 500) * 640,
+    y: -640 + random(i + 500) * 800,
     size: 0.7 + random(i + 900) ** 3 * 2.2,
+  }));
+  const flakes = Array.from({ length: 240 }, (_, i) => ({
+    x: -1300 + random(i + 60) * 2100,
+    y: random(i + 260) * 1300,
+    size: 0.8 + random(i + 460) ** 3 * 3.4,
   }));
   function getHills(y: number, height: number, seed: number, step: number) {
     const path = new Path2D();
-    path.moveTo(-3000, 1500);
+    path.moveTo(-3000, 1700);
     path.lineTo(-3000, y);
     for (let i = 0, x = -3000; x < 3000; i++, x += step) {
       const size = random(seed + i);
       const peak = height * (i % 2 ? 0.35 + 0.65 * size : 0.15 * size);
       path.lineTo(x + step * 0.3 * random(seed - i), y - peak);
     }
-    path.lineTo(3000, 1500);
+    path.lineTo(3000, 1700);
     path.closePath();
     return path;
   }
+  /* The further they are, the more they move with the camera */
   const mountains = [
-    { path: getHills(90, 330, 21, 170), color: "#22456f" },
-    { path: getHills(120, 210, 5, 120), color: "#183657" },
+    { path: getHills(290, 400, 21, 210), color: "#22456f", distance: 0.034 },
+    { path: getHills(320, 260, 5, 150), color: "#183657", distance: 0.017 },
   ];
   const snow = new Path2D(
-    "M-3000 1500V120C-1500 160 -1100 60 -700 92S-250 60 -60 40 160 34 330 70 900 130 1300 90L3000 110V1500Z"
+    "M-3000 1700V365C-1500 405 -1100 305 -700 337S-250 325 -60 300 160 279 330 296 900 375 1300 335L3000 355V1700Z"
   );
   const nearSnow = new Path2D(
-    "M-3000 1500V330C-1300 300 -900 230 -520 262S60 330 330 268 1000 190 1500 250L3000 260V1500Z"
+    "M-3000 1700V450C-1300 420 -900 350 -520 382S60 440 330 392 1000 310 1500 370L3000 380V1700Z"
   );
   const trees = Array.from({ length: 34 }, (_, i) => {
     const x = -1250 + i * 60 + random(i + 40) * 44;
-    return { x, y: 84 + random(i + 70) * 40, size: 0.7 + random(i + 10) * 0.9 };
-  }).filter(({ x }) => x < -110 || x > 120);
+    return { x, y: 330 + random(i + 70) * 34, size: 1 + random(i + 10) * 1.2 };
+  }).filter(({ x }) => x < 90 || x > 420);
 
   const glow: [number, number][] = [
     [0, 0.6],
@@ -696,89 +607,135 @@ const world = (() => {
     [1, 0],
   ];
 
-  const video: Scene = {
-    cover: () => "#0d1f3a",
-    hole: () => ({ x: 0, y: 0, ratio: getRectRatio(9, 11) }),
-    cut(ctx) {
-      ctx.beginPath();
-      ctx.rect(-4.5, -5.5, 9, 11);
+  const movie: Scene = {
+    cover: () => getPixelColor(0, 0),
+    hole: roundHole(6).hole,
+    cut(ctx, _progress, zoom) {
+      circle(ctx, 0, 0, 6 * getDialogSize(zoom));
       ctx.clip();
     },
     draw(view) {
-      const { ctx, zoom, area } = view;
-      const sky = ctx.createLinearGradient(0, -450, 0, 160);
-      sky.addColorStop(0, "#0a1730");
-      sky.addColorStop(0.6, "#1b3a66");
-      sky.addColorStop(1, "#4a78a8");
-      fill(view, sky);
-      if (zoom < 12) {
-        ctx.fillStyle = "white";
-        for (const { x, y, size } of stars) ctx.fillRect(x, y, size, size);
-        const moon = ctx.createRadialGradient(330, -270, 40, 330, -270, 420);
-        ctx.fillStyle = fade(moon, "190, 215, 250", glow);
-        ctx.fillRect(-90, -690, 840, 840);
-        ctx.fillStyle = "#f3f8ff";
-        circle(ctx, 330, -270, 52);
-        ctx.fill();
-        ctx.fillStyle = "#dbe7f7";
-        for (const [x, y, radius] of [
-          [312, -284, 11],
-          [346, -252, 15],
-          [340, -296, 6],
-        ]) {
-          circle(ctx, x, y, radius);
-          ctx.fill();
-        }
-        for (const { path, color } of mountains) {
-          ctx.fillStyle = color;
-          ctx.fill(path);
-        }
-      }
-      const ground = ctx.createLinearGradient(0, 30, 0, 330);
-      ground.addColorStop(0, "#8fb0d6");
-      ground.addColorStop(1, "#45709f");
-      ctx.fillStyle = ground;
-      ctx.fill(snow);
-      if (zoom < 12) {
-        ctx.fillStyle = "#12304f";
-        for (const { x, y, size } of trees)
-          for (const [bottom, width, height] of [
-            [0, 17, 34],
-            [-16, 13, 30],
-            [-31, 9, 26],
-          ]) {
-            ctx.beginPath();
-            ctx.moveTo(x - width * size, y + bottom * size);
-            ctx.lineTo(x, y + (bottom - height) * size);
-            ctx.lineTo(x + width * size, y + bottom * size);
-            ctx.fill();
-          }
-        ctx.fillStyle = "#c3d7ee";
-        ctx.fill(nearSnow);
+      const { ctx, zoom } = view;
+      // Opens while the page zooms in
+      const curtain = {
+        top: smooth(log(zoom), log(0.11), log(0.75)),
+        bottom: smooth(log(zoom), log(0.15), log(0.95)),
+      };
+      if (curtain.bottom && zoom < 14) {
+        drawNight(view);
+        drawHouse(ctx);
+        follow(ctx, -0.03, () => {
+          ctx.fillStyle = "#c3d7ee";
+          ctx.fill(nearSnow);
+        });
+        drawSnowfall(view);
+        drawFrost(view);
         // The caption is on top of this
-        const { left } = state.area;
-        const shade = ctx.createLinearGradient(left, 0, -200, 0);
+        const darkness = smooth(zoom, 0.3, 0.9);
+        const shade = ctx.createLinearGradient(state.area.left, 0, -170, 0);
         ctx.fillStyle = fade(shade, "10, 26, 54", [
-          [0, 0.75],
-          [0.5, 0.6],
+          [0, 0.8 * darkness],
+          [0.6, 0.66 * darkness],
           [1, 0],
         ]);
-        fillLeft(view, -200);
+        fillLeft(view, -170);
       }
-      drawHouse(ctx, zoom);
+      const size = 0.6 * getDialogSize(zoom);
+      if (size) {
+        ctx.save();
+        ctx.scale(size, size);
+        drawDialog(ctx);
+        ctx.restore();
+      }
       const alpha = min(smooth(zoom, 0.7, 1), smooth(3 - zoom, 0, 1.6));
-      drawVideoControls(ctx, area, alpha);
+      drawVideoControls(ctx, view.area, alpha);
+      if (curtain.bottom < 1) drawCurtain(ctx, curtain.top, curtain.bottom);
     },
   };
-  function drawHouse(ctx: Context, zoom: number) {
+  /* Pops up when the film almost fills the page */
+  function getDialogSize(zoom: number) {
+    const x = max(0, min(1 - log(zoom) / log(0.62), 1)) - 1;
+    return max(0, 1 + 2.4 * x ** 3 + 1.4 * x ** 2);
+  }
+  /* Things in the distance move with the camera, and the closest ones against
+  it. The house stays where it is. */
+  function follow(ctx: Context, distance: number, draw: () => void) {
+    ctx.save();
+    ctx.translate(film.look.x * distance, film.look.y * distance);
+    draw();
+    ctx.restore();
+  }
+  function drawNight(view: SceneView) {
+    const { ctx } = view;
+    const sky = ctx.createLinearGradient(0, -450, 0, 330);
+    sky.addColorStop(0, "#0a1730");
+    sky.addColorStop(0.6, "#1b3a66");
+    sky.addColorStop(1, "#4a78a8");
+    fill(view, sky);
+    follow(ctx, 0.05, () => {
+      ctx.fillStyle = "white";
+      for (const { x, y, size } of stars) ctx.fillRect(x, y, size, size);
+      ctx.translate(385, -290);
+      const moon = ctx.createRadialGradient(0, 0, 40, 0, 0, 420);
+      ctx.fillStyle = fade(moon, "190, 215, 250", glow);
+      ctx.fillRect(-420, -420, 840, 840);
+      ctx.fillStyle = "#f3f8ff";
+      circle(ctx, 0, 0, 52);
+      ctx.fill();
+      ctx.fillStyle = "#dbe7f7";
+      for (const [x, y, radius] of [
+        [-18, -14, 11],
+        [16, 18, 15],
+        [10, -26, 6],
+      ]) {
+        circle(ctx, x, y, radius);
+        ctx.fill();
+      }
+    });
+    for (const { path, color, distance } of mountains)
+      follow(ctx, distance, () => {
+        ctx.fillStyle = color;
+        ctx.fill(path);
+      });
+    const ground = ctx.createLinearGradient(0, 280, 0, 520);
+    ground.addColorStop(0, "#8fb0d6");
+    ground.addColorStop(1, "#45709f");
+    ctx.fillStyle = ground;
+    ctx.fill(snow);
+    ctx.fillStyle = "#12304f";
+    for (const { x, y, size } of trees)
+      for (const [bottom, width, height] of [
+        [0, 17, 34],
+        [-16, 13, 30],
+        [-31, 9, 26],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(x - width * size, y + bottom * size);
+        ctx.lineTo(x, y + (bottom - height) * size);
+        ctx.lineTo(x + width * size, y + bottom * size);
+        ctx.fill();
+      }
+  }
+  function drawHouse(ctx: Context) {
+    ctx.save();
+    ctx.translate(house.x, house.y);
+    ctx.scale(house.scale, house.scale);
     // Light on the snow
     ctx.save();
     ctx.translate(0, 58);
     ctx.scale(1, 0.32);
-    const light = ctx.createRadialGradient(0, 0, 10, 0, 0, 230);
+    const light = ctx.createRadialGradient(0, 0, 10, 0, 0, 200);
     ctx.fillStyle = fade(light, "255, 214, 130", glow);
-    ctx.fillRect(-230, -230, 460, 460);
+    ctx.fillRect(-200, -200, 400, 400);
     ctx.restore();
+    // Smoke
+    for (let i = 0; i < 6; i++) {
+      const age = (film.time * 0.12 + i / 6) % 1;
+      ctx.fillStyle = `rgba(205, 220, 240, ${0.3 * (1 - age) * min(1, age * 8)})`;
+      const x = 32 + age * 34 + 5 * sin(age * 9 + i);
+      circle(ctx, x, -80 - age * 84, 4 + age * 13);
+      ctx.fill();
+    }
     ctx.fillStyle = "#3a2c33";
     ctx.fillRect(26, -72, 13, 34);
     ctx.fillStyle = "#e4eefa";
@@ -799,173 +756,268 @@ const world = (() => {
     ctx.fillStyle = "#ffcf73";
     circle(ctx, 34, 26, 1.4);
     ctx.fill();
-    // The window has four panes, and the next scene is behind this one
     ctx.fillStyle = "#2b2025";
-    ctx.fillRect(-19, -20, 26, 28);
+    ctx.fillRect(-36, -18, 44, 34);
     ctx.fillStyle = "#ffdf9c";
-    ctx.fillRect(-16.5, -17.5, 9, 9);
-    ctx.fillRect(-4.5, -17.5, 9, 9);
-    ctx.fillRect(-16.5, -5.5, 9, 11);
+    ctx.fillRect(-33.5, -15.5, 39, 29);
+    drawCat(ctx);
     ctx.fillStyle = "#e4eefa";
-    ctx.fillRect(-21, 7, 30, 2.6);
-    if (zoom < 12) {
-      ctx.fillStyle = "#cfe0f3";
+    ctx.fillRect(-38, 15, 48, 3);
+    ctx.fillStyle = "#cfe0f3";
+    ctx.beginPath();
+    ctx.ellipse(4, 48, 96, 9, 0, 0, 2 * PI);
+    ctx.fill();
+    ctx.restore();
+  }
+  /* It says hi from the window, and is only seen well after zooming in */
+  function drawCat(ctx: Context) {
+    ctx.save();
+    ctx.translate(-14, 0);
+    // Curtains and a plant
+    ctx.fillStyle = "#e88b5a";
+    ctx.beginPath();
+    ctx.moveTo(-19.5, -15.5);
+    ctx.quadraticCurveTo(-9, -12, -17, 13.5);
+    ctx.lineTo(-19.5, 13.5);
+    ctx.moveTo(19.5, -15.5);
+    ctx.quadraticCurveTo(9, -12, 17, 13.5);
+    ctx.lineTo(19.5, 13.5);
+    ctx.fill();
+
+    ctx.fillStyle = ctx.strokeStyle = "#2a2f45";
+    ctx.beginPath();
+    ctx.moveTo(-7, 13.5);
+    ctx.bezierCurveTo(-8, 3, -5, 1, 0, 1);
+    ctx.bezierCurveTo(5, 1, 8, 3, 7, 13.5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 7, 6, 0, 0, 2 * PI);
+    ctx.moveTo(-6.6, -3);
+    ctx.lineTo(-6.4, -11);
+    ctx.lineTo(-1, -7.4);
+    ctx.moveTo(1, -7.4);
+    ctx.lineTo(6.4, -11);
+    ctx.lineTo(6.6, -3);
+    ctx.fill();
+    // The paw that waves
+    ctx.save();
+    ctx.translate(6, 6.5);
+    ctx.rotate(0.5 + 0.35 * sin(film.time * 5));
+    ctx.lineWidth = 3.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(1.5, -8.5);
+    ctx.stroke();
+    ctx.restore();
+
+    const { x, y } = film.look;
+    const [dx, dy] = [x - house.x + 25, y - house.y];
+    const distance = hypot(dx, dy) + 60;
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = "#e3f28a";
       ctx.beginPath();
-      ctx.ellipse(4, 48, 96, 9, 0, 0, 2 * PI);
+      ctx.ellipse(side * 2.9, -2.4, 1.9, 1.7, 0, 0, 2 * PI);
+      ctx.fill();
+      ctx.fillStyle = "#1a1d2c";
+      const eyeX = side * 2.9 + (dx / distance) * 1;
+      circle(ctx, eyeX, -2.4 + (dy / distance) * 0.8, 0.85);
       ctx.fill();
     }
+    ctx.fillStyle = "#f2a4a4";
+    ctx.beginPath();
+    ctx.moveTo(-0.8, -0.2);
+    ctx.lineTo(0.8, -0.2);
+    ctx.lineTo(0, 0.7);
+    ctx.fill();
+    ctx.strokeStyle = "#8b93b5";
+    ctx.lineWidth = 0.16;
+    ctx.beginPath();
+    for (const side of [-1, 1])
+      for (const slope of [-0.7, 0, 0.7]) {
+        ctx.moveTo(side * 2.6, 0.6 + slope * 0.4);
+        ctx.lineTo(side * 8.4, 0.6 + slope * 1.9);
+      }
+    ctx.stroke();
+    // Its collar has the logo
+    ctx.strokeStyle = blue;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(0, -0.6, 5.7, 0.9, PI - 0.9);
+    ctx.stroke();
+    ctx.fillStyle = "white";
+    circle(ctx, 0, 6.2, 1.5);
+    ctx.fill();
+    ctx.lineWidth = 0.4;
+    circle(ctx, 0, 6.2, 1);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawSnowfall({ ctx, area }: SceneView) {
+    const { time, look } = film;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    flakes.forEach((flake, i) => {
+      const { size } = flake;
+      const x = flake.x + 12 * sin(time * 0.7 + i) - look.x * size * 0.03;
+      const fallen = flake.y + time * (22 + size * 16) - look.y * size * 0.03;
+      const y = -700 + (((fallen % 1300) + 1300) % 1300);
+      if (x < area.left || x > area.right) return;
+      if (y < area.top || y > area.bottom) return;
+      circle(ctx, x, y, size);
+      ctx.fill();
+    });
+  }
+
+  /* Ice that grows from the edges of the screen */
+  const fern = new Path2D();
+  for (let i = 0; i < 11; i++) {
+    const x = 14 + i * 13;
+    const length = (168 - x) * 0.46;
+    fern.moveTo(x - 14, 0);
+    fern.lineTo(x, 0);
+    for (const side of [-1, 1]) {
+      const [dx, dy] = [length * 0.6, length * 0.8 * side];
+      fern.moveTo(x, 0);
+      fern.lineTo(x + dx, dy);
+      for (const part of [0.35, 0.65]) {
+        const twig = length * (0.42 - part * 0.3);
+        fern.moveTo(x + dx * part, dy * part);
+        fern.lineTo(x + dx * part + twig, dy * part);
+        fern.moveTo(x + dx * part, dy * part);
+        fern.lineTo(x + dx * part - twig * 0.28, dy * part + twig * 0.96 * side);
+      }
+    }
+  }
+  function drawFrost(view: SceneView) {
+    const { frost } = film;
+    if (!frost) return;
+    const { ctx } = view;
+    fill(view, `rgba(196, 218, 240, ${0.24 * frost})`);
+    const { left, top, right, bottom } = state.area;
+    const [width, height] = [right - left, bottom - top];
+    ctx.save();
+    ctx.translate(left + width / 2, top + height / 2);
+    ctx.scale(width / 2, height / 2);
+    const haze = ctx.createRadialGradient(0, 0, 0.6, 0, 0, 1.45);
+    haze.addColorStop(0, "rgba(232, 243, 255, 0)");
+    haze.addColorStop(1, `rgba(232, 243, 255, ${0.85 * frost})`);
+    ctx.fillStyle = haze;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+    ctx.lineWidth = 1.5;
+    const count = 60;
+    for (let i = 0; i < count; i++) {
+      // Around the screen, starting in the top left corner
+      let distance = ((i + 0.7 * random(i)) / count) * 2 * (width + height);
+      let [x, y, angle] = [left + distance, top, PI / 2];
+      if ((distance -= width) > 0)
+        [x, y, angle] = [right, top + distance, PI];
+      if ((distance -= height) > 0)
+        [x, y, angle] = [right - distance, bottom, -PI / 2];
+      if ((distance -= width) > 0)
+        [x, y, angle] = [left, bottom - distance, 0];
+      // Not behind the links in the corner, and bigger near the others
+      if (x > right - 280 && y < top + 110) continue;
+      const [centerX, centerY] = [left + width / 2, top + height / 2];
+      const corner =
+        (abs(x - centerX) / width) * 2 + (abs(y - centerY) / height) * 2 - 1;
+      const delay = random(i + 30) * 0.4;
+      const growth = smooth(frost, delay, delay + 0.6);
+      if (!growth) continue;
+      const size = growth * (0.25 + 0.7 * corner ** 2 + 0.6 * random(i + 90) ** 2);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + (random(i + 60) - 0.5) * 1.3);
+      ctx.scale(size, size);
+      ctx.stroke(fern);
+      ctx.restore();
+    }
+    fadeEdges(view, "70, 98, 138", 0.4 * frost);
+  }
+  /* It has the color of the outline. The bottom is always a bit behind. */
+  function drawCurtain(ctx: Context, top: number, bottom: number) {
+    const { left, right, top: start, bottom: end } = state.area;
+    const size = max(-left, right, -start, end);
+    const color = getPixelColor(0, 0);
+    ctx.fillStyle = `rgba(5, 12, 28, ${0.75 * (1 - top)})`;
+    ctx.fillRect(-size, -size, 2 * size, 2 * size);
+    const folds = 9;
+    for (const side of [-1, 1])
+      for (let i = 0; i < folds; i++) {
+        const outer = side * size * (1 - i / folds);
+        const inner = side * size * (1 - (i + 1.04) / folds);
+        const edge = side * size;
+        const [topOuter, topInner, bottomOuter, bottomInner] = [
+          outer + (edge - outer) * top,
+          inner + (edge - inner) * top,
+          outer + (edge - outer) * bottom,
+          inner + (edge - inner) * bottom,
+        ];
+        ctx.beginPath();
+        ctx.moveTo(topOuter, -size);
+        ctx.quadraticCurveTo(topOuter, 0, bottomOuter, size);
+        ctx.lineTo(bottomInner, size);
+        ctx.quadraticCurveTo(topInner, 0, topInner, -size);
+        ctx.fillStyle = color;
+        ctx.fill();
+        const from = (topOuter + bottomOuter) / 2;
+        const to = (topInner + bottomInner) / 2;
+        const shade = ctx.createLinearGradient(from, 0, to, 0);
+        shade.addColorStop(0, "rgba(40, 0, 20, 0.6)");
+        shade.addColorStop(0.45, "rgba(40, 0, 20, 0.12)");
+        shade.addColorStop(0.7, "rgba(40, 0, 20, 0.24)");
+        shade.addColorStop(1, "rgba(40, 0, 20, 0.6)");
+        ctx.fillStyle = shade;
+        ctx.fill();
+      }
   }
   function drawVideoControls(ctx: Context, area: Area, alpha: number) {
     const { left, right, bottom } = state.area;
     if (!alpha || area.bottom < bottom - 120) return;
     ctx.save();
     ctx.globalAlpha = alpha;
-    const shade = ctx.createLinearGradient(0, bottom - 130, 0, bottom);
+    const [top, width] = [bottom - 130, area.right - area.left];
+    const shade = ctx.createLinearGradient(0, top, 0, bottom);
     shade.addColorStop(0, "rgba(8, 20, 40, 0)");
     shade.addColorStop(1, "rgba(8, 20, 40, 0.75)");
     ctx.fillStyle = shade;
-    ctx.fillRect(left, bottom - 130, right - left, 130);
-    const [start, end, y] = [left + 90, right - 90, bottom - 58];
+    ctx.fillRect(area.left, top, width, area.bottom - top);
+    // Next to the magnification
+    const [start, end, y] = [left + 90, right - 200, bottom - 58];
+    const played = (0.4 + film.time * 0.01) % 1;
     ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
     ctx.fillRect(start, y, end - start, 4);
     ctx.fillStyle = blue;
-    ctx.fillRect(start, y, (end - start) * 0.65, 4);
-    circle(ctx, start + (end - start) * 0.65, y + 2, 8);
+    ctx.fillRect(start, y, (end - start) * played, 4);
+    circle(ctx, start + (end - start) * played, y + 2, 8);
     ctx.fill();
     ctx.fillStyle = "white";
-    ctx.fillRect(start, y + 20, 5, 18);
-    ctx.fillRect(start + 10, y + 20, 5, 18);
+    if (state.isFollowing) {
+      ctx.fillRect(start, y + 20, 5, 18);
+      ctx.fillRect(start + 10, y + 20, 5, 18);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(start, y + 19);
+      ctx.lineTo(start + 17, y + 29);
+      ctx.lineTo(start, y + 39);
+      ctx.fill();
+    }
     ctx.restore();
   }
-
-  /* 5. A laptop in that house, with a dialog on a page */
-
-  const laptop = { left: -331, top: -190, width: 662, height: 430 };
-
-  const dialog: Scene = {
-    cover: () => "#ffdf9c",
-    hole(progress) {
-      return roundHole(10 * getDialogSize(progress)).hole();
-    },
-    cut(ctx, progress) {
-      roundHole(10 * getDialogSize(progress)).cut(ctx);
-    },
-    draw(view) {
-      const { ctx, zoom, progress } = view;
-      const wall = ctx.createRadialGradient(440, -190, 40, 200, 0, 1300);
-      wall.addColorStop(0, "#fffbf0");
-      wall.addColorStop(0.45, "#ffeecb");
-      wall.addColorStop(1, "#fbd490");
-      fill(view, wall);
-      if (zoom < 0.02) return;
-      if (zoom < 6) drawDesk(view);
-      const { left, top, width, height } = laptop;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(left, top, width, height);
-      ctx.clip();
-      ctx.save();
-      // Both of them grow together
-      const size = getDialogSize(progress);
-      ctx.scale(size, size);
-      if (zoom < 8) drawPageBehind(ctx);
-      drawDialog(ctx);
-      ctx.restore();
-      if (state.showOutline) {
-        ctx.globalAlpha = smooth(progress, 0, 0.1);
-        ctx.strokeStyle = state.outlineColor;
-        ctx.lineWidth = 6; // Half of it is outside
-        ctx.strokeRect(left, top, width, height);
-      }
-      ctx.restore();
-    },
-  };
-  function getDialogSize(progress: number) {
-    return 0.6 + 0.32 * smooth(progress);
-  }
-  function drawDesk({ ctx, area }: SceneView) {
-    const { left, right, bottom } = area;
-    const deskY = 274;
-    const wood = ctx.createLinearGradient(0, deskY, 0, 450);
-    wood.addColorStop(0, "#c98d55");
-    wood.addColorStop(1, "#a86b38");
-    ctx.fillStyle = wood;
-    ctx.fillRect(left, deskY, right - left, bottom - deskY);
-    ctx.fillStyle = "#dda46c";
-    ctx.fillRect(left, deskY, right - left, 7);
-
-    // Lamp
-    ctx.fillStyle = "#1f6fb8";
-    roundRect(ctx, 408, deskY - 14, 92, 16, 8);
-    ctx.fill();
-    ctx.strokeStyle = "#1f6fb8";
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.moveTo(454, deskY - 8);
-    ctx.lineTo(486, 40);
-    ctx.lineTo(432, -150);
-    ctx.stroke();
-    ctx.fillStyle = "#fff3c9";
-    circle(ctx, 412, -150, 22);
-    ctx.fill();
-    ctx.fillStyle = blue;
-    ctx.beginPath();
-    ctx.moveTo(360, -142);
-    ctx.lineTo(398, -216);
-    ctx.lineTo(438, -216);
-    ctx.lineTo(476, -142);
-    ctx.fill();
-
-    // Laptop
-    const { left: x, top: y, width, height } = laptop;
-    ctx.fillStyle = "rgba(90, 50, 15, 0.25)";
-    ctx.fillRect(x - 60, deskY, width + 120, 12);
-    ctx.fillStyle = "#26303f";
-    roundRect(ctx, x - 14, y - 16, width + 28, height + 34, 18);
-    ctx.fill();
-    ctx.fillStyle = "#dfe6ef";
-    roundRect(ctx, x - 66, y + height + 16, width + 132, 20, [2, 2, 14, 14]);
-    ctx.fill();
-    ctx.fillStyle = "#b4c0cf";
-    roundRect(ctx, -56, y + height + 16, 112, 8, [0, 0, 7, 7]);
-    ctx.fill();
-  }
   /* 0, 0 is the dot of the letter i */
-  function drawPageBehind(ctx: Context) {
-    ctx.fillStyle = "white";
-    ctx.fillRect(-560, -330, 1120, 750);
-    ctx.fillStyle = "#e2ebf7";
-    ctx.fillRect(-560, -330, 1120, 74);
-    ctx.fillStyle = "#c5d6ee";
-    for (const [x, y, width, height] of [
-      [-520, -305, 150, 24],
-      [230, -302, 80, 18],
-      [330, -302, 80, 18],
-      [430, -302, 80, 18],
-      [-520, -210, 420, 44],
-      [-520, -140, 1030, 14],
-      [-520, -110, 940, 14],
-    ])
-      ctx.fillRect(x, y, width, height);
-    const pictures = ["#8ccbff", "#ffc36b", "#8fd9b4"];
-    pictures.forEach((color, i) => {
-      ctx.fillStyle = color;
-      roundRect(ctx, -520 + i * 354, -56, 322, 250, 10);
-      ctx.fill();
-      ctx.fillStyle = "#dbe5f3";
-      ctx.fillRect(-520 + i * 354, 216, 322, 14);
-      ctx.fillRect(-520 + i * 354, 246, 240, 14);
-    });
-    // The page behind an open dialog is darker
-    ctx.fillStyle = "rgba(20, 40, 70, 0.42)";
-    ctx.fillRect(-560, -330, 1120, 750);
-  }
   function drawDialog(ctx: Context) {
-    ctx.fillStyle = "rgba(10, 25, 50, 0.28)";
+    ctx.fillStyle = "rgba(5, 14, 32, 0.4)";
     roundRect(ctx, -222, -84, 440, 310, 14);
     ctx.fill();
     ctx.fillStyle = "white";
     roundRect(ctx, -230, -96, 440, 310, 14);
+    ctx.fill();
+    // Points to the window of the house
+    ctx.beginPath();
+    ctx.moveTo(90, 210);
+    ctx.lineTo(268, 296);
+    ctx.lineTo(166, 210);
     ctx.fill();
     // "Hi", because the next scene is inside the dot of the i
     ctx.fillStyle = ink;
@@ -984,8 +1036,38 @@ const world = (() => {
     roundRect(ctx, 54, 156, 116, 38, 8);
     ctx.fill();
   }
+  /* What can be clicked in the film */
+  function getFilmPart({ x, y }: Point) {
+    const { left, bottom } = state.area;
+    if (x > -138 && x < 126 && y > -58 && y < 128) return "dialog";
+    if (abs(x - left - 98) < 24 && abs(y - bottom + 29) < 22) return "pause";
+  }
+  function playFilm() {
+    film.left = 5;
+  }
+  /* Returns if something is still moving */
+  function moveFilm(seconds: number) {
+    const { isFollowing, pointer } = state;
+    const frost = isFollowing ? 0 : 1;
+    const step = seconds * 1.8;
+    film.frost += max(-step, min(frost - film.frost, step));
+    // A frozen picture stops at once
+    if (!isFollowing) film.left = film.speed = 0;
+    film.left = max(0, film.left - seconds);
+    const speed = film.left ? 1 : 0;
+    film.speed += (speed - film.speed) * (1 - exp(-seconds * 2.5));
+    if (!speed && film.speed < 0.02) film.speed = 0;
+    film.time += seconds * film.speed;
+    const isMoving = film.frost != frost || film.speed > 0;
+    if (!isFollowing || !pointer) return isMoving;
+    const left = { x: pointer.x - film.look.x, y: pointer.y - film.look.y };
+    const amount = 1 - exp(-seconds * 7);
+    film.look.x += left.x * amount;
+    film.look.y += left.y * amount;
+    return isMoving || hypot(left.x, left.y) > 0.5;
+  }
 
-  /* 6. Many different sites */
+  /* 4. Many different sites */
 
   const site = { width: 132, height: 92, gapX: 164, gapY: 122 };
   const hues = ["#ff7a59", "#2fb67c", "#7b61ff", "#f2b632", "#0d74cf", "#e8508a"];
@@ -1146,7 +1228,7 @@ const world = (() => {
     ctx.fill();
   }
 
-  /* 7. Every step of the wheel, as a ring */
+  /* 5. Every step of the wheel, as a ring */
 
   const steps: Scene = {
     cover: () => "white",
@@ -1189,7 +1271,7 @@ const world = (() => {
   }
 
   /* The last one is the first one again */
-  const scenes = [dot, scroll, colors, follow, video, dialog, sites, steps];
+  const scenes = [dot, scroll, colors, movie, sites, steps];
 
   return {
     state,
@@ -1200,7 +1282,9 @@ const world = (() => {
     toggleSite(key: string) {
       if (!disabledSites.delete(key)) disabledSites.add(key);
     },
-    moveNeedles,
+    getFilmPart,
+    playFilm,
+    moveFilm,
     moveBulge,
   };
 })();

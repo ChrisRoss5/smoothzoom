@@ -12,7 +12,7 @@
     <main id="track">
       <div id="stage" class="intro">
         <canvas id="world" aria-hidden="true"></canvas>
-        <canvas id="previous" aria-hidden="true"></canvas>
+        <canvas id="warm-up" aria-hidden="true"></canvas>
 
         <!-- In the same order as the scenes in scenes.ts -->
         <section class="caption sentence">
@@ -21,13 +21,11 @@
             <span>in 1.3 is inside</span>
             <span>this dot</span>
           </h1>
-          <div class="note">
-            <p class="only-motion">Scroll to zoom in.</p>
-            <p class="only-calm">
-              Animations are turned off in your system, so this page won't move.
-              <button class="solid" data-motion="on">Let it move</button>
-            </p>
-          </div>
+          <p class="note">Scroll to zoom in.</p>
+          <p class="reminder">
+            <b>The browser extension you installed to zoom into any page.</b>
+            <span class="gesture">Hold right click and spin the wheel</span>.
+          </p>
         </section>
 
         <section class="caption light">
@@ -74,41 +72,30 @@
           </p>
         </section>
 
-        <section class="caption">
-          <h2>Freeze the view</h2>
-          <p>
-            While you are zoomed in, the view follows your cursor. This shortcut
-            stops it, and lets it go again.
-          </p>
-          <button id="freeze" aria-label="Freeze or release the view">
-            <kbd>Alt</kbd><kbd>Shift</kbd><kbd>F</kbd>
-          </button>
-          <p id="freeze-state" role="status"></p>
-          <p class="try">
-            Don't like the keys?
-            <button class="link" id="shortcuts">Change the shortcut</button>
-          </p>
-        </section>
-
         <section class="caption light">
-          <h2>Fullscreen stays fullscreen</h2>
-          <p>
-            Zoom into fullscreen videos without leaving fullscreen. It also works
-            with <kbd>Alt</kbd>, <kbd>Ctrl</kbd> and <kbd>Shift</kbd> as the zoom
-            key.
-          </p>
-          <button class="solid" id="fullscreen">Try it in fullscreen</button>
-          <p class="try">Somebody left the light on in that house.</p>
-        </section>
-
-        <section class="caption">
-          <h2>Dialogs zoom too</h2>
-          <p>
-            Dialogs and popovers now zoom together with the page behind them.
-          </p>
-          <button class="solid" id="open-dialog">Open a dialog</button>
+          <h2>Also starring</h2>
+          <dl>
+            <dt>Fullscreen</dt>
+            <dd>
+              Zoom into videos without leaving it.
+              <button class="link" id="fullscreen">Try it</button>
+            </dd>
+            <dt>Freeze frame</dt>
+            <dd>
+              <button id="freeze" aria-label="Freeze or release the view">
+                <kbd>Alt</kbd><kbd>Shift</kbd><kbd>F</kbd>
+              </button>
+              <span id="freeze-state" role="status"></span>
+            </dd>
+            <dt>Dialogs</dt>
+            <dd>
+              They zoom together with the page, and so do popovers.
+              <button class="link" id="open-dialog">Open one</button>
+            </dd>
+          </dl>
           <p class="try">
-            Then <span class="gesture">hold right click and spin the wheel</span>.
+            Who said hi? <span class="gesture">Hold right click and spin the wheel</span>
+            over the window.
           </p>
         </section>
 
@@ -163,8 +150,6 @@
           <img src="../img/smooth-zoom.png" alt="SmoothZoom" />
           <span>Updated to 1.3</span>
           <a href="#list">Plain list</a>
-          <button data-motion="off" class="only-motion">Stop motion</button>
-          <button data-motion="on" class="only-calm">Allow motion</button>
           <button data-close>Close</button>
         </header>
         <nav aria-label="What's new"></nav>
@@ -184,7 +169,7 @@
             <li>
               <b><span class="shortcut">Alt+Shift+F</span></b> freezes the view and
               lets it follow the cursor again. The keys can be changed in
-              <button class="link" data-shortcuts>Chrome's shortcuts</button>.
+              <button class="link" id="shortcuts">Chrome's shortcuts</button>.
             </li>
             <li>
               <b>Fullscreen videos</b> zoom without leaving fullscreen, also with
