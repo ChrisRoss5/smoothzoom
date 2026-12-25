@@ -7,6 +7,7 @@ const webstoreURL = "https://chrome.google.com/webstore/detail/" + extensionID;
 // For presentation at zoom.k1k1.dev
 if (isPresentation) {
     document.querySelector("#available").style.display = "block";
+    const changedKeys = new Set();
     chrome.storage = {
         sync: {
             get: (keys, callback) => callback({}),
@@ -15,6 +16,14 @@ if (isPresentation) {
                     listener({
                         [Object.keys(pair)[0]]: { newValue: Object.values(pair)[0] },
                     });
+                changedKeys.add(Object.keys(pair)[0]);
+            },
+            clear: () => {
+                const changes = {};
+                for (const key of changedKeys)
+                    changes[key] = {};
+                for (const listener of chrome.storage.onChanged.listeners)
+                    listener(changes);
             },
         },
         onChanged: {
@@ -55,6 +64,16 @@ if (isPresentation) {
     let previousTransition = "200";
     for (const stepEl of stepEls)
         stepEl.addEventListener("click", stepClicked);
+    /* Reset. The second click confirms it, because the list of disabled sites
+    can't be brought back. */
+    const resetEl = document.querySelector("#reset");
+    let isResetConfirmed = false;
+    resetEl.onclick = () => {
+        if (isResetConfirmed)
+            chrome.storage.sync.clear();
+        confirmReset(!isResetConfirmed);
+    };
+    resetEl.onmouseleave = () => confirmReset(false);
     // They are inside of labels, so clicking them would change the option
     for (const infoEl of document.querySelectorAll(".info"))
         infoEl.addEventListener("click", (e) => e.preventDefault());
@@ -135,6 +154,10 @@ if (isPresentation) {
             }
         }
         updateSteps();
+    }
+    function confirmReset(isConfirmed) {
+        isResetConfirmed = isConfirmed;
+        resetEl.textContent = isConfirmed ? "Click again to reset" : "Reset all";
     }
     function getStepInput(stepEl) {
         const selector = `[key="${stepEl.dataset.key}"]`;

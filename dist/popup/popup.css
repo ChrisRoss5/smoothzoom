@@ -129,7 +129,8 @@ label input:not([type=range], [type=color])::after {
 }
 
 #content {
-  margin: 15px 15px 15px 0;
+  position: relative;
+  margin: 12px 15px 25px 0; /* #reset is inside of the bottom one */
 }
 
 #keys {
@@ -176,11 +177,31 @@ label input:not([type=range], [type=color])::after {
   flex: 1 1 40%;
 }
 
+#reset {
+  position: absolute;
+  right: 38px;
+  bottom: -17px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #707070;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  opacity: 0.5;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 150ms;
+}
+#reset:hover {
+  opacity: 1;
+}
+
 #review {
   color: #707070;
   background: linear-gradient(45deg, white, #e5ebf7);
   box-shadow: 0 0 4px #97a6c4;
-  padding: 10px 15px;
+  padding: 8px 15px;
   font-style: italic;
 }
 #review img {

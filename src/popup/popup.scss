@@ -128,7 +128,8 @@ label {
   }
 }
 #content {
-  margin: 15px 15px 15px 0;
+  position: relative;
+  margin: 12px 15px 25px 0; /* #reset is inside of the bottom one */
 }
 #keys {
   position: relative;
@@ -170,11 +171,30 @@ label {
 #transition-value {
   flex: 1 1 40%;
 }
+#reset {
+  position: absolute;
+  right: 38px;
+  bottom: -17px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: $brighter-text;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  opacity: 0.5;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 150ms;
+  &:hover {
+    opacity: 1;
+  }
+}
 #review {
   color: $brighter-text;
   background: linear-gradient(45deg, white, $title-bg);
   box-shadow: 0 0 $shadow-radius $shadow;
-  padding: 10px 15px;
+  padding: 8px 15px;
   font-style: italic;
   img {
     width: 20px;
