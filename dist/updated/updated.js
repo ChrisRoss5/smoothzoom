@@ -541,7 +541,7 @@ touchpads and the zoom of the extension itself work without any extra code. */
         Object.assign(state, colors);
         for (const [key, value] of Object.entries(colors))
             find(`[data-key="${key}"]`).value = value;
-        window.dispatchEvent(new CustomEvent("preview-color", { detail: colors }));
+        window.dispatchEvent(new CustomEvent("preview-options", { detail: colors }));
         requestFrame();
     }
     /* Intro */

@@ -541,7 +541,7 @@ interface Stop {
     Object.assign(state, colors);
     for (const [key, value] of Object.entries(colors))
       find<HTMLInputElement>(`[data-key="${key}"]`).value = value as string;
-    window.dispatchEvent(new CustomEvent("preview-color", { detail: colors }));
+    window.dispatchEvent(new CustomEvent("preview-options", { detail: colors }));
     requestFrame();
   }
 
