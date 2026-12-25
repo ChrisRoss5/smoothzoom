@@ -560,7 +560,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { width, marginLeft, marginRight, direction } = htmlStyle;
       // Elements at the bottom of the page can be positioned relative to it
       const isPositioned = htmlStyle.position != "static";
-      const height = isPositioned
+      // Another height would change the scale of an SVG file
+      const isSVG = html instanceof SVGElement;
+      const height = isPositioned || isSVG
         ? htmlStyle.height
         : "calc(100vh - " + (isReserved ? y - reserved.y : y) + "px)";
       // In right-to-left pages, content would move by the hidden scrollbar
