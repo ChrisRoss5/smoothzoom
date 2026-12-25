@@ -88,9 +88,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Frames that sent a message. This includes the ones in shadow roots, which
   can't be found with document.querySelectorAll(). */
   const frames = new Map<WindowProxy, HTMLElement | undefined>();
-  /* Fullscreen problem */
+  /* The element that was fullscreen when the zoom started, or html */
   let fullscreenEl: HTMLElement;
-  let isHtmlFullscreen = false;
   /* Elements with fixed position problem */
   let fixedElements: FixedElement[] = [];
   /* The document and its shadow roots, found when the zoom started */
@@ -212,7 +211,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           throw error;
         }
         // The key was released before the screenshot was ready
-        if (isDoubleClick && helpers.isHoldMode() && !state.inFullscreenZoom)
+        if (isDoubleClick && helpers.isHoldMode())
           return control.exitZoom(true);
       }
       control.scale(e);
@@ -223,7 +222,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         // It can also just arrive later than this event
         if (state.isRightClickPressed)
           listeners.onMouseup({ button: 2 } as MouseEvent);
-        else if (helpers.isHoldMode() && !state.inFullscreenZoom)
+        else if (helpers.isHoldMode())
           control.exitZoom(true);
       }
       if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
@@ -433,11 +432,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     /* E.g. when Escape is pressed while zoomed */
     onFullscreenchange() {
-      const wasHtmlFullscreen = isHtmlFullscreen;
-      isHtmlFullscreen = document.fullscreenElement == html;
-      if (!state.inFullscreenZoom || !state.inZoom || state.isExitingZoom) return;
-      // The first event only means that fullscreenEl was replaced with html
-      if (wasHtmlFullscreen && !isHtmlFullscreen) control.exitZoom(true);
+      if (!state.inZoom || helpers.getFullscreenEl() == fullscreenEl) return;
+      control.stopZoom();
     },
     /* A dialog or popover was opened or closed */
     onToggle() {
@@ -446,10 +442,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.zoomTopLayer("none");
     },
     onBeforeprint() {
-      if (!state.inZoom) return;
-      const { inFullscreenZoom } = state;
-      control.stopZoom();
-      if (inFullscreenZoom) control.removeFullscreenZoom();
+      if (state.inZoom) control.stopZoom();
     },
     /* E.g. after document.open(), or when the page replaces its root */
     onRootReplaced() {
@@ -510,11 +503,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // SVG documents can't contain it
       const hasScreenshot = storage.useScreenshot && html instanceof HTMLElement;
       if (hasScreenshot) await control.createScreenshot();
-      fullscreenEl = (document.fullscreenElement || html) as HTMLElement;
-      if (fullscreenEl != html) await control.setFullscreenZoom();
+      fullscreenEl = helpers.getFullscreenEl();
       helpers.applyInteractivity();
-      if (!(hasScreenshot || state.inFullscreenZoom))
-        await control.enableZoom();
+      if (!hasScreenshot && fullscreenEl != html) {
+        state.inFullscreenZoom = true;
+        targetEl = fullscreenEl;
+        helpers.applyOutline();
+      } else if (!hasScreenshot) await control.enableZoom();
       state.isPreparingZoom = false;
       state.inZoom = true;
     },
@@ -985,15 +980,22 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // Rounding removes leftovers like 5e-17, which would count as zoomed in
       zoomLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
       this.transformOrigin(e, zoomType, started);
-      helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
+      const isFullscreen = state.inFullscreenZoom;
+      const value = isFullscreen ? `${1 + zoomLevel}` : `scale(${1 + zoomLevel})`;
+      helpers.setStyleProperty(helpers.getZoomProperty(), value);
       control.zoomTopLayer();
       // The page could have replaced its stylesheets, including ours
       if (targetEl == html) control.moveOutline();
     },
     transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
-      const { scrollLeft, scrollTop, clientWidth, clientHeight } = targetEl;
-      let [x, y] = targetEl != html ? [e.clientX, e.clientY] : [e.pageX, e.pageY];
-      let transition = `transform ${storage.transition}ms`;
+      const isPage = targetEl == html;
+      const { clientWidth, clientHeight } = targetEl;
+      // The origin doesn't depend on how far other elements are scrolled
+      const { scrollLeft, scrollTop } = isPage
+        ? targetEl
+        : { scrollLeft: 0, scrollTop: 0 };
+      let [x, y] = isPage ? [e.pageX, e.pageY] : [e.clientX, e.clientY];
+      let transition = `${helpers.getZoomProperty()} ${storage.transition}ms`;
       if (!storage.alwaysFollowCursor) {
         if (zoomLevel < 0) {
           x = scrollLeft + clientWidth / 2;
@@ -1009,7 +1011,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           transition += `, transform-origin ${storage.transition}ms`;
         }
       }
-      if (storage.alwaysFollowCursor && targetEl == html) {
+      if (storage.alwaysFollowCursor && isPage) {
         control.moveViewOffset(e);
         x += viewOffset.x;
         y += viewOffset.y;
@@ -1071,41 +1073,27 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     async exitZoom(force?: boolean) {
       if (state.isExitingZoom) return;
-      const cancel =
-        !isDoubleClick && (!helpers.isHoldMode() || state.inFullscreenZoom);
-      if (cancel && !force) {
+      if (!isDoubleClick && !helpers.isHoldMode() && !force) {
         isDoubleClick = true;
         return;
       }
       isDoubleClick = false;
       state.isExitingZoom = true;
       control.stopGlide();
-      const transition = `transform ${storage.transition}ms`;
+      const property = helpers.getZoomProperty();
+      const transition = `${property} ${storage.transition}ms`;
       helpers.setStyleProperty("transition", transition);
-      helpers.setStyleProperty("transform", "none");
+      helpers.setStyleProperty(property, "none");
       zoomLevel = 0;
       control.zoomTopLayer();
-      if (state.inFullscreenZoom) await control.removeFullscreenZoom();
-      else await utils.sleep(storage.transition);
+      await utils.sleep(storage.transition);
       if (storage.disableJavascript) await control.toggleJavascript(true);
       control.disableZoom();
       screenshotEl?.remove();
       screenshotEl = undefined;
       targetEl = html;
-      state.isExitingZoom = false;
-    },
-    async setFullscreenZoom() {
-      state.inFullscreenZoom = true;
-      await utils.switchToFullscreenEl(html); // This "eats" the first event
-      if (storage.useScreenshot) return;
-      for (const el of utils.getAncestors(fullscreenEl))
-        helpers.disableContainingBlock(el);
-      helpers.setTargetEl(fullscreenEl);
-    },
-    async removeFullscreenZoom() {
       state.inFullscreenZoom = false;
-      if (!document.fullscreenElement) return;
-      await utils.switchToFullscreenEl(fullscreenEl); // New event is required to allow this action
+      state.isExitingZoom = false;
     },
     createScreenshot() {
       return new Promise((resolve) => {
@@ -1120,8 +1108,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           el.attachShadow({ mode: "closed" }).appendChild(img);
           screenshotEl = el;
           html.appendChild(el);
-          // Open dialogs would otherwise cover the screenshot
-          if (helpers.getTopLayer().length) {
+          // Open dialogs and fullscreen elements would otherwise cover it
+          if (document.fullscreenElement || helpers.getTopLayer().length) {
             el.setAttribute("popover", "manual");
             (el as any).showPopover?.();
           }
@@ -1156,7 +1144,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     getFrameCursor(frame: HTMLElement, e: MouseEvent) {
       const point = utils.getFramePoint(frame, e);
       const { scrollX, scrollY } = window;
-      if (["", "none"].includes(targetEl.style.transform))
+      const { style } = targetEl;
+      const zoom = style.getPropertyValue(helpers.getZoomProperty());
+      if (["", "none"].includes(zoom))
         return {
           clientX: point.x,
           clientY: point.y,
@@ -1368,6 +1358,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         getComputedStyle(offsetParent).transform == "none"
       );
     },
+    /* Chrome ignores the transform of fullscreen elements, but not their scale */
+    getZoomProperty() {
+      return state.inFullscreenZoom ? "scale" : "transform";
+    },
+    /* If it's in a shadow root, the document only returns the host */
+    getFullscreenEl() {
+      let el = document.fullscreenElement || html;
+      let inner: Element | null | undefined = el;
+      while ((inner = utils.getShadowRoot(el)?.fullscreenElement)) el = inner;
+      return el as HTMLElement;
+    },
     isTransformed() {
       return !["", "none"].includes(html.style.transform);
     },
@@ -1443,7 +1444,6 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("left", "0");
       this.setStyleProperty("width", "100vw");
       this.setStyleProperty("height", "100vh");
-      // The page can limit the size when the element isn't fullscreen by itself
       this.setStyleProperty("min-width", "0");
       this.setStyleProperty("max-width", "none");
       this.setStyleProperty("min-height", "0");
@@ -1454,7 +1454,6 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       this.setStyleProperty("border", "none");
       this.applyOutline();
       this.setStyleProperty("z-index", "9999999999999999999");
-      if (state.inFullscreenZoom) this.setStyleProperty("background", "black");
     },
     addOutlineSheet() {
       const { adoptedStyleSheets = [] } = document as any;
@@ -1485,6 +1484,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const zoom = utils.getCSSZoom(html);
         x = (x - htmlOffset.x + html.clientLeft) / zoom;
         y = (y - htmlOffset.y + html.clientTop) / zoom;
+      } else if (state.inFullscreenZoom) {
+        const zoom = utils.getCSSZoom(targetEl);
+        [x, y] = [x / zoom, y / zoom];
       }
       return `${x}px ${y}px`;
     },
@@ -1598,17 +1600,6 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         else el.setAttribute("style", style);
       });
     },
-    disableContainingBlock(el: HTMLElement) {
-      this.setStyleProperty("filter", "none", el);
-      this.setStyleProperty("transform", "none", el);
-      this.setStyleProperty("backdrop-filter", "none", el);
-      this.setStyleProperty("perspective", "none", el);
-      this.setStyleProperty("contain", "none", el);
-      this.setStyleProperty("transform-style", "initial", el);
-      this.setStyleProperty("content-visibility", "initial", el);
-      this.setStyleProperty("will-change", "initial", el);
-      this.setStyleProperty("z-index", "9999999999999999999", el);
-    },
     updateStorage<Key extends keyof ChromeStorage>(
       key: Key,
       value: ChromeStorage[Key]
@@ -1645,9 +1636,6 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     ease(progress: number) {
       easing.currentTime = Math.max(0, Math.min(progress, 1));
       return easing.effect!.getComputedTiming().progress!;
-    },
-    getAncestors: function* getAncestors(el: HTMLElement) {
-      while ((el = el.parentElement!)) yield el;
     },
     getHTMLScrollbarsWidth() {
       const { clientWidth, clientHeight } = html;
@@ -1749,12 +1737,6 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       }
       return selectors;
     },
-    // prettier-ignore
-    async switchToFullscreenEl(el: HTMLElement) {
-      /* https://stackoverflow.com/questions/71637367/requestfullscreen-not-working-with-modifier-keys-inside-keyup-event */
-      try { await document.exitFullscreen(); } catch {}
-      try { el.requestFullscreen(); } catch {}
-    },
   };
 
   /* Listeners Registration */
@@ -1781,7 +1763,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     window.addEventListener("scroll", listeners.onScroll, true);
     window.addEventListener("focus", listeners.onFocus, true);
     window.addEventListener("animationend", listeners.onAnimationend, true);
-    document.addEventListener("fullscreenchange", listeners.onFullscreenchange);
+    window.addEventListener("fullscreenchange", listeners.onFullscreenchange, true);
     window.addEventListener("toggle", listeners.onToggle, true);
     window.addEventListener("beforeprint", listeners.onBeforeprint);
     window.addEventListener("pagehide", listeners.onPagehide);
