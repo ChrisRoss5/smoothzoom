@@ -35,126 +35,83 @@
           Hello, I'm Kristijan Rosandić, the developer of SmoothZoom.
         </strong>
         <hr />
-        Here's a list of issues that cannot be solved with current browser
+        Here's a list of known issues caused by the limits of current browser
         technology:
         <details>
           <summary>
-            Elements with fixed position
-            <strong style="color: red">High importance</strong>
+            Fixed backgrounds
+            <strong style="color: green">Low</strong>
           </summary>
           When zooming, the root element gets the transform style and
           consequently creates a containing block for absolute and fixed
-          positioned descendants. To preserve their position on the viewport,
-          they have to position with scroll distances added to their
-          coordinates. The problem is in locating these elements. One method,
-          that 100% works, is to query all elements in the DOM, call
-          <em>getComputedStyle</em> on each one of them and get the position
-          property. Of course, this is unacceptably slow because it has to
-          happen the moment before the zoom starts. The current method works by
-          reading all document stylesheets, extracting selectors of rules with a
-          fixed position, and finally, using only these selectors on the first
-          method. The problem is when a stylesheet is cross-origin because the
-          CORS error raises when trying to read it.
-          <a
-            href="https://developer.chrome.com/docs/extensions/reference/debugger/"
-            target="_blank"
-            >Debugger API</a
-          >
-          can access all loaded resources, which implies it is possible to
-          locate wanted selectors in CSS strings. After implementing this
-          method, I concluded that it works in all cases, but I decided not to
-          go with it. Here are the reasons why:
+          positioned descendants. To preserve their position in the viewport,
+          the scroll distances have to be added to their coordinates. Since
+          version 1.3, this also works for elements styled by cross-origin
+          stylesheets, which extensions can't read. What remains are elements
+          with <em>background-attachment: fixed</em>. Inside a transformed
+          element, the browser treats their background as a regular one, so on a
+          scrolled page it can move or disappear while zoomed.
+        </details>
+        <details>
+          <summary>
+            Embedded PDFs and protected frames
+            <strong style="color: green">Low</strong>
+          </summary>
+          The extension works even when frames are nested, sandboxed, or
+          dynamically created. Each frame gets a "messenger" function, which
+          propagates registered events up to the top frame. The top frame shares
+          the current zoom state object with all the other frames so that each
+          stays synchronized. However, content scripts don't run in embedded
+          PDFs, pages of other extensions, and frames that failed to load.
+          Therefore, it is impossible to register any events while the cursor is
+          hovering over them. To zoom toward an element like this, enable the
+          "Disable interactivity" option in the popup, start the zoom anywhere
+          around the element, and then move the cursor over it and continue
+          zooming.
+        </details>
+        <details>
+          <summary>
+            Toggling JavaScript
+            <strong style="color: green">Low</strong>
+          </summary>
+          Zooming with temporarily disabled JavaScript would prevent the content
+          from adjusting and could improve performance, so it would be great to
+          have it as an option in the extension's popup. There are two ways to do
+          it, and both have a problem:
           <ul>
             <li>
-              The message
-              <em>"SmoothZoom extension started debugging this browser."</em>
-              appears in a large infobar label that moves the page away from the
-              top of the viewport.
+              <a
+                href="https://developer.chrome.com/docs/extensions/reference/api/contentSettings"
+                target="_blank"
+                >Content Settings API</a
+              >
+              can toggle JavaScript only for <em>all</em> pages of a website, and
+              the change doesn't take effect until the page is reloaded. It also
+              requires a permission with possibly the scariest user warning:
+              <em
+                >"Change and grant access to features such as geolocation,
+                microphone, camera, cookies, etc., for all your websites and
+                extensions, including this extension."</em
+              >
             </li>
             <li>
-              The debugger API is not available as optional permission. It also
-              brings up this warning on installation:
+              <a
+                href="https://developer.chrome.com/docs/extensions/reference/api/debugger"
+                target="_blank"
+                >Debugger API</a
+              >
+              can toggle it instantly and per tab. However, a bar saying that
+              SmoothZoom <em>"started debugging this browser"</em> appears in
+              every window. Its permission can't be optional, so every user would
+              get this warning on installation:
               <em>"Access the page debugger backend."</em>
             </li>
-            <li>
-              The process of attaching the debugger itself is slow and requires
-              many async calls. There is a noticeable difference in waiting
-              time, the moment before the zoom starts.
-            </li>
           </ul>
+          For now, the "Use screenshot" option also prevents the content from
+          adjusting, because it zooms a picture of the page.
         </details>
-        <details>
-          <summary>
-            Sandboxed frame elements<strong style="color: orange"
-              >Medium</strong
-            >
-          </summary>
-          The extension works even when frames are nested and dynamically
-          created. Each frame gets a "messenger" function which propagates
-          registered events up to the top frame. The top frame shares the
-          current zoom state object with all the other frames so that each stays
-          synchronized. However, some frames with strict sandbox attribute don't
-          allow content script injection and therefore it is impossible to
-          register any events while the cursor is hovering over them. For
-          example, this can happen with Google Ads. To zoom towards an element
-          like this, the only solution is to disable interactivity (option from
-          the popup), trigger the zoom anywhere around it, and finally zoom
-          inside that element.
-        </details>
-        <details>
-          <summary>
-            Fullscreen problems<strong style="color: orange">Medium</strong>
-          </summary>
-          It is impossible to zoom a fullscreen element. However, I found a
-          workaround — The moment before zoom starts, the extension exits
-          fullscreen and makes the root element go fullscreen instead. This way,
-          the element that was previously in fullscreen is now zoomable. It
-          becomes temporarily fixed positioned to cover the entire viewport,
-          which leads to another problem if it is nested. Instead of changing
-          its position in DOM, all its ancestors temporarily need to have the
-          highest specificity style that defines values: filter, transform,
-          backdrop-filter, perspective, contain, transform-style,
-          content-visibility, and will-change as none or initial. These are the
-          properties that result in the creation of a containing block for
-          absolute and fixed positioned descendants. Lastly, to request
-          fullscreen on an element, the user must interact twice because each
-          call on
-          <em>requestFullscreen</em> "eats" the user's event, which explains why
-          the "Hold to zoom" option from the popup appears disabled. The
-          remaining problem is:
-          <a
-            href="https://stackoverflow.com/questions/71637367/requestfullscreen-not-working-with-modifier-keys-inside-keyup-event"
-            target="_blank"
-            >requestFullscreen() not working with modifier keys inside keyup
-            event</a
-          >, meaning it is impossible to go fullscreen if the zoom activation
-          key is Alt, Ctrl, or Shift.
-        </details>
-        <details>
-          <summary>
-            Toggling JavaScript<strong style="color: green">Low</strong>
-          </summary>
-          It is possible to toggle Javascript with
-          <a
-            href="https://developer.chrome.com/docs/extensions/reference/contentSettings/"
-            >Content Settings API</a
-          >, and it would be great if this was one of the options in the
-          extension's popup. Zooming with temporarily disabled JavaScript
-          prevents potential content adjusting and could improve performance
-          significantly. However, toggling Javascript is not possible without
-          reloading the page. Another problem is that the API toggles JavaScript
-          for <em>all</em> pages that match the given location origin. On top of
-          that, this API requires permission with possibly the scariest user
-          warning:
-          <em
-            >"Change your settings that control websites' access to features
-            such as cookies, JavaScript, plugins, geolocation, microphone,
-            camera etc."</em
-          >. DevTools Debugger has the option to toggle JavaScript instantly,
-          per tab, but there is no way to access it programmatically.
-        </details>
-        This text was last updated on June 5, 2023. If you found a solution to
-        any of these issues, please contact me:
+        This text was last updated on December 25, 2026. If you have found a
+        solution to any of these issues, please contact me:
         <a href="mailto:kristijan.ros@gmail.com">kristijan.ros@gmail.com</a>
         <button>Close</button>
       </div>
