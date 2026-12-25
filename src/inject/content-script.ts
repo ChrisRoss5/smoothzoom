@@ -154,6 +154,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     disabledSites: [],
     strength: 0.5,
     transition: 200,
+    showMoreOptions: false,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {

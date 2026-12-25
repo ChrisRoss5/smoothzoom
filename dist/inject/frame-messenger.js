@@ -33,6 +33,7 @@ function run() {
         disabledSites: [],
         strength: 0.5,
         transition: 200,
+        showMoreOptions: false,
     };
     let storage = Object.assign({}, defaultStorage);
     chrome.storage.sync.get(null, (response) => {

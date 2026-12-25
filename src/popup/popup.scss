@@ -6,6 +6,7 @@ $main-text: #595959;
 $brighter-text: #707070;
 $shadow: #97a6c4;
 $shadow-radius: 4px;
+$blue: #21a0ff;
 body {
   margin: 0;
   padding: 0;
@@ -62,7 +63,7 @@ label {
 .line {
   width: 30%;
   border-top: 1px solid rgba($main-text, 0.4);
-  margin: 10px auto;
+  margin: 9px auto;
 }
 .bright {
   transition: filter 150ms;
@@ -96,9 +97,9 @@ label {
     top: 50%;
     transform: translateY(-50%);
     width: 25px;
-    height: 30px;
+    height: 28px;
     font-size: 13.5px;
-    line-height: 30px;
+    line-height: 28px;
     text-align: center;
     font-weight: bold;
     border-radius: 4px 0 0 4px;
@@ -129,12 +130,12 @@ label {
 }
 #content {
   position: relative;
-  margin: 12px 15px 25px 0; /* #reset is inside of the bottom one */
+  margin: 10px 15px 0 0;
 }
 #keys {
   position: relative;
   display: flex;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   padding: 0 5px;
   label {
     flex: 1;
@@ -146,15 +147,19 @@ label {
     margin-bottom: 3px;
   }
 }
-#options label,
+/* Chrome doesn't allow popups to be higher than 600px, and with all options
+visible there are only a few pixels left */
+.options label,
 #strength,
 #transition {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 35px 6px 20px;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 35px 0 20px;
 }
-#options input[type="checkbox"] {
+.options input[type="checkbox"] {
   order: 1;
 }
 #strength,
@@ -171,24 +176,73 @@ label {
 #transition-value {
   flex: 1 1 40%;
 }
+#actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 38px 8px 20px;
+}
+#more-toggle,
 #reset {
-  position: absolute;
-  right: 38px;
-  bottom: -17px;
   padding: 0;
   border: none;
   background: none;
-  color: $brighter-text;
+  color: rgba($brighter-text, 0.6);
   font-family: inherit;
   font-size: 11px;
   line-height: 15px;
-  opacity: 0.5;
   cursor: pointer;
   user-select: none;
-  transition: opacity 150ms;
+  transition: color 150ms;
   &:hover {
-    opacity: 1;
+    color: $brighter-text;
   }
+}
+#more-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 6px 2px 1px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 200ms;
+}
+/* Shown if the option is on, but hidden inside of #more */
+#site-note {
+  display: none;
+  margin-left: 8px;
+  color: $blue;
+}
+#more {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-right: -15px; /* room for the info tabs, which would be cut off */
+  visibility: hidden;
+  transition: grid-template-rows 200ms, visibility 200ms;
+  > div {
+    min-height: 0;
+    padding-right: 15px;
+    overflow: clip;
+    overflow-clip-margin: $shadow-radius;
+  }
+}
+.expanded {
+  #more {
+    grid-template-rows: 1fr;
+    margin-bottom: 4px;
+    visibility: visible;
+  }
+  #more-toggle::before {
+    transform: translateY(-1px) rotate(45deg);
+  }
+}
+#content:not(.expanded).disabled #site-note {
+  display: inline;
+}
+/* Until the saved options are loaded */
+#content:not(.ready) * {
+  transition: none;
 }
 #review {
   color: $brighter-text;

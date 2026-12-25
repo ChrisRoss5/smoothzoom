@@ -452,12 +452,7 @@
 
           <div class="line"></div>
 
-          <div id="options">
-            <label id="site" style="display: none">
-              Disable on this site:
-              <input tabindex="-1" type="checkbox" key="disabledSites" />
-              <div class="info">Turns SmoothZoom off for the current website.</div>
-            </label>
+          <div class="options">
             <label>
               Hold to zoom:
               <input tabindex="-1" type="checkbox" key="holdToZoom" />
@@ -488,22 +483,6 @@
               <div class="info">
                 Disables website interactivity (CSS pointer-events) while in
                 zoom.
-              </div>
-            </label>
-            <label>
-              Outline:
-              <input tabindex="-1" type="checkbox" key="showOutline" />
-              <input tabindex="-1" type="color" key="outlineColor" />
-              <div class="info">
-                Outlines the original viewport while in zoom.
-              </div>
-            </label>
-            <label>
-              Custom background:
-              <input tabindex="-1" type="checkbox" key="customBackground" />
-              <input tabindex="-1" type="color" key="backgroundColor" />
-              <div class="info">
-                Fills everything outside the original viewport when zooming out.
               </div>
             </label>
             <label>
@@ -552,7 +531,38 @@
               Minimum: 0 Maximum:&nbsp;400
             </div>
           </label>
-          <button id="reset" tabindex="-1">Reset all</button>
+          <div id="actions">
+            <button id="more-toggle" tabindex="-1" aria-expanded="false">
+              More options
+              <span id="site-note">Off on this site</span>
+            </button>
+            <button id="reset" tabindex="-1">Reset all</button>
+          </div>
+          <div id="more">
+            <div class="options">
+              <label>
+                Outline:
+                <input tabindex="-1" type="checkbox" key="showOutline" />
+                <input tabindex="-1" type="color" key="outlineColor" />
+                <div class="info">
+                  Outlines the original viewport while in zoom.
+                </div>
+              </label>
+              <label>
+                Custom background:
+                <input tabindex="-1" type="checkbox" key="customBackground" />
+                <input tabindex="-1" type="color" key="backgroundColor" />
+                <div class="info">
+                  Fills everything outside the original viewport when zooming out.
+                </div>
+              </label>
+              <label id="site" style="display: none">
+                Disable on this site:
+                <input tabindex="-1" type="checkbox" key="disabledSites" />
+                <div class="info">Turns SmoothZoom off for the current website.</div>
+              </label>
+            </div>
+          </div>
         </div>
 
         <a id="review" class="row bright" target="_blank">

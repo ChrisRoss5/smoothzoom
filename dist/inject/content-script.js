@@ -117,6 +117,7 @@ if (((_b = (_a = window === null || window === void 0 ? void 0 : window.chrome) 
         disabledSites: [],
         strength: 0.5,
         transition: 200,
+        showMoreOptions: false,
     };
     let storage = Object.assign({}, defaultStorage);
     chrome.storage.sync.get(null, (response) => {

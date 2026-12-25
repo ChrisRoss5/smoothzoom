@@ -14,6 +14,7 @@ interface ChromeStorage {
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
+  showMoreOptions: boolean; // expands the popup
 }
 
 interface DefaultStorage {
@@ -30,6 +31,7 @@ interface DefaultStorage {
   disabledSites: [];
   strength: 0.5;
   transition: 200;
+  showMoreOptions: false;
 }
 
 interface MessageData {

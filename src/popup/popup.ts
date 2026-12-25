@@ -7,7 +7,6 @@ const webstoreURL = "https://chrome.google.com/webstore/detail/" + extensionID;
 // For presentation at zoom.k1k1.dev
 if (isPresentation) {
   (document.querySelector("#available") as HTMLElement).style.display = "block";
-  const changedKeys = new Set<string>();
   (chrome.storage as any) = {
     sync: {
       get: (keys: any, callback: any) => callback({}),
@@ -16,11 +15,10 @@ if (isPresentation) {
           listener({
             [Object.keys(pair)[0]]: { newValue: Object.values(pair)[0] },
           });
-        changedKeys.add(Object.keys(pair)[0]);
       },
-      clear: () => {
+      remove: (keys: string[]) => {
         const changes: any = {};
-        for (const key of changedKeys) changes[key] = {};
+        for (const key of keys) changes[key] = {};
         for (const listener of (chrome.storage as any).onChanged.listeners)
           listener(changes);
       },
@@ -70,10 +68,22 @@ if (isPresentation) {
   const resetEl = document.querySelector("#reset") as HTMLElement;
   let isResetConfirmed = false;
   resetEl.onclick = () => {
-    if (isResetConfirmed) chrome.storage.sync.clear();
+    if (isResetConfirmed) {
+      // The popup shouldn't collapse, it isn't one of the options
+      const keys = Object.keys(storage).filter((key) => key != "showMoreOptions");
+      chrome.storage.sync.remove(keys);
+    }
     confirmReset(!isResetConfirmed);
   };
   resetEl.onmouseleave = () => confirmReset(false);
+
+  /* More options */
+  const contentEl = document.querySelector("#content") as HTMLElement;
+  const moreToggleEl = document.querySelector("#more-toggle") as HTMLElement;
+  moreToggleEl.onclick = () => {
+    const showMoreOptions = !contentEl.classList.contains("expanded");
+    chrome.storage.sync.set({ showMoreOptions });
+  };
 
   // They are inside of labels, so clicking them would change the option
   for (const infoEl of document.querySelectorAll(".info"))
@@ -115,11 +125,14 @@ if (isPresentation) {
     disabledSites: [],
     strength: 0.5,
     transition: 200,
+    showMoreOptions: false,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {
     storage = { ...storage, ...(response as ChromeStorage) };
     setInputValues();
+    void contentEl.offsetHeight; // Applies the styles without transitions
+    contentEl.classList.add("ready");
   });
   chrome.storage.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
@@ -154,6 +167,10 @@ if (isPresentation) {
         transitionValueEl.textContent = transition + "ms";
       }
     }
+    const { showMoreOptions, disabledSites } = storage;
+    contentEl.classList.toggle("expanded", showMoreOptions);
+    contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
+    moreToggleEl.setAttribute("aria-expanded", String(showMoreOptions));
     updateSteps();
   }
   function confirmReset(isConfirmed: boolean) {
