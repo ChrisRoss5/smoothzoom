@@ -11,11 +11,12 @@
   const sceneEl = find("#scene");
   const kofiEl = find<HTMLAnchorElement>("#kofi");
   const catEl = find("#cat");
+  const cardEls = findAll(".card");
   const methodEls = findAll(".method");
   const reviewURL =
     "https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews";
   /* Can't be used while a panel is open */
-  const outsideSelector = "header, #text, #main, .open";
+  const outsideSelector = "header, #text, #kofi, .open";
   let currentEl: HTMLElement | undefined;
   let isPaying = false;
 
@@ -53,12 +54,9 @@
     (el.nextElementSibling as HTMLElement).onclick = (e) => copy(e, value);
   }
   function showValues() {
-    find("#main").hidden = !kofi;
+    kofiEl.hidden = !kofi;
+    kofiEl.classList.toggle("unset", !isKofiReady);
     if (isKofiReady) kofiEl.href = "https://ko-fi.com/" + kofi;
-    else {
-      find("#main").classList.add("unset");
-      kofiEl.textContent = "Ko-fi: not set up yet";
-    }
     showMethod(find("#bank"), iban, isBankReady);
     if (isBankReady) {
       const compact = iban.replace(/\s/g, "");
@@ -67,6 +65,9 @@
       drawBankCode();
     }
     showMethod(find("#crypto"), wallets.length > 0, areWalletsReady);
+    const names = wallets.map(({ name }) => name);
+    if (names.length > 3) names.splice(2, names.length, `${names.length - 2} others`);
+    find("#wallets").textContent = names.join(", ").replace(/, ([^,]+)$/, " and $1");
     if (wallets.length && areWalletsReady) {
       const templateEl = find<HTMLTemplateElement>("#wallet");
       wallets.forEach((wallet, i) => {
@@ -80,6 +81,14 @@
       templateEl.parentElement!.hidden = wallets.length == 1;
       showWallet(wallets[0]);
     }
+  }
+  /* Like a hand of cards: -1, 0 and 1 are the left, the middle and the right */
+  function fanOut() {
+    const shownEls = [...cardEls].filter((el) => !el.hidden);
+    find("#cards").classList.add("of-" + shownEls.length);
+    shownEls.forEach((el, i) =>
+      el.style.setProperty("--side", String(i - (shownEls.length - 1) / 2))
+    );
   }
   function showWallet({ coins, networks, address }: typeof wallets[number]) {
     find("#coins").textContent = coins;
@@ -122,23 +131,35 @@
   }
   function fitPanel() {
     if (!currentEl) return;
-    // Its place without the zoom
+    const panelEl = currentEl.querySelector<HTMLElement>(".panel")!;
+    // Its place without the zoom, and where the card is after it moved
     const { transition, transform } = sceneEl.style;
     Object.assign(sceneEl.style, { transition: "none", transform: "none" });
+    const moves = currentEl.getAnimations();
+    const times = moves.map(({ currentTime }) => currentTime);
+    for (const move of moves) move.currentTime = 1e6;
     const scene = sceneEl.getBoundingClientRect();
-    const panel = currentEl.querySelector(".panel")!.getBoundingClientRect();
+    const panel = panelEl.getBoundingClientRect();
+    const tilt = parseFloat(getComputedStyle(currentEl).rotate) || 0;
+    const mini = new DOMMatrix(getComputedStyle(panelEl).transform).a;
+    moves.forEach((move, i) => (move.currentTime = times[i]));
     sceneEl.style.transform = transform;
     void sceneEl.offsetHeight;
     sceneEl.style.transition = transition;
 
     const { clientWidth, clientHeight } = document.documentElement;
     const scale = Math.min(
-      (clientWidth * 0.94) / panel.width,
-      (clientHeight * 0.9) / panel.height
+      (clientWidth * 0.94) / (panelEl.offsetWidth * mini),
+      (clientHeight * 0.9) / (panelEl.offsetHeight * mini)
     );
-    const x = clientWidth / 2 - scene.x - (panel.x - scene.x + panel.width / 2) * scale;
-    const y = clientHeight / 2 - scene.y - (panel.y - scene.y + panel.height / 2) * scale;
-    sceneEl.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    // The middle is the same with and without the tilt
+    const middle = new DOMPoint(
+      panel.x - scene.x + panel.width / 2,
+      panel.y - scene.y + panel.height / 2
+    ).matrixTransform(new DOMMatrix().rotate(-tilt).scale(scale));
+    const x = clientWidth / 2 - scene.x - middle.x;
+    const y = clientHeight / 2 - scene.y - middle.y;
+    sceneEl.style.transform = `translate(${x}px, ${y}px) rotate(${-tilt}deg) scale(${scale})`;
   }
   function zoomOut() {
     if (!currentEl) return;
@@ -181,6 +202,7 @@
   // Without any method, nothing links to this page
   if (!kofi && !iban && !wallets.length) location.replace("../index.html");
   showValues();
+  fanOut();
   for (const el of findAll<HTMLAnchorElement>(".review")) el.href = reviewURL;
   for (const el of methodEls) {
     el.querySelector<HTMLElement>(".open")!.onclick = () => zoomIn(el);

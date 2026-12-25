@@ -121,7 +121,7 @@ header {
 }
 
 /* Cat. In here, everything is placed around the middle of the top edge of the
-card, and 1em is one unit of the drawing. */
+cards, and 1em is one unit of the drawing. */
 
 #holder {
   align-self: center;
@@ -164,12 +164,12 @@ card, and 1em is one unit of the drawing. */
   height: 310em;
   margin: -310em 0 0 -220em;
   overflow: visible;
-  /* The rest of its body is behind the card */
+  /* The rest of its body is behind the cards */
   clip-path: inset(-10em -10em -190em);
   pointer-events: none;
   transform-origin: 50% 100%;
   transition: transform 350ms cubic-bezier(0.3, 1.6, 0.5, 1);
-  #holder:has(#kofi[href]:hover, #kofi[href]:focus-visible, .open:enabled:hover) & {
+  #holder:has(#kofi[href]:hover, .open:enabled:hover, .card :focus-visible, #kofi:focus-visible) & {
     --pupil: 1.22;
     transform: scale(1.03);
   }
@@ -183,95 +183,191 @@ card, and 1em is one unit of the drawing. */
   height: 110em;
   margin: -50em 0 0 -220em;
   pointer-events: none;
+  /* Over the cards on the sides, and behind the one in the middle */
+  z-index: 1;
 }
-#card {
+.of-3 #kofi {
+  z-index: 2;
+}
+
+/* A hand of cards, with "--side" from donate.ts. The paws are over the seams, and
+the pictures start below them. */
+
+#cards {
+  --width: 180;
+  --step: 188em;
+  &.of-2 {
+    --width: 208;
+    --step: 216em;
+  }
+  &.of-1 {
+    --width: 224;
+  }
+}
+.card {
+  --mini: calc((var(--width) - 20) / 800);
+  --drop: calc(max(var(--side), -1 * var(--side)) * 22em);
+  position: absolute;
+  top: var(--drop);
+  left: calc(var(--side) * var(--step));
+  box-sizing: border-box;
+  width: calc(var(--width) * 1em);
+  height: calc(304em - var(--drop));
+  margin-left: calc(var(--width) * -0.5em);
+  border-radius: 14em;
+  background: $paper;
+  box-shadow: 0 0 0 1em #e4dcc8, 0 10em 30em rgba($ink, 0.25);
+  rotate: calc(var(--side) * 4deg);
+  transition: translate 250ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 150ms,
+    z-index 0s 800ms;
+  animation: deal 700ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+  &:has(.open:enabled:hover, .open:focus-visible),
+  &[href]:hover,
+  &[href]:focus-visible,
+  &.current {
+    translate: 0 -10em;
+  }
+  /* Like the outline of the extension */
+  &:has(.open:enabled:hover),
+  &.current,
+  #cards:not(:has(.open:enabled:hover, .current)) &#kofi[href] {
+    box-shadow: 0 0 0 3em red, 0 14em 34em rgba($ink, 0.3);
+  }
+}
+@keyframes deal {
+  from {
+    left: 0;
+    rotate: 0deg;
+  }
+}
+#kofi,
+.open {
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  box-sizing: border-box;
-  width: 440em;
-  height: 312em;
-  margin-left: -220em;
-  padding: 50em 30em 8em;
-  border: 3em solid red;
-  background: $paper;
-  box-shadow: 0 12em 40em rgba($ink, 0.22);
-  &:not(:has(.method:not([hidden]))) {
-    height: 210em;
-  }
-}
-#main {
-  text-align: center;
-  p {
-    margin: 0;
-    font-size: 15em;
-    line-height: 1.4;
-  }
-}
-#kofi {
-  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45em;
-  height: 2.6em;
-  margin-bottom: 0.35em;
-  border-radius: 0.35em;
-  background: $blue;
-  color: #04223c;
-  font-size: 24em;
-  font-weight: 600;
+  padding: calc(56em - var(--drop)) 10em 14em;
+  color: inherit;
+  text-align: center;
   text-decoration: none;
-  svg {
-    width: 1.35em;
-    height: 1.35em;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+}
+.open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: none;
+  border-radius: 14em;
+  background: none;
+  cursor: zoom-in;
+  /* The panel is there */
+  &::before {
+    content: "";
+    flex: none;
+    height: calc(440em * var(--mini));
+  }
+}
+.picture {
+  flex: none;
+  width: calc(800em * var(--mini));
+  height: calc(440em * var(--mini));
+  border-radius: calc(14em * var(--mini));
+  background: $blue;
+  fill: none;
+  stroke: #04223c;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  g,
+  .steam {
+    transform-origin: 40px 26px;
+    transition: opacity 300ms, transform 500ms cubic-bezier(0.3, 1.4, 0.5, 1);
   }
   .steam {
     opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 300ms, transform 500ms;
+    transform: translateY(3px);
   }
-  &[href]:hover,
-  &[href]:focus-visible {
-    background: #52b5ff;
+  [href]:hover &,
+  [href]:focus-visible & {
+    g {
+      transform: scale(1.3);
+    }
     .steam {
       opacity: 1;
       transform: none;
     }
   }
 }
+.tip {
+  position: absolute;
+  top: 0.95em;
+  padding: 0 0.7em;
+  border-radius: 0.2em;
+  background: #ffd36b;
+  color: $ink;
+  font-size: 15.5em;
+  line-height: 1.6;
+  rotate: -2deg;
+  /* A paw is there */
+  .of-2 & {
+    top: 7.8em;
+  }
+  .of-1 & {
+    display: none;
+  }
+}
+.name {
+  margin-top: 0.4em;
+  color: $ink;
+  font-size: 21em;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.about {
+  font-size: 15.5em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.1em;
+  margin-top: auto;
+  border: 1px solid $ink;
+  border-radius: 4px;
+  color: $ink;
+  font-size: 17em;
+  font-weight: 600;
+  svg {
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .open:enabled:hover &,
+  #kofi & {
+    border-color: $blue;
+    background: $blue;
+    color: #04223c;
+  }
+  #kofi:hover & {
+    border-color: #52b5ff;
+    background: #52b5ff;
+  }
+}
 
 /* The other methods. A panel has its real size after zooming in. */
 
-#others {
-  --mini: 0.22;
-  display: flex;
-  justify-content: center;
-  gap: 18em;
-  /* Nothing above them */
-  #main[hidden] + & {
-    --mini: 0.235;
-  }
-  &:not(:has(.method:not([hidden]) ~ .method:not([hidden]))) {
-    --mini: 0.24;
-  }
-  #main[hidden] + &:not(:has(.method:not([hidden]) ~ .method:not([hidden]))) {
-    --mini: 0.45;
-  }
-}
-.method {
-  position: relative;
-  width: calc(800em * var(--mini));
-  height: calc(440em * var(--mini) + 26em);
-}
 .panel {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: calc(56em - var(--drop));
+  left: 10em;
   display: grid;
   grid-template-columns: 340em 1fr;
   align-items: center;
@@ -305,39 +401,6 @@ card, and 1em is one unit of the drawing. */
   width: 340em;
   height: 340em;
   shape-rendering: crispEdges;
-}
-.open {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  border-radius: 4em;
-  background: none;
-  cursor: zoom-in;
-  span {
-    font-size: 15em;
-    line-height: 1.4;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-  &:hover span {
-    text-decoration-thickness: 2px;
-  }
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 26em;
-    border-radius: 3em;
-    transition: box-shadow 150ms;
-  }
-  /* Like the outline of the extension */
-  &:hover::before {
-    box-shadow: 0 0 0 2.5em red;
-  }
 }
 fieldset {
   display: flex;
@@ -452,22 +515,37 @@ dd {
 
 /* Zoomed in. Only the panel should be left on the paper. */
 
-#main,
-.method {
+.open,
+#paws,
+.method::before {
   transition: opacity 300ms 500ms;
 }
-.open {
-  transition: opacity 200ms 700ms;
+/* The paper of a card is much larger from close up */
+.method::before {
+  content: "";
+  position: absolute;
+  inset: -500em;
+  background: $paper;
+  opacity: 0;
+  pointer-events: none;
 }
 .zoomed {
-  #main,
-  .method:not(.current),
-  .open {
+  .open,
+  #paws {
     opacity: 0;
     transition: opacity 250ms;
   }
-  .current .open {
-    visibility: hidden;
+  .current {
+    z-index: 3;
+    transition: z-index 0s 250ms;
+    pointer-events: none;
+    &::before {
+      opacity: 1;
+      transition: opacity 400ms 100ms;
+    }
+    .panel {
+      pointer-events: auto;
+    }
   }
 }
 html:has(.zoomed) {
@@ -477,35 +555,32 @@ html:has(.zoomed) {
 /* Not filled in yet, see methods.ts */
 
 .unset {
-  .panel {
+  cursor: not-allowed;
+  .open {
+    cursor: inherit;
+  }
+  .panel,
+  .tip,
+  .action {
     visibility: hidden;
   }
-  .open {
-    cursor: not-allowed;
-    span {
-      text-decoration: none;
-    }
-    &:hover::before {
-      box-shadow: none;
-    }
-  }
-  .open::before {
-    content: "Not set up yet";
-    bottom: 2em;
-    display: grid;
-    place-items: center;
-    border-radius: 0.3em;
-    font-size: 13em;
-    font-weight: 600;
+  .picture {
+    display: none;
   }
   .open::before,
-  #kofi {
+  &#kofi::before {
+    content: "Not set up yet";
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(440em / 15 * var(--mini));
     border: 1px dashed #b3a680;
+    border-radius: 0.3em;
     background: repeating-linear-gradient(-45deg, #f3e9cf 0 6px, #fbf4e2 6px 12px);
     color: #6b5f3d;
-  }
-  #kofi + p {
-    display: none;
+    font-size: 15em;
+    font-weight: 600;
   }
 }
 
