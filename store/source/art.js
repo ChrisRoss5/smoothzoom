@@ -195,42 +195,43 @@ const art = (() => {
   on the top edge of the thing. */
   function cat() {
     const eye = (side) => `
-      <g transform="translate(${side * 68} -128)">
-        <ellipse rx="46" ry="43" fill="#e3f28a" />
-        <ellipse rx="46" ry="43" fill="none" stroke="#1a1d2c" stroke-width="5" />
-        <circle cy="6" r="30" fill="#11131f" />
-        <circle cx="-11" cy="-7" r="10" fill="white" />
-        <circle cx="12" cy="17" r="5" fill="white" opacity="0.8" />
+      <g transform="translate(${side * 78} -120)">
+        <ellipse rx="45" ry="43" fill="#94793c" stroke="#51484a" stroke-width="6" />
+        <ellipse cy="3" rx="41" ry="38" fill="#c3a55a" />
+        <circle cy="2" r="33" fill="#15131a" />
+        <circle cx="-11" cy="-10" r="10" fill="white" />
+        <circle cx="12" cy="14" r="5" fill="white" opacity="0.8" />
       </g>`;
     const ear = (side) => `
       <g transform="scale(${side} 1)">
-        <path d="M46-226C74-262 122-300 146-304C158-280 164-216 154-166Z" fill="#2a2f45" />
-        <path d="M80-230C100-254 124-272 136-275C142-256 146-222 140-192Z" fill="#c97f8f" />
+        <path d="M92-226C112-246 138-258 162-258Q178-250 182-228C187-200 184-172 174-138Z" fill="#aaa19b" stroke="#aaa19b" stroke-width="6" stroke-linejoin="round" />
+        <path d="M114-222C128-234 142-240 156-243C168-218 173-192 168-164Z" fill="#6f6663" />
+        <path d="M130-251C148-260 174-258 184-226Q166-219 147-225Q136-236 130-251Z" fill="#aaa19b" stroke="#aaa19b" stroke-width="6" stroke-linejoin="round" />
+        <path d="M141-250C155-254 170-249 176-231Q163-227 152-231Q145-239 141-250Z" fill="#dfd5c9" />
+        <path d="M130-249Q136-235 147-224Q166-218 183-225" fill="none" stroke="#837a77" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
       </g>`;
-    const whiskers = many(6, (i) => {
-      const side = i < 3 ? -1 : 1;
-      const slope = (i % 3) - 1;
-      return `M${side * 74} ${-74 + slope * 9}Q${side * 140} ${-78 + slope * 18} ${side * 206} ${-70 + slope * 34}`;
-    });
     return `
-      <path d="M-150 260C-196 120-150-20 0-20S196 120 150 260Z" fill="#262b40" />
-      ${ear(-1)}${ear(1)}
-      <ellipse cy="-122" rx="166" ry="124" fill="#2a2f45" />
-      <path d="M-30-238Q-26-214-28-196M0-244V-198M30-238Q26-214 28-196" fill="none"
-        stroke="#1d2134" stroke-width="13" stroke-linecap="round" />
-      ${eye(-1)}${eye(1)}
-      <path d="M-17-84Q0-92 17-84Q12-66 0-62Q-12-66-17-84Z" fill="#f2a4a4" />
-      <path d="M0-62V-50M-34-52Q-18-32 0-50Q18-32 34-52" fill="none" stroke="#8b93b5"
-        stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="${whiskers}" fill="none" stroke="#aab3d6" stroke-width="3" stroke-linecap="round" />`;
+      <path d="M-150 260C-196 120-150-20 0-20S196 120 150 260Z" fill="#968d88" />
+      <path d="M0-252C92-252 164-206 176-138C188-66 140 4 64 8C40 10-40 10-64 8C-140 4-188-66-176-138C-164-206-92-252 0-252Z" fill="#aaa19b" />
+      <path d="M-88-234C-60-247-30-252 0-252S60-247 88-234C72-206 58-186 30-184Q0-196-30-184C-58-186-72-206-88-234Z" fill="#8d8481" opacity="0.55" />
+      <path d="M0-168C-5-186-12-208-24-224C-40-216-42-194-37-172C-31-146-26-116-36-96C-52-74-104-88-150-52C-134-16-104 6-64 8C-40 10 40 10 64 8C104 6 134-16 150-52C104-88 52-74 36-96C26-116 31-146 37-172C42-194 40-216 24-224C12-208 5-186 0-168Z" fill="#dfd5c9" />
+      <path d="M0-88C46-92 76-66 72-36C66-8 32 0 0 0S-66-8-72-36C-76-66-46-92 0-88Z" fill="#ece4da" />
+      <path d="M0-244V-196M-56-236Q-54-214-60-194M56-236Q54-214 60-194" fill="none" stroke="#837a77" stroke-width="10" stroke-linecap="round" />
+      <path d="M-168-112Q-150-106-134-90M-168-82Q-154-80-142-70M168-112Q150-106 134-90M168-82Q154-80 142-70" fill="none" stroke="#837a77" stroke-width="9" stroke-linecap="round" opacity="0.75" />
+      ${ear(-1)}${ear(1)}${eye(-1)}${eye(1)}
+      <path d="M-20-80Q0-88 20-80Q15-66 3-58Q0-56-3-58Q-15-66-20-80Z" fill="#9c675f" />
+      <path d="M0-57V-45M-30-40Q-15-25 0-45Q15-25 30-40" fill="none" stroke="#7d6a69" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M-62-56Q-140-84-222-82M-62-47Q-142-58-228-42M-60-38Q-136-36-212-4M62-56Q140-84 222-82M62-47Q142-58 228-42M60-38Q136-36 212-4" fill="none" stroke="#fffdf9" stroke-width="3.5" stroke-linecap="round" />`;
   }
   function paws(distance = 132) {
     return [-1, 1]
       .map(
         (side) => `
       <g transform="translate(${side * distance} 8)">
-        <path d="M-44 6C-46-34-26-48 0-48S46-34 44 6C44 34 26 42 0 42S-44 34-44 6Z" fill="#2a2f45" />
-        <path d="M-15 14V36M15 14V36" stroke="#151828" stroke-width="6" stroke-linecap="round" />
+        <path d="M-44 6C-46-34-26-48 0-48S46-34 44 6C44 34 26 42 0 42S-44 34-44 6Z" fill="#aaa19b" />
+        <path d="M-44 4C-34-14-18-20 0-20S34-14 44 4C44 34 26 42 0 42S-44 34-44 4Z" fill="#dfd5c9" />
+        <path d="M-15 14V36M15 14V36" stroke="#837a77" stroke-width="6" stroke-linecap="round" />
+        
       </g>`
       )
       .join("");

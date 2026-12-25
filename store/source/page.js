@@ -79,8 +79,9 @@ const drawings = {
         <path d="M876 206V132M856 152L876 130L896 152M876 236V310M856 290L876 312L896 290" />
       </g>
       <g transform="translate(1136 236) rotate(-52)">
-        <path d="M-52 8C-54-52-30-70 4-70S62-52 58 8L62 260H-50Z" fill="#2a2f45" />
-        <path d="M-16-28V-62M20-28V-62" stroke="#151828" stroke-width="7" stroke-linecap="round" />
+        <path d="M-52 8C-54-52-30-70 4-70S62-52 58 8L62 260H-50Z" fill="#aaa19b" />
+        <path d="M-52 2C-52-52-30-70 4-70S59-52 58 2C38-18-32-18-52 2Z" fill="#dfd5c9" />
+        <path d="M-16-28V-62M20-28V-62" stroke="#837a77" stroke-width="7" stroke-linecap="round" />
       </g>
     </svg>`,
 

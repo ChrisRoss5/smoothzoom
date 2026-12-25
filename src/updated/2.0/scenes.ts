@@ -769,6 +769,86 @@ const world = (() => {
     ctx.fill();
     ctx.restore();
   }
+  /* The same as in img/cat.svg, except for the eyes */
+  const catHead = getParts([
+    {
+      color: "#aaa19b",
+      path: "M0-252C92-252 164-206 176-138C188-66 140 4 64 8C40 10-40 10-64 8C-140 4-188-66-176-138C-164-206-92-252 0-252Z",
+    },
+    {
+      color: "rgba(141, 132, 129, 0.55)",
+      path: "M-88-234C-60-247-30-252 0-252S60-247 88-234C72-206 58-186 30-184Q0-196-30-184C-58-186-72-206-88-234Z",
+    },
+    {
+      color: "#dfd5c9",
+      path: "M0-168C-5-186-12-208-24-224C-40-216-42-194-37-172C-31-146-26-116-36-96C-52-74-104-88-150-52C-134-16-104 6-64 8C-40 10 40 10 64 8C104 6 134-16 150-52C104-88 52-74 36-96C26-116 31-146 37-172C42-194 40-216 24-224C12-208 5-186 0-168Z",
+    },
+    {
+      color: "#ece4da",
+      path: "M0-88C46-92 76-66 72-36C66-8 32 0 0 0S-66-8-72-36C-76-66-46-92 0-88Z",
+    },
+    {
+      color: "#837a77",
+      line: 10,
+      path: "M0-244V-196M-56-236Q-54-214-60-194M56-236Q54-214 60-194",
+    },
+    {
+      color: "rgba(131, 122, 119, 0.75)",
+      line: 9,
+      path: "M-168-112Q-150-106-134-90M-168-82Q-154-80-142-70M168-112Q150-106 134-90M168-82Q154-80 142-70",
+    },
+  ]);
+  const catEar = getParts([
+    {
+      color: "#aaa19b",
+      path: "M92-226C112-246 138-258 162-258Q178-250 182-228C187-200 184-172 174-138Z",
+    },
+    {
+      color: "#6f6663",
+      path: "M114-222C128-234 142-240 156-243C168-218 173-192 168-164Z",
+    },
+    {
+      color: "#aaa19b",
+      path: "M130-251C148-260 174-258 184-226Q166-219 147-225Q136-236 130-251Z",
+    },
+    {
+      color: "#dfd5c9",
+      path: "M141-250C155-254 170-249 176-231Q163-227 152-231Q145-239 141-250Z",
+    },
+    {
+      color: "#837a77",
+      line: 5,
+      path: "M130-249Q136-235 147-224Q166-218 183-225",
+    },
+  ]);
+  const catFace = getParts([
+    {
+      color: "#9c675f",
+      path: "M-20-80Q0-88 20-80Q15-66 3-58Q0-56-3-58Q-15-66-20-80Z",
+    },
+    {
+      color: "#7d6a69",
+      line: 6,
+      path: "M0-57V-45M-30-40Q-15-25 0-45Q15-25 30-40",
+    },
+    {
+      color: "#fffdf9",
+      line: 3.5,
+      path: "M-62-56Q-140-84-222-82M-62-47Q-142-58-228-42M-60-38Q-136-36-212-4M62-56Q140-84 222-82M62-47Q142-58 228-42M60-38Q136-36 212-4",
+    },
+  ]);
+  function getParts(parts: { color: string; path: string; line?: number }[]) {
+    return parts.map((part) => ({ ...part, path: new Path2D(part.path) }));
+  }
+  function drawParts(ctx: Context, parts: ReturnType<typeof getParts>) {
+    ctx.lineCap = ctx.lineJoin = "round";
+    for (const { color, path, line } of parts) {
+      ctx.fillStyle = ctx.strokeStyle = color;
+      ctx.lineWidth = line || 0;
+      if (line) ctx.stroke(path);
+      else ctx.fill(path);
+    }
+  }
   /* It says hi from the window, and is only seen well after zooming in */
   function drawCat(ctx: Context) {
     ctx.save();
@@ -784,20 +864,11 @@ const world = (() => {
     ctx.lineTo(19.5, 13.5);
     ctx.fill();
 
-    ctx.fillStyle = ctx.strokeStyle = "#2a2f45";
+    ctx.fillStyle = "#968d88";
     ctx.beginPath();
     ctx.moveTo(-7, 13.5);
     ctx.bezierCurveTo(-8, 3, -5, 1, 0, 1);
     ctx.bezierCurveTo(5, 1, 8, 3, 7, 13.5);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(0, -2, 7, 6, 0, 0, 2 * PI);
-    ctx.moveTo(-6.6, -3);
-    ctx.lineTo(-6.4, -11);
-    ctx.lineTo(-1, -7.4);
-    ctx.moveTo(1, -7.4);
-    ctx.lineTo(6.4, -11);
-    ctx.lineTo(6.6, -3);
     ctx.fill();
     // The paw that waves
     ctx.save();
@@ -806,7 +877,13 @@ const world = (() => {
     ctx.lineWidth = 3.4;
     ctx.lineCap = "round";
     ctx.beginPath();
+    ctx.strokeStyle = "#aaa19b";
     ctx.moveTo(0, 0);
+    ctx.lineTo(1.5, -8.5);
+    ctx.stroke();
+    ctx.strokeStyle = "#dfd5c9";
+    ctx.beginPath();
+    ctx.moveTo(1.3, -7.6);
     ctx.lineTo(1.5, -8.5);
     ctx.stroke();
     ctx.restore();
@@ -814,43 +891,49 @@ const world = (() => {
     const { x, y } = film.look;
     const [dx, dy] = [x - house.x + 25, y - house.y];
     const distance = hypot(dx, dy) + 60;
-    for (const side of [-1, 1]) {
-      ctx.fillStyle = "#e3f28a";
-      ctx.beginPath();
-      ctx.ellipse(side * 2.9, -2.4, 1.9, 1.7, 0, 0, 2 * PI);
-      ctx.fill();
-      ctx.fillStyle = "#1a1d2c";
-      const eyeX = side * 2.9 + (dx / distance) * 1;
-      circle(ctx, eyeX, -2.4 + (dy / distance) * 0.8, 0.85);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#f2a4a4";
-    ctx.beginPath();
-    ctx.moveTo(-0.8, -0.2);
-    ctx.lineTo(0.8, -0.2);
-    ctx.lineTo(0, 0.7);
-    ctx.fill();
-    ctx.strokeStyle = "#8b93b5";
-    ctx.lineWidth = 0.16;
-    ctx.beginPath();
-    for (const side of [-1, 1])
-      for (const slope of [-0.7, 0, 0.7]) {
-        ctx.moveTo(side * 2.6, 0.6 + slope * 0.4);
-        ctx.lineTo(side * 8.4, 0.6 + slope * 1.9);
-      }
-    ctx.stroke();
     // Its collar has the logo
     ctx.strokeStyle = blue;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.arc(0, -0.6, 5.7, 0.9, PI - 0.9);
+    ctx.arc(0, -1.5, 5.7, 0.9, PI - 0.9);
     ctx.stroke();
     ctx.fillStyle = "white";
-    circle(ctx, 0, 6.2, 1.5);
+    circle(ctx, 0, 5.3, 1.5);
     ctx.fill();
     ctx.lineWidth = 0.4;
-    circle(ctx, 0, 6.2, 1);
+    circle(ctx, 0, 5.3, 1);
     ctx.stroke();
+    ctx.save();
+    ctx.translate(0, 2.85);
+    ctx.scale(0.044, 0.044);
+    drawParts(ctx, catHead);
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      drawParts(ctx, catEar);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(side * 78, -120);
+      for (const [color, radius] of [
+        ["#51484a", 48],
+        ["#94793c", 42],
+        ["#c3a55a", 39],
+      ] as const) {
+        ctx.fillStyle = color;
+        circle(ctx, 0, 0, radius);
+        ctx.fill();
+      }
+      ctx.translate((dx / distance) * 8, (dy / distance) * 8);
+      ctx.fillStyle = "#15131a";
+      circle(ctx, 0, 0, 31);
+      ctx.fill();
+      ctx.fillStyle = "white";
+      circle(ctx, -11, -11, 9);
+      ctx.fill();
+      ctx.restore();
+    }
+    drawParts(ctx, catFace);
+    ctx.restore();
     ctx.restore();
   }
   function drawSnowfall({ ctx, area }: SceneView) {
