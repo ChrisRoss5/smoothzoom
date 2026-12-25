@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
-    "watch": "node scripts/build.mjs --watch"
+    "watch": "node scripts/build.mjs --watch",
+    "store": "node store/render.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.179",

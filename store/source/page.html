@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- One page with all screenshots of the store. Each scene is hidden inside of
+the previous one, and the last one hides the first one again. To explore it, open
+this file in Chrome, hold right click and spin the wheel over the lit window. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="page.css" />
+    <title>Zoom into any page</title>
+  </head>
+  <body>
+    <!-- data-ratio: how many times smaller the next scene is, and where it is -->
+    <template id="village" data-ratio="16" data-x="255" data-y="612">
+      <svg-village></svg-village>
+      <header>
+        <img src="../../src/img/icon-128.png" alt="" />
+        SmoothZoom
+        <nav><span>Pictures</span><span>Videos</span><span>Maps</span><span>Small print</span></nav>
+      </header>
+      <h1>Zoom into<br />any page.</h1>
+      <p class="gesture">
+        <svg viewBox="-104 -164 208 328"><svg-mouse></svg-mouse></svg>
+        Hold right click, spin the wheel.
+      </p>
+    </template>
+
+    <template id="window" data-ratio="3.4" data-x="721.8" data-y="409.4">
+      <svg-window></svg-window>
+      <h2>Same page.<br />Just closer.</h2>
+      <p>Nothing jumps around. The&nbsp;layout stays as it was.</p>
+      <span class="number"></span>
+    </template>
+
+    <template id="article" data-ratio="4" data-x="872" data-y="530">
+      <svg-hold></svg-hold>
+      <h2>How to hold<br />a mouse</h2>
+      <ol>
+        <li>Hold right click.</li>
+        <li>Spin the wheel.</li>
+        <li>Let go, and you're back.</li>
+      </ol>
+      <p>Rather stay? Turn on <b>Scroll while zoomed</b>,<br />and keep reading.</p>
+      <span class="number"></span>
+    </template>
+
+    <template id="settings" data-ratio="5" data-x="72" data-y="560">
+      <svg-colors></svg-colors>
+      <img class="popup" src="popup.png" alt="" />
+      <h2>Make it<br />yours.</h2>
+      <p>The key, the speed, the colors. Off&nbsp;on the sites you pick.</p>
+      <span class="number"></span>
+    </template>
+
+    <template id="end" data-ratio="3.4" data-x="800" data-y="282">
+      <svg-tunnel></svg-tunnel>
+      <h2>No ads.<br />No account.<br />No tracking.</h2>
+      <p>And no end.</p>
+      <span class="number"></span>
+    </template>
+
+    <script src="art.js"></script>
+    <script src="page.js"></script>
+  </body>
+</html>
