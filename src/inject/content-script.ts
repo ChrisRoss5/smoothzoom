@@ -1103,7 +1103,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.stopGlide();
       const started = !zoomLevel;
       const zoomType = -Math.sign(helpers.getZoomDelta(e)) as -1 | 1;
-      const strength = zoomType * helpers.getStrength(storage.strength);
+      const strength =
+        zoomType * helpers.getStrength(storage.strength) * helpers.getStepSize(e);
       if (zoomLevel <= 0) viewOffset = { x: 0, y: 0 };
       const divisor = zoomLevel < 0 || (started && zoomType == -1) ? 10 : 1;
       let newLevel = zoomLevel + strength / divisor;
@@ -1554,6 +1555,17 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           left: (left + scrollX - htmlOffset.x) / zoom,
         };
       });
+    },
+    /* Touchpads, Magic Mouse and wheels that spin freely send many small events
+    instead of one per step, so each of them is only a part of a step */
+    getStepSize(e: any) {
+      const distance = Math.abs(helpers.getZoomDelta(e));
+      // On Mac, regular wheels are accelerated and always send multiples of this
+      if (e.deltaMode || distance % 4.000244140625 == 0) return 1;
+      // Regular wheels, however far they scroll. Pinching sends it as 120 too,
+      // but with a small deltaY.
+      if (distance >= 20 && e.wheelDeltaY % 120 == 0) return 1;
+      return Math.min(1, distance / 100);
     },
     getStrength(percentage: number) {
       if (percentage < 0.5) return 0.25 + 1.5 * percentage;

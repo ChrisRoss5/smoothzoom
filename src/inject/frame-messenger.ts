@@ -61,12 +61,14 @@ function run() {
       if (!(isKeyPressed || state.inZoom)) return;
       if (!isKeyPressed && helpers.isScrollMode()) return;
       listeners.stopEvent(e, true);
-      const customEvent = utils.pick(e, [
+      const customEvent = utils.pick(e as any, [
         "altKey",
         "ctrlKey",
         "shiftKey",
         "deltaX",
         "deltaY",
+        "deltaMode",
+        "wheelDeltaY",
         "clientX",
         "clientY",
       ]);
