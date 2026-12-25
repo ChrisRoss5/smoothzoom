@@ -65,6 +65,7 @@ function run() {
         "altKey",
         "ctrlKey",
         "shiftKey",
+        "deltaX",
         "deltaY",
         "clientX",
         "clientY",

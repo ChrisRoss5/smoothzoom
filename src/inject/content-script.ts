@@ -212,6 +212,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       }
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
+      if (!helpers.getZoomDelta(e)) return;
       if (!state.inZoom) {
         try {
           await control.prepareZoom();
@@ -1101,7 +1102,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     scale(e: WheelEvent) {
       control.stopGlide();
       const started = !zoomLevel;
-      const zoomType = -Math.sign(e.deltaY) as -1 | 1;
+      const zoomType = -Math.sign(helpers.getZoomDelta(e)) as -1 | 1;
       const strength = zoomType * helpers.getStrength(storage.strength);
       if (zoomLevel <= 0) viewOffset = { x: 0, y: 0 };
       const divisor = zoomLevel < 0 || (started && zoomType == -1) ? 10 : 1;
@@ -1321,6 +1322,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         (e.key == "Control" && storage.activationKey == "ctrlKey") ||
         (e.key == "Shift" && storage.activationKey == "shiftKey")
       );
+    },
+    /* On macOS, the wheel is reported as deltaX while Shift is pressed */
+    getZoomDelta({ shiftKey, deltaX, deltaY }: WheelEvent) {
+      return deltaY || (shiftKey ? deltaX : 0);
     },
     /* Chrome scrolls sideways with Shift, but still reports it as deltaY */
     getWheelDelta({ shiftKey, deltaX, deltaY, deltaMode }: WheelEvent) {
