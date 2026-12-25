@@ -78,6 +78,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let startBottom = 0;
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
+  /* Space on the left of the viewport, with "scrollbar-gutter: both-edges" */
+  let leftGutter = 0;
   let isDoubleClick = false;
   /* Values that are being picked in the popup and aren't saved yet */
   let preview: Partial<ChromeStorage> = {};
@@ -542,21 +544,25 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         y: scroller.scrollHeight - scroller.clientHeight,
       };
       const { x, y } = utils.getHTMLScrollbarsWidth();
+      const reserved = helpers.getReservedSpace();
+      const isReserved = reserved.x >= 1 || reserved.y >= 1;
       const htmlStyle = getComputedStyle(html);
       const { width, marginLeft, marginRight, direction } = htmlStyle;
       // Elements at the bottom of the page can be positioned relative to it
       const isPositioned = htmlStyle.position != "static";
       const height = isPositioned
         ? htmlStyle.height
-        : "calc(100vh - " + y + "px)";
+        : "calc(100vh - " + (isReserved ? y - reserved.y : y) + "px)";
       // In right-to-left pages, content would move by the hidden scrollbar
-      const right = parseFloat(marginRight) + (direction == "rtl" ? x : 0);
+      const isMoved = direction == "rtl" && !isReserved;
+      const right = parseFloat(marginRight) + (isMoved ? x : 0);
       // If not visible, body scrolls on its own and has to keep its scrollbar
       const isBodyScroller = htmlStyle.overflowY != "visible";
       helpers.setStyleProperty("width", width);
       helpers.setStyleProperty("margin-left", marginLeft);
       helpers.setStyleProperty("margin-right", right + "px");
       helpers.setStyleProperty("height", height);
+      if (isReserved) control.keepScrollbars();
       html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
       // Resizing html would snap to a different position
       helpers.setStyleProperty("scroll-snap-type", "none");
@@ -565,6 +571,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         x: rect.left + window.scrollX + html.clientLeft,
         y: rect.top + window.scrollY + html.clientTop,
       };
+      const isBothEdges = /both/.test((htmlStyle as any).scrollbarGutter);
+      const gutter = rect.left + window.scrollX - parseFloat(marginLeft);
+      leftGutter = isReserved && isBothEdges ? gutter : 0;
       control.moveOutline();
       helpers.applyOutline();
       lastScroll = { x: window.scrollX, y: window.scrollY };
@@ -579,6 +588,30 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.moveFixedElements();
       startBottom = helpers.getContentBottom();
       for (const root of roots) control.observe(root == document ? html : root);
+    },
+    /* Makes them invisible instead of hiding them, so they still take space */
+    keepScrollbars() {
+      const { body } = document;
+      const { overflowX, overflowY } = getComputedStyle(html);
+      const isVisible = overflowX == "visible" && overflowY == "visible";
+      // Chrome uses the overflow of body if html doesn't have its own
+      const scroller = isVisible && body ? body : html;
+      // The zoomed page is wider, so it would get another scrollbar
+      const isWide = maxScroll.x >= 1;
+      if (!isWide && getComputedStyle(scroller).overflowX != "scroll")
+        helpers.setStyleProperty("overflow-x", "hidden", scroller);
+      // It's inherited, so this keeps the ones inside of the page visible
+      const { scrollbarColor } = (body ? getComputedStyle(body) : {}) as any;
+      if (body) helpers.setStyleProperty("scrollbar-color", scrollbarColor, body);
+      html.setAttribute("keep-scrollbars", "");
+      control.colorScrollbars();
+    },
+    /* The custom background can't cover the space of the scrollbars */
+    colorScrollbars() {
+      if (!html.hasAttribute("keep-scrollbars")) return;
+      const isShown = helpers.getOptions().customBackground && zoomLevel < 0;
+      const track = isShown ? helpers.getBackgroundColor() : "transparent";
+      helpers.setStyleProperty("scrollbar-color", "transparent " + track, html);
     },
     observe(root: Node) {
       observer.observe(root, {
@@ -645,6 +678,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         helpers.setStyleProperty("top", top / zoom + "px", el);
         helpers.setStyleProperty("left", left / zoom + "px", el);
       }
+      // Once the page is transformed, elements aren't positioned in the viewport
+      const gutter = helpers.isTransformed() ? 0 : leftGutter;
       return measured.map(({ el, top, left }) => {
         const rect = helpers.getViewportOffset(el);
         // Elements hidden below the viewport are parked above the page, where they
@@ -653,7 +688,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         const isBelow = !state.inZoom && top >= window.innerHeight;
         if (isBelow && !helpers.isContentVisible(el, top))
           return { el, top: -1e5, left: 0 };
-        return { el, top: 2 * top - rect.top, left: 2 * left - rect.left };
+        return { el, top: 2 * top - rect.top, left: 2 * left - rect.left + gutter };
       });
     },
     /* Starts zooming opened elements, and stops zooming closed ones */
@@ -762,6 +797,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!changedStyles.has(targetEl)) return;
       helpers.applyOutline();
       control.resizeBackdrop();
+      control.colorScrollbars();
     },
     /* Creates or removes it, depending on the options */
     updateBackdrop() {
@@ -1010,6 +1046,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       zoomLevel = 0;
       html.removeAttribute("no-events");
       html.removeAttribute("in-zoom");
+      html.removeAttribute("keep-scrollbars");
       const { adoptedStyleSheets = [] } = document as any;
       if (adoptedStyleSheets.includes(outlineSheet))
         (document as any).adoptedStyleSheets = [...adoptedStyleSheets].filter(
@@ -1056,6 +1093,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.zoomTopLayer();
       // The page could have replaced its stylesheets, including ours
       if (targetEl == html) control.moveOutline();
+      control.colorScrollbars();
     },
     changeZoomLevel(level: number) {
       const lastLevel = zoomLevel;
@@ -1272,6 +1310,19 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         };
       return { x, y };
     },
+    /* If a page always has scrollbars, or reserves space for them, Chrome leaves
+    them out of 100vw and 100vh. Hiding them would then resize its elements.
+    On html itself, which is measured here, Chrome subtracts them twice. */
+    getReservedSpace() {
+      const [top, left] = ["--smoothzoom-top", "--smoothzoom-left"];
+      helpers.animateHtml({ [top]: "100vh", [left]: "100vw" });
+      const style = getComputedStyle(html);
+      const [height, width] = [top, left].map((key) =>
+        parseFloat(style.getPropertyValue(key))
+      );
+      htmlAnimation.cancel();
+      return { x: window.innerWidth - width, y: window.innerHeight - height };
+    },
     getContentBottom() {
       let bottom = 0;
       for (const el of [...(document.body?.children || [])] as HTMLElement[])
@@ -1457,7 +1508,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const zoom = utils.getCSSZoom(html);
       return {
         top: (window.scrollY - htmlOffset.y) / zoom,
-        left: (window.scrollX - htmlOffset.x) / zoom,
+        left: (window.scrollX - htmlOffset.x + leftGutter) / zoom,
       };
     },
     getFixedPositions(): FixedElement[] {
@@ -1488,13 +1539,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     getBackground() {
       const options = helpers.getOptions();
       if (!options.customBackground) return "none";
-      const { backgroundColor, backgroundOpacity, backgroundGlow } = options;
-      const alpha = Math.round(backgroundOpacity * 255).toString(16);
-      const color = backgroundColor + alpha.padStart(2, "0");
-      const background = "0 0 0 1000vmax " + color;
+      const { backgroundGlow } = options;
+      const background = "0 0 0 1000vmax " + helpers.getBackgroundColor();
       if (!backgroundGlow) return background;
       const [blur, spread] = [backgroundGlow, backgroundGlow / 4];
       return `0 0 ${blur}px ${spread}px ${options.outlineColor}, ${background}`;
+    },
+    getBackgroundColor() {
+      const { backgroundColor, backgroundOpacity } = helpers.getOptions();
+      const alpha = Math.round(backgroundOpacity * 255).toString(16);
+      return backgroundColor + alpha.padStart(2, "0");
     },
     getBackdropFilter() {
       const { customBackground, backgroundOpacity, ...options } =

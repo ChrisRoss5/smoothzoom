@@ -23,8 +23,9 @@
       [some-ancestor] * {display: revert; }
     */
 
-    &,
-    &:not([in-zoom="body-scroller"]) body {
+    /* See keepScrollbars() in the content script */
+    &:not([keep-scrollbars]),
+    &:not([keep-scrollbars], [in-zoom="body-scroller"]) body {
       scrollbar-width: none !important; /* Firefox */
       &::-webkit-scrollbar {
         display: none !important; /* Safari and Chrome */
