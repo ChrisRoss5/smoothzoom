@@ -110,8 +110,13 @@ if (isPresentation) {
   let hostname = "";
   let tabId: number | undefined;
   if (!isPresentation)
-    chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+    chrome.tabs.query({ active: true, currentWindow: true }, async ([tab]) => {
       tabId = tab?.id;
+      if (await isBlocked(tab)) {
+        const blockedEl = document.querySelector<HTMLElement>("#blocked");
+        if (blockedEl) blockedEl.hidden = false; // Only in the real popup
+        return;
+      }
       if (!/^https?:/.test(tab?.url || "")) return;
       hostname = new URL(tab.url!).hostname;
       siteEl.style.display = "";
@@ -168,6 +173,21 @@ if (isPresentation) {
     if (pointerType != "mouse") return;
     document.body.classList.remove("no-mouse");
     window.removeEventListener("pointermove", mouseMoved);
+  }
+  /* Other extensions, the Chrome Web Store, and pages of the browser */
+  async function isBlocked(tab?: chrome.tabs.Tab) {
+    if (!tab?.id || tab.url?.startsWith(location.origin)) return false;
+    const script = {
+      target: { tabId: tab.id },
+      func: () => document.contentType,
+      injectImmediately: true,
+    };
+    try {
+      const [{ result }] = await chrome.scripting.executeScript(script);
+      return result == "application/pdf";
+    } catch {
+      return true;
+    }
   }
   function setInputValues() {
     for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]")) {

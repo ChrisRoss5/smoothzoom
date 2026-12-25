@@ -136,6 +136,19 @@ label {
     width: 90%;
   }
 }
+/* Not higher than the hidden option for the current site */
+#blocked {
+  height: 26px;
+  margin-top: 1px;
+  color: $main-text;
+  background: rgba($blue, 0.14);
+  font-size: 13px;
+  line-height: 26px;
+  text-align: center;
+  &[hidden] {
+    display: none;
+  }
+}
 #content {
   position: relative;
   margin: 10px 15px 0 0;
