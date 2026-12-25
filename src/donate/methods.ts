@@ -14,8 +14,8 @@ const donation: Record<
 
   /* Everyone can see these two. The name has to be the one that the bank knows,
   because banks compare it with the IBAN before they send anything. */
-  iban: "",
-  ibanName: "",
+  iban: "HR1223400093234503425",
+  ibanName: "Kristijan Rosandić",
   /* What the transfer says */
   ibanText: "SmoothZoom",
 
