@@ -111,6 +111,7 @@ interface Stop {
     stageEl.style.setProperty("--unit", unit + "px");
     stageEl.style.setProperty("--focus-x", focus.x + "px");
     stageEl.style.setProperty("--caption", min(captionWidth, 780) + "px");
+    stageEl.style.setProperty("--text-width", getTextWidth(find(".reminder p")) + "px");
     trackEl.style.height = stops[lastStop].end + height + "px";
     // The scroll positions of the stops could have changed
     if (wasInList)
@@ -118,6 +119,14 @@ interface Stop {
     else if (wasAt) scrollTo(stops[wasAt].start);
     position = getTarget();
     requestFrame();
+  }
+  /* Of the longest line, because an element with more lines is wider */
+  function getTextWidth(el: HTMLElement) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    // The caption can be scaled at the moment
+    const scale = el.getBoundingClientRect().width / el.offsetWidth;
+    return range.getBoundingClientRect().width / scale;
   }
   function onResize() {
     const { clientWidth, clientHeight } = stageEl;
@@ -176,7 +185,7 @@ interface Stop {
     const target = getTarget();
     if (intro) {
       if (warmUp()) return true;
-      intro = max(0, intro - seconds / 3.2);
+      intro = max(0, intro - seconds / 2.7);
       position = getIntroPosition(intro);
       stageEl.classList.toggle("intro", isFlying());
       return true;

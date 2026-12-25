@@ -166,24 +166,109 @@ canvas {
 /* Tells what the extension is, before anything else */
 .reminder {
   --left: max(28px, 5vw);
-  --width: calc(var(--focus-x) - 640 * var(--unit) - var(--left));
   position: absolute;
   top: calc(26px + 3.4em);
   left: var(--left);
-  max-width: var(--width);
+  max-width: calc(var(--focus-x) - 640 * var(--unit) - var(--left));
   text-wrap: balance;
-  /* The corner of a browser window. It comes from the left edge of the page and
-  stays attached to it, so nobody sees where the picture is cut. */
-  img {
+}
+/* The corner of a browser window. It comes from the left edge of the page and
+stays attached to it, so nobody sees where the picture is cut. It ends together
+with the text above it, --text-width is set in updated.ts. */
+.toolbar {
+  --pixel: calc(4.4em / 107); /* of the picture */
+  position: relative;
+  width: calc(var(--left) + var(--text-width));
+  height: calc(107 * var(--pixel));
+  margin-left: calc(-1 * var(--left));
+  border-radius: 0 10px 10px 0;
+  box-shadow: 0 6px 24px rgba($ink, 0.22);
+  transition: transform 850ms 350ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  > img {
     display: block;
-    width: min(var(--left) + var(--width) - 1.5em, 4.4em * 700 / 107);
-    height: 4.4em;
-    margin-left: calc(-1 * var(--left));
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: right;
-    border-radius: 0 10px 10px 0;
-    box-shadow: 0 6px 24px rgba($ink, 0.22);
-    transition: transform 1100ms 500ms cubic-bezier(0.2, 0.9, 0.25, 1);
+    border-radius: inherit;
+  }
+}
+/* Covers the icon in the picture, and grows like under a magnifying glass */
+.icon {
+  position: absolute;
+  top: calc(79.5 * var(--pixel));
+  right: calc(183.5 * var(--pixel));
+  width: calc(21 * var(--pixel));
+  height: calc(21 * var(--pixel));
+  translate: 50% -50%;
+  img {
+    display: block;
+    width: 100%;
+  }
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    border-radius: 50%;
+  }
+  &::before {
+    z-index: -1;
+    background: white;
+    box-shadow: 0 0 0 1px $blue, 0 2px 5px rgba($ink, 0.35);
+    opacity: 0;
+  }
+  &::after {
+    border: 1px solid $blue;
+    opacity: 0;
+  }
+}
+#stage:not(.intro) .current .icon {
+  animation: magnify 3.6s 1.2s infinite;
+  &::before {
+    animation: show-glass 3.6s 1.2s infinite;
+  }
+  &::after {
+    animation: ripple 3.6s 1.2s infinite;
+  }
+}
+@keyframes magnify {
+  0%,
+  70%,
+  100% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  15%,
+  55% {
+    scale: 2.1;
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes show-glass {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes ripple {
+  0%,
+  12% {
+    scale: 1;
+    opacity: 0;
+  }
+  13% {
+    opacity: 0.8;
+  }
+  45%,
+  100% {
+    scale: 2.2;
+    opacity: 0;
   }
 }
 #tiny {
@@ -372,7 +457,7 @@ nav,
   transition: opacity 500ms, color 300ms;
 }
 .intro {
-  .reminder img {
+  .toolbar {
     transform: translateX(-110%);
   }
   header,
