@@ -152,6 +152,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     holdToZoom: true,
     alwaysFollowCursor: true,
     scrollInZoom: false,
+    noZoomOut: false,
     disableInteractivity: false,
     useScreenshot: false,
     showOutline: true,
@@ -220,8 +221,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // The key was released in another window
       if (state.inZoom && !isKeyPressed && helpers.isHoldMode())
         return control.exitZoom(true);
-      if (!helpers.getZoomDelta(e)) return; // Sideways
+      const zoomDelta = helpers.getZoomDelta(e);
+      if (!zoomDelta) return; // Sideways
       if (!state.inZoom) {
+        if (storage.noZoomOut && zoomDelta > 0) return;
         try {
           await control.prepareZoom();
         } catch (error) {
@@ -1134,7 +1137,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // Steps are 10x smaller below the original size, so never step over it
       if (zoomLevel * newLevel < 0) newLevel = 0;
       // Rounding removes leftovers like 5e-17, which would count as zoomed in
-      newLevel = Math.max(-0.9, Math.round(newLevel * 1e6) / 1e6);
+      newLevel = Math.round(newLevel * 1e6) / 1e6;
+      // The option can also be turned on while zoomed out
+      const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
+      newLevel = Math.max(lowest, newLevel);
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;

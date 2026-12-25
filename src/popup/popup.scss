@@ -241,7 +241,14 @@ visible there are only a few pixels left */
   visibility: visible;
 }
 .expanded #more {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+}
+.expanded #actions {
+  padding-bottom: 4px;
+}
+#more .options > label {
+  height: 27px;
+  font-size: 16px;
 }
 .expanded #more-toggle::before {
   transform: translateY(-1px) rotate(45deg);
@@ -254,7 +261,7 @@ visible there are only a few pixels left */
 }
 #background label {
   flex: 1;
-  height: 36px;
+  height: 34px;
   padding: 0;
   flex-direction: column;
   justify-content: flex-start;

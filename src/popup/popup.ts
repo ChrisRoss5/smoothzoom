@@ -132,6 +132,7 @@ if (isPresentation) {
     holdToZoom: true,
     alwaysFollowCursor: true,
     scrollInZoom: false,
+    noZoomOut: false,
     disableInteractivity: false,
     useScreenshot: false,
     showOutline: true,

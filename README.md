@@ -42,6 +42,7 @@ Click the icon of the extension to change them.
 | **Use screenshot** | Zooms a picture of the page. Good for slow pages. |
 | **Strength, Smoothness** | How far each step of the wheel goes, and how long it takes. |
 | **Outline, Custom background** | Colors of the frame and of everything around the page, with opacity, blur, gray, round corners and glow. |
+| **Don't zoom out below 100%** | Zooming out stops at the original size of the page. |
 | **Disable on this site** | Turns the extension off where you don't need it. |
 
 No ads, no account, no tracking. See the [privacy policy](store/privacy.md).

@@ -94,6 +94,23 @@ async function run(page) {
   await sleep(600);
   await expectEnd("ends when hold mode gets enabled");
 
+  await zoomer.setOptions({ noZoomOut: true });
+  await press(cursor);
+  await wheel(cursor, 100);
+  await expectEnd("noZoomOut doesn't start by zooming out");
+  await wheel(cursor, -100);
+  await wheel(cursor, 100);
+  await wheel(cursor, 100);
+  await expectScale("noZoomOut stops at the original size", 1);
+  await zoomer.setOptions({ noZoomOut: false });
+  await wheel(cursor, 100);
+  await expectScale("zooms out without noZoomOut", 0.9);
+  await zoomer.setOptions({ noZoomOut: true });
+  await wheel(cursor, 100);
+  await expectScale("noZoomOut doesn't jump if it's turned on while zoomed out", 0.9);
+  await release(cursor);
+  await zoomer.setOptions({ noZoomOut: false });
+
   await page.evaluate("scrollTo(0, 300)");
   await press(cursor);
   await wheel(cursor, -100);

@@ -48,6 +48,7 @@ MAKE IT YOURS
 • Stay close after you let go, and scroll on.
 • Set how far each step of the wheel goes, and how smooth it is.
 • Choose the colors of the outline and the background, with blur, round corners and glow.
+• Stop zooming out at the original size of the page.
 • Turn it off on the sites where you don't need it.
 
 NEW IN 2.0

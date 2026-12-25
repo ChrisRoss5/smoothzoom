@@ -5,6 +5,7 @@ interface ChromeStorage {
   holdToZoom: boolean;
   alwaysFollowCursor: boolean;
   scrollInZoom: boolean;
+  noZoomOut: boolean; // below the original size
   disableInteractivity: boolean;
   useScreenshot: boolean;
   showOutline: boolean;
@@ -27,6 +28,7 @@ interface DefaultStorage {
   holdToZoom: true;
   alwaysFollowCursor: true;
   scrollInZoom: false;
+  noZoomOut: false;
   disableInteractivity: false;
   useScreenshot: false;
   showOutline: true;
