@@ -75,6 +75,7 @@ interface Stop {
     transition: 200,
   };
   const defaultStorage = { ...storage };
+  let isKeySwitched = false; // With the button on this page
 
   /* Layout */
 
@@ -583,7 +584,18 @@ interface Stop {
       const isStart = /^\s*Hold/.test(el.textContent!);
       el.textContent = `${isStart ? "Hold" : "hold"} ${key} and spin the wheel`;
     }
+    // Mac and Linux open the context menu before the wheel can move
+    const isRightClick = !isWindows && storage.activationKey == "rightClick";
+    for (const el of findAll(".key-tip")) {
+      el.hidden = !isRightClick && !isKeySwitched;
+      (el.children[0] as HTMLElement).hidden = !isRightClick;
+      (el.children[1] as HTMLElement).hidden = storage.activationKey != "altKey";
+    }
     requestFrame();
+  }
+  function switchKey() {
+    isKeySwitched = true;
+    chrome.storage.sync.set({ activationKey: "altKey" });
   }
   /* The same as in content-script.ts */
   function getStrength(percentage: number) {
@@ -671,7 +683,8 @@ interface Stop {
     el.addEventListener("change", onChange);
   }
   for (const el of findAll("[data-close]")) el.onclick = close;
-  find(".alt-key").textContent = altKey;
+  for (const el of findAll(".alt-key")) el.textContent = altKey;
+  for (const el of findAll(".key-tip button")) el.onclick = switchKey;
   find("#shortcuts").onclick = openShortcuts;
   find("#freeze").onclick = toggleFreeze;
   find("#fullscreen").onclick = toggleFullscreen;
