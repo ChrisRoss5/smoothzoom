@@ -672,6 +672,254 @@ doesn't make the page scrollable. */
   font-size: min(50px, 3.3vw);
   cursor: pointer;
 }
+
+/* Phones and tablets at zoom.k1k1.dev. The demo needs a mouse, so they only get to
+see how it works. */
+
+#phone {
+  display: none;
+}
+body.phone {
+  display: block;
+  /* Here, the page can be higher than the screen */
+  overflow: hidden auto;
+  /* The popup has its own message for this, and hides the page */
+  &::before {
+    content: none;
+  }
+  > :not(#phone) {
+    display: none !important;
+  }
+  > #phone {
+    display: grid !important;
+  }
+}
+#phone {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 12px 32px;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 30px max(20px, 50vw - 230px) 12px;
+  overflow: hidden;
+  color: #4a5a70;
+  text-align: center;
+  line-height: 1.45;
+  > svg {
+    width: 100%;
+    height: clamp(230px, 45svh, 560px);
+    overflow: visible;
+  }
+  > div {
+    /* In front of the rings */
+    position: relative;
+    width: 100%;
+  }
+  h1 {
+    margin: 0;
+    color: $ink;
+    font: 300 32px/1.12 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    margin: 10px 0 16px;
+    text-wrap: balance;
+  }
+  b {
+    color: $ink;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  button {
+    width: 100%;
+    max-width: 340px;
+    min-height: 50px;
+    border: none;
+    border-radius: 4px;
+    background: $blue;
+    color: #04223c;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    &:active {
+      background: #52b5ff;
+    }
+  }
+  :focus-visible {
+    outline: 3px solid $blue;
+    outline-offset: 3px;
+  }
+  /* No links, because nothing can be installed here */
+  .browsers {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 16px 0 12px;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 18px;
+    li {
+      flex: 0 1 60px;
+      min-width: 0;
+    }
+    img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 2px;
+    }
+  }
+  summary,
+  a {
+    border-top: 1px solid #dbe4f1;
+    color: #0a6fc9;
+    line-height: 48px;
+    cursor: pointer;
+  }
+  details ul {
+    margin: 0;
+    padding: 4px 0 14px 20px;
+    text-align: left;
+  }
+  details li {
+    margin: 6px 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #phone {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    padding: 12px max(20px, 50vw - 460px);
+    text-align: left;
+    > svg {
+      height: calc(100svh - 52px);
+      /* For the rings */
+      margin-top: 24px;
+      /* Not in the middle of the text if there is more of it */
+      align-self: start;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    .browsers {
+      justify-content: start;
+      margin-left: -14px;
+      text-align: center;
+    }
+    a {
+      text-align: left;
+    }
+  }
+}
+/* A small page that zooms in and out, by itself */
+#phone svg {
+  .rings,
+  .photo {
+    color: #cbdbf2;
+  }
+  .photo {
+    color: white;
+    /* So small that it can't be read before */
+    font-size: 46px;
+    font-weight: 600;
+    text-anchor: middle;
+    fill: $ink;
+  }
+  .outline,
+  .spin {
+    stroke: $ink;
+    stroke-width: 3.4;
+  }
+  .outline:not([fill]),
+  .spin {
+    fill: none;
+  }
+  .right-button {
+    fill: $blue;
+  }
+  .spin {
+    stroke: $blue;
+    stroke-linecap: round;
+    animation: spin 700ms linear infinite;
+  }
+  .cursor {
+    fill: $ink;
+    stroke: white;
+    stroke-width: 2.5;
+    animation: point 8s infinite;
+  }
+  .right-button {
+    animation: hold 8s infinite;
+  }
+  .turning {
+    animation: turn 8s infinite;
+  }
+  .zoomed-page {
+    /* Where the cursor is */
+    transform-origin: 140px 156px;
+    animation: zoom-in-steps 8s infinite;
+  }
+}
+@keyframes point {
+  0%,
+  4%,
+  94%,
+  100% {
+    transform: translate(-70px, 190px);
+  }
+  15%,
+  82% {
+    transform: translate(140px, 156px);
+  }
+}
+@keyframes hold {
+  0%,
+  17%,
+  75%,
+  100% {
+    opacity: 0;
+  }
+  19%,
+  73% {
+    opacity: 1;
+  }
+}
+@keyframes turn {
+  0%,
+  20%,
+  47%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes zoom-in-steps {
+  0%,
+  22%,
+  80%,
+  100% {
+    transform: none;
+  }
+  29%,
+  31% {
+    transform: scale(2);
+  }
+  38%,
+  40% {
+    transform: scale(4);
+  }
+  47%,
+  74% {
+    transform: scale(7);
+  }
+}
 /* @keyframes moving-background {
   from {
     background-position-x: 0;

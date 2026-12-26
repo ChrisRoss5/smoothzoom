@@ -28,6 +28,9 @@ else if (!window.chrome?.storage) {
   const agent = userAgent + JSON.stringify(userAgentData?.brands);
   for (const el of document.querySelectorAll<HTMLElement>("[data-agent]"))
     if (agent.includes(el.dataset.agent!)) el.setAttribute("aria-current", "true");
+  // Not by the width, because the demo works in narrow windows too. Laptops with a
+  // touchscreen have a "fine" pointer.
+  if (window.matchMedia("(pointer: coarse)").matches) showPhonePage();
 }
 secretEl.onclick = () => window.dispatchEvent(new Event("stop-zoom"));
 window.addEventListener("zoom-stopped", showAuthor);
@@ -170,6 +173,28 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
     update(await action.getUserSettings());
     action.onUserSettingsChanged?.addListener(update);
   }
+}
+/* For devices without a mouse */
+function showPhonePage() {
+  const sendEl = document.querySelector("#send") as HTMLElement;
+  const url = location.origin;
+  const canShare = "share" in navigator;
+  document.body.classList.add("phone");
+  if (!canShare) sendEl.textContent = "Copy the link";
+  sendEl.onclick = async () => {
+    // It also fails if it gets closed without sending
+    if (canShare) return navigator.share({ title: "SmoothZoom", url }).catch(() => {});
+    try {
+      await navigator.clipboard.writeText(url);
+      sendEl.textContent = "Link copied";
+    } catch {
+      sendEl.textContent = location.host;
+    }
+  };
+  // A tablet can still get one
+  window.addEventListener("pointermove", ({ pointerType }) => {
+    if (pointerType == "mouse") document.body.classList.remove("phone");
+  });
 }
 /* The cat grabs the page as soon as it gets smaller */
 function updatePaws() {

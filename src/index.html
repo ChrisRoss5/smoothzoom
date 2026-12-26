@@ -763,6 +763,78 @@
       </div>
     </div>
 
+    <!-- Only at zoom.k1k1.dev, instead of everything else if there is no mouse -->
+    <main id="phone">
+      <svg viewBox="-270 -270 540 600" aria-hidden="true">
+        <clipPath id="paper"><path d="M-220 0H220V270H-220Z" /></clipPath>
+        <clipPath id="photo"><rect x="50" y="66" width="140" height="140" rx="6" /></clipPath>
+        <use class="rings" href="img/cat.svg#rings" transform="scale(0.8)" />
+        <circle r="225" fill="#ffd36b" />
+        <use href="img/cat.svg#cat" />
+        <path d="M-220 0H220V270H-220Z" fill="white" />
+        <g clip-path="url(#paper)">
+          <g class="zoomed-page">
+            <path d="M-190 72H-60" stroke="#9db4d6" stroke-width="14" />
+            <path d="M-190 100H20M-190 118H4M-190 136H26M-190 154H-20M-190 180H16M-190 198H24M-190 224H190M-190 242H150" stroke="#c5d4ea" stroke-width="7" />
+            <g clip-path="url(#photo)">
+              <path d="M50 66H190V206H50Z" fill="#21a0ff" />
+              <g class="photo" transform="translate(120 140) scale(0.13)">
+                <use href="img/cat.svg#rings" transform="translate(0 100) scale(1.25)" />
+                <circle cy="100" r="350" fill="#ffd36b" />
+                <use href="img/cat.svg#cat" />
+                <path d="M-220 0H220V209H-220Z" fill="white" stroke="red" stroke-width="3" />
+                <text y="108">Tiny text?</text>
+                <text y="162">Not anymore.</text>
+                <use href="img/cat.svg#paws" />
+              </g>
+            </g>
+          </g>
+        </g>
+        <path d="M-220 0H220V270H-220Z" fill="none" stroke="red" stroke-width="3" />
+        <use href="img/cat.svg#paws" />
+        <!-- The mouse from the tour above -->
+        <g transform="translate(172 188) scale(0.88)">
+          <rect x="5" y="5" width="110" height="140" rx="50" fill="white" />
+          <path class="right-button" d="M60 5h5a50 50 0 0 1 50 50v10H60z" />
+          <rect class="outline" x="5" y="5" width="110" height="140" rx="50" />
+          <path class="outline" d="M5 65h110M60 5v60" />
+          <rect class="outline" x="50" y="22" width="20" height="34" rx="10" fill="white" />
+          <g class="turning"><path class="spin" d="M60 28v5M60 37v5M60 46v5" /></g>
+        </g>
+        <path class="cursor" d="M0 0V30L7 23.5L12 35L17.5 32.5L12.5 21.5H22Z" />
+      </svg>
+      <div>
+        <h1>SmoothZoom is for computers</h1>
+        <p>
+          Hold right click, spin the wheel, and any page zooms in. It needs a
+          mouse, so try it on your computer, at <b>zoom.k1k1.dev</b>.
+        </p>
+        <button id="send" aria-live="polite">Send it to my computer</button>
+        <ul class="browsers" aria-label="Works in these browsers">
+          <li><img src="img/browsers/edge.png" alt="" />Edge</li>
+          <li><img src="img/browsers/brave.png" alt="" />Brave</li>
+          <li><img src="img/browsers/chrome.png" alt="" />Chrome</li>
+          <li><img src="img/browsers/firefox.png" alt="" />Firefox</li>
+          <li><img src="img/browsers/opera.png" alt="" />Opera</li>
+        </ul>
+        <details>
+          <summary>More info</summary>
+          <ul>
+            <li>Let go, and you're back. Or let it stay zoomed in.</li>
+            <li>A normal right click still opens the menu.</li>
+            <li>On Mac and Linux, hold Option or Alt instead.</li>
+            <li>It's free, without ads, an account or tracking.</li>
+            <li>
+              The logos of the browsers belong to their owners. SmoothZoom isn't
+              affiliated with them.
+            </li>
+          </ul>
+          <a href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg">See it in the Chrome Web Store</a>
+        </details>
+        <a class="donate" href="donate/donate.html">Donate</a>
+      </div>
+    </main>
+
     <script src="welcome/welcome.js"></script>
     <script src="donate/methods.js"></script>
     <script src="popup/popup.js"></script>
