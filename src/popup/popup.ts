@@ -108,6 +108,12 @@ if (isPresentation) {
   /* Current site */
 
   const siteEl = document.querySelector("#site") as HTMLElement;
+  // Only in the real popup
+  const blockedEl = document.querySelector<HTMLElement>("#blocked");
+  const blockedSearchEl = document.querySelector<HTMLElement>("#blocked-search");
+  if (blockedSearchEl)
+    blockedSearchEl.onclick = () =>
+      chrome.tabs.create({ url: "chrome://extensions/?id=" + extensionID });
   let hostname = "";
   let tabId: number | undefined;
   let siteUpdates = 0;
@@ -179,17 +185,18 @@ if (isPresentation) {
     siteEl.style.display = isSite ? "" : "none";
     setInputValues();
     // Pages that are busy or show an alert answer later
-    const isPageBlocked = await isBlocked(tab);
+    const blockedBy = await getBlocker(tab);
     if (update != siteUpdates) return; // Another page opened in the meantime
-    const blockedEl = document.querySelector<HTMLElement>("#blocked");
-    if (blockedEl) blockedEl.hidden = !isPageBlocked; // Only in the real popup
-    if (isPageBlocked) siteEl.style.display = "none";
+    if (blockedEl) blockedEl.hidden = blockedBy != "browser";
+    if (blockedSearchEl) blockedSearchEl.hidden = blockedBy != "search setting";
+    if (blockedBy) siteEl.style.display = "none";
   }
-  /* Other extensions, the Chrome Web Store, and pages of the browser */
-  async function isBlocked(tab?: chrome.tabs.Tab) {
+  /* The browser blocks other extensions, the Chrome Web Store, and its own pages.
+  Opera also blocks search engines, e.g. Google, until the user allows them. */
+  async function getBlocker(tab?: chrome.tabs.Tab) {
     // Until another page opens, the previous one is still shown
     if (!tab?.id || tab.pendingUrl || tab.url?.startsWith(location.origin))
-      return false;
+      return;
     const script = {
       target: { tabId: tab.id },
       func: () => document.contentType,
@@ -197,9 +204,11 @@ if (isPresentation) {
     };
     try {
       const [{ result }] = await chrome.scripting.executeScript(script);
-      return result == "application/pdf";
-    } catch {
-      return true;
+      if (result == "application/pdf") return "browser";
+    } catch (error) {
+      const isOpera = navigator.userAgent.includes(" OPR/");
+      const isSearch = isOpera && String(error).includes("ExtensionsSettings");
+      return isSearch ? "search setting" : "browser";
     }
   }
   function setInputValues() {

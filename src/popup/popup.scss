@@ -140,17 +140,27 @@ label {
   }
 }
 /* Not higher than the hidden option for the current site */
-#blocked {
+#blocked,
+#blocked-search {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
   height: 26px;
   margin-top: 1px;
+  padding: 0;
+  border: none;
   color: $main-text;
   background: rgba($blue, 0.14);
+  font-family: inherit;
   font-size: 13px;
   line-height: 26px;
   text-align: center;
   &[hidden] {
     display: none;
   }
+}
+#blocked-search {
+  cursor: pointer;
 }
 #content {
   position: relative;
