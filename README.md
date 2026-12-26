@@ -66,6 +66,7 @@ Then open `chrome://extensions` → Load unpacked → `dist/`.
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
 | `src/updated/2.0/` | Page that opens after updating to 2.0. A new version gets its own folder and a link in `src/index.html`, so the old pages stay available. |
+| `src/img/browsers/` | Logos for the demo, scaled from the icons of the installed browsers. They belong to their owners, and SmoothZoom isn't affiliated with them. |
 | `src/donate/` | Page behind "Donate" in the popup. All names, links and addresses are in `methods.ts`. |
 | `dist/` | Build output, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |

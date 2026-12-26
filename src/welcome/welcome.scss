@@ -35,10 +35,54 @@ body {
   position: absolute;
   z-index: 1;
   top: 12px;
-  /* The drawing around the popup starts right below it */
+  white-space: nowrap;
+  /* The same width on both sides, so that the banner stays in the middle */
+  a {
+    display: inline-block;
+    width: clamp(44px, 5.6vw, 72px);
+    vertical-align: middle;
+    color: #667285;
+    font-size: 13px;
+    line-height: 18px;
+    transition: color 150ms;
+    &:hover,
+    &:focus-visible {
+      color: #0a6fc9;
+    }
+    &:focus-visible {
+      outline: 3px solid $blue;
+    }
+    /* The browser of the visitor */
+    &[aria-current] {
+      color: #0a6fc9;
+      font-weight: 600;
+    }
+  }
   img {
     display: block;
-    height: clamp(56px, 50vh - 270px, 96px);
+    width: 32px;
+    height: 32px;
+    margin: 0 auto;
+  }
+  /* "More info" moves the drawing below them, and there's no space left */
+  @media (max-height: 640px) {
+    a {
+      margin-bottom: 10px;
+      line-height: 16px;
+    }
+    img {
+      width: 26px;
+      height: 26px;
+    }
+  }
+  #banner {
+    width: auto;
+    margin: 0;
+    /* The drawing around the popup starts right below it */
+    img {
+      width: auto;
+      height: min(15vw, clamp(56px, 50vh - 270px, 96px));
+    }
   }
 }
 #box {

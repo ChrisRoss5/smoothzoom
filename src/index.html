@@ -455,13 +455,35 @@
     <div id="hint">Zoom out to find the Secret Button</div>
     <div id="secret">Secret Button! (click me)</div>
 
-    <a
-      id="available"
-      class="box"
-      href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
-    >
-      <img src="img/available.png" />
-    </a>
+    <!-- Only at zoom.k1k1.dev. Of these browsers, only Firefox has its own version,
+    the others install the one from the Chrome Web Store. "data-agent" is how a
+    browser calls itself. -->
+    <nav id="available" aria-label="Install SmoothZoom">
+      <a
+        href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
+        title="Opens the Chrome Web Store. If Edge asks, allow extensions from other stores."
+        data-agent="Edg/"
+      ><img src="img/browsers/edge.png" alt="" />Edge</a>
+      <a
+        href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
+        title="Opens the Chrome Web Store, which works in Brave too."
+        data-agent="Brave"
+      ><img src="img/browsers/brave.png" alt="" />Brave</a>
+      <a
+        id="banner"
+        href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
+      ><img src="img/available.png" alt="Available in the Chrome Web Store" /></a>
+      <a
+        href="https://addons.mozilla.org/en-US/firefox/addon/smoothzoom-quick-page-zoom/"
+        title="Opens the add-ons for Firefox."
+        data-agent="Firefox/"
+      ><img src="img/browsers/firefox.png" alt="" />Firefox</a>
+      <a
+        href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
+        title="Opens the Chrome Web Store, which works in Opera too."
+        data-agent="OPR/"
+      ><img src="img/browsers/opera.png" alt="" />Opera</a>
+    </nav>
     <div id="box">
       <svg id="dial" viewBox="-4 -4 8 8" aria-hidden="true">
         <use class="rings" href="img/cat.svg#rings" />

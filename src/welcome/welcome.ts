@@ -19,6 +19,16 @@ if (window.chrome?.tabs) {
   // Pages can't link to it
   shortcutEl.onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 }
+// At zoom.k1k1.dev
+else if (!window.chrome?.storage) {
+  // Firefox and Safari don't have it, and the next scripts add to it
+  window.chrome ||= {} as typeof chrome;
+  const { userAgent, userAgentData } = navigator as any;
+  // Brave can only be found in the second one
+  const agent = userAgent + JSON.stringify(userAgentData?.brands);
+  for (const el of document.querySelectorAll<HTMLElement>("[data-agent]"))
+    if (agent.includes(el.dataset.agent!)) el.setAttribute("aria-current", "true");
+}
 secretEl.onclick = () => window.dispatchEvent(new Event("stop-zoom"));
 window.addEventListener("zoom-stopped", showAuthor);
 window.addEventListener("pointermove", lookAt, { passive: true });
