@@ -63,10 +63,6 @@ interface Stop {
 
   const isWindows = /^Win/.test(navigator.platform);
   const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
-  /* Its own mouse gestures use right click too, see avoidMouseGestures() in the
-  service worker */
-  const { brands = [] } = (navigator as any).userAgentData || {};
-  const isOpera = brands.some(({ brand }: { brand: string }) => brand == "Opera");
   const storage = {
     activationKey: (isWindows ? "rightClick" : "altKey") as ActivationKey,
     alwaysFollowCursor: true,
@@ -589,7 +585,7 @@ interface Stop {
       el.textContent = `${isStart ? "Hold" : "hold"} ${key} and spin the wheel`;
     }
     // Mac and Linux open the context menu before the wheel can move
-    const isRightClick = (!isWindows || isOpera) && storage.activationKey == "rightClick";
+    const isRightClick = !isWindows && storage.activationKey == "rightClick";
     for (const el of findAll(".key-tip")) {
       el.hidden = !isRightClick && !isKeySwitched;
       (el.children[0] as HTMLElement).hidden = !isRightClick;
@@ -689,12 +685,8 @@ interface Stop {
   for (const el of findAll("[data-close]")) el.onclick = close;
   for (const el of findAll(".alt-key")) el.textContent = altKey;
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
-  if (isOpera && isWindows)
-    for (const el of findAll(".key-problem"))
-      el.textContent =
-        "Opera has its own mouse gestures on right click. While you look around, they can close the tab.";
   // Some Linux desktops do, e.g. Xfce
-  for (const el of findAll(".alt-tip")) el.hidden = isWindows || altKey != "Alt";
+  for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";
   find("#shortcuts").onclick = openShortcuts;
   find("#freeze").onclick = toggleFreeze;
   find("#fullscreen").onclick = toggleFullscreen;
