@@ -357,6 +357,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         control.followPage();
         return;
       }
+      // Firefox also sends it if only the styles of html change. The page would react
+      // to the zoomed positions, e.g. highlight another chapter.
+      const { x, y } = lastScroll;
+      if (isFirefox && window.scrollX == x && window.scrollY == y)
+        return e.stopImmediatePropagation();
       // The zoomed page is wider, so scrollIntoView() can also scroll sideways
       const excess = Math.abs(window.scrollX) - maxScroll.x;
       if (excess > 0) control.undoScroll();

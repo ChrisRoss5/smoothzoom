@@ -137,8 +137,11 @@ async function run(page) {
   await zoomer.setOptions({ noZoomOut: false });
 
   await page.evaluate("scrollTo(0, 300)");
+  await sleep(300);
+  await page.evaluate("window.scrolls = 0; onscroll = () => scrolls++");
   await press(cursor);
   await wheel(cursor, -100);
+  expect("the page doesn't get a scroll event", await page.evaluate("scrolls"), 0);
   await release(cursor);
   expect("keeps the scroll position", (await getState()).scrollY, 300);
   const top = "document.querySelector('header').getBoundingClientRect().top";
