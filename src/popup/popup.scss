@@ -1,3 +1,4 @@
+@use "sass:math";
 @use "../warning";
 
 $title-bg: #e5ebf7;
@@ -9,6 +10,28 @@ $brighter-text: #707070;
 $shadow: #97a6c4;
 $shadow-radius: 4px;
 $blue: #21a0ff;
+
+/* "More options" is this many times smaller until it opens */
+$zoom: 16;
+$zoom-time: 450ms;
+/* Every moment gets closer by the same factor. With usual easings, it would jump at
+the start of zooming in and at the end of zooming out. */
+@function get-zoom-easing($is-out: false) {
+  $points: ();
+  @for $i from 0 through 24 {
+    $time: math.div($i, 24);
+    $smooth: $time * $time * (3 - 2 * $time);
+    $level: math.div(math.pow($zoom, $smooth) - 1, $zoom - 1);
+    @if $is-out {
+      $level: math.div($zoom - math.pow($zoom, 1 - $smooth), $zoom - 1);
+    }
+    $points: append($points, math.div(math.round($level * 10000), 10000), comma);
+  }
+  @return linear(#{$points});
+}
+$zoom-in: get-zoom-easing();
+$zoom-out: get-zoom-easing(true);
+
 body {
   margin: 0;
   padding: 0;
@@ -171,8 +194,101 @@ label {
     margin-bottom: 3px;
   }
 }
-/* Chrome doesn't allow popups to be higher than 600px, and with all options
-visible there are only a few pixels left */
+/* Chrome doesn't allow popups to be higher than 600px. With all warnings there are
+only a few pixels left, so more options never make it higher. */
+#pages {
+  position: relative;
+  /* Up to the edge of the popup, for the info tabs */
+  margin-right: -15px;
+  /* A zoomed page can only cover the buttons below */
+  clip-path: inset(0 0 -25px);
+}
+#main,
+#more {
+  box-sizing: border-box;
+  padding-right: 15px;
+  /* This point stays in its place while zooming */
+  transform-origin: math.div(20px * $zoom, $zoom - 1)
+    calc((100% + 2px) * #{math.div($zoom, $zoom - 1)});
+  transition: scale $zoom-time $zoom-out, opacity $zoom-time, visibility $zoom-time;
+}
+/* While it's closed, it's the tiny page next to "More options". Opening it zooms
+into the main options until it covers them. */
+#more {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  scale: math.div(1, $zoom);
+  pointer-events: none;
+  /* Its frame. Always 1px wide, however big the page is. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 2px * $zoom;
+    background: white;
+    box-shadow: 0 0 0 (1px * $zoom) rgba($brighter-text, 0.5);
+    transition: box-shadow $zoom-time $zoom-in, border-radius $zoom-time $zoom-in,
+      opacity 100ms;
+  }
+  /* Points down between the buttons, if there is more to scroll to */
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 8px);
+    bottom: -14px;
+    width: 7px;
+    height: 7px;
+    border: solid $blue;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  &.has-more-below::after {
+    opacity: 1;
+    animation: point-down 600ms ease-in-out 8 alternate;
+  }
+}
+@keyframes point-down {
+  to {
+    translate: 0 -4px;
+  }
+}
+/* If all settings are open, they don't fit. It fades out where there is more. */
+#scroller {
+  --above: 0px;
+  --below: 0px;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding-right: 15px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask: linear-gradient(
+    transparent,
+    black var(--above) calc(100% - var(--below)),
+    transparent
+  );
+  transition: --above 200ms, --below 200ms;
+  .has-more-above & {
+    --above: 30px;
+  }
+  .has-more-below & {
+    --below: 30px;
+  }
+}
+@property --above {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 .options label,
 #strength,
 #transition {
@@ -221,24 +337,51 @@ visible there are only a few pixels left */
     color: $brighter-text;
   }
 }
-#more-toggle::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin: 0 6px 2px 1px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(-45deg);
-  transition: transform 200ms;
+#more-toggle {
+  position: relative;
+  padding-left: math.div(356px, $zoom) + 8px;
+  /* Takes the place of the tiny page, to get back */
+  &::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 4px;
+    width: 5px;
+    height: 5px;
+    border: solid currentColor;
+    border-width: 0 0 1.5px 1.5px;
+    rotate: 45deg;
+    translate: 10px;
+    opacity: 0;
+    transition: opacity 200ms, translate $zoom-time;
+  }
+  .expanded &::before {
+    translate: none;
+    opacity: 1;
+    transition-delay: 200ms;
+  }
+}
+#toggle-label {
+  display: inline-grid;
+  > * {
+    grid-area: 1 / 1;
+    transition: opacity 200ms 200ms, visibility 200ms 200ms;
+  }
+}
+#content:not(.expanded) #toggle-label > :last-child,
+.expanded #toggle-label > :first-child {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s;
 }
 /* Shown if the option is on, but hidden inside of #more */
 #site-note {
-  display: none;
   margin-left: 8px;
   color: $blue;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms, visibility 200ms;
 }
-#more,
 #outside,
 #background {
   display: grid;
@@ -252,29 +395,10 @@ visible there are only a few pixels left */
   }
 }
 /* The outline and the background can only be seen when zooming out */
-.expanded #more,
-.expanded:not(.no-zoom-out) #outside,
-.expanded.has-background:not(.no-zoom-out) #background {
+#content:not(.no-zoom-out) #outside,
+.has-background:not(.no-zoom-out) #background {
   grid-template-rows: 1fr;
   visibility: visible;
-}
-.expanded #more {
-  margin-bottom: 10px;
-}
-.expanded #actions {
-  padding-bottom: 4px;
-}
-#more .options > label {
-  height: 26px;
-  font-size: 16px;
-}
-/* As high as the ones above, which are higher than these rows */
-#more .info {
-  top: calc(50% - 16px);
-  height: 32px;
-  &:hover {
-    z-index: 2;
-  }
 }
 /* Its tabs cover the one above, like the others do */
 #outside {
@@ -284,8 +408,29 @@ visible there are only a few pixels left */
     z-index: 2;
   }
 }
-.expanded #more-toggle::before {
-  transform: translateY(-1px) rotate(45deg);
+.expanded #main {
+  scale: $zoom;
+  opacity: 0;
+  visibility: hidden;
+  transition: scale $zoom-time $zoom-in, opacity $zoom-time, visibility $zoom-time;
+}
+.expanded #more {
+  scale: 1;
+  pointer-events: auto;
+  transition: scale $zoom-time $zoom-in;
+  &::before {
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba($brighter-text, 0.5);
+    opacity: 0;
+    transition: box-shadow $zoom-time $zoom-out, border-radius $zoom-time $zoom-out,
+      opacity 200ms $zoom-time;
+  }
+}
+#content:not(.expanded):has(#more-toggle:hover) #more {
+  scale: math.div(1.2, $zoom);
+  &::before {
+    box-shadow: 0 0 0 (1px * $zoom) $blue;
+  }
 }
 #background > div {
   position: relative;
@@ -322,7 +467,8 @@ visible there are only a few pixels left */
   margin: 0;
 }
 #content:not(.expanded).disabled #site-note {
-  display: inline;
+  opacity: 1;
+  visibility: visible;
 }
 /* Until the saved options are loaded */
 #content:not(.ready) * {

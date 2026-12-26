@@ -85,7 +85,7 @@ if (isPresentation) {
   let isResetConfirmed = false;
   resetEl.onclick = () => {
     if (isResetConfirmed) {
-      // The popup shouldn't collapse, it isn't one of the options
+      // The page of the popup shouldn't change, it isn't one of the options
       const keys = Object.keys(storage).filter((key) => key != "showMoreOptions");
       chrome.storage.sync.remove(keys);
     }
@@ -95,11 +95,19 @@ if (isPresentation) {
 
   /* More options */
   const contentEl = document.querySelector("#content") as HTMLElement;
+  const mainEl = document.querySelector("#main") as HTMLElement;
+  const moreEl = document.querySelector("#more") as HTMLElement;
   const moreToggleEl = document.querySelector("#more-toggle") as HTMLElement;
+  const scrollerEl = document.querySelector("#scroller") as HTMLElement;
   moreToggleEl.onclick = () => {
     const showMoreOptions = !contentEl.classList.contains("expanded");
+    if (showMoreOptions) scrollerEl.scrollTop = 0;
     chrome.storage.sync.set({ showMoreOptions });
   };
+  scrollerEl.addEventListener("scroll", updateScrollHints);
+  new ResizeObserver(updateScrollHints).observe(scrollerEl.firstElementChild!);
+  for (const el of scrollerEl.querySelectorAll<HTMLElement>("#background, #sound-settings"))
+    el.addEventListener("transitionend", showSettings);
 
   /* Firefox closes the popup when the window for picking a color opens, and then the
   color gets lost. The test page has the same options, and stays open.
@@ -264,8 +272,23 @@ if (isPresentation) {
     contentEl.classList.toggle("no-zoom-out", noZoomOut);
     contentEl.classList.toggle("has-background", customBackground);
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
-    moreToggleEl.setAttribute("aria-expanded", String(showMoreOptions));
+    // The other page is still there, but too small or too big to be used
+    mainEl.toggleAttribute("inert", showMoreOptions);
+    moreEl.toggleAttribute("inert", !showMoreOptions);
     updateSteps();
+  }
+  function updateScrollHints() {
+    const { scrollTop, scrollHeight, clientHeight } = scrollerEl;
+    const rest = scrollHeight - clientHeight - scrollTop;
+    moreEl.classList.toggle("has-more-above", scrollTop > 1);
+    moreEl.classList.toggle("has-more-below", rest > 1);
+  }
+  /* Scrolls down to settings that have just opened, if they are below */
+  function showSettings(this: HTMLElement, { target, propertyName }: TransitionEvent) {
+    if (target != this || propertyName != "grid-template-rows") return;
+    const { bottom } = scrollerEl.getBoundingClientRect();
+    const hidden = this.getBoundingClientRect().bottom - bottom;
+    if (hidden > 0) scrollerEl.scrollBy({ top: hidden, behavior: "smooth" });
   }
   function updateShortcut() {
     chrome.commands.getAll((commands) => {

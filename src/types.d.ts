@@ -20,7 +20,7 @@ interface ChromeStorage {
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
-  showMoreOptions: boolean; // expands the popup
+  showMoreOptions: boolean; // instead of the main ones
 }
 
 interface DefaultStorage {

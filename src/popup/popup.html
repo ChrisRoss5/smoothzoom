@@ -55,156 +55,168 @@
 
         <div class="line"></div>
 
-        <div class="options">
-          <label>
-            Hold to zoom:
-            <input tabindex="-1" type="checkbox" key="holdToZoom" />
-            <div class="info">
-              When disabled, use the chosen key again to exit zoom.
+        <!-- Two pages of the same size. Only one of them can be used at a time. -->
+        <div id="pages">
+          <div id="main">
+            <div class="options">
+              <label>
+                Hold to zoom:
+                <input tabindex="-1" type="checkbox" key="holdToZoom" />
+                <div class="info">
+                  When disabled, use the chosen key again to exit zoom.
+                </div>
+              </label>
+              <label>
+                Always follow cursor:
+                <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
+                <div class="info">
+                  <span>
+                    Allows a viewport to always follow the mouse cursor while in zoom.
+                    Shortcut: <span class="shortcut" data-unset="not set">Alt+Shift+F</span>.
+                  </span>
+                </div>
+              </label>
+              <label>
+                Scroll while zoomed:
+                <input tabindex="-1" type="checkbox" key="scrollInZoom" />
+                <div class="info">
+                  The wheel scrolls the page (horizontally with Shift), and zooms
+                  only while the chosen key is pressed.
+                </div>
+              </label>
+              <label>
+                Disable interactivity:
+                <input tabindex="-1" type="checkbox" key="disableInteractivity" />
+                <div class="info">
+                  Disables website interactivity (CSS pointer-events) while in
+                  zoom.
+                </div>
+              </label>
+              <label>
+                Use screenshot:
+                <input tabindex="-1" type="checkbox" key="useScreenshot" />
+                <div class="info">
+                  Takes a screenshot of a website, moment before it starts zooming
+                  into it.
+                </div>
+              </label>
             </div>
-          </label>
-          <label>
-            Always follow cursor:
-            <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
-            <div class="info">
-              <span>
-                Allows a viewport to always follow the mouse cursor while in zoom.
-                Shortcut: <span class="shortcut" data-unset="not set">Alt+Shift+F</span>.
-              </span>
-            </div>
-          </label>
-          <label>
-            Scroll while zoomed:
-            <input tabindex="-1" type="checkbox" key="scrollInZoom" />
-            <div class="info">
-              The wheel scrolls the page (horizontally with Shift), and zooms
-              only while the chosen key is pressed.
-            </div>
-          </label>
-          <label>
-            Disable interactivity:
-            <input tabindex="-1" type="checkbox" key="disableInteractivity" />
-            <div class="info">
-              Disables website interactivity (CSS pointer-events) while in
-              zoom.
-            </div>
-          </label>
-          <label>
-            Use screenshot:
-            <input tabindex="-1" type="checkbox" key="useScreenshot" />
-            <div class="info">
-              Takes a screenshot of a website, moment before it starts zooming
-              into it.
-            </div>
-          </label>
-        </div>
 
-        <div class="line"></div>
+            <div class="line"></div>
 
-        <label id="strength">
-          <div>Strength:</div>
-          <input
-            tabindex="-1"
-            type="range"
-            min="-0.1333"
-            max="1"
-            value="0.5"
-            step="any"
-            key="strength"
-          />
-          <div class="info">
-            Current multiplier:
-            <div id="strength-value">1.00</div>
-            Minimum: 1.05 Maximum: 5
-          </div>
-        </label>
-        <label id="transition">
-          <div>Smoothness:</div>
-          <input
-            tabindex="-1"
-            type="range"
-            min="0"
-            max="400"
-            value="200"
-            step="any"
-            key="transition"
-          />
-          <div class="info">
-            Current duration:
-            <div id="transition-value">200ms</div>
-            Minimum: 0 Maximum:&nbsp;400
-          </div>
-        </label>
-        <div id="actions">
-          <button id="more-toggle" tabindex="-1" aria-expanded="false">
-            More options
-            <span id="site-note">Off on this site</span>
-          </button>
-          <button id="reset" tabindex="-1">Reset all</button>
-        </div>
-        <div id="more">
-          <div class="options">
-            <label>
-              Don't zoom out below 100%:
-              <input tabindex="-1" type="checkbox" key="noZoomOut" />
+            <label id="strength">
+              <div>Strength:</div>
+              <input
+                tabindex="-1"
+                type="range"
+                min="-0.1333"
+                max="1"
+                value="0.5"
+                step="any"
+                key="strength"
+              />
               <div class="info">
-                Zooming out stops at the original size of the page.
+                Current multiplier:
+                <div id="strength-value">1.00</div>
+                Minimum: 1.05 Maximum: 5
               </div>
             </label>
-            <div id="outside">
-              <div class="options">
-                <label>
-                  Outline:
-                  <input tabindex="-1" type="checkbox" key="showOutline" />
-                  <input tabindex="-1" type="color" key="outlineColor" />
-                  <div class="info">
-                    Outlines the original viewport when zooming out.
-                  </div>
-                </label>
-                <label>
-                  Custom background:
-                  <input tabindex="-1" type="checkbox" key="customBackground" />
-                  <input tabindex="-1" type="color" key="backgroundColor" />
-                  <div class="info">
-                    Fills everything outside the original viewport when zooming out.
-                  </div>
-                </label>
-                <div id="background">
-                  <div>
-                    <label>
-                      <span>Opacity</span>
-                      <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
-                    </label>
-                    <label>
-                      <span>Blur</span>
-                      <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
-                    </label>
-                    <label>
-                      <span>Gray</span>
-                      <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
-                    </label>
-                    <label>
-                      <span>Corners</span>
-                      <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
-                    </label>
-                    <label>
-                      <span>Glow</span>
-                      <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
-                    </label>
+            <label id="transition">
+              <div>Smoothness:</div>
+              <input
+                tabindex="-1"
+                type="range"
+                min="0"
+                max="400"
+                value="200"
+                step="any"
+                key="transition"
+              />
+              <div class="info">
+                Current duration:
+                <div id="transition-value">200ms</div>
+                Minimum: 0 Maximum:&nbsp;400
+              </div>
+            </label>
+          </div>
+          <div id="more" inert>
+            <div id="scroller">
+              <div>
+                <div class="options">
+                  <label>
+                    Don't zoom out below 100%:
+                    <input tabindex="-1" type="checkbox" key="noZoomOut" />
                     <div class="info">
-                      Blur and gray need opacity below 100%. Glow uses the outline
-                      color. If zooming out is slow, turn off blur.
+                      Zooming out stops at the original size of the page.
+                    </div>
+                  </label>
+                  <div id="outside">
+                    <div class="options">
+                      <label>
+                        Outline:
+                        <input tabindex="-1" type="checkbox" key="showOutline" />
+                        <input tabindex="-1" type="color" key="outlineColor" />
+                        <div class="info">
+                          Outlines the original viewport when zooming out.
+                        </div>
+                      </label>
+                      <label>
+                        Custom background:
+                        <input tabindex="-1" type="checkbox" key="customBackground" />
+                        <input tabindex="-1" type="color" key="backgroundColor" />
+                        <div class="info">
+                          Fills everything outside the original viewport when zooming out.
+                        </div>
+                      </label>
+                      <div id="background">
+                        <div>
+                          <label>
+                            <span>Opacity</span>
+                            <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
+                          </label>
+                          <label>
+                            <span>Blur</span>
+                            <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
+                          </label>
+                          <label>
+                            <span>Gray</span>
+                            <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
+                          </label>
+                          <label>
+                            <span>Corners</span>
+                            <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
+                          </label>
+                          <label>
+                            <span>Glow</span>
+                            <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
+                          </label>
+                          <div class="info">
+                            Blur and gray need opacity below 100%. Glow uses the outline
+                            color. If zooming out is slow, turn off blur.
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
+                <div class="line"></div>
+                <div class="options">
+                  <label id="site" style="display: none">
+                    Disable on this site:
+                    <input tabindex="-1" type="checkbox" key="disabledSites" />
+                    <div class="info">Turns SmoothZoom off for the current website.</div>
+                  </label>
+                </div>
               </div>
             </div>
-            <label id="site" style="display: none">
-              Disable on this site:
-              <input tabindex="-1" type="checkbox" key="disabledSites" />
-              <div class="info">Turns SmoothZoom off for the current website.</div>
-            </label>
           </div>
+        </div>
+        <div id="actions">
+          <button id="more-toggle" tabindex="-1">
+            <span id="toggle-label"><span>More options</span><span>Main options</span></span>
+            <span id="site-note">Off on this site</span>
+          </button>
+          <button id="reset" tabindex="-1">Reset all</button>
         </div>
       </div>
 
