@@ -166,6 +166,44 @@ canvas {
     text-align: right;
   }
 }
+/* A mouse with its wheel turning down */
+#scroll-down {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6em;
+  svg {
+    height: 2.3em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wheel {
+    stroke: $blue;
+    stroke-width: 3.5;
+    animation: scroll-down 2s infinite;
+    .caption:not(.current) & {
+      animation: none;
+    }
+  }
+}
+@keyframes scroll-down {
+  0% {
+    opacity: 0;
+    translate: 0 -2px;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
 /* Tells what the extension is, before anything else */
 .reminder {
   --left: max(28px, 5vw);
