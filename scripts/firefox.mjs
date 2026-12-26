@@ -1,13 +1,13 @@
 // Starts Firefox (the installed one, or the one in FIREFOX) in the background, with
 // the extension and a temporary profile. The counterpart of chrome.mjs, for the tests.
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
-import { rmSync, watch, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, watch, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { createTemporary, remove } from "./temporary.mjs";
 
 export async function openFirefox(extension = "dist-firefox") {
-  const temporary = mkdtempSync(join(tmpdir(), "smoothzoom-"));
+  const temporary = createTemporary();
   const firefox = await startFirefox(temporary);
 
   const [{ context: windowId }] = await getContexts({ "moz:scope": "chrome" });
@@ -130,8 +130,7 @@ export async function openFirefox(extension = "dist-firefox") {
   async function close() {
     firefox.send("browser.close").catch(() => {});
     await firefox.exited;
-    const options = { recursive: true, force: true, maxRetries: 10, retryDelay: 300 };
-    for (const path of [temporary, copy]) rmSync(path, options);
+    for (const path of [temporary, copy]) remove(path);
   }
 }
 const keys = {
@@ -171,6 +170,7 @@ function copyFirefox(path) {
   }
   mkdirSync(join(copy, "distribution"), { recursive: true });
   writeFileSync(join(copy, "distribution/policies.json"), JSON.stringify({ policies }));
+  process.once("exit", () => remove(copy));
   return join(copy, "firefox.exe");
 }
 const copy = join(tmpdir(), "smoothzoom-firefox");
@@ -225,6 +225,7 @@ async function startFirefox(temporary) {
       },
     }
   );
+  process.prependOnceListener("exit", () => child.kill());
   const exited = new Promise((resolve) => child.once("exit", resolve));
   // It writes the address into the profile
   const address = await new Promise((resolve, reject) => {

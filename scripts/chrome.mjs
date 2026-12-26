@@ -1,9 +1,9 @@
 // Starts the installed Chrome (or the one in CHROME) in the background, with the
 // extension and a temporary profile. Used by the tests and by store/render.mjs.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { createTemporary, remove } from "./temporary.mjs";
 
 const keys = {
   altKey: { key: "Alt", code: "AltLeft", windowsVirtualKeyCode: 18, modifiers: 1 },
@@ -12,7 +12,7 @@ const keys = {
 };
 
 export async function openChrome(extension = "dist") {
-  const temporary = mkdtempSync(join(tmpdir(), "smoothzoom-"));
+  const temporary = createTemporary();
   const chrome = startChrome(join(temporary, "profile"));
 
   await chrome.send("Target.setDiscoverTargets", { discover: true });
@@ -124,7 +124,7 @@ export async function openChrome(extension = "dist") {
   async function close() {
     chrome.send("Browser.close");
     await chrome.exited;
-    rmSync(temporary, { recursive: true, maxRetries: 5, retryDelay: 200 });
+    remove(temporary);
   }
 }
 function findChrome() {
@@ -156,6 +156,7 @@ function startChrome(profile) {
     ],
     { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] }
   );
+  process.prependOnceListener("exit", () => child.kill());
   const [input, output] = child.stdio.slice(3);
   const requests = new Map();
   const listeners = new Set();
