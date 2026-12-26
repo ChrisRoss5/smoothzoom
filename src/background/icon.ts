@@ -1,7 +1,7 @@
 interface Look {
   /* In degrees */
   turn: Spring;
-  /* From 0, the normal colors, to 1 */
+  /* From 0, the normal color, to 1 */
   tint: Spring;
   /* Where the colors are, in seconds */
   time: number;
@@ -35,15 +35,19 @@ interface Spring {
 and slowly changes colors. Other tabs keep the normal icon. */
 const toolbarIcon = (() => {
   const { PI, sin, cos, asin, atan2, exp, abs, min, max, floor, ceil, hypot, round } = Math;
-  /* The colors go from blue to pink and back, and then to green and back. They
-  look equally bright, and equally different from the next one. */
   const blue = [33, 160, 255];
+  /* The colors go from purple to red and back. They look equally bright, and
+  equally different from the next one. */
   const palette = [
-    [[109, 148, 255], [149, 134, 254], [183, 121, 236], [209, 111, 207]],
-    [[0, 168, 227], [0, 173, 199], [0, 178, 168], [0, 181, 138]],
+    [146, 102, 250],
+    [178, 89, 227],
+    [203, 76, 196],
+    [222, 66, 157],
+    [233, 61, 114],
+    [237, 64, 63],
   ];
-  /* Seconds for all of them */
-  const cycle = 6;
+  /* Seconds from purple to red and back */
+  const cycle = 4.6;
   /* While it turns, they change up to this many times faster */
   const maxPace = 2;
   /* How far one step of the wheel turns it */
@@ -171,7 +175,8 @@ const toolbarIcon = (() => {
   function move(icon: LiveIcon, seconds: number) {
     const { turn, tint, pace } = icon;
     follow(turn, seconds);
-    follow(tint, seconds);
+    // Slower at the end, because it can be a long way from red back to blue
+    follow(tint, seconds, icon.port ? 11 : 7);
     // One step of the wheel is about 120 degrees per second at its fastest
     pace.target = icon.port ? min(1 + abs(turn.speed) / 120, maxPace) : 1;
     follow(pace, seconds, 5);
@@ -197,15 +202,16 @@ const toolbarIcon = (() => {
   function getColor({ time, tint }: Look, lead = 0) {
     // Steadier than a sine, and it still slows down before it turns around
     const softness = 0.9;
-    const wave = softness * sin(((time + lead) / cycle) * 2 * PI);
-    const position = asin(wave) / asin(softness);
-    const colors = [blue, ...palette[position > 0 ? 0 : 1]];
-    const place = abs(position) * (colors.length - 1);
+    const wave = -softness * cos(((time + lead) / cycle) * 2 * PI);
+    const position = (1 + asin(wave) / asin(softness)) / 2;
+    // Blue is before purple, because mixing it with red would look gray
+    const colors = [blue, ...palette];
+    const place = min(
+      tint.value * (1 + position * (palette.length - 1)),
+      palette.length // Rounding could go past the end
+    );
     const [from, to] = [colors[floor(place)], colors[ceil(place)]];
-    return blue.map((normal, i) => {
-      const color = from[i] + (to[i] - from[i]) * (place % 1);
-      return normal + (color - normal) * tint.value;
-    });
+    return from.map((value, i) => value + (to[i] - value) * (place % 1));
   }
   function draw(look: Look, maxSize = 48) {
     const imageData: { [size: string]: ImageData } = {};
@@ -283,6 +289,6 @@ const toolbarIcon = (() => {
   /* For the image files (scripts/icons.mjs) and the tests */
   const drawStill = (look: Partial<Look> = {}) =>
     draw({ ...getNormal(), ...look }, 128);
-  const design = { shapes, angles, tilt, color: blue, cycle };
+  const design = { shapes, angles, tilt, color: blue, palette, cycle };
   return { onConnect, resetForgotten, drawStill, design };
 })();
