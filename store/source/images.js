@@ -72,7 +72,7 @@ fill("#marquee", {
   draw: () => `
     <path d="M0 0H1400V560H0Z" fill="url(#marquee-glow)" />
     ${art.rings(1010, 224, 262, "white", { opacity: 0.85, turn: 6 })}
-    <image href="../../src/img/icon-128.png" x="82" y="100" width="80" height="80" />
+    <image href="../../src/img/icon.svg" x="82" y="100" width="80" height="80" />
     <g fill="#2a2f45" font-weight="700">
       <text x="178" y="158" font-size="50" letter-spacing="-1">SmoothZoom</text>
       <text x="78" y="312" font-size="128" letter-spacing="-5">Zoom into</text>

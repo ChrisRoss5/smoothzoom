@@ -204,10 +204,10 @@ async function checkIcon({ press, release, wheel, activate, send }, url) {
 
   // Otherwise, it would jump when the zoom starts and ends
   const difference = await worker.evaluate(`(async () => {
-    const { default_icon } = chrome.runtime.getManifest().action;
-    const drawn = toolbarIcon.drawNormal();
-    let difference = Object.keys(drawn).join() == Object.keys(default_icon).join() ? 0 : 255;
-    for (const [size, file] of Object.entries(default_icon)) {
+    const { icons, action } = chrome.runtime.getManifest();
+    const drawn = toolbarIcon.drawStill();
+    let difference = Object.keys(drawn).join() == Object.keys(icons).join() ? 0 : 255;
+    for (const [size, file] of Object.entries({ ...icons, ...action.default_icon })) {
       const response = await fetch("/" + file);
       const image = await createImageBitmap(await response.blob());
       const ctx = new OffscreenCanvas(size, size).getContext("2d");

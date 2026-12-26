@@ -19,7 +19,11 @@ interface Shape {
   size: number;
   ring: number[];
   arcs: number[];
-  square: number[];
+  /* Only bigger ones have these: thicker parts of the ring, thin lines around
+  them, and thin lines along the arcs */
+  teeth?: number[];
+  ringLines?: number[];
+  arcLines?: number[];
 }
 interface Spring {
   value: number;
@@ -30,27 +34,46 @@ interface Spring {
 /* While the zoom is active in a tab, its icon in the toolbar turns with the wheel
 and slowly changes colors. Other tabs keep the normal icon. */
 const toolbarIcon = (() => {
-  const { PI, sin, cos, exp, abs, min, max, floor, hypot, round } = Math;
-  /* All have the same lightness */
-  const colors = { blue: [33, 160, 255], violet: [160, 127, 255], cyan: [0, 172, 216] };
-  /* Seconds from blue over violet and cyan back to blue */
-  const cycle = 8;
+  const { PI, sin, cos, asin, atan2, exp, abs, min, max, floor, ceil, hypot, round } = Math;
+  /* The colors go from blue to pink and back, and then to green and back. They
+  look equally bright, and equally different from the next one. */
+  const blue = [33, 160, 255];
+  const palette = [
+    [[109, 148, 255], [149, 134, 254], [183, 121, 236], [209, 111, 207]],
+    [[0, 168, 227], [0, 173, 199], [0, 178, 168], [0, 181, 138]],
+  ];
+  /* Seconds for all of them */
+  const cycle = 6;
   /* While it turns, they change up to this many times faster */
-  const maxPace = 3;
+  const maxPace = 2;
   /* How far one step of the wheel turns it */
   const stepAngle = 30;
+  /* How far the normal icon is turned */
+  const tilt = -45;
   /* Milliseconds between frames. The colors alone change so slowly that more of
   them would look the same, and the page can stay zoomed for a long time. */
-  const pauses = { moving: 33, coloring: 100 };
-  /* For displays with a scale of 100, 125, 150 and 200 %. In pixels from the
-  middle: where the ring and the arcs start and end, and the left, top and size
-  of the lower right square. Whole ones are sharp when it isn't turned. */
-  const shapes = [
-    { size: 16, ring: [3, 5], arcs: [6, 8], square: [6, 1, 2] },
-    { size: 20, ring: [4, 7], arcs: [8, 10], square: [8, 1, 2] },
-    { size: 24, ring: [5, 8], arcs: [9, 12], square: [9, 2, 3] },
-    { size: 32, ring: [6, 10], arcs: [12, 16], square: [12, 2, 4] },
+  const pauses = { moving: 33, coloring: 66 };
+  /* Where the ring and the arcs around it start and end, in pixels from the middle */
+  const shapes: Shape[] = [
+    { size: 16, ring: [3, 5], arcs: [6, 8] },
+    { size: 20, ring: [4, 7], arcs: [8, 10] },
+    { size: 24, ring: [5, 8], arcs: [9, 12] },
+    { size: 32, ring: [6, 10], arcs: [12, 16] },
+    { size: 48, ring: [9, 13.5], teeth: [12, 16], arcs: [18.5, 24] },
+    {
+      size: 128, // With a border of 8, as the Chrome Web Store wants it
+      ring: [20, 29],
+      teeth: [27, 33.5],
+      ringLines: [35.5, 37],
+      arcLines: [41, 42.5],
+      arcs: [45, 56],
+    },
   ];
+  /* In degrees, from the middle of the right side. That's where a quarter of the
+  circle starts, and the others are mirrored: half of a tooth, which is also at
+  the end of the quarter, a short arc, and the start of a long one. All gaps
+  between the arcs are 15 degrees. */
+  const angles = { tooth: 30, short: [7.5, 30], long: 45 };
   /* The tabs with a changed icon, if the browser stops the service worker */
   const storageKey = "changedIcons";
   const icons = new Map<number, LiveIcon>();
@@ -150,7 +173,7 @@ const toolbarIcon = (() => {
     follow(turn, seconds);
     follow(tint, seconds);
     // One step of the wheel is about 120 degrees per second at its fastest
-    pace.target = icon.port ? min(1 + abs(turn.speed) / 80, maxPace) : 1;
+    pace.target = icon.port ? min(1 + abs(turn.speed) / 120, maxPace) : 1;
     follow(pace, seconds, 5);
     icon.time += seconds * pace.value;
   }
@@ -172,48 +195,67 @@ const toolbarIcon = (() => {
   /* Drawing */
 
   function getColor({ time, tint }: Look, lead = 0) {
-    const position = sin(((time + lead) / cycle) * 2 * PI);
-    const color = position > 0 ? colors.violet : colors.cyan;
-    const amount = abs(position) * tint.value;
-    return colors.blue.map((blue, i) => blue + (color[i] - blue) * amount);
+    // Steadier than a sine, and it still slows down before it turns around
+    const softness = 0.9;
+    const wave = softness * sin(((time + lead) / cycle) * 2 * PI);
+    const position = asin(wave) / asin(softness);
+    const colors = [blue, ...palette[position > 0 ? 0 : 1]];
+    const place = abs(position) * (colors.length - 1);
+    const [from, to] = [colors[floor(place)], colors[ceil(place)]];
+    return blue.map((normal, i) => {
+      const color = from[i] + (to[i] - from[i]) * (place % 1);
+      return normal + (color - normal) * tint.value;
+    });
   }
-  function draw(look: Look) {
+  function draw(look: Look, maxSize = 48) {
     const imageData: { [size: string]: ImageData } = {};
-    const angle = (look.turn.value * PI) / 180;
+    const angle = ((look.turn.value + tilt) * PI) / 180;
     const inner = getColor(look);
-    const outer = getColor(look, 1); // A bit ahead
+    const outer = getColor(look, cycle / 8); // A bit ahead
     for (const shape of shapes)
-      imageData[shape.size] = drawShape(shape, angle, inner, outer);
+      if (shape.size <= maxSize)
+        imageData[shape.size] = drawShape(shape, angle, inner, outer);
     return imageData;
   }
-  /* A bolder version of the logo, whose details are too small for the toolbar: a
-  ring, an arc above and below it, and two squares on both sides. Calculated for
-  each pixel, because the edges of a canvas aren't exactly symmetrical. */
+  /* A bolder version of the logo. Calculated for each pixel, because the edges of
+  a canvas aren't exactly symmetrical. */
   function drawShape(
-    { size, ring, arcs, square }: Shape,
+    { size, ring, teeth, ringLines, arcs, arcLines }: Shape,
     angle: number,
     innerColor: number[],
     outerColor: number[]
   ) {
     const image = new ImageData(size, size);
     const [cosine, sine] = [cos(angle), sin(angle)];
-    const [left, top, width] = square;
     // How much of a pixel is covered between two edges
     const cover = (value: number, from: number, to: number) =>
       max(0, min(1, value - from + 0.5, to - value + 0.5));
     for (let i = 0; i < size * size; i++) {
       const x = (i % size) + 0.5 - size / 2;
       const y = floor(i / size) + 0.5 - size / 2;
-      // Turned back, and moved to the lower right, because all quarters are equal
+      // Turned back, and moved to the lower right quarter
       const right = abs(x * cosine + y * sine);
       const down = abs(y * cosine - x * sine);
       const radius = hypot(right, down);
-      const inner = cover(radius, ring[0], ring[1]);
-      // The arcs take a quarter of the circle each
-      const diagonal = (down - right) * Math.SQRT1_2;
-      const outer =
-        min(cover(radius, arcs[0], arcs[1]), cover(diagonal, 0, size)) +
-        min(cover(right, left, left + width), cover(down, top, top + width));
+      const place = atan2(down, right);
+      const coverRing = (edges?: number[]) =>
+        edges ? cover(radius, edges[0], edges[1]) : 0;
+      const coverAngles = (from: number, to: number) =>
+        cover(radius * place, (radius * from * PI) / 180, (radius * to * PI) / 180);
+      const inTooth = max(
+        coverAngles(-90, angles.tooth),
+        coverAngles(90 - angles.tooth, 180)
+      );
+      const inLong = coverAngles(angles.long, 180);
+      const inShort = coverAngles(angles.short[0], angles.short[1]);
+      const inner = max(
+        coverRing(ring),
+        min(inTooth, max(coverRing(teeth), coverRing(ringLines)))
+      );
+      const outer = max(
+        min(inLong + inShort, coverRing(arcs)),
+        min(inLong, coverRing(arcLines))
+      );
       const alpha = inner + outer;
       if (!alpha) continue;
       for (let j = 0; j < 3; j++)
@@ -238,7 +280,9 @@ const toolbarIcon = (() => {
       if (!icons.has(tabId)) resetIcon(tabId).catch(() => {}); // It was closed
   }
 
-  /* For the files in the manifest, see scripts/icons.mjs */
-  const drawNormal = () => draw(getNormal());
-  return { onConnect, resetForgotten, drawNormal };
+  /* For the image files (scripts/icons.mjs) and the tests */
+  const drawStill = (look: Partial<Look> = {}) =>
+    draw({ ...getNormal(), ...look }, 128);
+  const design = { shapes, angles, tilt, color: blue, cycle };
+  return { onConnect, resetForgotten, drawStill, design };
 })();
