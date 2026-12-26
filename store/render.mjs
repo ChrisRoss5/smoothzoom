@@ -1,5 +1,6 @@
 // Renders the images for the store and the readme into store/images/, with the
-// real extension from dist/ in the installed Chrome (or the one in CHROME).
+// real extension from dist/ in the installed Chrome (or the one in CHROME). Also
+// src/img/share.jpg, the preview of zoom.k1k1.dev in messengers.
 // Usage: node store/render.mjs [--skip-animation]
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,7 +16,7 @@ const images = "store/images/";
 
 /* Server. Extensions don't run in local files by default. */
 
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png" };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml" };
 const server = createServer(({ url }, response) => {
   const path = normalize("." + new URL(url, "http://localhost").pathname);
   if (path.startsWith("..") || !existsSync(path) || !types[extname(path)])
@@ -231,15 +232,20 @@ try {
     await page.capture(`${images}screenshot-${i + 1}.png`);
   }
 
-  const imagePage = await createPage({ width: 1400, height: 1700 });
+  const imagePage = await createPage({ width: 1400, height: 2300 });
   await imagePage.activate();
   await imagePage.open(source + "images.html");
-  const names = { "screenshot-1": "screenshot-1", tile: "tile-small", marquee: "tile-marquee" };
-  for (const [name, fileName] of Object.entries(names)) {
+  const files = {
+    "screenshot-1": images + "screenshot-1.png",
+    tile: images + "tile-small.png",
+    marquee: images + "tile-marquee.png",
+    share: "src/img/share.jpg",
+  };
+  for (const [name, file] of Object.entries(files)) {
     const { x, y, width, height } = await imagePage.evaluate(
       `document.querySelector("#${name}").getBoundingClientRect().toJSON()`
     );
-    await imagePage.capture(`${images}${fileName}.png`, { x, y, width, height });
+    await imagePage.capture(file, { x, y, width, height });
   }
 
   if (!process.argv.includes("--skip-animation")) {

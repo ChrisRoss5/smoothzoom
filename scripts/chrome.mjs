@@ -60,6 +60,7 @@ export async function openChrome(extension = "dist") {
           "new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
         );
         const { data } = await send("Page.captureScreenshot", {
+          format: path.endsWith(".jpg") ? "jpeg" : "png",
           clip: clip && { ...clip, scale: 1 },
           captureBeyondViewport: !!clip,
         });

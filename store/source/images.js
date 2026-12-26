@@ -79,3 +79,20 @@ fill("#marquee", {
       <text x="78" y="436" font-size="128" letter-spacing="-5">any page.</text>
     </g>`,
 });
+/* The preview of zoom.k1k1.dev in messengers */
+fill("#share", {
+  width: 1200,
+  height: 630,
+  cat: { x: 850, y: 322, size: 1.05 },
+  page: 540,
+  paws: 209,
+  draw: () => `
+    <path d="M0 0H1200V630H0Z" fill="url(#share-glow)" />
+    ${art.rings(850, 220, 275, "white", { opacity: 0.85, turn: 6 })}
+    <image href="../../src/img/icon.svg" x="62" y="150" width="68" height="68" />
+    <g fill="#2a2f45" font-weight="700">
+      <text x="144" y="199" font-size="42" letter-spacing="-1">SmoothZoom</text>
+      <text x="58" y="338" font-size="104" letter-spacing="-4">Zoom into</text>
+      <text x="58" y="440" font-size="104" letter-spacing="-4">any page.</text>
+    </g>`,
+});

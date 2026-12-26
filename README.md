@@ -72,6 +72,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
 | `src/updated/2.0/` | Page that opens after updating to 2.0. A new version gets its own folder and a link in `src/index.html`, so the old pages stay available. |
 | `src/img/browsers/` | Logos for the demo, scaled from the icons of the installed browsers. They belong to their owners, and SmoothZoom isn't affiliated with them. |
+| `src/img/share.jpg` | What messengers show for the link to the demo. `npm run store` renders it. |
 | `src/donate/` | Page behind "Donate" in the popup. All names, links and addresses are in `methods.ts`. |
 | `dist/`, `dist-firefox/` | Build output for Chrome and Firefox, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
