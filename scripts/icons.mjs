@@ -1,6 +1,7 @@
 // Renders the icon of the extension, src/img/icon-*.png and icon.svg, with the same
 // code that animates it. Run it after changing the design in src/background/icon.ts.
 // Usage: npm run build && node scripts/icons.mjs
+// Then build again, and open tests/icon.html to see all of them.
 import { writeFileSync } from "node:fs";
 import { openChrome } from "./chrome.mjs";
 

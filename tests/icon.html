@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!-- Shows the icon in all sizes, at rest and moving, with the real code and files
+  from dist/. Open it in a browser after "npm run build". -->
+  <head>
+    <meta charset="utf-8" />
+    <title>SmoothZoom icon</title>
+    <link rel="icon" href="../dist/img/icon-32.png" />
+    <style>
+      body {
+        max-width: 1240px;
+        margin: 20px auto 60px;
+        padding: 0 20px;
+        background: #eef1f5;
+        color: #2a2f45;
+        font: 15px/1.4 system-ui;
+      }
+      h2 {
+        margin: 30px 0 8px;
+        font-size: 18px;
+      }
+      canvas,
+      img {
+        flex: none;
+      }
+      canvas {
+        image-rendering: pixelated;
+      }
+      .themes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        > div {
+          padding: 18px;
+          border-radius: 10px;
+          background: white;
+          --surface: white;
+          --line: #d5dae3;
+        }
+        > div + div {
+          background: #202124;
+          color: #dfe2e6;
+          --surface: #35363a;
+          --line: #4a4c52;
+        }
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        + .row {
+          margin-top: 16px;
+        }
+      }
+      #moving {
+        cursor: ns-resize;
+      }
+      .strip {
+        height: 18px;
+        margin-bottom: 16px;
+        border-radius: 9px;
+      }
+      .toolbar,
+      .card,
+      .store {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+        padding: 10px 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .toolbar span {
+        flex: 1;
+        padding: 4px 14px;
+        border-radius: 14px;
+        background: #8882;
+      }
+      .toolbar i {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: #d64545;
+      }
+      .card {
+        width: 280px;
+        height: 110px;
+        align-items: start;
+      }
+      .store {
+        padding: 18px;
+        font-size: 21px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SmoothZoom icon</h1>
+    <p id="status">Run "npm run build" first, and then reload this page.</p>
+    <main hidden>
+      <h2>Moving, as in the toolbar</h2>
+      <div id="moving" class="themes"></div>
+      <h2>At rest, the files</h2>
+      <div id="files" class="themes"></div>
+      <h2>A cycle of colors</h2>
+      <div id="colors" class="themes"></div>
+      <h2>Toolbar, page of the extensions and store (not the real ones)</h2>
+      <div id="places" class="themes"></div>
+    </main>
+    <script>
+      /* Used by icon.js instead of the real ones */
+      const views = [];
+      window.chrome = {
+        storage: {},
+        runtime: { getManifest: () => ({ action: { default_icon: {} } }) },
+        action: {
+          setIcon({ imageData }, callback) {
+            for (const { size, ctx, file } of views) {
+              ctx.clearRect(0, 0, size, size);
+              if (imageData) ctx.putImageData(imageData[size], 0, 0);
+              else ctx.drawImage(file, 0, 0);
+            }
+            callback();
+          },
+        },
+      };
+    </script>
+    <script src="../dist/background/icon.js"></script>
+    <script>
+      const { shapes, cycle } = toolbarIcon.design; // Fails without dist/
+      const sizes = shapes.map(({ size }) => size);
+      const movingSizes = sizes.filter((size) => size <= 48);
+      const status = document.querySelector("#status");
+      document.querySelector("main").hidden = false;
+
+      /* Sizes are in real pixels, whatever the scale of the display is */
+      function setSize(el, pixels) {
+        el.style.width = el.style.height = pixels / devicePixelRatio + "px";
+        return el;
+      }
+      function createFile(name) {
+        const img = new Image();
+        img.src = "../dist/img/" + name;
+        return img;
+      }
+      function createCanvas(size, pixels = size) {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        return setSize(canvas, pixels);
+      }
+      function createMoving(size, pixels) {
+        const canvas = createCanvas(size, pixels);
+        const ctx = canvas.getContext("2d");
+        const file = createFile(`icon-${size}.png`);
+        file.onload = () => ctx.drawImage(file, 0, 0);
+        views.push({ size, ctx, file });
+        return canvas;
+      }
+      function createStill(size, look) {
+        const canvas = createCanvas(size);
+        const image = toolbarIcon.drawStill(look)[size];
+        canvas.getContext("2d").putImageData(image, 0, 0);
+        return canvas;
+      }
+      function createElement(className, ...children) {
+        const el = document.createElement("div");
+        el.className = className;
+        el.append(...children);
+        return el;
+      }
+      /* Light and dark */
+      function fill(selector, createChildren) {
+        for (let i = 0; i < 2; i++)
+          document.querySelector(selector).append(createElement("", ...createChildren()));
+      }
+      /* The color of the ring at the given time */
+      function getColor(time) {
+        const { size, ring } = shapes[0];
+        const { data } = toolbarIcon.drawStill({ time, tint: { value: 1 } })[size];
+        const i = (Math.round(size / 2 - (ring[0] + ring[1]) / 2) * size + size / 2) * 4;
+        return `rgb(${data.slice(i, i + 3)})`;
+      }
+
+      fill("#moving", () => [
+        createElement("row", ...movingSizes.map((size) => createMoving(size))),
+        createElement("row", createMoving(16, 128), createMoving(32, 256)),
+      ]);
+      fill("#files", () => [
+        createElement(
+          "row",
+          ...sizes.map((size) => setSize(createFile(`icon-${size}.png`), size))
+        ),
+        createElement("row", setSize(createFile("icon.svg"), 256)),
+      ]);
+      const colors = Array.from({ length: 61 }, (_, i) => getColor((i / 60) * cycle));
+      fill("#colors", () => {
+        const strip = createElement("strip");
+        strip.style.background = `linear-gradient(to right, ${colors})`;
+        const stills = Array.from({ length: 12 }, (_, i) =>
+          createStill(24, {
+            time: (i / 12) * cycle,
+            tint: { value: 1 },
+            turn: { value: i * 15 },
+          })
+        );
+        return [strip, createElement("row", ...stills)];
+      });
+      fill("#places", () => {
+        const url = document.createElement("span");
+        url.textContent = "zoom.k1k1.dev";
+        const others = [0, 1].map(() => document.createElement("i"));
+        // The one that the browser takes for this display
+        const size = movingSizes.find((size) => size >= 16 * devicePixelRatio) || 48;
+        const inToolbar = createMoving(size, 16 * devicePixelRatio);
+        const inCard = setSize(createFile("icon-128.png"), 48 * devicePixelRatio);
+        const inStore = setSize(createFile("icon-128.png"), 72 * devicePixelRatio);
+        return [
+          createElement("toolbar", url, others[0], inToolbar, others[1]),
+          createElement("card", inCard, "SmoothZoom"),
+          createElement("store", inStore, "SmoothZoom"),
+        ];
+      });
+
+      /* The page of a zoomed tab */
+
+      let port;
+      let steps = 0;
+      let isManual = false;
+      let endTimer;
+
+      function createEvent() {
+        const listeners = [];
+        return {
+          addListener: (listener) => listeners.push(listener),
+          emit: (value) => listeners.forEach((listener) => listener(value)),
+        };
+      }
+      function turn(step) {
+        if (!port) {
+          steps = 0;
+          const sender = { tab: { id: 1 } };
+          port = { sender, onMessage: createEvent(), onDisconnect: createEvent() };
+          toolbarIcon.onConnect(port);
+        }
+        port.onMessage.emit((steps += step));
+      }
+      function end() {
+        port?.onDisconnect.emit();
+        port = undefined;
+      }
+      function show(text) {
+        status.textContent = text + ". Turn the wheel over the moving icons to try it.";
+      }
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      async function play() {
+        const parts = [
+          ["Zooming in", 5, 220, 0],
+          ["Staying zoomed", 0, 0, 2 * cycle * 1000],
+          ["Zooming out", -3, 260, 1500],
+          ["Zooming in fast", 20, 60, 4000],
+        ];
+        while (true) {
+          show("Not zoomed");
+          await sleep(2000);
+          for (const [text, count, pause, rest] of parts) {
+            if (isManual) return;
+            show(text);
+            for (let i = 0; i < Math.abs(count) && !isManual; i++) {
+              turn(Math.sign(count));
+              await sleep(pause);
+            }
+            await sleep(rest);
+          }
+          if (isManual) return;
+          end();
+        }
+      }
+      function onWheel(e) {
+        e.preventDefault();
+        if (!isManual) end();
+        isManual = true;
+        turn(-Math.sign(e.deltaY));
+        show("Zoomed, until 8 seconds after the last step");
+        clearTimeout(endTimer);
+        endTimer = setTimeout(() => {
+          end();
+          show("Not zoomed");
+        }, 8000);
+      }
+      const options = { passive: false };
+      document.querySelector("#moving").addEventListener("wheel", onWheel, options);
+      play();
+    </script>
+  </body>
+</html>
