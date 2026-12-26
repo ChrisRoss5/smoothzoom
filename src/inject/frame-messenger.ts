@@ -45,6 +45,9 @@ function run() {
     backgroundCorners: 0,
     backgroundGlow: 0,
     animateIcon: true,
+    playSounds: false,
+    sound: "clock",
+    soundVolume: 0.5,
     disabledSites: [],
     strength: 0.5,
     transition: 200,
@@ -54,7 +57,7 @@ function run() {
   chrome.storage.sync.get(null, (response) => {
     storage = { ...storage, ...(response as ChromeStorage) };
   });
-  chrome.storage.onChanged.addListener((changes) => {
+  chrome.storage.sync.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
   });

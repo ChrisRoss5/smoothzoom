@@ -722,7 +722,7 @@ interface Stop {
   zoomObserver.observe(stageEl, { attributeFilter: ["style"] });
 
   chrome.storage.sync.get(null, updateStorage);
-  chrome.storage.onChanged.addListener((changes) => {
+  chrome.storage.sync.onChanged.addListener((changes) => {
     const values: { [key: string]: any } = {};
     for (const key of Object.keys(changes)) values[key] = changes[key].newValue;
     updateStorage(values);

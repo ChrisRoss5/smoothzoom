@@ -49,6 +49,7 @@
       "js": [
         "browser.js",
         "inject/opera.js",
+        "sounds/sounds.js",
         "inject/content-script.js"
       ],
       "css": [

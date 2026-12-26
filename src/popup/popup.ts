@@ -10,32 +10,29 @@ const webstoreURL = isFirefox
 // For presentation at zoom.k1k1.dev
 if (isPresentation) {
   (document.querySelector("#available") as HTMLElement).style.display = "block";
+  // Until the page is closed
+  const allListeners: any[] = [];
+  const createStorage = () => {
+    const values: any = {};
+    const listeners: any[] = [];
+    const change = (keys: string[], pairs: any, callback?: () => void) => {
+      const changes: any = {};
+      for (const key of keys) changes[key] = { newValue: (values[key] = pairs[key]) };
+      for (const listener of [...listeners, ...allListeners]) listener(changes);
+      callback?.();
+    };
+    return {
+      get: (_keys: any, callback: any) => callback({ ...values }),
+      set: (pairs: any, callback?: any) => change(Object.keys(pairs), pairs, callback),
+      remove: (keys: string | string[], callback?: any) =>
+        change(([] as string[]).concat(keys), {}, callback),
+      onChanged: { addListener: (listener: any) => listeners.push(listener) },
+    };
+  };
   (chrome.storage as any) = {
-    sync: {
-      get: (keys: any, callback: any) => callback({}),
-      set: (pairs: any) => {
-        const changes: any = {};
-        for (const key of Object.keys(pairs)) changes[key] = { newValue: pairs[key] };
-        for (const listener of (chrome.storage as any).onChanged.listeners)
-          listener(changes);
-      },
-      remove: (keys: string[]) => {
-        const changes: any = {};
-        for (const key of keys) changes[key] = {};
-        for (const listener of (chrome.storage as any).onChanged.listeners)
-          listener(changes);
-      },
-    },
-    local: {
-      get: (keys: any, callback: any) => callback({}),
-      set: (pairs: any) => chrome.storage.sync.set(pairs),
-    },
-    onChanged: {
-      listeners: [] as any,
-      addListener(callback: any) {
-        this.listeners.push(callback);
-      },
-    },
+    sync: createStorage(),
+    local: createStorage(),
+    onChanged: { addListener: (listener: any) => allListeners.push(listener) },
   };
 }
 
@@ -60,7 +57,7 @@ if (isPresentation) {
   const hasCrypto = donation.crypto.some(({ address }) => address);
   donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
   for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))
-    if (inputEl.matches("[type='color'], #background input")) {
+    if (inputEl.matches("[type='color'], .settings input")) {
       inputEl.addEventListener("input", valuePicked);
       inputEl.addEventListener("change", valueChanged);
     } else if (inputEl.type == "range")
@@ -88,6 +85,7 @@ if (isPresentation) {
       // The page of the popup shouldn't change, it isn't one of the options
       const keys = Object.keys(storage).filter((key) => key != "showMoreOptions");
       chrome.storage.sync.remove(keys);
+      removeOwnSound();
     }
     confirmReset(!isResetConfirmed);
   };
@@ -106,7 +104,7 @@ if (isPresentation) {
   };
   scrollerEl.addEventListener("scroll", updateScrollHints);
   new ResizeObserver(updateScrollHints).observe(scrollerEl.firstElementChild!);
-  for (const el of scrollerEl.querySelectorAll<HTMLElement>("#background, #sound-settings"))
+  for (const el of scrollerEl.querySelectorAll<HTMLElement>(".settings, #sound-error"))
     el.addEventListener("transitionend", showSettings);
 
   /* Firefox closes the popup when the window for picking a color opens, and then the
@@ -114,15 +112,27 @@ if (isPresentation) {
   https://bugzilla.mozilla.org/show_bug.cgi?id=1292701
   Its new picker (dom.forms.html_color_picker.enabled) keeps the popup open, but
   before it opens, nothing here shows which of the two it will be. */
-  if (isFirefox && document.querySelector("#blocked")) // Only in the real popup
-    for (const inputEl of document.querySelectorAll<HTMLElement>("[type='color']")) {
-      inputEl.title = "Opens in a tab, because Firefox would close this popup";
-      inputEl.addEventListener("click", (e) => {
-        e.preventDefault();
-        titleEl.click();
-        window.close();
-      });
-    }
+  if (isFirefox)
+    for (const inputEl of document.querySelectorAll<HTMLElement>("[type='color']"))
+      openInTab(inputEl);
+
+  /* Sounds. The file isn't synced, because it's too big. */
+  const soundEl = document.querySelector("#sound") as HTMLSelectElement;
+  const ownSoundEl = document.querySelector("#own-sound") as HTMLElement;
+  const ownNameEl = document.querySelector("#own-sound-name") as HTMLElement;
+  const chooseEl = document.querySelector("#choose-sound") as HTMLElement;
+  const removeEl = document.querySelector("#remove-sound") as HTMLElement;
+  const fileEl = document.querySelector("#sound-file") as HTMLInputElement;
+  const soundErrorEl = document.querySelector("#sound-error") as HTMLElement;
+  const ownOption = new Option("", "own");
+  for (const [id, { name }] of Object.entries(zoomSounds.sounds))
+    soundEl.add(new Option(name, id));
+  soundEl.onchange = () => pickSound(soundEl.value);
+  removeEl.onclick = removeOwnSound;
+  chooseEl.addEventListener("click", () => fileEl.click());
+  // Opera also closes the popup when the window for choosing a file opens
+  if (isFirefox || thisBrowser.isOpera) openInTab(chooseEl);
+  fileEl.onchange = saveOwnSound;
 
   /* The shortcut can be changed or removed in Chrome's settings. There's no event
   for that, but the user has to come back from there. */
@@ -179,6 +189,9 @@ if (isPresentation) {
     backgroundCorners: 0,
     backgroundGlow: 0,
     animateIcon: true,
+    playSounds: false,
+    sound: "clock",
+    soundVolume: 0.5,
     disabledSites: [],
     strength: 0.5,
     transition: 200,
@@ -191,14 +204,31 @@ if (isPresentation) {
     void contentEl.offsetHeight; // Applies the styles without transitions
     contentEl.classList.add("ready");
   });
-  chrome.storage.onChanged.addListener((changes) => {
+  updateOwnSound();
+  chrome.storage.sync.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
       updateStorage(key as keyof ChromeStorage, changes[key].newValue);
+    if (changes.sound) updateOwnSound();
     setInputValues();
   });
 
   /* Functions */
 
+  function openInTab(el: HTMLElement) {
+    if (!document.querySelector("#blocked")) return; // Only in the real popup
+    const name = isFirefox ? "Firefox" : thisBrowser.name;
+    el.title = `Opens in a tab, because ${name} would close this popup`;
+    el.addEventListener(
+      "click",
+      (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        titleEl.click();
+        window.close();
+      },
+      { capture: true }
+    );
+  }
   function mouseMoved({ pointerType }: PointerEvent) {
     if (pointerType != "mouse") return;
     document.body.classList.remove("no-mouse");
@@ -258,7 +288,7 @@ if (isPresentation) {
         inputEl.checked = value;
       } else if (inputEl.type == "color") {
         if (!pickedInputs.has(inputEl)) inputEl.value = value as string;
-      } else if (inputEl.matches("#background input")) {
+      } else if (inputEl.matches(".settings input")) {
         if (!pickedInputs.has(inputEl)) showValue(inputEl, value as number);
       } else if (key == "strength") {
         inputEl.value = strength.toFixed(2);
@@ -269,14 +299,66 @@ if (isPresentation) {
       }
     }
     const { showMoreOptions, noZoomOut, customBackground, disabledSites } = storage;
+    const { sound, playSounds } = storage;
+    soundEl.value = sound.startsWith("own") ? "own" : sound;
+    // The file is on another computer, so this one plays the default
+    if (!soundEl.value) soundEl.value = defaultStorage.sound;
     contentEl.classList.toggle("expanded", showMoreOptions);
     contentEl.classList.toggle("no-zoom-out", noZoomOut);
     contentEl.classList.toggle("has-background", customBackground);
+    contentEl.classList.toggle("has-sounds", playSounds);
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
     // The other page is still there, but too small or too big to be used
     mainEl.toggleAttribute("inert", showMoreOptions);
     moreEl.toggleAttribute("inert", !showMoreOptions);
     updateSteps();
+  }
+  function pickSound(id: string) {
+    // Each choice of the own one gets a new name, see types.d.ts
+    const sound = id == "own" ? "own-" + Date.now() : id;
+    chrome.storage.sync.set({ sound });
+    zoomSounds.preview(sound, storage.soundVolume);
+    showSoundError("");
+  }
+  function updateOwnSound() {
+    chrome.storage.local.get("ownSoundName", ({ ownSoundName = "" }) => {
+      ownOption.text = ownSoundName;
+      if (ownSoundName) soundEl.add(ownOption);
+      else ownOption.remove();
+      ownSoundEl.classList.toggle("has-file", !!ownSoundName);
+      ownNameEl.textContent = ownNameEl.title = ownSoundName || "Your own sound";
+      chooseEl.textContent = ownSoundName ? "Replace" : "Choose a file";
+      setInputValues();
+    });
+  }
+  async function saveOwnSound() {
+    const [file] = fileEl.files!;
+    fileEl.value = ""; // The same file can be chosen again
+    if (!file) return;
+    try {
+      const ownSound = await ownSoundFile.read(file);
+      const ownSoundName = file.name.replace(/\.\w+$/, "");
+      await new Promise<void>((resolve, reject) =>
+        chrome.storage.local.set({ ownSound, ownSoundName }, () => {
+          const { lastError } = chrome.runtime || {};
+          if (lastError) reject(new Error("There isn't enough space to save this sound."));
+          else resolve();
+        })
+      );
+      pickSound("own");
+    } catch (error) {
+      showSoundError((error as Error).message);
+    }
+  }
+  function removeOwnSound() {
+    chrome.storage.local.remove(["ownSound", "ownSoundName"], updateOwnSound);
+    if (storage.sound.startsWith("own")) chrome.storage.sync.remove("sound");
+    showSoundError("");
+  }
+  function showSoundError(text: string) {
+    // The last one stays until it's gone
+    if (text) soundErrorEl.firstElementChild!.textContent = text;
+    soundErrorEl.classList.toggle("shown", !!text);
   }
   function updateScrollHints() {
     const { scrollTop, scrollHeight, clientHeight } = scrollerEl;
@@ -346,7 +428,7 @@ if (isPresentation) {
     // Escape brings back the saved color, without a "change" event
     if (changes[key] == storage[key]) pickedInputs.delete(this);
     else pickedInputs.add(this);
-    for (const inputEl of document.querySelectorAll<HTMLInputElement>("#background input")) {
+    for (const inputEl of document.querySelectorAll<HTMLInputElement>(".settings [key]")) {
       const value = changes[inputEl.getAttribute("key") as keyof ChromeStorage];
       if (value != undefined) showValue(inputEl, value as number);
     }
@@ -369,7 +451,10 @@ if (isPresentation) {
   }
   function valueChanged(this: HTMLInputElement) {
     pickedInputs.delete(this);
-    chrome.storage.sync.set(getChanges(this));
+    const changes = getChanges(this);
+    chrome.storage.sync.set(changes);
+    if (changes.soundVolume != undefined)
+      zoomSounds.preview(storage.sound, changes.soundVolume);
   }
   function inputClicked(this: HTMLInputElement) {
     const key = this.getAttribute("key")!;
@@ -393,6 +478,8 @@ if (isPresentation) {
         return alert("Install the extension to use this feature.");
       }
       chrome.storage.sync.set({ [key]: this.checked });
+      if (key == "playSounds" && this.checked)
+        zoomSounds.preview(storage.sound, storage.soundVolume);
     }
   }
   /* Shared functions from content-script */

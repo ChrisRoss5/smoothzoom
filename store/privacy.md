@@ -8,10 +8,13 @@ Last updated: December 26, 2026. It applies to version 2.0 and later of the brow
 
 - Your settings from the popup, e.g. the key, the strength and the colors.
 - The addresses of the sites where you checked "Disable on this site", e.g. `example.com`. Only the name of the site, never a full link or anything else that you visit.
+- Your own sound for "Play sounds", if you choose a file. Only the sound itself and the name of the file.
 
-They are stored with the browser's storage for extensions (`chrome.storage.sync`). If you use its sync, Google copies them to your other devices, or Mozilla in Firefox. The developer of SmoothZoom can't see them.
+The first two are stored with the browser's storage for extensions (`chrome.storage.sync`). If you use its sync, Google copies them to your other devices, or Mozilla in Firefox. The developer of SmoothZoom can't see them.
 
-"Reset all" in the popup deletes both, except for whether "More options" is open. The browser also deletes them from your device when you remove the extension.
+Your own sound stays on your computer (`chrome.storage.local`). It isn't synced or sent anywhere. "Remove" next to it deletes it.
+
+"Reset all" in the popup deletes all of them, except for whether "More options" is open. The browser also deletes them from your device when you remove the extension.
 
 In Opera, it also remembers two things about the browser itself, to warn you about them: whether its mouse gestures are on, and whether it blocks extensions on search pages. They stay on this device.
 

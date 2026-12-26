@@ -115,7 +115,7 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
       Object.assign(options, saved);
       updateText();
     });
-    chrome.storage.onChanged.addListener((changes) => {
+    chrome.storage.sync.onChanged.addListener((changes) => {
       for (const key of Object.keys(options) as (keyof typeof options)[])
         if (key in changes) (options as any)[key] = changes[key].newValue;
       updateText();

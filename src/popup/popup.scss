@@ -344,7 +344,7 @@ into the main options until it covers them. */
   &::before {
     content: "";
     position: absolute;
-    left: 9px;
+    left: 2px;
     top: 4px;
     width: 5px;
     height: 5px;
@@ -367,6 +367,9 @@ into the main options until it covers them. */
     grid-area: 1 / 1;
     transition: opacity 200ms 200ms, visibility 200ms 200ms;
   }
+  > :last-child {
+    translate: -16px; /* The arrow is smaller than the tiny page */
+  }
 }
 #content:not(.expanded) #toggle-label > :last-child,
 .expanded #toggle-label > :first-child {
@@ -383,8 +386,10 @@ into the main options until it covers them. */
   transition: opacity 200ms, visibility 200ms;
 }
 #outside,
-#background {
+.settings,
+#sound-error {
   display: grid;
+  grid-template-columns: 100%;
   grid-template-rows: 0fr;
   visibility: hidden;
   transition: grid-template-rows 200ms, visibility 200ms;
@@ -396,7 +401,9 @@ into the main options until it covers them. */
 }
 /* The outline and the background can only be seen when zooming out */
 #content:not(.no-zoom-out) #outside,
-.has-background:not(.no-zoom-out) #background {
+.has-background:not(.no-zoom-out) #background,
+.has-sounds #sound-settings,
+.has-sounds #sound-error.shown {
   grid-template-rows: 1fr;
   visibility: visible;
 }
@@ -432,15 +439,15 @@ into the main options until it covers them. */
     box-shadow: 0 0 0 (1px * $zoom) $blue;
   }
 }
-#background > div {
+.settings > div {
   position: relative;
   display: flex;
   gap: 8px;
   padding: 0 35px 0 20px;
 }
-#background label {
+.settings label {
   flex: 1;
-  height: 34px;
+  height: 32px;
   padding: 0;
   flex-direction: column;
   justify-content: flex-start;
@@ -461,10 +468,81 @@ into the main options until it covers them. */
     }
   }
 }
-#background input {
+.settings input {
   zoom: 0.75;
   width: 100%;
   margin: 0;
+}
+#sound-settings {
+  > div {
+    gap: 12px;
+  }
+  label {
+    flex: 0 0 62px;
+  }
+}
+#sound {
+  flex: none;
+  width: 100px;
+  height: 25px;
+  margin: 2px 0 0;
+  padding: 0 4px;
+  border: 1px solid rgba($main-text, 0.4);
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid $blue;
+    outline-offset: -1px;
+  }
+}
+#own-sound {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 15px;
+  button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #0a62b4;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+    &:hover {
+      color: #06427b;
+    }
+  }
+  &:not(.has-file) #remove-sound {
+    display: none;
+  }
+}
+#remove-sound {
+  margin-left: 5px;
+}
+#own-sound-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#sound-error {
+  color: #b3261e;
+  font-size: 12px;
+  line-height: 15px;
+  > div {
+    padding: 0 35px 0 20px;
+  }
+  /* The padding would keep it open */
+  > div::after {
+    content: "";
+    display: block;
+    height: 4px;
+  }
 }
 #content:not(.expanded).disabled #site-note {
   opacity: 1;

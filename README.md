@@ -44,6 +44,7 @@ Click the icon of the extension to change them.
 | **Don't zoom out below 100%** | Zooming out stops at the original size of the page. The outline and the background can only be seen when zooming out, so their options are hidden then. |
 | **Outline, Custom background** | Colors of the frame and of everything around the page, with opacity, blur, gray, round corners and glow. |
 | **Animate the icon** | While zoomed, the icon in the toolbar turns with the wheel and changes its colors. It uses some CPU in that time. |
+| **Play sounds** | A sound for each step of the wheel. There are 12 to pick from, or your own file with up to 10 seconds. With Alt, Ctrl or Shift, a page is silent until you click it once, because browsers don't let it play before that. |
 | **Disable on this site** | Turns the extension off where you don't need it. |
 
 No ads, no account, no tracking. See the [privacy policy](store/privacy.md).
@@ -67,6 +68,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src-firefox/` | Files that replace the ones with the same name in Firefox |
 | `src/background/` | Service worker |
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
+| `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
 | `src/browser.ts` | Finds out which browser it is, for everything else |
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
@@ -79,7 +81,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
 | `scripts/build-firefox.mjs` | Makes `dist-firefox/` out of `dist/`: another manifest, and a few texts. It fails if one of these texts was changed in `src/`. |
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
-| `tests/` | `npm test` starts and ends the zoom in every way. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `icon.html` shows the icon in all sizes, at rest and moving. Open it in a browser after a build. |
+| `tests/` | `npm test` starts and ends the zoom in every way, and measures the sounds. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. Open them in a browser after a build. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store |
 | `store/images/` | Images for the Chrome Web Store and this readme. All of them are rendered. |
 | `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |

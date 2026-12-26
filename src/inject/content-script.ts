@@ -181,6 +181,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     backgroundCorners: 0,
     backgroundGlow: 0,
     animateIcon: true,
+    playSounds: false,
+    sound: "clock",
+    soundVolume: 0.5,
     disabledSites: [],
     strength: 0.5,
     transition: 200,
@@ -190,12 +193,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   chrome.storage.sync.get(null, (response) => {
     storage = { ...storage, ...(response as ChromeStorage) };
   });
-  chrome.storage.onChanged.addListener((changes) => {
+  chrome.storage.sync.onChanged.addListener((changes) => {
     const wasHoldMode = helpers.isHoldMode();
     for (const key of Object.keys(changes))
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
     control.updateOutline();
     control.updateIcon();
+    if (!storage.playSounds) zoomSounds.close();
     if (state.inZoom || state.isPreparingZoom) helpers.applyInteractivity();
     // No key is held, so there is no release that would exit the zoom
     if (state.inZoom && !wasHoldMode && helpers.isHoldMode())
@@ -282,8 +286,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     onMousedown(e: MouseEvent) {
       if (e.isTrusted === false) return;
       isWheelIgnored = false;
-      if (e.button == 2 && !state.isRightClickPressed)
-        state.isRightClickPressed = true;
+      if (e.button != 2) return;
+      if (!state.isRightClickPressed) state.isRightClickPressed = true;
+      if (storage.activationKey == "rightClick") control.prepareSound();
     },
     onMouseup(e: MouseEvent) {
       if (e.isTrusted === false) return;
@@ -313,6 +318,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     },
     onKeydown(e: KeyboardEvent) {
       if (!e.repeat) isWheelIgnored = false;
+      if (!e.repeat && helpers.isZoomOver(e)) control.prepareSound();
       isTabPressed = e.key == "Tab";
       isShortcut = !helpers.isZoomOver(e);
       const isModifier = /^(Alt|AltGraph|Control|Meta|Shift)$/.test(e.key);
@@ -1220,7 +1226,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // The option can also be turned on while zoomed out
       const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
       newLevel = Math.max(lowest, newLevel);
-      if (newLevel != zoomLevel) control.turnIcon(zoomType * helpers.getStepSize(e));
+      const isChanged = newLevel != zoomLevel;
+      const step = zoomType * helpers.getStepSize(e);
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;
@@ -1230,6 +1237,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // The page could have replaced its stylesheets, including ours
       if (targetEl == html) control.moveOutline();
       control.colorScrollbars();
+      if (isChanged) {
+        control.turnIcon(step);
+        control.playSound(step);
+      }
     },
     changeZoomLevel(level: number) {
       const lastLevel = zoomLevel;
@@ -1349,6 +1360,15 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       targetEl = html;
       state.inFullscreenZoom = false;
       state.isExitingZoom = false;
+    },
+    prepareSound() {
+      const { playSounds, sound, disabledSites } = storage;
+      if (playSounds && !disabledSites.includes(location.hostname))
+        zoomSounds.prepare(sound);
+    },
+    playSound(steps: number) {
+      const { playSounds, sound, soundVolume } = storage;
+      if (playSounds) zoomSounds.play(steps, sound, soundVolume);
     },
     turnIcon(steps: number) {
       iconTurn += steps;

@@ -18,6 +18,11 @@ interface ChromeStorage {
   backgroundCorners: number; // px
   backgroundGlow: number; // px
   animateIcon: boolean; // the one in the toolbar
+  playSounds: boolean;
+  /* One of the names in sounds.ts, or "own-" and the time when the file was chosen,
+  so that open pages notice a new one. The file is in the local storage. */
+  sound: string;
+  soundVolume: number; // 0 - 1
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
@@ -42,10 +47,27 @@ interface DefaultStorage {
   backgroundCorners: 0;
   backgroundGlow: 0;
   animateIcon: true;
+  playSounds: false;
+  sound: "clock";
+  soundVolume: 0.5;
   disabledSites: [];
   strength: 0.5;
   transition: 200;
   showMoreOptions: false;
+}
+
+/* Not synced, and pages only read it if they play it */
+interface LocalStorage {
+  ownSoundName: string;
+  ownSound: string; // see own-sound.ts
+}
+
+/* Missing in the types. Unlike chrome.storage.onChanged, pages don't get the changes
+of the local storage too, which can be an own sound of 1 MB. */
+declare namespace chrome.storage {
+  interface StorageArea {
+    onChanged: StorageChangedEvent;
+  }
 }
 
 interface MessageData {
