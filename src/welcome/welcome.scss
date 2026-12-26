@@ -255,12 +255,9 @@ doesn't make the page scrollable. */
     translate: none;
     transition: translate 450ms cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  /* In front of the red outline, but not of the window in front of the page */
+  /* In front of the red outline, and of an open window, which is on the page too */
   [in-zoom] & {
     z-index: 2147483647;
-  }
-  #overlay[style*="opacity"] ~ & {
-    z-index: 1;
   }
 }
 #welcome-container {
