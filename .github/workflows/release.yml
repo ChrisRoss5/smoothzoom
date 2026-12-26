@@ -1,5 +1,5 @@
 # Pushing a tag like v2.0 builds the extension and creates a draft release with
-# the zip for the Chrome Web Store
+# the zips for the Chrome Web Store and for Firefox
 name: Release
 on:
   push:
@@ -20,6 +20,7 @@ jobs:
       - name: Check that the tag matches the manifest
         run: test "v$(jq -r .version dist/manifest.json)" = "$GITHUB_REF_NAME"
       - run: cd dist && zip -r "../smoothzoom-$GITHUB_REF_NAME.zip" .
+      - run: cd dist-firefox && zip -r "../smoothzoom-$GITHUB_REF_NAME-firefox.zip" .
       - run: gh release create "$GITHUB_REF_NAME" smoothzoom-*.zip --draft --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
