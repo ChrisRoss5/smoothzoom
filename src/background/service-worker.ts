@@ -1,6 +1,9 @@
+declare function importScripts(...urls: string[]): void;
 interface Request {
   message: string;
 }
+
+importScripts("icon.js");
 
 const listeners = {
   /* Also runs after updates of the browser */
@@ -146,3 +149,6 @@ const utils = {
 chrome.runtime.onInstalled.addListener(listeners.onInstalled);
 chrome.runtime.onMessage.addListener(listeners.onMessage);
 chrome.commands.onCommand.addListener(listeners.onCommand);
+chrome.runtime.onConnect.addListener(toolbarIcon.onConnect);
+
+toolbarIcon.resetForgotten();

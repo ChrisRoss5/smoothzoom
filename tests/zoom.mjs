@@ -24,7 +24,10 @@ const zoomer = await openZoomer();
 let failed = 0;
 
 try {
-  await run(await zoomer.openPage(`http://127.0.0.1:${server.address().port}/`));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const page = await zoomer.openPage(url);
+  await run(page);
+  await checkIcon(page, url);
 } finally {
   await zoomer.close();
   server.close();
@@ -173,4 +176,51 @@ async function run(page) {
     await expectScale(`${key} is the default on ${platform}`, 2);
     await release(cursor, key);
   }
+}
+/* The one in the toolbar. It should only change while the zoom is active. */
+async function checkIcon({ press, release, wheel, activate, send }, url) {
+  const { worker } = zoomer;
+  await worker.evaluate(`{
+    globalThis.icons = [];
+    const { setIcon } = chrome.action;
+    chrome.action.setIcon = (details, callback) => {
+      icons.push({ tabId: details.tabId, isNormal: !!details.path });
+      setIcon.call(chrome.action, details, callback);
+    };
+  }`);
+  const takeIcons = () => worker.evaluate("icons.splice(0)");
+  const expectActive = async (name) => {
+    const icons = await takeIcons();
+    expect(name, icons.length > 1 && !icons.at(-1).isNormal, true);
+    expect("only in one tab", new Set(icons.map(({ tabId }) => tabId)).size, 1);
+  };
+  const expectNormal = async (name) => {
+    await sleep(1500); // It returns smoothly
+    expect(name, (await takeIcons()).at(-1)?.isNormal, true);
+    await sleep(500);
+    expect("and then it doesn't change anymore", (await takeIcons()).length, 0);
+  };
+
+  await zoomer.setOptions({ activationKey: "rightClick" });
+  await press(cursor);
+  await release(cursor);
+  expect("a right click doesn't change the icon", (await takeIcons()).length, 0);
+  await press(cursor);
+  await wheel(cursor, -100);
+  await sleep(500);
+  await expectActive("the icon moves while zoomed");
+  await release(cursor);
+  await expectNormal("the icon is normal after the zoom");
+
+  await zoomer.setOptions({ holdToZoom: false });
+  await press(cursor);
+  await wheel(cursor, -100);
+  await release(cursor);
+  await zoomer.openPage(url); // Covers the first one
+  await expectNormal("the icon is normal in the background");
+  await activate();
+  await sleep(1000);
+  await expectActive("the icon moves again when the tab is shown");
+  await send("Page.reload");
+  await expectNormal("the icon is normal after a reload");
 }

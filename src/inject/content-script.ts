@@ -85,6 +85,13 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Space on the left of the viewport, with "scrollbar-gutter: both-edges" */
   let leftGutter = 0;
   let isDoubleClick = false;
+  /* While it's open, the service worker animates the icon in the toolbar. It
+  closes on its own if the page is gone, so the icon can't get stuck. */
+  let iconPort: chrome.runtime.Port | undefined;
+  /* Steps of the wheel since then. Zooming out counts backwards. */
+  let iconTurn = 0;
+  let sentTurn = 0;
+  let isIconUpdating = false;
   /* Values that are being picked in the popup and aren't saved yet */
   let preview: Partial<ChromeStorage> = {};
   /* Frames problem */
@@ -514,6 +521,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (state.inZoom) control.stopZoom();
       state.isRightClickPressed = false;
     },
+    /* The page can stay zoomed in the background, but nobody sees its icon */
+    onVisibilitychange() {
+      control.updateIcon();
+    },
     onStopZoom() {
       control
         .exitZoom(true)
@@ -540,6 +551,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     onStateChange(target: typeof sharedState, key: string, value: boolean) {
       target[key as keyof typeof target] = value;
       utils.shareState(target);
+      control.updateIcon();
       return true;
     },
     stopEvent(e: Event, force?: boolean) {
@@ -1161,6 +1173,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // The option can also be turned on while zoomed out
       const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
       newLevel = Math.max(lowest, newLevel);
+      if (newLevel != zoomLevel) control.turnIcon(zoomType * helpers.getStepSize(e));
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;
@@ -1288,6 +1301,40 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       targetEl = html;
       state.inFullscreenZoom = false;
       state.isExitingZoom = false;
+    },
+    turnIcon(steps: number) {
+      iconTurn += steps;
+      control.updateIcon();
+    },
+    async updateIcon() {
+      if (!helpers.isIconActive()) return control.closeIcon();
+      if (isIconUpdating) return;
+      isIconUpdating = true;
+      // The page moves first, and touchpads send many steps in that time
+      await utils.sleep(50);
+      isIconUpdating = false;
+      if (!helpers.isIconActive()) return;
+      try {
+        if (!iconPort) control.openIcon();
+        if (iconTurn != sentTurn) iconPort!.postMessage(iconTurn);
+        sentTurn = iconTurn;
+      } catch {} // The extension was updated, or this is the demo page
+    },
+    openIcon() {
+      const port = chrome.runtime.connect();
+      port.onDisconnect.addListener(() => {
+        const { lastError } = chrome.runtime;
+        if (iconPort != port) return;
+        control.closeIcon();
+        // The browser stopped the service worker, and this starts it again
+        if (!lastError) control.updateIcon();
+      });
+      iconPort = port;
+    },
+    closeIcon() {
+      iconPort?.disconnect();
+      iconPort = undefined;
+      iconTurn = sentTurn = 0;
     },
     createScreenshot() {
       return new Promise((resolve) => {
@@ -1473,6 +1520,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
             return el;
       }
       return null;
+    },
+    isIconActive() {
+      const { inZoom, isExitingZoom } = state;
+      // The toolbar is hidden in fullscreen
+      const isVisible = !document.hidden && !document.fullscreenElement;
+      return inZoom && !isExitingZoom && isVisible;
     },
     /* The popup disables "Hold to zoom" while "Scroll while zoomed" is on */
     isHoldMode() {
@@ -2069,6 +2122,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     window.addEventListener("beforeprint", listeners.onBeforeprint);
     window.addEventListener("resize", listeners.onResize);
     window.addEventListener("pagehide", listeners.onPagehide);
+    window.addEventListener("visibilitychange", listeners.onVisibilitychange);
     window.addEventListener("stop-zoom", listeners.onStopZoom);
     window.addEventListener("message", (listeners as any).onMessage);
   }
