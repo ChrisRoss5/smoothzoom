@@ -157,10 +157,17 @@ function run() {
     isGestureReady(e: WheelEvent, isKeyPressed: boolean) {
       const time = performance.now();
       const isRecent = time - gesture.time < 200;
-      const isRegular = helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
+      const isRegular =
+        (isKeyPressed && helpers.isMacWheel(e)) ||
+        helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
       const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
       gesture = { time, isRegular, isReady };
       return isReady;
+    },
+    /* In Firefox on Mac, only wheels send lines. If the distance was read first, it
+    would be pixels, for the page too. So this is only for events that zoom. */
+    isMacWheel({ deltaMode }: WheelEvent) {
+      return /^Mac/.test(navigator.platform) && deltaMode > 0;
     },
     isRegularWheel(e: WheelEvent, isAfterTouchpad: boolean) {
       const distance = Math.abs(e.deltaY || e.deltaX);
@@ -272,8 +279,12 @@ function run() {
         if (contentWindow) windows.add(contentWindow);
       }
       for (const frameWindow of windows)
-        if (frameWindow.closed) frames.delete(frameWindow);
-        else frameWindow.postMessage(newState, "*");
+        try {
+          if (frameWindow.closed) frames.delete(frameWindow);
+          else frameWindow.postMessage(newState, "*");
+        } catch {
+          frames.delete(frameWindow); // Firefox throws if the frame was removed
+        }
     },
     /* Converts the cursor position inside a frame to one in this document */
     getFramePoint(frame: HTMLElement, { clientX, clientY }: MouseEvent) {

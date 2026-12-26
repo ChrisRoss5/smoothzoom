@@ -51,6 +51,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let screenshotImg: HTMLElement | undefined;
   /* Filters the page around the viewport, because a box-shadow can't do it */
   let backdropEl: HTMLElement | undefined;
+  /* Keeps the end of the page in reach in Firefox, see resizeSpacer() */
+  let spacerEl: HTMLElement | undefined;
   let zoomLevel = 0;
   let lastZoomOrigin = { x: 0, y: 0 };
   let lastScroll = { x: 0, y: 0 };
@@ -82,6 +84,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let startBottom = 0;
   /* Page coordinates of the area inside html, which can have its own margin */
   let htmlOffset = { x: 0, y: 0 };
+  /* In Firefox, clientLeft and clientTop of html don't include it */
+  let htmlBorder = { x: 0, y: 0 };
   /* Space on the left of the viewport, with "scrollbar-gutter: both-edges" */
   let leftGutter = 0;
   let isDoubleClick = false;
@@ -118,6 +122,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Open modal dialogs and popovers. They are rendered above the page, so the
   zoom of html doesn't affect them and they have to be zoomed separately. */
   let topLayer: TopLayerElement[] = [];
+  const isFirefox = CSS.supports("-moz-appearance", "none");
   const extensionDOM = (chrome as any).dom;
   const topLayerSelector = [":modal:not(:fullscreen)", ":popover-open"]
     .filter((selector) => CSS.supports(`selector(${selector})`))
@@ -616,14 +621,23 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // If not visible, body scrolls on its own and has to keep its scrollbar
       const isBodyScroller = htmlStyle.overflowY != "visible";
       const top = html.getBoundingClientRect().top + scrollY;
+      htmlBorder = {
+        x: parseFloat(htmlStyle.borderLeftWidth) || 0,
+        y: parseFloat(htmlStyle.borderTopWidth) || 0,
+      };
       const isContentBox = htmlStyle.boxSizing == "content-box";
       const edges = isContentBox
         ? html.offsetHeight - parseFloat(htmlStyle.height)
         : 0;
       const pageHeight = maxScroll.y + window.innerHeight - (isReserved ? y : 0);
       const bottom = (pageHeight - top) / utils.getCSSZoom(html) - edges;
+      const isBothEdges = /both/.test((htmlStyle as any).scrollbarGutter);
+      const start = html.getBoundingClientRect().left + window.scrollX;
+      const gutter = isBothEdges ? start - parseFloat(marginLeft) : 0;
+      leftGutter = isReserved ? gutter : 0;
+      const left = parseFloat(marginLeft) + gutter - leftGutter;
       helpers.setStyleProperty("width", width);
-      helpers.setStyleProperty("margin-left", marginLeft);
+      helpers.setStyleProperty("margin-left", left + "px");
       helpers.setStyleProperty("margin-right", right + "px");
       helpers.setStyleProperty("height", height);
       // It isn't scaled, so the end of the page stays in reach. Otherwise, Chrome
@@ -633,18 +647,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           "margin-bottom",
           `max(0px, ${bottom}px - (${height}))`
         );
+      control.addSpacer();
       if (isReserved) control.keepScrollbars();
       html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
       // Resizing html would snap to a different position
       helpers.setStyleProperty("scroll-snap-type", "none");
       const rect = html.getBoundingClientRect();
       htmlOffset = {
-        x: rect.left + window.scrollX + html.clientLeft,
-        y: rect.top + window.scrollY + html.clientTop,
+        x: rect.left + window.scrollX + htmlBorder.x,
+        y: rect.top + window.scrollY + htmlBorder.y,
       };
-      const isBothEdges = /both/.test((htmlStyle as any).scrollbarGutter);
-      const gutter = rect.left + window.scrollX - parseFloat(marginLeft);
-      leftGutter = isReserved && isBothEdges ? gutter : 0;
       control.moveOutline();
       helpers.applyOutline();
       lastScroll = { x: window.scrollX, y: window.scrollY };
@@ -903,6 +915,32 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const filterEl = backdropEl.shadowRoot!.firstChild as HTMLElement;
       filterEl.style.setProperty("backdrop-filter", filter);
     },
+    /* Firefox doesn't count the bottom margin of html, so the page would scroll up
+    at its end when it gets shorter */
+    addSpacer() {
+      if (!isFirefox || maxScroll.y < 1 || !(html instanceof HTMLElement)) return;
+      spacerEl = document.createElement("smoothzoom-spacer");
+      spacerEl.style.cssText = `
+        all: initial !important;
+        position: absolute !important;
+        top: 0 !important;
+        width: 1px !important;
+        pointer-events: none !important;
+      `;
+      control.resizeSpacer();
+      html.appendChild(spacerEl);
+    },
+    /* It gets scaled too, and has to reach the same point */
+    resizeSpacer(isZoomingIn?: boolean) {
+      if (!spacerEl) return;
+      const { style } = spacerEl;
+      const bottom = maxScroll.y + window.innerHeight;
+      const scale = utils.getCSSZoom(html) * Math.min(1, 1 + zoomLevel);
+      // Until the page stops moving, the old size is still needed
+      const delay = isZoomingIn ? storage.transition : 0;
+      style.setProperty("transition", `height 0s ${delay}ms`, "important");
+      style.setProperty("height", bottom / scale + "px", "important");
+    },
     removeBackdrop() {
       backdropEl?.remove();
       backdropEl = undefined;
@@ -1137,6 +1175,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           (sheet) => sheet != outlineSheet
         );
       control.removeBackdrop();
+      spacerEl?.remove();
+      spacerEl = undefined;
       topLayer = [];
       roots = [];
       const elements = [...changedStyles.keys()];
@@ -1191,6 +1231,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const isCrossed = lastLevel < 0 != level < 0;
       if (isCrossed && helpers.hasCorners()) helpers.applyOutline();
       control.resizeBackdrop(level > lastLevel);
+      control.resizeSpacer(level > lastLevel);
     },
     transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
       const isPage = targetEl == html;
@@ -1391,8 +1432,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const scale = rect.width / targetEl.offsetWidth || 1;
       const x = (point.x - rect.left) / scale;
       const y = (point.y - rect.top) / scale;
-      const pageX = x + (isPage ? htmlOffset.x - html.clientLeft : 0);
-      const pageY = y + (isPage ? htmlOffset.y - html.clientTop : 0);
+      const pageX = x + (isPage ? htmlOffset.x - htmlBorder.x : 0);
+      const pageY = y + (isPage ? htmlOffset.y - htmlBorder.y : 0);
       return {
         clientX: isPage ? pageX - scrollX : x,
         clientY: isPage ? pageY - scrollY : y,
@@ -1415,7 +1456,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     isGestureReady(e: WheelEvent, isKeyPressed: boolean) {
       const time = performance.now();
       const isRecent = time - gesture.time < 200;
-      const isRegular = helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
+      const isRegular =
+        (isKeyPressed && helpers.isMacWheel(e)) ||
+        helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
       const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
       gesture = { time, isRegular, isReady };
       return isReady;
@@ -1650,8 +1693,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const page = html.getBoundingClientRect();
       const scale = page.width / html.offsetWidth;
       return {
-        top: (top - page.top) / scale - html.clientTop,
-        left: (left - page.left) / scale - html.clientLeft,
+        top: (top - page.top) / scale - htmlBorder.y,
+        left: (left - page.left) / scale - htmlBorder.x,
       };
     },
     /* Positions that keep these in the same place of the viewport */
@@ -1672,6 +1715,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           left: (left + scrollX - htmlOffset.x) / zoom,
         };
       });
+    },
+    /* In Firefox on Mac, only wheels send lines. If the distance was read first, it
+    would be pixels, for the page too. So this is only for events that zoom. */
+    isMacWheel({ deltaMode }: WheelEvent) {
+      return /^Mac/.test(navigator.platform) && deltaMode > 0;
     },
     isRegularWheel(e: WheelEvent, isAfterTouchpad: boolean) {
       const distance = Math.abs(e.deltaY || e.deltaX);
@@ -1815,16 +1863,16 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { transformOrigin } = getComputedStyle(html);
       const [x, y] = transformOrigin.split(" ").map(parseFloat);
       return {
-        x: x * zoom + htmlOffset.x - html.clientLeft,
-        y: y * zoom + htmlOffset.y - html.clientTop,
+        x: x * zoom + htmlOffset.x - htmlBorder.x,
+        y: y * zoom + htmlOffset.y - htmlBorder.y,
       };
     },
     getTransformOrigin(x: number, y: number) {
       if (targetEl == html) {
         // It's relative to the border box of html, and not to the page
         const zoom = utils.getCSSZoom(html);
-        x = (x - htmlOffset.x + html.clientLeft) / zoom;
-        y = (y - htmlOffset.y + html.clientTop) / zoom;
+        x = (x - htmlOffset.x + htmlBorder.x) / zoom;
+        y = (y - htmlOffset.y + htmlBorder.y) / zoom;
       } else if (state.inFullscreenZoom) {
         const zoom = utils.getCSSZoom(targetEl);
         [x, y] = [x / zoom, y / zoom];
@@ -1987,7 +2035,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     getShadowRoot(el: Element): ShadowRoot | null {
       const { shadowRoot } = el;
       if (shadowRoot || !el.localName.includes("-")) return shadowRoot;
-      return extensionDOM?.openOrClosedShadowRoot(el) || null;
+      // Firefox has it on the element
+      const { openOrClosedShadowRoot = null } = el as any;
+      return extensionDOM?.openOrClosedShadowRoot(el) || openOrClosedShadowRoot;
     },
     /* Yields the document and all shadow roots */
     getRoots: function* getRoots(
@@ -2017,8 +2067,12 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         if (contentWindow) windows.add(contentWindow);
       }
       for (const frameWindow of windows)
-        if (frameWindow.closed) frames.delete(frameWindow);
-        else frameWindow.postMessage(newState, "*");
+        try {
+          if (frameWindow.closed) frames.delete(frameWindow);
+          else frameWindow.postMessage(newState, "*");
+        } catch {
+          frames.delete(frameWindow); // Firefox throws if the frame was removed
+        }
     },
     /* Converts the cursor position inside a frame to one in this document */
     getFramePoint(frame: HTMLElement, { clientX, clientY }: MouseEvent) {
