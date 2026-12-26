@@ -3,6 +3,10 @@ on, but a page can notice it: while a gesture is drawn, Opera keeps the release 
 button for itself. This is remembered for the warnings, see warnings.ts. */
 if (thisBrowser.isOpera)
   (() => {
+    // It can't run here unless the user allows it, so the warning isn't true anymore
+    const search = /^https:..(www\.google\.(com?\.)?[a-z]{2,3}|www\.bing\.com|duckduckgo\.com)\//;
+    if (search.test(location.href)) remember({ isSearchBlocked: false });
+
     let start: PointerEvent | undefined;
     /* How far the mouse moved while the button was pressed */
     let distance = 0;
@@ -30,11 +34,12 @@ if (thisBrowser.isOpera)
     }
     function end(hasMouseGestures: boolean) {
       // Gestures start after 5px. Without one, the page always gets the release.
-      if (start && distance > 10) {
-        try {
-          chrome.storage.local.set({ hasMouseGestures });
-        } catch {} // E.g. the extension was updated
-      }
+      if (start && distance > 10) remember({ hasMouseGestures });
       start = undefined;
+    }
+    function remember(result: { [key: string]: boolean }) {
+      try {
+        chrome.storage.local.set(result);
+      } catch {} // E.g. the extension was updated
     }
   })();

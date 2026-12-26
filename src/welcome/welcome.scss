@@ -617,6 +617,10 @@ doesn't make the page scrollable. */
   .icon {
     @include toolbar.highlight-icon(400ms);
   }
+  /* It's higher than the other steps then */
+  &:has(.warning:not([hidden])) {
+    padding-top: 16px;
+  }
 }
 #author {
   width: 800px;

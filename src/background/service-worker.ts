@@ -16,6 +16,8 @@ const listeners = {
     } else if (details.reason == chrome.runtime.OnInstalledReason.UPDATE) {
       const previousVersion = details.previousVersion || "";
       const { version } = chrome.runtime.getManifest();
+      // It's the same one if an unpacked extension was only reloaded
+      if (version != previousVersion) control.keepSearchTest();
       // Only once, and not after the smaller updates that follow
       const isBefore = utils.cmpVersions(previousVersion, "2.0") < 0;
       if (isBefore && utils.cmpVersions(version, "2.0") >= 0) {
@@ -87,6 +89,12 @@ const control = {
     const { activationKey } = await chrome.storage.sync.get("activationKey");
     if (!activationKey) chrome.storage.sync.set({ activationKey: "rightClick" });
   },
+  /* The setting for search pages is still the same after an update and after starting
+  the browser. See saveSearchTest() in warnings.ts. */
+  keepSearchTest() {
+    if (thisBrowser.isOpera)
+      (chrome.storage as any).session.set({ isSearchTested: true });
+  },
   /* Chrome only injects manifest content scripts into pages loaded after the
   installation, so tabs that are already open would need a refresh. */
   async injectIntoOpenTabs() {
@@ -140,6 +148,7 @@ const utils = {
 /* Listeners Registration */
 
 chrome.runtime.onInstalled.addListener(listeners.onInstalled);
+if (thisBrowser.isOpera) chrome.runtime.onStartup.addListener(control.keepSearchTest);
 chrome.runtime.onMessage.addListener(listeners.onMessage);
 chrome.commands.onCommand.addListener(listeners.onCommand);
 chrome.runtime.onConnect.addListener(toolbarIcon.onConnect);

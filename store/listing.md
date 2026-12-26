@@ -104,13 +104,13 @@ SmoothZoom zooms into the page that you are looking at, toward the cursor, while
 **Permission justification: storage**
 
 ```text
-Saves the user's settings from the popup (e.g. the activation key, strength and colors) and the list of sites where the user turned the extension off. Nothing else is stored.
+Saves the user's settings from the popup (e.g. the activation key, strength and colors) and the list of sites where the user turned the extension off. In Opera, it also remembers whether the browser's mouse gestures are on and whether it blocks search pages, to show a warning in the popup. Nothing else is stored.
 ```
 
 **Permission justification: scripting**
 
 ```text
-Used once, right after the installation: it starts the extension in tabs that are already open, so that the user doesn't have to refresh them. Only files from the package are injected.
+Right after the installation, it starts the extension in tabs that are already open, so that the user doesn't have to refresh them. When the popup opens, it checks whether the extension can run on the current page, to show a message if it can't. In Opera, a page of the extension also checks whether the browser blocks search pages. Only code from the package is injected.
 ```
 
 **Permission justification: host permissions (<all_urls>)**

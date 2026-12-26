@@ -114,10 +114,6 @@ if (isPresentation) {
   const siteEl = document.querySelector("#site") as HTMLElement;
   // Only in the real popup
   const blockedEl = document.querySelector<HTMLElement>("#blocked");
-  const blockedSearchEl = document.querySelector<HTMLElement>(".search-warning");
-  if (blockedSearchEl)
-    blockedSearchEl.querySelector("button")!.onclick = () =>
-      chrome.tabs.create({ url: "chrome://extensions/?id=" + extensionID });
   let hostname = "";
   let tabId: number | undefined;
   let siteUpdates = 0;
@@ -192,7 +188,6 @@ if (isPresentation) {
     const blockedBy = await getBlocker(tab);
     if (update != siteUpdates) return; // Another page opened in the meantime
     if (blockedEl) blockedEl.hidden = blockedBy != "browser";
-    if (blockedSearchEl) blockedSearchEl.hidden = blockedBy != "search setting";
     if (blockedBy) siteEl.style.display = "none";
   }
   /* The browser blocks other extensions, the Chrome Web Store, and its own pages.
@@ -212,6 +207,7 @@ if (isPresentation) {
     } catch (error) {
       const isPolicy = String(error).includes("ExtensionsSettings");
       const isSearch = thisBrowser.isOpera && isPolicy;
+      if (isSearch) saveSearchTest(true); // It has its own warning
       return isSearch ? "search setting" : "browser";
     }
   }

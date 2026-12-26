@@ -1,6 +1,6 @@
 # Privacy policy of SmoothZoom
 
-Last updated: December 25, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
+Last updated: December 26, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
 **In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in.**
 
@@ -12,6 +12,8 @@ Last updated: December 25, 2026. It applies to version 2.0 and later of the brow
 They are stored with Chrome's storage for extensions (`chrome.storage.sync`). If you use Chrome's sync, Google copies them to your other devices. The developer of SmoothZoom can't see them.
 
 "Reset all" in the popup deletes both, except for whether "More options" is open. Chrome also deletes them from your device when you remove the extension.
+
+In Opera, it also remembers two things about the browser itself, to warn you about them: whether its mouse gestures are on, and whether it blocks extensions on search pages. They stay on this device.
 
 ## What it uses, but never stores or sends
 
