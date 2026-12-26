@@ -2,16 +2,16 @@
 
 Last updated: December 26, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
-**In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in.**
+**In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in. In Firefox, nothing is filled in.**
 
 ## What it stores
 
 - Your settings from the popup, e.g. the key, the strength and the colors.
 - The addresses of the sites where you checked "Disable on this site", e.g. `example.com`. Only the name of the site, never a full link or anything else that you visit.
 
-They are stored with Chrome's storage for extensions (`chrome.storage.sync`). If you use Chrome's sync, Google copies them to your other devices. The developer of SmoothZoom can't see them.
+They are stored with the browser's storage for extensions (`chrome.storage.sync`). If you use its sync, Google copies them to your other devices, or Mozilla in Firefox. The developer of SmoothZoom can't see them.
 
-"Reset all" in the popup deletes both, except for whether "More options" is open. Chrome also deletes them from your device when you remove the extension.
+"Reset all" in the popup deletes both, except for whether "More options" is open. The browser also deletes them from your device when you remove the extension.
 
 In Opera, it also remembers two things about the browser itself, to warn you about them: whether its mouse gestures are on, and whether it blocks extensions on search pages. They stay on this device.
 
@@ -26,7 +26,7 @@ In Opera, it also remembers two things about the browser itself, to warn you abo
 
 Nothing, as long as SmoothZoom is installed. It makes no network requests.
 
-When you remove it, Chrome opens a feedback form on Google Forms. The link fills in its last question with the versions of SmoothZoom, your system and your browser, for example `SmoothZoom 2.0 | Windows 11 | Chrome 159`, and nothing else.
+When you remove it, the browser opens a feedback form on Google Forms. In Firefox, it's a plain link without any information. In other browsers, the link fills in its last question with the versions of SmoothZoom, your system and your browser, for example `SmoothZoom 2.0 | Windows 11 | Chrome 159`, and nothing else.
 
 Google receives that line as soon as the form opens ([Google's privacy policy](https://policies.google.com/privacy)). The developer of SmoothZoom only gets it if you submit the form. Filling it out is optional: you can delete the line before you submit it, or simply close the tab.
 

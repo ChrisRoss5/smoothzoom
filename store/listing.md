@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. The images are in `images/`, and `node store/render.mjs` renders them again.
+The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render.mjs` renders them again.
 
 ## Title
 
@@ -127,4 +127,44 @@ Users can zoom into any page, so the content script has to run on every page: it
 
 ```text
 https://github.com/ChrisRoss5/smoothzoom/blob/master/store/privacy.md
+```
+
+# Firefox
+
+For the [developer hub](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/edit) of addons.mozilla.org. The title, the summary, the images, the homepage and the support URL are the same as above.
+
+**Description:** the same, with these three parts instead.
+
+```text
+• Alt+Q freezes the view (on Mac, Option+Shift+F). Press it again, and it follows your cursor.
+```
+
+```text
+NO ADS, NO ACCOUNT, NO TRACKING
+SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Firefox's own storage, and Firefox syncs them if you use its sync for add-ons. If you remove SmoothZoom, an optional feedback form opens. Nothing is filled in.
+```
+
+```text
+WHERE IT DOESN'T WORK
+Firefox doesn't let add-ons run on its own pages, in its PDF viewer and on some sites of Mozilla, like this one. So try it in any other tab.
+```
+
+| Field | Value |
+| --- | --- |
+| Privacy policy | The text of `privacy.md` |
+| Data collection | None. It comes from `data_collection_permissions` in the manifest, which `scripts/build-firefox.mjs` adds. |
+| Works on | Only Firefox for desktop. It needs a mouse. |
+| Do you need to submit source code? | Yes, see "Release" in the README |
+
+**Notes to reviewer**
+
+```text
+The source code is the repository https://github.com/ChrisRoss5/smoothzoom at the tag of this version. TypeScript and Sass get compiled, nothing is minified or obfuscated, and there are no libraries.
+
+To build it with Node 24 and its npm, on any system:
+npm ci
+npm run build
+The result is in dist-firefox/.
+
+To try it: hold right click on any page and spin the mouse wheel. On Mac and Linux, hold Option or Alt instead.
 ```
