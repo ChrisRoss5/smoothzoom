@@ -1,8 +1,11 @@
+const isFirefox = CSS.supports("-moz-appearance", "none");
 const isPresentation = !chrome.storage;
 const extensionID = isPresentation
   ? "nlloamlgdioincflcopfgkbikjgaiihg"
   : chrome.runtime.id;
-const webstoreURL = "https://chrome.google.com/webstore/detail/" + extensionID;
+const webstoreURL = isFirefox
+  ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
+  : "https://chrome.google.com/webstore/detail/" + extensionID;
 
 // For presentation at zoom.k1k1.dev
 if (isPresentation) {
@@ -52,7 +55,8 @@ if (isPresentation) {
     isPresentation
       ? location.assign(webstoreURL)
       : chrome.tabs.create({ url: "../index.html" });
-  reviewEl.href = webstoreURL + "/reviews";
+  // In Firefox's store, reviews are written on the page of the add-on itself
+  reviewEl.href = isFirefox ? webstoreURL : webstoreURL + "/reviews";
   const hasCrypto = donation.crypto.some(({ address }) => address);
   donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
   for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))
@@ -96,6 +100,19 @@ if (isPresentation) {
     const showMoreOptions = !contentEl.classList.contains("expanded");
     chrome.storage.sync.set({ showMoreOptions });
   };
+
+  /* Firefox closes the popup when the window for picking a color opens, and then the
+  color gets lost. The test page has the same options, and stays open.
+  https://bugzilla.mozilla.org/show_bug.cgi?id=1292701 */
+  if (isFirefox && document.querySelector("#blocked")) // Only in the real popup
+    for (const inputEl of document.querySelectorAll<HTMLElement>("[type='color']")) {
+      inputEl.title = "Opens in a tab, because Firefox would close this popup";
+      inputEl.addEventListener("click", (e) => {
+        e.preventDefault();
+        titleEl.click();
+        window.close();
+      });
+    }
 
   /* The shortcut can be changed or removed in Chrome's settings. There's no event
   for that, but the user has to come back from there. */
@@ -198,12 +215,14 @@ if (isPresentation) {
       return;
     const script = {
       target: { tabId: tab.id },
-      func: () => document.contentType,
+      // Firefox shows XML files without styles
+      func: () =>
+        document.contentType == "application/pdf" || !document.documentElement.style,
       injectImmediately: true,
     };
     try {
       const [{ result }] = await chrome.scripting.executeScript(script);
-      if (result == "application/pdf") return "browser";
+      if (result) return "browser";
     } catch (error) {
       const isPolicy = String(error).includes("ExtensionsSettings");
       const isSearch = thisBrowser.isOpera && isPolicy;

@@ -16,8 +16,10 @@ moreInfo.onclick = showMoreInfo;
 if (window.chrome?.tabs) {
   document.querySelector<HTMLElement>("#versions")!.hidden = false;
   shortcutEl.disabled = false;
-  // Pages can't link to it
-  shortcutEl.onclick = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+  // Pages can't link to it, and only Firefox has a method for it
+  shortcutEl.onclick = () =>
+    (chrome.commands as any).openShortcutSettings?.() ||
+    chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 }
 // At zoom.k1k1.dev
 else if (!window.chrome?.storage) {

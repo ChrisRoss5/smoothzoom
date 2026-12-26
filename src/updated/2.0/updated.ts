@@ -658,8 +658,9 @@ interface Stop {
     (find<HTMLDialogElement>("#dialog") as any).showModal();
   }
   function openShortcuts() {
-    // Pages can't link to it
-    chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+    // Pages can't link to it, and only Firefox has a method for it
+    (chrome.commands as any).openShortcutSettings?.() ||
+      chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
   }
   async function close() {
     const tab = await chrome.tabs.getCurrent();
