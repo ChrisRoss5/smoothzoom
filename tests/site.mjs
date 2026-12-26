@@ -1,6 +1,6 @@
 // Checks on real sites that nothing moves by itself: at 1x while zoomed, at 2x,
 // and after the zoom. Animated pages can give false alarms, so look at the names.
-// Usage: npm run check [url...]
+// Usage: npm run check [url...], or npm run check:firefox [url...]
 import { openZoomer, sleep } from "./zoomer.mjs";
 
 const defaultUrls = [
@@ -8,7 +8,8 @@ const defaultUrls = [
   "https://en.wikipedia.org/wiki/Zoom",
   "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe",
 ];
-const urls = process.argv.length > 2 ? process.argv.slice(2) : defaultUrls;
+const ownUrls = process.argv.slice(2).filter((arg) => arg != "--firefox");
+const urls = ownUrls.length ? ownUrls : defaultUrls;
 const cursor = { x: 600, y: 400 };
 const zoomer = await openZoomer();
 let hasFailed = false;

@@ -1,5 +1,5 @@
 // Starts and ends the zoom in every way, on a local page.
-// Usage: npm test
+// Usage: npm test, or npm run test:firefox
 import { createServer } from "node:http";
 import { openZoomer, sleep } from "./zoomer.mjs";
 
@@ -144,31 +144,45 @@ async function run(page) {
   const top = "document.querySelector('header').getBoundingClientRect().top";
   expect("keeps the fixed header in place", await page.evaluate(top), 0);
 
-  const flick = {
-    ...cursor,
-    yDistance: -900,
-    speed: 700,
-    gestureSourceType: "mouse",
-  };
   await page.evaluate("scrollTo(0, 0)");
   await press(cursor);
-  let scrolled = page.send("Input.synthesizeScrollGesture", flick);
+  let scrolled = page.flick(cursor);
   await sleep(500);
   await release(cursor);
   await scrolled;
   expect("a touchpad doesn't scroll after the release", (await getState()).scrollY, 0);
   await sleep(300);
-  scrolled = page.send("Input.synthesizeScrollGesture", flick);
+  scrolled = page.flick(cursor);
   await sleep(500);
   await press(cursor);
   await scrolled;
   await expectEnd("a touchpad that already scrolls doesn't start the zoom");
   await release(cursor);
 
+  await page.evaluate(`{
+    document.querySelector("iframe").remove();
+    const el = document.body.appendChild(document.createElement("closed-element"));
+    const root = el.attachShadow({ mode: "closed" });
+    root.innerHTML = "<p style='position: fixed; top: 0; margin: 0'>Fixed</p>";
+    window.hiddenEl = root.firstChild;
+    scrollTo(0, document.documentElement.scrollHeight);
+  }`);
+  await sleep(300);
+  const { scrollY: end } = await getState();
+  await press(cursor);
+  await wheel(cursor, -100);
+  await expectScale("zooms after a frame was removed", 2);
+  await wheel(cursor, 100);
+  const hiddenTop = "hiddenEl.getBoundingClientRect().top";
+  expect("a closed shadow root keeps its place", await page.evaluate(hiddenTop), 0);
+  await wheel(cursor, 100);
+  await wheel(cursor, 100);
+  await release(cursor);
+  expect("zooming out keeps the end of the page", (await getState()).scrollY, end);
+
   await zoomer.worker.evaluate("chrome.storage.sync.remove('activationKey')");
   for (const [platform, key] of [["Win32", "rightClick"], ["MacIntel", "altKey"]]) {
-    const { userAgent } = await zoomer.send("Browser.getVersion");
-    await page.send("Emulation.setUserAgentOverride", { userAgent, platform });
+    await page.setPlatform(platform);
     await page.open(await page.evaluate("location.href"));
     await sleep(500);
     await press(cursor, key);
@@ -178,15 +192,18 @@ async function run(page) {
   }
 }
 /* The one in the toolbar. It should only change while the zoom is active. */
-async function checkIcon({ press, release, wheel, activate, send }, url) {
+async function checkIcon({ press, release, wheel, activate, reload }, url) {
   const { worker } = zoomer;
   await sleep(1500); // The icon is still returning from the last zoom
   await worker.evaluate(`{
     globalThis.icons = [];
-    const { setIcon } = chrome.action;
-    chrome.action.setIcon = (details, callback) => {
-      icons.push({ tabId: details.tabId, isNormal: !!details.path });
-      setIcon.call(chrome.action, details, callback);
+    // Another page in Firefox, where the background can't be reached from outside
+    const { action } = (chrome.extension?.getBackgroundPage?.() || globalThis).chrome;
+    const { setIcon } = action;
+    action.setIcon = (details, callback) => {
+      const { tabId, path } = details;
+      icons.push({ tabId, isNormal: !!path, file: path && Object.values(path)[0] });
+      setIcon.call(action, details, callback);
     };
   }`);
   const takeIcons = () => worker.evaluate("icons.splice(0)");
@@ -197,29 +214,19 @@ async function checkIcon({ press, release, wheel, activate, send }, url) {
   };
   const expectNormal = async (name) => {
     await sleep(1500); // It returns smoothly
-    expect(name, (await takeIcons()).at(-1)?.isNormal, true);
+    const { isNormal, file } = (await takeIcons()).at(-1) || {};
+    expect(name, isNormal, true);
+    // Firefox also reports missing files as ok
+    const load = `fetch("${file}").then((response) => response.blob())`;
+    const canShow = await worker.evaluate(
+      `${load}.then(createImageBitmap).then(() => true, () => false)`
+    );
+    expect("and its picture exists", canShow, true);
     await sleep(500);
     expect("and then it doesn't change anymore", (await takeIcons()).length, 0);
   };
 
-  // Otherwise, it would jump when the zoom starts and ends
-  const difference = await worker.evaluate(`(async () => {
-    const { icons, action } = chrome.runtime.getManifest();
-    const drawn = toolbarIcon.drawStill();
-    let difference = Object.keys(drawn).join() == Object.keys(icons).join() ? 0 : 255;
-    for (const [size, file] of Object.entries({ ...icons, ...action.default_icon })) {
-      const response = await fetch("/" + file);
-      const image = await createImageBitmap(await response.blob());
-      const ctx = new OffscreenCanvas(size, size).getContext("2d");
-      ctx.drawImage(image, 0, 0);
-      ctx.getImageData(0, 0, size, size).data.forEach((value, i) => {
-        if (i % 4 == 3) // Colors of transparent pixels get lost
-          difference = Math.max(difference, Math.abs(value - drawn[size].data[i]));
-      });
-    }
-    return difference;
-  })()`);
-  expect("the files of the icon look like its drawing", difference, 0);
+  if (!zoomer.isFirefox) await checkDrawing(worker);
 
   await zoomer.setOptions({ activationKey: "rightClick" });
   await sleep(1000); // It could still return from the last zoom
@@ -243,6 +250,27 @@ async function checkIcon({ press, release, wheel, activate, send }, url) {
   await activate();
   await sleep(1000);
   await expectActive("the icon moves again when the tab is shown");
-  await send("Page.reload");
+  await reload();
   await expectNormal("the icon is normal after a reload");
+}
+/* Otherwise, the icon would jump when the zoom starts and ends. The code that draws it
+is the same in Firefox, but it can't be reached there. */
+async function checkDrawing(worker) {
+  const difference = await worker.evaluate(`(async () => {
+    const { icons, action } = chrome.runtime.getManifest();
+    const drawn = toolbarIcon.drawStill();
+    let difference = Object.keys(drawn).join() == Object.keys(icons).join() ? 0 : 255;
+    for (const [size, file] of Object.entries({ ...icons, ...action.default_icon })) {
+      const response = await fetch("/" + file);
+      const image = await createImageBitmap(await response.blob());
+      const ctx = new OffscreenCanvas(size, size).getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      ctx.getImageData(0, 0, size, size).data.forEach((value, i) => {
+        if (i % 4 == 3) // Colors of transparent pixels get lost
+          difference = Math.max(difference, Math.abs(value - drawn[size].data[i]));
+      });
+    }
+    return difference;
+  })()`);
+  expect("the files of the icon look like its drawing", difference, 0);
 }

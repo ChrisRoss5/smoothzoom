@@ -5,6 +5,12 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+const keys = {
+  altKey: { key: "Alt", code: "AltLeft", windowsVirtualKeyCode: 18, modifiers: 1 },
+  ctrlKey: { key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17, modifiers: 2 },
+  shiftKey: { key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16, modifiers: 8 },
+};
+
 export async function openChrome(extension = "dist") {
   const temporary = mkdtempSync(join(tmpdir(), "smoothzoom-"));
   const chrome = startChrome(join(temporary, "profile"));
@@ -59,9 +65,50 @@ export async function openChrome(extension = "dist") {
         });
         writeFileSync(path, Buffer.from(data, "base64"));
       },
+      /* The same methods as in firefox.mjs. type is "press", "release" or "move", and
+      modifier is one of the keys below, or empty. */
+      mouse: (type, { x, y }, button = "none") =>
+        send("Input.dispatchMouseEvent", {
+          type: { press: "mousePressed", release: "mouseReleased", move: "mouseMoved" }[type],
+          x,
+          y,
+          button,
+          buttons: type == "press" ? 2 : 0,
+          clickCount: type == "move" ? 0 : 1,
+        }),
+      /* A step of a regular wheel is 100. Up is negative. */
+      wheel: ({ x, y }, deltaX, deltaY, modifier) =>
+        send("Input.dispatchMouseEvent", {
+          type: "mouseWheel",
+          x,
+          y,
+          deltaX,
+          deltaY,
+          modifiers: keys[modifier]?.modifiers || 0,
+        }),
+      /* Moves two fingers on a touchpad and lets them go */
+      flick: (point) =>
+        send("Input.synthesizeScrollGesture", {
+          ...point,
+          yDistance: -900,
+          speed: 700,
+          gestureSourceType: "mouse",
+        }),
+      key: (type, modifier) =>
+        send("Input.dispatchKeyEvent", {
+          type: type == "press" ? "keyDown" : "keyUp",
+          ...keys[modifier],
+          ...(type == "release" && { modifiers: 0 }),
+        }),
+      reload: () => send("Page.reload"),
+      async setPlatform(platform) {
+        const { userAgent } = await chrome.send("Browser.getVersion");
+        await send("Emulation.setUserAgentOverride", { userAgent, platform });
+      },
     };
     if (metrics) {
       await send("Page.enable");
+      await send("Runtime.enable"); // Reports errors
       await send("Emulation.setDeviceMetricsOverride", {
         deviceScaleFactor: 1,
         mobile: false,
