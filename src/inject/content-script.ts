@@ -180,6 +180,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     backgroundGrayscale: 0,
     backgroundCorners: 0,
     backgroundGlow: 0,
+    animateIcon: true,
     disabledSites: [],
     strength: 0.5,
     transition: 200,
@@ -194,6 +195,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     for (const key of Object.keys(changes))
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
     control.updateOutline();
+    control.updateIcon();
     if (state.inZoom || state.isPreparingZoom) helpers.applyInteractivity();
     // No key is held, so there is no release that would exit the zoom
     if (state.inZoom && !wasHoldMode && helpers.isHoldMode())
@@ -1573,7 +1575,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const { inZoom, isExitingZoom } = state;
       // The toolbar is hidden in fullscreen
       const isVisible = !document.hidden && !document.fullscreenElement;
-      return inZoom && !isExitingZoom && isVisible;
+      return storage.animateIcon && inZoom && !isExitingZoom && isVisible;
     },
     /* The popup disables "Hold to zoom" while "Scroll while zoomed" is on */
     isHoldMode() {

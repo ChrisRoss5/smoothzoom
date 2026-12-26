@@ -17,6 +17,7 @@ interface ChromeStorage {
   backgroundGrayscale: number; // 0 - 1
   backgroundCorners: number; // px
   backgroundGlow: number; // px
+  animateIcon: boolean; // the one in the toolbar
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
@@ -40,6 +41,7 @@ interface DefaultStorage {
   backgroundGrayscale: 0;
   backgroundCorners: 0;
   backgroundGlow: 0;
+  animateIcon: true;
   disabledSites: [];
   strength: 0.5;
   transition: 200;

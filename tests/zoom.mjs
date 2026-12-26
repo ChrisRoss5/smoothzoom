@@ -244,6 +244,21 @@ async function checkIcon({ press, release, wheel, activate, reload }, url) {
   await release(cursor);
   await expectNormal("the icon is normal after the zoom");
 
+  await zoomer.setOptions({ animateIcon: false });
+  await press(cursor);
+  await wheel(cursor, -100);
+  await sleep(500);
+  expect("without animateIcon, it doesn't change", (await takeIcons()).length, 0);
+  await zoomer.setOptions({ animateIcon: true });
+  await sleep(500);
+  await expectActive("animateIcon can be turned on while zoomed");
+  await zoomer.setOptions({ animateIcon: false });
+  await expectNormal("and off");
+  await release(cursor);
+  await zoomer.setOptions({ animateIcon: true });
+  await sleep(500);
+  expect("it doesn't start without the zoom", (await takeIcons()).length, 0);
+
   await zoomer.setOptions({ holdToZoom: false });
   await press(cursor);
   await wheel(cursor, -100);

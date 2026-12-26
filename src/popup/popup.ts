@@ -178,6 +178,7 @@ if (isPresentation) {
     backgroundGrayscale: 0,
     backgroundCorners: 0,
     backgroundGlow: 0,
+    animateIcon: true,
     disabledSites: [],
     strength: 0.5,
     transition: 200,
