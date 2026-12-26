@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!-- Plays the sounds at different speeds, with the real code from dist/. Open it in a
+  browser after "npm run build". -->
+  <head>
+    <meta charset="utf-8" />
+    <title>SmoothZoom sounds</title>
+    <link rel="icon" href="../dist/img/icon-32.png" />
+    <style>
+      body {
+        max-width: 980px;
+        margin: 20px auto 60px;
+        padding: 0 20px;
+        background: #eef1f5;
+        color: #2a2f45;
+        font: 15px/1.4 system-ui;
+      }
+      h1 {
+        margin-bottom: 0;
+      }
+      main:not([hidden]) {
+        display: grid;
+        gap: 5px;
+      }
+      #settings,
+      .sound {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 16px;
+        border-radius: 10px;
+        background: white;
+      }
+      #settings {
+        position: sticky;
+        top: 8px;
+        z-index: 1;
+        gap: 10px 26px;
+        padding: 8px 16px;
+        box-shadow: 0 2px 8px #97a6c480;
+      }
+      #settings label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sound {
+        cursor: ns-resize;
+        outline: 2px solid transparent;
+        transition: outline-color 150ms;
+      }
+      .sound:hover {
+        outline-color: #21a0ff;
+      }
+      .sound > div {
+        flex: 1 1 340px;
+      }
+      small {
+        margin-left: 8px;
+        color: #6b7187;
+      }
+      button {
+        padding: 5px 12px;
+        border: 1px solid #c4ccdb;
+        border-radius: 6px;
+        background: #f6f8fb;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #e5ebf7;
+      }
+      button.playing {
+        border-color: #21a0ff;
+        background: #d5ecff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SmoothZoom sounds</h1>
+    <p id="status">Run "npm run build" first, and then reload this page.</p>
+    <main hidden>
+      <div id="settings">
+        <label>
+          Volume
+          <input id="volume" type="range" min="0" max="1" step="0.05" value="0.5" />
+        </label>
+        <label><input type="radio" name="direction" value="1" checked /> Zoom in</label>
+        <label><input type="radio" name="direction" value="-1" /> Zoom out</label>
+        <label>Your own file <input id="file" type="file" accept="audio/*" /></label>
+      </div>
+    </main>
+    <script src="../dist/sounds/sounds.js"></script>
+    <script src="../dist/sounds/own-sound.js"></script>
+    <script>
+      const { sounds, createPlayer } = zoomSounds; // Fails without dist/
+      const main = document.querySelector("main");
+      const status = document.querySelector("#status");
+      const volumeEl = document.querySelector("#volume");
+      const fileEl = document.querySelector("#file");
+      const help =
+        "Click a speed, or turn the wheel over a sound to try your own. Browsers need one click on the page first.";
+      /* Steps per second, number of them, and the size of each */
+      const speeds = {
+        "1 step": [1, 1, 1],
+        Slow: [3, 6, 1],
+        Normal: [8, 16, 1],
+        Fast: [20, 40, 1],
+        "Very fast": [50, 100, 1],
+        Touchpad: [60, 120, 0.1],
+      };
+      let context;
+      let player;
+      let playing;
+      let gesture = { isRegular: true, end: 0 };
+      main.hidden = false;
+      status.textContent = help;
+
+      for (const sound of Object.values(sounds)) {
+        const text =
+          sound.gap == undefined
+            ? "One long sound that follows the speed"
+            : `Once per step, at most ${Math.round(1 / sound.gap)} per second`;
+        main.append(createRow(sound, sound.name, text));
+      }
+      volumeEl.oninput = () => player && (player.volume.value = getGain());
+      fileEl.onchange = async () => {
+        const [file] = fileEl.files;
+        if (!file) return;
+        try {
+          const samples = Int16Array.from(await readFile(file));
+          const own = zoomSounds.createOwnSound(Float32Array.from(samples, (x) => x / 32768));
+          document.querySelector("#own")?.remove();
+          const row = createRow(own, file.name, "Your own file, not saved anywhere");
+          row.id = "own";
+          document.querySelector("#settings").after(row);
+          status.textContent = help;
+          play(own, speeds.Normal, row.querySelectorAll("button")[2]);
+        } catch ({ message }) {
+          status.textContent = message;
+        }
+      };
+
+      function createRow(sound, name, text) {
+        const row = document.createElement("div");
+        const title = document.createElement("div");
+        const description = document.createElement("small");
+        row.className = "sound";
+        description.textContent = text;
+        title.append(name, description);
+        row.append(title);
+        for (const [speed, steps] of Object.entries(speeds)) {
+          const button = document.createElement("button");
+          button.textContent = speed;
+          button.onclick = () =>
+            button == playing ? stop() : play(sound, steps, button);
+          row.append(button);
+        }
+        row.addEventListener("wheel", (e) => turn(e, sound), { passive: false });
+        return row;
+      }
+      async function readFile(file) {
+        const bytes = Uint8Array.from(atob(await ownSoundFile.read(file)), (x) => x.charCodeAt());
+        return new Int16Array(bytes.buffer);
+      }
+      /* Same as in the extension */
+      function getGain() {
+        return volumeEl.value ** 1.5;
+      }
+      async function start() {
+        context ||= new AudioContext();
+        await context.resume();
+        if (!player) {
+          player = createPlayer(context);
+          player.volume.value = getGain();
+        }
+        return player;
+      }
+      async function play(sound, [rate, count, size], button) {
+        stop();
+        const player = await start();
+        const direction = document.querySelector("[name=direction]:checked").value;
+        const time = context.currentTime + 0.05;
+        for (let i = 0; i < count; i++)
+          player.step(sound, size * direction, time + i / rate);
+        playing = button;
+        button.classList.add("playing");
+        const end = context.createConstantSource();
+        end.start();
+        end.stop(time + count / rate);
+        end.onended = () => button == playing && setPlaying();
+      }
+      function stop() {
+        player?.volume.setTargetAtTime(0, context.currentTime, 0.02);
+        player = undefined;
+        setPlaying();
+      }
+      function setPlaying() {
+        playing?.classList.remove("playing");
+        playing = undefined;
+      }
+      /* Simpler than in the extension: a mouse has full steps, and a touchpad small ones */
+      async function turn(e, sound) {
+        e.preventDefault();
+        if (!navigator.userActivation.hasBeenActive || !e.deltaY) return;
+        const { deltaY, deltaMode, timeStamp } = e;
+        if (timeStamp > gesture.end) gesture.isRegular = deltaMode || Math.abs(deltaY) >= 50;
+        gesture.end = timeStamp + 200;
+        const size = gesture.isRegular ? Math.sign(deltaY) : Math.max(-1, Math.min(deltaY / 100, 1));
+        if (playing) stop();
+        (await start()).step(sound, -size, context.currentTime);
+      }
+    </script>
+  </body>
+</html>
