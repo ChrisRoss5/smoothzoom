@@ -90,9 +90,12 @@
       el.style.setProperty("--side", String(i - (shownEls.length - 1) / 2))
     );
   }
-  function showWallet({ coins, networks, address }: typeof wallets[number]) {
+  function showWallet({ coins, networks, address, scheme }: typeof wallets[number]) {
+    const appEl = find<HTMLAnchorElement>("#wallet-app");
     find("#coins").textContent = coins;
     find("#networks").textContent = networks;
+    appEl.hidden = !scheme;
+    appEl.href = scheme + address;
     showCopyable("#address", address);
     for (const el of findAll(".copy")) el.textContent = "Copy";
     // Only the address, because wallets don't agree on more than that

@@ -609,3 +609,227 @@ html:has(.zoomed) {
     mask-image: linear-gradient(transparent 12%, black 30%);
   }
 }
+
+/* Phones and small windows. The sizes above would cut off the cards. */
+
+@media (max-width: 600px) and (max-aspect-ratio: 11/10),
+  (max-width: 1023px) and (min-aspect-ratio: 11/10) {
+  #scene {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+    padding: 0;
+  }
+  header {
+    height: 44px;
+    padding: 8px 20px 0;
+    a {
+      padding: 6px 0;
+    }
+  }
+  #text {
+    box-sizing: border-box;
+    max-width: none;
+    padding: 10px 20px 0;
+    h1 {
+      font-size: min(9vw, 44px);
+    }
+  }
+  /* Only what is needed to choose one, in a readable size */
+  .about,
+  .action svg {
+    display: none;
+  }
+  .name {
+    font-size: max(14px, 23em);
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .action {
+    height: 36px;
+    font-size: max(14px, 20em);
+  }
+  .tip {
+    font-size: max(11px, 19em);
+  }
+}
+@media (max-width: 600px) and (max-aspect-ratio: 11/10) {
+  #stage {
+    font-size: 16px;
+  }
+  /* The three cards are as wide as the screen */
+  #holder {
+    height: 650em;
+    font-size: calc(100vw / 592);
+  }
+  .card {
+    height: calc(334em - var(--drop));
+  }
+  @media (min-width: 375px) {
+    .about {
+      display: block;
+      font-size: max(12.5px, 19em);
+      line-height: 1.25;
+    }
+  }
+}
+@media (max-width: 1023px) and (min-aspect-ratio: 11/10) {
+  #stage {
+    --unit: max(0.55px, min(100vw / 1100, 100svh / 645));
+    font-size: max(15px, 20 * var(--unit));
+  }
+  #scene {
+    grid-template: auto 1fr / minmax(0, 1fr) calc(616 * var(--unit));
+  }
+  #text h1 {
+    font-size: min(3.8vw, 58 * var(--unit));
+  }
+  /* Next to the logo too */
+  #holder {
+    grid-area: 1 / 2 / span 2;
+  }
+  header {
+    grid-column: 1;
+  }
+}
+
+/* With a finger. Panels are laid out in the size that they have after zooming in,
+instead of growing with the window. */
+
+#wallet-app {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 600px) and (max-aspect-ratio: 11/10),
+  (max-width: 1023px) and (min-aspect-ratio: 11/10) {
+  .review {
+    margin: 0 -8px;
+    padding: 14px 8px;
+  }
+  .panel {
+    /* As wide as above, which is 94% of the window at most */
+    --size: min(94vw, 760px);
+    /* One length divided by the other */
+    --mini: tan(atan2(calc((var(--width) - 20) * 1em), var(--size)));
+    grid-template-columns: min(34%, 90svh - 40px) 1fr;
+    gap: 24px;
+    width: var(--size);
+    height: auto;
+    max-height: 90svh;
+    padding: 20px 24px;
+    border-radius: 12px;
+    overflow-y: auto;
+    /* On the card, it's as high as the picture of the one in the middle */
+    clip-path: inset(-3em -3em calc(100% - 0.55 * var(--size)) round 12px);
+    transition: clip-path 500ms 300ms;
+    .current & {
+      clip-path: inset(-3em round 12px);
+    }
+    > div {
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    h2 {
+      font-size: 30px;
+    }
+    p {
+      margin: 8px 0 10px;
+    }
+    footer {
+      gap: 8px;
+      margin-top: 12px;
+    }
+  }
+  .code {
+    width: 100%;
+    height: auto;
+  }
+  fieldset,
+  #crypto fieldset {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+    padding: 0;
+    legend {
+      position: absolute;
+      opacity: 0;
+    }
+    span {
+      min-width: 24px;
+      padding: 0 11px;
+      line-height: 42px;
+      text-align: center;
+    }
+  }
+  dl {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px 14px;
+  }
+  dt {
+    font-size: 14px;
+  }
+  dd {
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.3;
+  }
+  .copy,
+  .sent,
+  .back,
+  #wallet-app {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid $ink;
+    border-radius: 4px;
+    color: $ink;
+    font-weight: 600;
+    line-height: 42px;
+    text-align: center;
+    text-decoration: none;
+  }
+  .copy {
+    /* "Copied" is longer */
+    min-width: 80px;
+    border-color: $blue;
+    background: $blue;
+    color: #04223c;
+  }
+  .back {
+    border-color: transparent;
+    font-weight: inherit;
+  }
+  #wallet-app {
+    display: block;
+    margin-top: 8px;
+  }
+}
+/* One column. Nobody can scan their own screen, so the code comes last. */
+@media (max-width: 600px) and (max-aspect-ratio: 11/10) {
+  .panel {
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 0 16px;
+    padding: 14px 16px;
+    > div {
+      display: contents;
+      > * {
+        grid-column: span 2;
+      }
+    }
+    .code {
+      order: 1;
+      margin-top: 12px;
+    }
+    dl {
+      display: block;
+    }
+    dd + dt {
+      margin-top: 6px;
+    }
+    footer {
+      grid-column: 2;
+      order: 2;
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

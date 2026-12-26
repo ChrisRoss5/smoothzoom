@@ -17,10 +17,12 @@ const donation = {
   ibanText: "SmoothZoom",
 
   /* Addresses from your own wallet, not from an exchange: these can change or stop
-  accepting deposits. One address can receive all coins of its networks. */
+  accepting deposits. One address can receive all coins of its networks.
+  "scheme" is what opens wallet apps on phones. The others have no common one. */
   crypto: [
     {
       name: "Bitcoin",
+      scheme: "bitcoin:",
       coins: "Bitcoin (BTC)",
       networks: "the Bitcoin network",
       address: "bc1qg8m6gu3e8veqlsap9a85qj325mljvvm984fc6j",
@@ -28,6 +30,7 @@ const donation = {
     },
     {
       name: "Ethereum",
+      scheme: "ethereum:",
       coins: "ETH, USDC, USDT, BNB, POL and other tokens",
       networks: "Ethereum, Base, Arbitrum, Polygon or BNB Chain",
       address: "0xaa0bf225982d6514F0Eb9c1E069C6a0AFB143B95",
@@ -35,6 +38,7 @@ const donation = {
     },
     {
       name: "Solana",
+      scheme: "solana:",
       coins: "SOL, USDC, USDT and other tokens",
       networks: "Solana",
       address: "8BkXWyGfwHoiGj31jSkPSwbVJfHfvrWKuojqHU8CUgh3",
