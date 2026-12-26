@@ -47,6 +47,8 @@
         "<all_urls>"
       ],
       "js": [
+        "browser.js",
+        "inject/opera.js",
         "inject/content-script.js"
       ],
       "css": [

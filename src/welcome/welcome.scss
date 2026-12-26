@@ -508,6 +508,21 @@ doesn't make the page scrollable. */
     }
   }
 }
+#installed .warning {
+  margin-top: 18px;
+  font-size: 15px;
+  button {
+    color: var(--link);
+  }
+}
+#try .warning {
+  grid-column: span 2;
+  /* The buttons above it shouldn't move when they are clicked */
+  &.was-shown[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}
 #choose > div {
   display: flex;
   gap: 20px;

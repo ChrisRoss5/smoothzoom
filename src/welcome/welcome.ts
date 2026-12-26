@@ -149,8 +149,11 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
         ? "Now let go"
         : `Now press ${key} again`
       : `Hold ${key} and spin the wheel up`;
+    const isRisky = !find(".gestures-warning").hidden;
     tipEl.textContent = hasZoomed
-      ? "Or move the mouse to look around first."
+      ? isRisky
+        ? "The page goes back to normal."
+        : "Or move the mouse to look around first."
       : "Try it right here. It zooms toward the cursor.";
     tipEl.classList.remove("important");
     tryEl.classList.toggle("zoomed", hasZoomed);

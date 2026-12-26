@@ -23,6 +23,10 @@ if (isPresentation) {
           listener(changes);
       },
     },
+    local: {
+      get: (keys: any, callback: any) => callback({}),
+      set: (pairs: any) => chrome.storage.sync.set(pairs),
+    },
     onChanged: {
       listeners: [] as any,
       addListener(callback: any) {

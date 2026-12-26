@@ -37,6 +37,12 @@
             <button data-activation-key="ctrlKey">Ctrl</button>
             <button data-activation-key="shiftKey">Shift</button>
           </p>
+          <div class="gestures-warning warning" hidden>
+            Opera's own mouse gestures use right click too. While you look around,
+            they can go back or close the tab.
+            <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank">Read about them</a>
+            <span>or <button>turn them off</button></span>
+          </div>
         </section>
         <section id="choose" hidden>
           <h1>What should happen when you let go?</h1>
@@ -575,7 +581,7 @@
           <div class="gestures-warning warning" hidden>
             Opera's own mouse gestures use right click too.
             <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank" tabindex="-1">Read about them</a>
-            or <button tabindex="-1">turn them off</button>
+            <span>or <button tabindex="-1">turn them off</button></span>
           </div>
         </div>
 
@@ -851,6 +857,8 @@
     <script src="welcome/welcome.js"></script>
     <script src="donate/methods.js"></script>
     <script src="popup/popup.js"></script>
+    <script src="warnings.js"></script>
+    <script src="inject/opera.js"></script>
     <script src="inject/content-script.js"></script>
   </body>
 </html>

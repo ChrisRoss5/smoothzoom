@@ -1,6 +1,7 @@
 /* Something that can stop the zoom from working. It's in the popup and on the tour
 after installing, and its size only depends on the size of the text. */
 .warning {
+  --link: #0a62b4;
   position: relative;
   box-sizing: border-box;
   margin: 0;
@@ -30,7 +31,7 @@ after installing, and its size only depends on the size of the text. */
     padding: 0;
     border: none;
     background: none;
-    color: #0a62b4;
+    color: var(--link);
     font: inherit;
     text-align: inherit;
     text-decoration: underline;
@@ -38,7 +39,7 @@ after installing, and its size only depends on the size of the text. */
     cursor: pointer;
     user-select: auto;
     &:hover {
-      color: #06427b;
+      --link: #06427b;
     }
     &:focus-visible {
       outline: 2px solid #21a0ff;
