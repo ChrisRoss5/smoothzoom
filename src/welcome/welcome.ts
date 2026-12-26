@@ -5,6 +5,8 @@ const overlayEl = document.querySelector("#overlay") as HTMLElement;
 const secretEl = document.querySelector("#secret") as HTMLElement;
 const authorEl = document.querySelector("#author") as HTMLElement;
 const closeAuthorEl = authorEl.querySelector("button") as HTMLElement;
+const catEl = document.querySelector("#cat") as SVGSVGElement;
+const pawsEl = document.querySelector("#paws") as SVGSVGElement;
 const versionEl = authorEl.querySelector("#version") as HTMLSelectElement;
 
 closeAuthorEl.onclick = hideOverlay;
@@ -19,6 +21,10 @@ if (window.chrome?.tabs) {
 }
 secretEl.onclick = () => window.dispatchEvent(new Event("stop-zoom"));
 window.addEventListener("zoom-stopped", showAuthor);
+window.addEventListener("pointermove", lookAt, { passive: true });
+new MutationObserver(updatePaws).observe(document.documentElement, {
+  attributeFilter: ["style", "in-zoom"],
+});
 
 if (location.hash == "#author") showAuthor();
 else if (location.hash == "#installed") showWelcome();
@@ -154,6 +160,25 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
     update(await action.getUserSettings());
     action.onUserSettingsChanged?.addListener(update);
   }
+}
+/* The cat grabs the page as soon as it gets smaller */
+function updatePaws() {
+  const [, scale] = /scale\(([\d.]+)/.exec(document.documentElement.style.transform) || [];
+  pawsEl.classList.toggle("holding", Number(scale) < 1);
+}
+/* The eyes of the cat follow the cursor. They are outside of the page, so only
+while it's zoomed. */
+function lookAt({ clientX, clientY }: PointerEvent) {
+  if (!document.documentElement.hasAttribute("in-zoom")) return;
+  // Its middle is 120 units below the eyes, and it's 8 units wide
+  const { left, top, width } = catEl.getBoundingClientRect();
+  const unit = width / 8;
+  const deltaX = (clientX - left) / unit - 4;
+  const deltaY = (clientY - top) / unit - 4 + 120;
+  const distance = Math.hypot(deltaX, deltaY) || 1;
+  const reach = Math.min(1, distance / 150);
+  catEl.style.setProperty("--look-x", `${(deltaX / distance) * 11 * reach}px`);
+  catEl.style.setProperty("--look-y", `${(deltaY / distance) * 7 * reach}px`);
 }
 function showAuthor() {
   showOverlay().then(() => {

@@ -405,11 +405,51 @@
       </div>
     </div>
 
-    <!-- The rings of the logo. The biggest ones can only be seen from outside: the
-    whole page is in the middle of the logo. The dot next to "More info" shows
-    the same, but much smaller. -->
-    <svg id="world" viewBox="-4 -4 8 8" aria-hidden="true">
-      <use href="img/cat.svg#rings" />
+    <!-- The cat from the donate page. It's holding the whole page, which can only be
+    seen from outside, and it only grabs it then. The dot next to "More info"
+    shows the same, but much smaller. -->
+    <svg id="cat" viewBox="-4 -4 8 8" aria-hidden="true">
+      <use href="img/cat.svg#rings" transform="translate(0 100) scale(1.25)" />
+      <circle cy="100" r="350" fill="#ffd36b" />
+      <use href="img/cat.svg#cat" />
+    </svg>
+    <svg id="belly" viewBox="-4 -4 8 8" aria-hidden="true">
+      <g id="body">
+        <g fill="none" stroke-linecap="round">
+          <path d="M150 118C250 150 318 104 292 28C280-8 296-40 326-34" stroke="#aaa19b" stroke-width="42" />
+          <path d="M224 111L236 149M268 86L302 110M273 44L313 34" stroke="#837a77" stroke-width="13" stroke-linecap="butt" />
+          <path d="M303-32Q314-37 326-34" stroke="#6f6663" stroke-width="42" />
+        </g>
+        <path d="M-180-40C-240 40-226 132-150 150C-90 164 90 164 150 150C226 132 240 40 180-40Z" fill="#968d88" />
+        <ellipse cy="38" rx="126" ry="92" fill="#dfd5c9" />
+        <path d="M-208 20Q-184 16-166 28M-212 48Q-188 44-168 54M208 20Q184 16 166 28M212 48Q188 44 168 54" fill="none" stroke="#837a77" stroke-width="10" stroke-linecap="round" />
+        <g id="foot">
+          <ellipse cx="-142" cy="122" rx="52" ry="56" fill="#aaa19b" />
+          <g fill="#c58f86">
+            <path d="M-142 112C-122 112-108 130-114 144C-120 156-132 150-142 150S-164 156-170 144C-176 130-162 112-142 112Z" />
+            <ellipse cx="-176" cy="108" rx="9" ry="12" transform="rotate(-24 -176 108)" />
+            <ellipse cx="-154" cy="92" rx="10" ry="13" transform="rotate(-8 -154 92)" />
+            <ellipse cx="-130" cy="92" rx="10" ry="13" transform="rotate(8 -130 92)" />
+            <ellipse cx="-108" cy="108" rx="9" ry="12" transform="rotate(24 -108 108)" />
+          </g>
+        </g>
+        <use href="#foot" transform="scale(-1 1)" />
+      </g>
+    </svg>
+    <svg id="paws" viewBox="-4 -4 8 8" aria-hidden="true">
+      <g id="both-paws">
+        <g id="paw">
+          <g transform="translate(-145)">
+            <path d="M-30 6C-36 30-31 42-21 42C-15 43-12 40-10 37C-7 46 7 46 10 37C12 40 15 43 21 42C31 42 36 30 30 6Z" opacity="0.1" />
+            <path d="M-33 18C-36-28-20-40 0-40S36-28 33 18Z" fill="#aaa19b" />
+            <path d="M-33.5 15C-34 28-30 36-21 36C-15 37-12 34-10 31C-7 40 7 40 10 31C12 34 15 37 21 36C30 36 34 28 33.5 15C28 5 15 1 0 1S-28 5-33.5 15Z" fill="#dfd5c9" />
+            <path d="M-33.5 15C-33 27-29 33-21 33C-15 33-11 31-10 26C-8 36 8 36 10 26C11 31 15 33 21 33C29 33 33 27 33.5 15C34 28 30 36 21 36C15 37 12 34 10 31C7 40-7 40-10 31C-12 34-15 37-21 36C-30 36-34 28-33.5 15Z" fill="#c9bcae" />
+            <path d="M-10.6 32C-9 28-9 23-10.5 18C-11.5 23-12 28-10.6 32ZM10.6 32C9 28 9 23 10.5 18C11.5 23 12 28 10.6 32Z" fill="#837a77" />
+            <path d="M-25 5Q-23 9-24 13M-13-1Q-11 4-11 8M0-2V6M13-1Q11 4 11 8M25 5Q23 9 24 13" fill="none" stroke="#aaa19b" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+        </g>
+        <use href="#paw" transform="translate(290)" />
+      </g>
     </svg>
 
     <div id="hint">Zoom out to find the Secret Button</div>
@@ -429,12 +469,16 @@
           <circle r="279" pathLength="360" />
           <circle r="275" pathLength="360" />
           <g class="dot">
-            <circle r="480" />
-            <use href="img/cat.svg#rings" />
-            <path class="page" d="M-262-125H262V125H-262Z" />
-            <use href="img/cat.svg#rings" transform="scale(0.26)" />
-            <path class="card" d="M-49-62H49V62H-49Z" />
-            <path class="lines" d="M-34-44H34M-38-12H14M-38 0H20M-38 12H8M-38 24H16M-49 45H49M-30 114H30" />
+            <circle cy="100" r="560" />
+            <use href="img/cat.svg#rings" transform="translate(0 100) scale(1.25)" />
+            <circle class="sun" cy="100" r="350" />
+            <use href="img/cat.svg#cat" />
+            <use href="#body" y="209" />
+            <path class="page" d="M-220 0H220V209H-220Z" />
+            <use class="rings" href="img/cat.svg#rings" transform="translate(0 104) scale(0.21)" />
+            <path class="card" d="M-41 53H41V157H-41Z" />
+            <path class="lines" d="M-28 68H28M-32 94H12M-32 104H17M-32 114H7M-32 124H13M-41 142H41M-25 200H25" />
+            <use href="#both-paws" />
           </g>
         </g>
       </svg>
