@@ -10,6 +10,7 @@ const listeners = {
   onInstalled(details: chrome.runtime.InstalledDetails) {
     control.updateUninstallURL();
     if (details.reason == chrome.runtime.OnInstalledReason.INSTALL) {
+      control.avoidMouseGestures();
       chrome.tabs.create({ url: "../index.html#installed" });
       control.injectIntoOpenTabs();
     } else if (details.reason == chrome.runtime.OnInstalledReason.UPDATE) {
@@ -85,6 +86,16 @@ const control = {
     if (/^Win/.test(navigator.platform)) return;
     const { activationKey } = await chrome.storage.sync.get("activationKey");
     if (!activationKey) chrome.storage.sync.set({ activationKey: "rightClick" });
+  },
+  /* In Opera on Windows, holding the right button also draws its own gestures,
+  and a page can't stop them. Looking around while zoomed would go back, open a
+  new tab or close this one. In Opera GX, they are off unless turned on. */
+  async avoidMouseGestures() {
+    const { brands = [], platform } = (navigator as any).userAgentData || {};
+    const isOpera = brands.some(({ brand }: { brand: string }) => brand == "Opera");
+    if (platform != "Windows" || !isOpera) return;
+    const { activationKey } = await chrome.storage.sync.get("activationKey");
+    if (!activationKey) chrome.storage.sync.set({ activationKey: "altKey" });
   },
   /* Chrome only injects manifest content scripts into pages loaded after the
   installation, so tabs that are already open would need a refresh. */
