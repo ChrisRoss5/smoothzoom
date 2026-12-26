@@ -103,7 +103,9 @@ if (isPresentation) {
 
   /* Firefox closes the popup when the window for picking a color opens, and then the
   color gets lost. The test page has the same options, and stays open.
-  https://bugzilla.mozilla.org/show_bug.cgi?id=1292701 */
+  https://bugzilla.mozilla.org/show_bug.cgi?id=1292701
+  Its new picker (dom.forms.html_color_picker.enabled) keeps the popup open, but
+  before it opens, nothing here shows which of the two it will be. */
   if (isFirefox && document.querySelector("#blocked")) // Only in the real popup
     for (const inputEl of document.querySelectorAll<HTMLElement>("[type='color']")) {
       inputEl.title = "Opens in a tab, because Firefox would close this popup";
