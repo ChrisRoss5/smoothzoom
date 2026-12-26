@@ -259,6 +259,44 @@
           </ul>
         </div>
       </div>
+      <section id="share">
+        <div>
+          <h2>Know someone who squints?</h2>
+          <p>
+            Send them a page where they can try the zoom right away. It works in
+            all of these browsers.
+          </p>
+          <button class="solid" aria-expanded="false" aria-controls="ways">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 12l12-7M6 12l12 7" />
+              <circle cx="6" cy="12" r="3.5" />
+              <circle cx="18" cy="5" r="3.5" />
+              <circle cx="18" cy="19" r="3.5" />
+            </svg>
+            Share SmoothZoom
+          </button>
+          <div id="ways" inert>
+            <div>
+              <button id="copy">
+                <span>Copy link</span>
+                <span role="status"></span>
+              </button>
+              <a data-way="email">Email</a>
+              <a data-way="whatsapp">WhatsApp</a>
+              <a data-way="telegram">Telegram</a>
+              <a data-way="reddit">Reddit</a>
+              <a data-way="x">X</a>
+            </div>
+          </div>
+        </div>
+        <ul aria-label="Supported browsers">
+          <li><img src="../../img/browsers/edge.png" alt="" />Edge</li>
+          <li><img src="../../img/browsers/brave.png" alt="" />Brave</li>
+          <li><img src="../../img/browsers/chrome.png" alt="" />Chrome</li>
+          <li><img src="../../img/browsers/firefox.png" alt="" />Firefox</li>
+          <li><img src="../../img/browsers/opera.png" alt="" />Opera</li>
+        </ul>
+      </section>
       <footer>
         <button class="link" id="top">Back to the dot</button>
         <a class="link" href="../../index.html">All settings on a test page</a>
@@ -284,6 +322,7 @@
     <script src="scenes.js"></script>
     <script src="updated.js"></script>
     <script src="../../warnings.js"></script>
+    <script src="share.js"></script>
     <script src="../../inject/content-script.js"></script>
   </body>
 </html>
