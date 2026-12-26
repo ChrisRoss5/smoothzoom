@@ -180,6 +180,7 @@ async function run(page) {
 /* The one in the toolbar. It should only change while the zoom is active. */
 async function checkIcon({ press, release, wheel, activate, send }, url) {
   const { worker } = zoomer;
+  await sleep(1500); // The icon is still returning from the last zoom
   await worker.evaluate(`{
     globalThis.icons = [];
     const { setIcon } = chrome.action;
