@@ -150,16 +150,28 @@ async function captureAnimation(stops) {
   const smooth = (x) => x * x * (3 - 2 * x);
   const perSecond = 25;
 
-  // From where the cursor is at the end to where it is at the start
-  const [first, last] = [getCursor(stops[1], stops[1].zoom), getCursor(stops.at(-1), stops.at(-1).zoom)];
-  for (let i = 0; i <= 10; i++) {
-    const x = last.x + (first.x - last.x) * smooth(i / 10);
-    const y = last.y + (first.y - last.y) * smooth(i / 10);
-    await save(i % 10 ? 1 / perSecond : 0.7, { x, y }, 0);
-  }
-  await page.evaluate("hideCursor()"); // It would otherwise be zoomed too
-  await sendMouse("mousePressed", first, { clickCount: 1 });
+  /* The point that stays in its place until the next scene. The real cursor only
+  moves by a fraction of a pixel after the first one, because the page is already
+  so big, and it would look like the zoom goes somewhere else. */
+  const centers = stops.slice(1).map((to, i) => {
+    const from = stops[i];
+    const ratio = to.zoom / from.zoom;
+    const getCenter = (key) => ((to[key] - from[key]) * from.zoom * ratio) / (ratio - 1);
+    return { x: getCenter("x"), y: getCenter("y") };
+  });
   let turn = 0;
+  const moveCursor = async (from, to, pause) => {
+    for (let i = 0; i <= 12; i++) {
+      const x = from.x + (to.x - from.x) * smooth(i / 12);
+      const y = from.y + (to.y - from.y) * smooth(i / 12);
+      await save(i % 12 ? 1 / perSecond : pause, { x, y }, turn);
+    }
+  };
+
+  // From where the cursor is at the end to where it is at the start
+  await moveCursor(centers.at(-1), centers[0], 0.6);
+  await page.evaluate("hideCursor()"); // It would otherwise be zoomed too
+  await sendMouse("mousePressed", centers[0], { clickCount: 1 });
   for (let i = 1; i < stops.length; i++) {
     const [from, to] = [stops[i - 1], stops[i]];
     const depth = log(to.zoom / from.zoom);
@@ -174,11 +186,11 @@ async function captureAnimation(stops) {
     };
     for (let j = 1; j <= count; j++) {
       const target = from.zoom * exp(smooth(j / count) * depth);
-      const cursor = await zoomTo(target, getView, 1.1);
-      const isLast = i == stops.length - 1 && j == count;
-      if (isLast) break; // The same as the first frame
-      await save(j == count ? 1 : 1 / perSecond, cursor, (turn += 0.35));
+      await zoomTo(target, getView, 1.1);
+      if (j == count) break; // The same as the first frame of the next move
+      await save(1 / perSecond, centers[i - 1], (turn += 0.35));
     }
+    if (i < stops.length - 1) await moveCursor(centers[i - 1], centers[i], 0.4);
   }
   const list = join(folder, "frames.txt");
   writeFileSync(list, frames.join("\n"));
