@@ -64,6 +64,8 @@ Then open `chrome://extensions` → Load unpacked → `dist/`.
 | `src/background/` | Service worker |
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
+| `src/browser.ts` | Finds out which browser it is, for everything else |
+| `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
 | `src/updated/2.0/` | Page that opens after updating to 2.0. A new version gets its own folder and a link in `src/index.html`, so the old pages stay available. |
 | `src/img/browsers/` | Logos for the demo, scaled from the icons of the installed browsers. They belong to their owners, and SmoothZoom isn't affiliated with them. |
