@@ -24,6 +24,8 @@ const thisBrowser = (() => {
     version,
     chromiumVersion: chromium?.version,
     isOpera: name.startsWith("Opera"),
+    /* Its user agent can be changed in about:config. Chrome's service worker has no CSS. */
+    isFirefox: typeof CSS != "undefined" && CSS.supports("-moz-appearance", "none"),
   };
 
   /* Others can't be told apart from Chrome, e.g. Brave */

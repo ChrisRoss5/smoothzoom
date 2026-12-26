@@ -13,7 +13,7 @@
   const catEl = find("#cat");
   const cardEls = findAll(".card");
   const methodEls = findAll(".method");
-  const reviewURL = CSS.supports("-moz-appearance", "none")
+  const reviewURL = thisBrowser.isFirefox
     ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
     : "https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews";
   /* Can't be used while a panel is open */

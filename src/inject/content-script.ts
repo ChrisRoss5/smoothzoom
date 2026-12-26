@@ -122,7 +122,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   /* Open modal dialogs and popovers. They are rendered above the page, so the
   zoom of html doesn't affect them and they have to be zoomed separately. */
   let topLayer: TopLayerElement[] = [];
-  const isFirefox = CSS.supports("-moz-appearance", "none");
+  const { isFirefox } = thisBrowser;
   const extensionDOM = (chrome as any).dom;
   const topLayerSelector = [":modal:not(:fullscreen)", ":popover-open"]
     .filter((selector) => CSS.supports(`selector(${selector})`))

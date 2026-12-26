@@ -1,4 +1,4 @@
-const isFirefox = CSS.supports("-moz-appearance", "none");
+const { isFirefox } = thisBrowser;
 const isPresentation = !chrome.storage;
 const extensionID = isPresentation
   ? "nlloamlgdioincflcopfgkbikjgaiihg"
