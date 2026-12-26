@@ -240,6 +240,7 @@ visible there are only a few pixels left */
   color: $blue;
 }
 #more,
+#outside,
 #background {
   display: grid;
   grid-template-rows: 0fr;
@@ -251,8 +252,10 @@ visible there are only a few pixels left */
     clip-path: inset((-$shadow-radius) -20px);
   }
 }
+/* The outline and the background can only be seen when zooming out */
 .expanded #more,
-.expanded.has-background #background {
+.expanded:not(.no-zoom-out) #outside,
+.expanded.has-background:not(.no-zoom-out) #background {
   grid-template-rows: 1fr;
   visibility: visible;
 }
@@ -271,6 +274,14 @@ visible there are only a few pixels left */
   top: calc(50% - 16px);
   height: 32px;
   &:hover {
+    z-index: 2;
+  }
+}
+/* Its tabs cover the one above, like the others do */
+#outside {
+  position: relative;
+  z-index: 1;
+  &:has(.info:hover) {
     z-index: 2;
   }
 }

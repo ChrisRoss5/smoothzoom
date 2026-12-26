@@ -132,56 +132,60 @@
         <div id="more">
           <div class="options">
             <label>
-              Outline:
-              <input tabindex="-1" type="checkbox" key="showOutline" />
-              <input tabindex="-1" type="color" key="outlineColor" />
-              <div class="info">
-                Outlines the original viewport while in zoom.
-              </div>
-            </label>
-            <label>
-              Custom background:
-              <input tabindex="-1" type="checkbox" key="customBackground" />
-              <input tabindex="-1" type="color" key="backgroundColor" />
-              <div class="info">
-                Fills everything outside the original viewport when zooming out.
-              </div>
-            </label>
-            <div id="background">
-              <div>
-                <label>
-                  <span>Opacity</span>
-                  <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
-                </label>
-                <label>
-                  <span>Blur</span>
-                  <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
-                </label>
-                <label>
-                  <span>Gray</span>
-                  <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
-                </label>
-                <label>
-                  <span>Corners</span>
-                  <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
-                </label>
-                <label>
-                  <span>Glow</span>
-                  <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
-                </label>
-                <div class="info">
-                  Blur and gray need opacity below 100%. Corners are only round when
-                  zoomed out. Glow uses the outline color.
-                </div>
-              </div>
-            </div>
-            <label>
               Don't zoom out below 100%:
               <input tabindex="-1" type="checkbox" key="noZoomOut" />
               <div class="info">
                 Zooming out stops at the original size of the page.
               </div>
             </label>
+            <div id="outside">
+              <div class="options">
+                <label>
+                  Outline:
+                  <input tabindex="-1" type="checkbox" key="showOutline" />
+                  <input tabindex="-1" type="color" key="outlineColor" />
+                  <div class="info">
+                    Outlines the original viewport when zooming out.
+                  </div>
+                </label>
+                <label>
+                  Custom background:
+                  <input tabindex="-1" type="checkbox" key="customBackground" />
+                  <input tabindex="-1" type="color" key="backgroundColor" />
+                  <div class="info">
+                    Fills everything outside the original viewport when zooming out.
+                  </div>
+                </label>
+                <div id="background">
+                  <div>
+                    <label>
+                      <span>Opacity</span>
+                      <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
+                    </label>
+                    <label>
+                      <span>Blur</span>
+                      <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
+                    </label>
+                    <label>
+                      <span>Gray</span>
+                      <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
+                    </label>
+                    <label>
+                      <span>Corners</span>
+                      <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
+                    </label>
+                    <label>
+                      <span>Glow</span>
+                      <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
+                    </label>
+                    <div class="info">
+                      Blur and gray need opacity below 100%. Corners are only round when
+                      zoomed out. Glow uses the outline color.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <label id="site" style="display: none">
               Disable on this site:
               <input tabindex="-1" type="checkbox" key="disabledSites" />

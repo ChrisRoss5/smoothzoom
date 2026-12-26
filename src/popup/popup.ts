@@ -229,8 +229,9 @@ if (isPresentation) {
         transitionValueEl.textContent = transition + "ms";
       }
     }
-    const { showMoreOptions, customBackground, disabledSites } = storage;
+    const { showMoreOptions, noZoomOut, customBackground, disabledSites } = storage;
     contentEl.classList.toggle("expanded", showMoreOptions);
+    contentEl.classList.toggle("no-zoom-out", noZoomOut);
     contentEl.classList.toggle("has-background", customBackground);
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
     moreToggleEl.setAttribute("aria-expanded", String(showMoreOptions));
