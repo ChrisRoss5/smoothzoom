@@ -1,3 +1,5 @@
+@use "../warning";
+
 $title-bg: #e5ebf7;
 /* #0070c0; */
 /* #1F4788; */
@@ -139,28 +141,15 @@ label {
     width: 90%;
   }
 }
-/* Not higher than the hidden option for the current site */
-#blocked,
-#blocked-search {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: 26px;
-  margin-top: 1px;
-  padding: 0;
-  border: none;
-  color: $main-text;
-  background: rgba($blue, 0.14);
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 26px;
-  text-align: center;
-  &[hidden] {
-    display: none;
+#warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 12px;
+  font-size: 12px;
+  &:has(> :not([hidden])) {
+    margin-top: 6px;
   }
-}
-#blocked-search {
-  cursor: pointer;
 }
 #content {
   position: relative;

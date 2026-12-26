@@ -12,10 +12,20 @@
       <a id="title" class="bright" target="_blank">
         <img src="../img/smooth-zoom.png" />
       </a>
-      <div id="blocked" hidden>SmoothZoom can't run on this page. Try another one.</div>
-      <button id="blocked-search" tabindex="-1" hidden>
-        Opera blocks search pages. <u>Allow them in the settings</u>
-      </button>
+      <div id="warnings">
+        <div id="blocked" class="warning" hidden>
+          SmoothZoom can't run on this page. Try another one.
+        </div>
+        <div class="search-warning warning" hidden>
+          Opera blocks search pages, for example Google.
+          <button tabindex="-1">Allow access to search page results</button>
+        </div>
+        <div class="gestures-warning warning" hidden>
+          Opera's own mouse gestures use right click too.
+          <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank" tabindex="-1">Read about them</a>
+          or <button tabindex="-1">turn them off</button>
+        </div>
+      </div>
 
       <div id="content">
         <div id="keys">

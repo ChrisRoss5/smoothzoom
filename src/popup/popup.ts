@@ -110,9 +110,9 @@ if (isPresentation) {
   const siteEl = document.querySelector("#site") as HTMLElement;
   // Only in the real popup
   const blockedEl = document.querySelector<HTMLElement>("#blocked");
-  const blockedSearchEl = document.querySelector<HTMLElement>("#blocked-search");
+  const blockedSearchEl = document.querySelector<HTMLElement>(".search-warning");
   if (blockedSearchEl)
-    blockedSearchEl.onclick = () =>
+    blockedSearchEl.querySelector("button")!.onclick = () =>
       chrome.tabs.create({ url: "chrome://extensions/?id=" + extensionID });
   let hostname = "";
   let tabId: number | undefined;

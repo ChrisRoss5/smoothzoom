@@ -1,0 +1,48 @@
+/* Something that can stop the zoom from working. It's in the popup and on the tour
+after installing, and its size only depends on the size of the text. */
+.warning {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.5em 0.8em 0.55em 2.9em;
+  border: 1px solid #efcf7f;
+  border-radius: 0.5em;
+  background: #fff7e0;
+  color: #594d33;
+  line-height: 1.35;
+  text-align: left;
+  &[hidden] {
+    display: none;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.75em;
+    width: 1.5em;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4 22 21H2Z' fill='%23f5b01e' stroke='%23f5b01e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5.5M12 18.4v.1' stroke='%23423100' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  a,
+  button {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #0a62b4;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+    user-select: auto;
+    &:hover {
+      color: #06427b;
+    }
+    &:focus-visible {
+      outline: 2px solid #21a0ff;
+      outline-offset: 2px;
+    }
+  }
+}
