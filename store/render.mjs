@@ -59,7 +59,10 @@ async function capturePopup(worker) {
     check();
   })`);
   await worker.evaluate(`chrome.tabs.update(${tabId}, { active: true }).then(() => 1)`);
-  await popup.capture("store/source/popup.png");
+  const area = await popup.evaluate(
+    `document.querySelector("#popup").getBoundingClientRect().toJSON()`
+  );
+  await popup.capture("store/source/popup.png", area);
   await worker.evaluate(`chrome.tabs.remove(${tabId}).then(() => 1)`);
 }
 

@@ -161,9 +161,9 @@ h2 {
   background: #0b1530;
   > .popup {
     /* The edge cuts off the link to the store */
-    left: 734px;
+    left: 588px;
     top: 44px;
-    width: 490px;
+    width: 650px;
     border-radius: 10px;
     box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
   }
