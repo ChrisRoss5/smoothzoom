@@ -68,7 +68,8 @@
           </p>
           <p>
             It already works in your open tabs. It can't run in PDFs, on the
-            Chrome Web Store, or on Chrome's own pages.
+            Chrome Web Store, or on
+            <span class="browser-name">the browser's</span> own pages.
           </p>
           <button class="done">Start zooming</button>
         </section>
@@ -456,18 +457,18 @@
     <div id="secret">Secret Button! (click me)</div>
 
     <!-- Only at zoom.k1k1.dev. Of these browsers, only Firefox has its own version,
-    the others install the one from the Chrome Web Store. "data-agent" is how a
-    browser calls itself. -->
+    the others install the one from the Chrome Web Store. "data-browser" is the
+    name in browser.ts. -->
     <nav id="available" aria-label="Install SmoothZoom">
       <a
         href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
         title="Opens the Chrome Web Store. If Edge asks, allow extensions from other stores."
-        data-agent="Edg/"
+        data-browser="Edge"
       ><img src="img/browsers/edge.png" alt="" />Edge</a>
       <a
         href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
         title="Opens the Chrome Web Store, which works in Brave too."
-        data-agent="Brave"
+        data-browser="Brave"
       ><img src="img/browsers/brave.png" alt="" />Brave</a>
       <a
         id="banner"
@@ -476,12 +477,12 @@
       <a
         href="https://addons.mozilla.org/en-US/firefox/addon/smoothzoom-quick-page-zoom/"
         title="Opens the add-ons for Firefox."
-        data-agent="Firefox/"
+        data-browser="Firefox"
       ><img src="img/browsers/firefox.png" alt="" />Firefox</a>
       <a
         href="https://chrome.google.com/webstore/detail/nlloamlgdioincflcopfgkbikjgaiihg"
         title="Opens the Chrome Web Store, which works in Opera too."
-        data-agent="OPR/"
+        data-browser="Opera"
       ><img src="img/browsers/opera.png" alt="" />Opera</a>
     </nav>
     <div id="box">
@@ -846,6 +847,7 @@
       </div>
     </main>
 
+    <script src="browser.js"></script>
     <script src="welcome/welcome.js"></script>
     <script src="donate/methods.js"></script>
     <script src="popup/popup.js"></script>

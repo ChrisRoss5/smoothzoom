@@ -3,6 +3,7 @@ interface Request {
   message: string;
 }
 
+importScripts("../browser.js");
 importScripts("icon.js");
 
 const listeners = {
@@ -77,7 +78,7 @@ const control = {
       "platformVersion",
     ]);
     const system = utils.getSystem(userAgentData.platform, platformVersion);
-    const browser = utils.getBrowser(userAgentData.brands);
+    const browser = utils.getBrowser();
     return `SmoothZoom ${version} | ${system} | ${browser}`;
   },
   /* Before 2.0, right click was the default on all systems */
@@ -114,19 +115,11 @@ const utils = {
     // https://learn.microsoft.com/microsoft-edge/web-platform/how-to-detect-win11
     return major >= 13 ? "Windows 11" : "Windows 10";
   },
-  getBrowser(brands: { brand: string; version: string }[]) {
-    const chromium = brands.find(({ brand }) => brand == "Chromium");
-    // One of them is made up, e.g. "Not_A Brand", and Yandex has two of its own
-    const own = brands.find(
-      ({ brand }) => !/^Chromium$|Not.*Brand|Yowser/.test(brand)
-    );
-    const { brand, version } = (own || chromium)!;
-    const name = brand
-      .replace(/^(Google|Microsoft) /, "")
-      .replace("YaBrowser", "Yandex");
+  getBrowser() {
+    const { name, version, chromiumVersion } = thisBrowser;
     // E.g. Opera counts its versions on its own
-    const isDifferent = chromium && chromium.version != version;
-    const engine = isDifferent ? ` (Chromium ${chromium!.version})` : "";
+    const isDifferent = chromiumVersion && chromiumVersion != version;
+    const engine = isDifferent ? ` (Chromium ${chromiumVersion})` : "";
     return `${name} ${version}${engine}`;
   },
   cmpVersions(a: string, b: string) {

@@ -206,8 +206,8 @@ if (isPresentation) {
       const [{ result }] = await chrome.scripting.executeScript(script);
       if (result == "application/pdf") return "browser";
     } catch (error) {
-      const isOpera = navigator.userAgent.includes(" OPR/");
-      const isSearch = isOpera && String(error).includes("ExtensionsSettings");
+      const isPolicy = String(error).includes("ExtensionsSettings");
+      const isSearch = thisBrowser.isOpera && isPolicy;
       return isSearch ? "search setting" : "browser";
     }
   }

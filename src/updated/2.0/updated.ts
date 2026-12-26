@@ -684,6 +684,8 @@ interface Stop {
   }
   for (const el of findAll("[data-close]")) el.onclick = close;
   for (const el of findAll(".alt-key")) el.textContent = altKey;
+  if (thisBrowser.name)
+    for (const el of findAll(".browser-name")) el.textContent = thisBrowser.name + "'s";
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
   // Some Linux desktops do, e.g. Xfce
   for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";

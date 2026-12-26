@@ -23,11 +23,10 @@ if (window.chrome?.tabs) {
 else if (!window.chrome?.storage) {
   // Firefox and Safari don't have it, and the next scripts add to it
   window.chrome ||= {} as typeof chrome;
-  const { userAgent, userAgentData } = navigator as any;
-  // Brave can only be found in the second one
-  const agent = userAgent + JSON.stringify(userAgentData?.brands);
-  for (const el of document.querySelectorAll<HTMLElement>("[data-agent]"))
-    if (agent.includes(el.dataset.agent!)) el.setAttribute("aria-current", "true");
+  // The name can also be "Opera GX"
+  for (const el of document.querySelectorAll<HTMLElement>("[data-browser]"))
+    if (thisBrowser.name.startsWith(el.dataset.browser!))
+      el.setAttribute("aria-current", "true");
   // Not by the width, because the demo works in narrow windows too. Laptops with a
   // touchscreen have a "fine" pointer.
   if (window.matchMedia("(pointer: coarse)").matches) showPhonePage();
@@ -82,6 +81,7 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
   };
   const listeners = new AbortController();
   const observer = new MutationObserver(onZoomChange);
+  if (thisBrowser.name) find(".browser-name").textContent = thisBrowser.name + "'s";
   let hasZoomed = false;
 
   observer.observe(html, { attributeFilter: ["in-zoom"] });
