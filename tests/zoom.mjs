@@ -201,7 +201,28 @@ async function checkIcon({ press, release, wheel, activate, send }, url) {
     expect("and then it doesn't change anymore", (await takeIcons()).length, 0);
   };
 
+  // Otherwise, it would jump when the zoom starts and ends
+  const difference = await worker.evaluate(`(async () => {
+    const { default_icon } = chrome.runtime.getManifest().action;
+    const drawn = toolbarIcon.drawNormal();
+    let difference = Object.keys(drawn).join() == Object.keys(default_icon).join() ? 0 : 255;
+    for (const [size, file] of Object.entries(default_icon)) {
+      const response = await fetch("/" + file);
+      const image = await createImageBitmap(await response.blob());
+      const ctx = new OffscreenCanvas(size, size).getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      ctx.getImageData(0, 0, size, size).data.forEach((value, i) => {
+        if (i % 4 == 3) // Colors of transparent pixels get lost
+          difference = Math.max(difference, Math.abs(value - drawn[size].data[i]));
+      });
+    }
+    return difference;
+  })()`);
+  expect("the files of the icon look like its drawing", difference, 0);
+
   await zoomer.setOptions({ activationKey: "rightClick" });
+  await sleep(1000); // It could still return from the last zoom
+  await takeIcons();
   await press(cursor);
   await release(cursor);
   expect("a right click doesn't change the icon", (await takeIcons()).length, 0);

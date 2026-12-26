@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32" fill="#21a0ff">
+  <!-- The icon of the toolbar, the same as in background/icon.ts, for bigger sizes -->
+  <g fill="none" stroke="#21a0ff" stroke-width="4">
+    <circle r="8" />
+    <path d="M-9.9-9.9A14 14 0 0 1 9.9-9.9M9.9 9.9A14 14 0 0 1-9.9 9.9" />
+  </g>
+  <path d="M12 2h4v4h-4zM12-6h4v4h-4zM-16 2h4v4h-4zM-16-6h4v4h-4z" />
+</svg>

@@ -13,7 +13,13 @@
     "<all_urls>"
   ],
   "action": {
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "img/toolbar-16.png",
+      "20": "img/toolbar-20.png",
+      "24": "img/toolbar-24.png",
+      "32": "img/toolbar-32.png"
+    }
   },
   "icons": {
     "16": "img/icon-16.png",
