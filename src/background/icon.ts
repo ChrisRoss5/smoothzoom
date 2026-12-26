@@ -150,9 +150,9 @@ const toolbarIcon = (() => {
   async function resetIcon(tabId: number) {
     const { action } = chrome.runtime.getManifest();
     const path: { [size: string]: string } = {};
-    // Relative ones would start at this file
-    for (const [size, file] of Object.entries(action!.default_icon!))
-      path[size] = "/" + file;
+    // Relative ones would start at this file. Firefox returns full addresses.
+    for (const [size, file] of Object.entries<string>(action!.default_icon!))
+      path[size] = file.includes(":") ? file : "/" + file;
     await setIcon({ tabId, path });
   }
   /* Its promise never rejects, and Chrome would report the error instead */

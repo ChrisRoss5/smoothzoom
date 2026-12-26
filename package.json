@@ -6,6 +6,7 @@
     "watch": "node scripts/build.mjs --watch",
     "test": "node tests/zoom.mjs",
     "check": "node tests/site.mjs",
+    "lint:firefox": "npx --yes web-ext@10.10.0 lint --source-dir dist-firefox",
     "store": "node store/render.mjs"
   },
   "devDependencies": {

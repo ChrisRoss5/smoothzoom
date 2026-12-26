@@ -3,8 +3,11 @@ interface Request {
   message: string;
 }
 
-importScripts("../browser.js");
-importScripts("icon.js");
+// In Firefox, this isn't a worker, and the manifest has these scripts
+if (typeof importScripts == "function") {
+  importScripts("../browser.js");
+  importScripts("icon.js");
+}
 
 const listeners = {
   /* Also runs after updates of the browser */
@@ -66,6 +69,8 @@ const control = {
       "https://docs.google.com/forms/d/e/1FAIpQLScerwWZY9yb_nvCBm4cxoHLGB3pjX1Vr5oxkbp7f98bUAr47w/viewform";
     // Stays like this if something below fails
     chrome.runtime.setUninstallURL(formURL);
+    // Its manifest says that no data is collected, see store/privacy.md
+    if (utils.isFirefox()) return;
     try {
       const info = encodeURIComponent(await control.getVersions());
       chrome.runtime.setUninstallURL(`${formURL}?usp=pp_url&entry.1718235294=${info}`);
@@ -98,6 +103,7 @@ const control = {
   /* Chrome only injects manifest content scripts into pages loaded after the
   installation, so tabs that are already open would need a refresh. */
   async injectIntoOpenTabs() {
+    if (utils.isFirefox()) return; // It already did that
     const contentScripts = chrome.runtime.getManifest().content_scripts || [];
     const tabs = await chrome.tabs.query({ url: "<all_urls>" });
     for (const { id, url, discarded } of tabs) {
@@ -116,6 +122,7 @@ const control = {
   },
 };
 const utils = {
+  isFirefox: () => "getBrowserInfo" in chrome.runtime,
   getSystem(platform: string, version: string) {
     const major = parseInt(version, 10);
     if (platform == "macOS" && major) return "macOS " + major;
