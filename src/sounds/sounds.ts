@@ -386,7 +386,8 @@ const zoomSounds = (() => {
       }
       if (rest * amount < 0) rest = 0; // The other direction
       rest += amount;
-      if (abs(rest) < 0.99 || (voice && time - voice.start < gap)) return;
+      // The last one of a preview can still be ahead
+      if (abs(rest) < 0.99 || (voice && abs(time - voice.start) < gap)) return;
       rest = 0;
       position += sign(amount);
       voice?.output.gain.setTargetAtTime(0, time, release);
