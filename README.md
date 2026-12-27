@@ -122,7 +122,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/img/share.jpg` | What messengers show for the link to the demo. `npm run store` renders it. |
 | `src/donate/` | Page behind "Donate" in the popup. All names, links and addresses are in `methods.ts`. |
 | `dist/`, `dist-firefox/` | Build output for Chrome and Firefox, not in git |
-| `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
+| `scripts/build.mjs` | Build used by `npm run build` and `npm run watch`. It joins the scripts of the popup and puts the cat into its page, so that it opens faster. |
 | `scripts/build-firefox.mjs` | Makes `dist-firefox/` out of `dist/`: another manifest, and a few texts. It fails if one of these texts was changed in `src/`. |
 | `scripts/icons.mjs` | Renders the icon files in `src/img/` with the code in `src/background/icon.ts`. Only needed after changing its design. |
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |

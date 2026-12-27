@@ -1,9 +1,19 @@
 // Builds src/ into dist/, which can be loaded in Chrome as an unpacked extension.
 // Files keep their path: .ts and .scss get compiled, everything else is copied.
+// The popup gets one file with all of its scripts, see packPopup().
 // dist-firefox/ is a copy of dist/ with the changes in build-firefox.mjs.
 // Usage: node scripts/build.mjs [--watch]
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, watch } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  watch,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { convert } from "./build-firefox.mjs";
@@ -35,9 +45,11 @@ if (isWatch) {
     const path = name && join("src", name);
     // Editors can replace files in multiple steps, and the last one counts
     if (path && existsSync(path) && !isCompiled(path)) copy(path);
+    if (/popup\.html$|cat\.svg$/.test(name)) packPopup();
   });
   watch("dist", { recursive: true }, (_event, name) => {
     try {
+      if (name && isInPopup(name)) packPopup();
       if (name) convert(name);
     } catch (error) {
       console.error(error.message);
@@ -51,5 +63,30 @@ const exitCodes = await Promise.all([
   run("node_modules/typescript/bin/tsc", ...watchArgs, "--preserveWatchOutput"),
   run("node_modules/sass/sass.js", ...watchArgs, "--no-source-map", "src:dist"),
 ]);
+packPopup();
 for (const name of readdirSync("dist", { recursive: true })) convert(name);
 process.exit(exitCodes.some(Boolean) ? 1 : 0);
+
+/* Browsers show the popup once all of its files are loaded, and each one takes time. So
+its scripts become a single file, and the cat goes right into the page. */
+function packPopup() {
+  const html = readFileSync("src/popup/popup.html", "utf8");
+  const scripts = getPopupScripts(html);
+  // While watching, they get compiled one after the other
+  if (!scripts.every((path) => existsSync(path))) return;
+  const code = scripts.map((path) => readFileSync(path, "utf8")).join("\n");
+  writeFileSync("dist/popup/all.js", code);
+  const [cat] = readFileSync("src/img/cat.svg", "utf8").match(/<g id="cat">[^]*?\n  <\/g>/);
+  const packed = html
+    .replace(/<use href="[^"]+#cat" \/>/, () => cat)
+    .replace(/<script [^]*<\/script>/, '<script src="all.js"></script>');
+  writeFileSync("dist/popup/popup.html", packed);
+}
+function getPopupScripts(html) {
+  const sources = [...html.matchAll(/<script src="(.+?)"/g)];
+  return sources.map(([, source]) => join("dist/popup", source));
+}
+function isInPopup(name) {
+  const html = readFileSync("src/popup/popup.html", "utf8");
+  return getPopupScripts(html).includes(join("dist", name));
+}
