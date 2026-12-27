@@ -167,7 +167,7 @@ Firefox doesn't let add-ons run on its own pages, in its PDF viewer and on some 
 **Notes to reviewer**
 
 ```text
-The source code is the repository https://github.com/ChrisRoss5/smoothzoom at the tag of this version. TypeScript and Sass get compiled, nothing is minified or obfuscated, and there are no libraries. No code is loaded from the internet, and the add-on makes no network requests.
+The source code is the repository https://github.com/ChrisRoss5/smoothzoom at the tag of this version. TypeScript and Sass get compiled, and the scripts of the popup are joined into popup/all.js. Nothing is minified or obfuscated, and there are no libraries. No code is loaded from the internet, and the add-on makes no network requests.
 
 To build it on any system, with Node 24 and the npm that comes with it (package-lock.json has the exact versions of TypeScript, 4.6.2, and Sass, 1.62.1):
 npm ci
