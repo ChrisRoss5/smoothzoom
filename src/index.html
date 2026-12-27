@@ -560,12 +560,18 @@
           >Alt+Q</button>
           freezes the view and releases it.
           <br /><br />
-          If a website is slow, try these in order:
+          For slow websites, the strongest first:
           <ul>
             <li>
               <label>
-                <input tabindex="-1" type="checkbox" data-key="animateIcon" value="false" />
-                Uncheck <span>Animate the icon</span>
+                <input tabindex="-1" type="checkbox" data-key="useScreenshot" value="true" />
+                <b>Check <span>Use screenshot</span></b>
+              </label>
+            </li>
+            <li>
+              <label>
+                <input tabindex="-1" type="checkbox" data-key="transition" value="0" />
+                Reduce <span>Smoothness</span> to 0ms
               </label>
             </li>
             <li>
@@ -582,14 +588,8 @@
             </li>
             <li>
               <label>
-                <input tabindex="-1" type="checkbox" data-key="transition" value="0" />
-                Reduce <span>Smoothness</span> to 0ms
-              </label>
-            </li>
-            <li>
-              <label>
-                <input tabindex="-1" type="checkbox" data-key="useScreenshot" value="true" />
-                Check <span>Use screenshot</span>
+                <input tabindex="-1" type="checkbox" data-key="animateIcon" value="false" />
+                Uncheck <span>Animate the icon</span>
               </label>
             </li>
           </ul>
