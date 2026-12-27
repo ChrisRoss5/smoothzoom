@@ -7,7 +7,8 @@
   "offline_enabled": true,
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "offscreen"
   ],
   "host_permissions": [
     "<all_urls>"

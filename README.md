@@ -44,7 +44,7 @@ Click the icon of the extension to change them.
 | **Don't zoom out below 100%** | Zooming out stops at the original size of the page. The outline and the background can only be seen when zooming out, so their options are hidden then. |
 | **Outline, Custom background** | Colors of the frame and of everything around the page, with opacity, blur, gray, round corners and glow. |
 | **Animate the icon** | While zoomed, the icon in the toolbar turns with the wheel and changes its colors. It uses some CPU in that time. |
-| **Play sounds** | A sound for each step of the wheel. There are 12 to pick from, or your own file with up to 10 seconds. With Alt, Ctrl or Shift, a page is silent until you click it once, because browsers don't let it play before that. |
+| **Play sounds** | A sound for each step of the wheel. There are 12 to pick from, or your own file with up to 10 seconds. |
 | **Disable on this site** | Turns the extension off where you don't need it. |
 
 No ads, no account, no tracking. See the [privacy policy](store/privacy.md).
@@ -66,7 +66,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | --- | --- |
 | `src/` | The extension (MV3). Every file keeps its path in `dist/`: `.ts` and `.scss` get compiled, everything else is copied. |
 | `src-firefox/` | Files that replace the ones with the same name in Firefox |
-| `src/background/` | Service worker |
+| `src/background/` | Service worker, and the hidden page that plays the sounds. Websites could only play them after a click, and Firefox doesn't need the page. |
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup. |

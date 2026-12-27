@@ -8,7 +8,10 @@ import { dirname, join } from "node:path";
 const changes = {
   "manifest.json"(text) {
     const { background, offline_enabled, ...manifest } = JSON.parse(text);
-    manifest.background = { scripts: getScripts(background.service_worker) };
+    // Its background is a page, so it can play the sounds without another one
+    manifest.permissions = manifest.permissions.filter((name) => name != "offscreen");
+    const scripts = getScripts(background.service_worker);
+    manifest.background = { scripts: ["sounds/sounds.js", ...scripts] };
     // On Windows and Linux, Alt+Shift+F opens the File menu, also in other languages.
     // None of them has a menu with Q, and Alt+Shift+Q belongs to the page (Wikipedia).
     manifest.commands["toggle-follow-cursor"].suggested_key = {
@@ -50,6 +53,7 @@ const changes = {
 };
 
 export function convert(name) {
+  if (/background.offscreen/.test(name)) return; // See above
   const own = join("src-firefox", name);
   const from = existsSync(own) ? own : join("dist", name);
   const to = join("dist-firefox", name);

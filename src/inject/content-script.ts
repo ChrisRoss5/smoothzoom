@@ -1361,14 +1361,26 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       state.inFullscreenZoom = false;
       state.isExitingZoom = false;
     },
-    prepareSound() {
+    async prepareSound() {
       const { playSounds, sound, disabledSites } = storage;
-      if (playSounds && !disabledSites.includes(location.hostname))
+      if (!playSounds || disabledSites.includes(location.hostname)) return;
+      if (!(await control.playInBackground({ message: "PREPARE_SOUND", sound })))
         zoomSounds.prepare(sound);
     },
-    playSound(steps: number) {
-      const { playSounds, sound, soundVolume } = storage;
-      if (playSounds) zoomSounds.play(steps, sound, soundVolume);
+    async playSound(steps: number) {
+      const { playSounds, sound, soundVolume: volume } = storage;
+      if (!playSounds) return;
+      if (!(await control.playInBackground({ message: "PLAY_SOUND", sound, steps, volume })))
+        zoomSounds.play(steps, sound, volume);
+    },
+    /* It can always play, but pages need a click first. Returns false if it can't: in old
+    browsers, on the demo page, or after an update of the extension. */
+    async playInBackground(request: SoundRequest): Promise<boolean> {
+      try {
+        return !!(await (chrome.runtime as any).sendMessage(request));
+      } catch {
+        return false;
+      }
     },
     turnIcon(steps: number) {
       iconTurn += steps;

@@ -114,6 +114,12 @@ Saves the user's settings from the popup (e.g. the activation key, strength and 
 Right after the installation, it starts the extension in tabs that are already open, so that the user doesn't have to refresh them. When the popup opens, it checks whether the extension can run on the current page, to show a message if it can't. In Opera, a page of the extension also checks whether the browser blocks search pages. Only code from the package is injected.
 ```
 
+**Permission justification: offscreen**
+
+```text
+Plays the sounds of the optional setting "Play sounds", one for each step of the mouse wheel while zooming. Websites can only play audio after a click, and the service worker can't play any, so an offscreen document with the reason AUDIO_PLAYBACK does it. It's only created while the setting is on, and Chrome closes it after 30 seconds without a sound. It has no other purpose.
+```
+
 **Permission justification: host permissions (<all_urls>)**
 
 ```text

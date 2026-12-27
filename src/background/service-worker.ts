@@ -7,6 +7,7 @@ interface Request {
 if (typeof importScripts == "function") {
   importScripts("../browser.js");
   importScripts("icon.js");
+  importScripts("sounds.js");
 }
 
 const listeners = {
@@ -50,6 +51,13 @@ const listeners = {
         chrome.tabs.query({ url: "*://zoom.k1k1.dev/*" }, (tabs) => {
           chrome.tabs.update(tabs[0].id!, { url: "../index.html" });
         });
+        break;
+      case "PREPARE_SOUND":
+      case "PLAY_SOUND":
+        soundPlayer.run(request as any, sender.tab).then(sendResponse);
+        break;
+      case "GET_OWN_SOUND":
+        chrome.storage.local.get("ownSound", sendResponse);
         break;
     }
     return true;
@@ -158,5 +166,6 @@ if (thisBrowser.isOpera) chrome.runtime.onStartup.addListener(control.keepSearch
 chrome.runtime.onMessage.addListener(listeners.onMessage);
 chrome.commands.onCommand.addListener(listeners.onCommand);
 chrome.runtime.onConnect.addListener(toolbarIcon.onConnect);
+chrome.storage.sync.onChanged.addListener(soundPlayer.onStorageChanged);
 
 toolbarIcon.resetForgotten();
