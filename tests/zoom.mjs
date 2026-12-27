@@ -197,6 +197,35 @@ async function run(page) {
   await release(cursor);
   expect("zooming out keeps the end of the page", (await getState()).scrollY, end);
 
+  // The screen of a headless Chrome is only 800x600, and a fullscreen page gets no
+  // wheel events outside of it
+  const inScreen = { x: 400, y: 300 };
+  const fullscreenScale = "document.fullscreenElement?.style.scale";
+  for (const scrollInZoom of [false, true]) {
+    await zoomer.setOptions({ scrollInZoom });
+    const exit = async () => {
+      if (scrollInZoom) await press(inScreen);
+      await release(inScreen);
+    };
+    await press(inScreen);
+    await wheel(inScreen, -100);
+    if (scrollInZoom) await release(inScreen);
+    await exit();
+    // Allowed because a button was just pressed
+    await page.evaluate("document.querySelector('div').requestFullscreen().then(() => 1)");
+    await sleep(500);
+    await press(inScreen);
+    await wheel(inScreen, -100);
+    if (scrollInZoom) await release(inScreen);
+    const name = scrollInZoom ? "also with scrollInZoom" : "zooms in fullscreen after the page was zoomed";
+    expect(name, await page.evaluate(fullscreenScale), 2);
+    await exit();
+    expect("and ends there", await page.evaluate(fullscreenScale), "");
+    await page.evaluate("document.exitFullscreen().then(() => 1)");
+    await sleep(500);
+  }
+  await zoomer.setOptions({ scrollInZoom: false });
+
   await zoomer.worker.evaluate("chrome.storage.sync.remove('activationKey')");
   for (const [platform, key] of [["Win32", "rightClick"], ["MacIntel", "altKey"]]) {
     await page.setPlatform(platform);
