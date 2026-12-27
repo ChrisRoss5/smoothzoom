@@ -253,7 +253,7 @@ sees where the picture is cut. It ends together with the text above it,
 .options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.6em;
+  gap: 0 1.1em;
 }
 .option {
   display: flex;
@@ -274,7 +274,7 @@ input[type="checkbox"] {
   margin: 0;
 }
 input[type="color"] {
-  width: 2em;
+  width: 1.8em;
   height: 1.5em;
   padding: 0;
   border: none;
@@ -313,6 +313,21 @@ input[type="color"] {
     position: absolute;
     opacity: 0;
     pointer-events: none;
+  }
+}
+.browsers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em 1.3em;
+  margin: 0 0 1.1em;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+  text-align: center;
+  img {
+    display: block;
+    height: 2.1em;
+    margin: 0 auto 0.25em;
   }
 }
 /* Like the credits of a film */

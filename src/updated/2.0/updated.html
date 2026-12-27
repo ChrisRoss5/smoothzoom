@@ -68,10 +68,14 @@
         </section>
 
         <section class="caption">
-          <h2>Pick your colors</h2>
+          <h2>New look and sound</h2>
           <p>
-            Choose the color of the outline and of the background around the
-            page. Changes show live while you are zoomed out.
+            The <b>icon in the toolbar</b> is new. It turns with the wheel and
+            changes its colors while you are zoomed.
+          </p>
+          <p>
+            Zoom out to see your own colors around the page. The popup can also add
+            blur, round corners and glow.
           </p>
           <div class="options">
             <label class="option">
@@ -85,12 +89,15 @@
               <input type="color" data-key="backgroundColor" aria-label="Background color" />
             </label>
           </div>
-          <p>
-            <b>Custom background</b> in the popup can also blur, fade or gray out
-            everything around the page.
-          </p>
+          <label class="option">
+            <input type="checkbox" data-key="playSounds" />
+            Play sounds with each step
+          </label>
+          <div id="sounds" role="radiogroup" aria-label="Sound"></div>
           <p class="try">
-            Tried too much? <b>Reset all</b> in the popup brings the defaults back.
+            Click a sound to hear it, or
+            <span class="gesture">hold right click and spin the wheel</span> to try
+            it all.
           </p>
         </section>
 
@@ -99,7 +106,7 @@
           <dl>
             <dt>Fullscreen</dt>
             <dd>
-              Zoom into videos without leaving it.
+              Videos zoom with every key, and go back when you let go.
               <button class="link" id="fullscreen">Try it</button>
             </dd>
             <dt>Freeze frame</dt>
@@ -124,40 +131,22 @@
         <section class="caption light">
           <h2>Works on many more sites</h2>
           <p>
-            Large pages start faster, fixed headers stay in place, and embedded
-            frames, web components and right-to-left pages work.
+            Fixed headers and menus stay in place, touchpads zoom gradually, and the
+            zoom also ends if you let go in another window.
           </p>
-          <p>
-            The zoom also ends if you let go in another window<span
-              class="windows-only">, and the right-click menu no longer opens after
-              it</span>.
-          </p>
+          <p>And it now supports 5 browsers.</p>
+          <ul class="browsers">
+            <li><img src="../../img/browsers/chrome.png" alt="" />Chrome</li>
+            <li><img src="../../img/browsers/edge.png" alt="" />Edge</li>
+            <li><img src="../../img/browsers/brave.png" alt="" />Brave</li>
+            <li><img src="../../img/browsers/opera.png" alt="" />Opera</li>
+            <li><img src="../../img/browsers/firefox.png" alt="" />Firefox</li>
+          </ul>
           <p>
             Don't want it somewhere? Check <b>Disable on this site</b> in the
             popup.
           </p>
           <p class="try">These ones you can turn off by clicking on them.</p>
-        </section>
-
-        <section class="caption">
-          <h2>Hear every step</h2>
-          <p>
-            Each step of the wheel can now play a sound. The deeper you zoom, the
-            higher it gets. Click one to hear it.
-          </p>
-          <div id="sounds" role="radiogroup" aria-label="Sound"></div>
-          <label class="option">
-            <input type="checkbox" data-key="playSounds" />
-            Play sounds
-          </label>
-          <p>
-            The new <b>icon in the toolbar</b> joins in. It turns with the wheel and
-            changes its colors while you are zoomed.
-          </p>
-          <p class="try">
-            <span class="gesture">Hold right click and spin the wheel</span> to see
-            it.
-          </p>
         </section>
 
         <section class="caption sentence">

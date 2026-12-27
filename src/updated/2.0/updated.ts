@@ -13,7 +13,7 @@ interface Stop {
   const { min, max, abs, exp, log, round, hypot } = Math;
   const { scenes, state, smooth } = world;
   const lastStop = scenes.length; // Shows the first scene again
-  const [colorStop, filmStop, siteStop, iconStop] = [2, 3, 4, 5];
+  const [lookStop, filmStop, siteStop] = [2, 3, 4];
   const degreesPerPixel = 0.0011;
 
   const find = <T extends HTMLElement>(selector: string) =>
@@ -59,7 +59,6 @@ interface Stop {
   let direction = 1;
   /* The part of the stage that is visible while the extension zooms it */
   let lens = { x: 0, y: 0, zoom: 1 };
-  let isPicking = false;
 
   const isWindows = /^Win/.test(navigator.platform);
   const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
@@ -106,7 +105,7 @@ interface Stop {
     stops = [];
     depths = [0];
     // How long the page stays at each scene
-    const pauses = [0, 440, 120, 260, 220, 180, 0];
+    const pauses = [0, 440, 220, 260, 220, 0];
     let start = 0;
     for (let i = 0; i <= lastStop; i++) {
       stops.push({ start, end: start + pauses[i] });
@@ -184,7 +183,7 @@ interface Stop {
     if (abs(getDepth() - filmStop) < 1 && world.moveFilm(seconds)) isMoving = true;
     if (current == siteStop && world.moveBulge(seconds, isPointerInside))
       isMoving = true;
-    if (abs(getDepth() - iconStop) < 1 && world.moveIcon(seconds)) isMoving = true;
+    if (abs(getDepth() - lookStop) < 1 && world.moveIcon(seconds)) isMoving = true;
     if (moveLens()) isMoving = true;
     if (now < busyUntil) isMoving = true;
     draw();
@@ -439,7 +438,7 @@ interface Stop {
   /* They move on for a few seconds */
   function playScene() {
     if (current == filmStop) world.playFilm();
-    if (current == iconStop) world.playIcon();
+    if (current == lookStop) world.playIcon();
   }
 
   /* Listeners */
@@ -457,7 +456,7 @@ interface Stop {
     endIntro();
     if (!html.hasAttribute("in-zoom")) return;
     // The same as the real one in the toolbar
-    if (current == iconStop) world.turnIcon(max(-1, min(-e.deltaY / 100, 1)));
+    if (current == lookStop) world.turnIcon(max(-1, min(-e.deltaY / 100, 1)));
     busyUntil = performance.now() + storage.transition + 100;
     requestFrame();
   }
@@ -504,11 +503,10 @@ interface Stop {
     const y = (e.clientY - rect.top) / zoom;
     state.pointer = { x: (x - focus.x) / unit, y: (y - focus.y) / unit };
     isPointerInside = true;
-    if (isPicking) pickColor(false);
     playScene();
-    const isInteractive = [filmStop, siteStop, iconStop].includes(current);
+    const isInteractive = [lookStop, filmStop, siteStop].includes(current);
     const isZoomed = html.hasAttribute("in-zoom") || isFullscreenZoomed();
-    if (isInteractive || isPicking || isZoomed) requestFrame();
+    if (isInteractive || isZoomed) requestFrame();
     else if (e.target != canvas) return;
     canvas.style.cursor = getAction() ? "pointer" : "";
   }
@@ -520,13 +518,11 @@ interface Stop {
     const size = { [filmStop]: 26, [siteStop]: 40 }[current] || 60;
     if (hypot(pointer.x - x, pointer.y - y) < size)
       return () => (current == lastStop ? goAgain() : goTo(current + 1));
-    if (current == colorStop && world.getRingColor(pointer))
-      return () => pickColor(false);
+    if (current == lookStop && world.isOnIcon(pointer)) return () => playSound();
     const part = current == filmStop && world.getFilmPart(pointer);
     if (part) return part == "dialog" ? openDialog : toggleFreeze;
     const site = current == siteStop && world.getSiteAt(pointer);
     if (site) return () => world.toggleSite(site);
-    if (current == iconStop && world.isOnIcon(pointer)) return () => playSound();
   }
   function onPointerdown(e: PointerEvent) {
     endIntro();
@@ -534,20 +530,8 @@ interface Stop {
     if (e.button || e.target != canvas) return;
     const action = getAction();
     if (!action) return;
-    isPicking = current == colorStop && !!world.getRingColor(state.pointer!);
-    if (isPicking) canvas.setPointerCapture(e.pointerId);
     action();
     requestFrame();
-  }
-  function onPointerup() {
-    if (isPicking) pickColor(true);
-    isPicking = false;
-  }
-  function pickColor(isDone: boolean) {
-    const outlineColor = world.getRingColor(state.pointer!, true)!;
-    previewColor({ outlineColor });
-    // Chrome allows only 120 writes per minute
-    if (isDone) chrome.storage.sync.set({ outlineColor, showOutline: true });
   }
   function previewColor(colors: Partial<ChromeStorage>) {
     Object.assign(state, colors);
@@ -684,7 +668,7 @@ interface Stop {
 
   /* Start */
 
-  const names = "Start,Scroll,Colors,Film,Websites,Sounds,End";
+  const names = "Start,Scroll,Look and sound,Film,Websites,End";
   names.split(",").forEach((name, i) => {
     const el = document.createElement("button");
     el.innerHTML = `<span>${name}</span>`;
@@ -713,7 +697,6 @@ interface Stop {
   if (thisBrowser.name)
     for (const el of findAll(".browser-name")) el.textContent = thisBrowser.name + "'s";
   find(".mac-only").hidden = altKey != "Option";
-  for (const el of findAll(".windows-only")) el.hidden = !isWindows;
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
   // Some Linux desktops do, e.g. Xfce
   for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";
@@ -738,7 +721,6 @@ interface Stop {
   });
   window.addEventListener("pointermove", onPointermove);
   window.addEventListener("pointerdown", onPointerdown);
-  window.addEventListener("pointerup", onPointerup);
   document.addEventListener("pointerleave", () => {
     isPointerInside = false;
     if (current == siteStop) requestFrame();
