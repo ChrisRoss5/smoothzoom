@@ -5,7 +5,7 @@ const extensionID = isPresentation
   : chrome.runtime.id;
 const webstoreURL = isFirefox
   ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
-  : "https://chrome.google.com/webstore/detail/" + extensionID;
+  : "https://chromewebstore.google.com/detail/" + extensionID;
 
 // For presentation at zoom.k1k1.dev
 if (isPresentation) {
