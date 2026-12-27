@@ -1,6 +1,6 @@
 # Privacy policy of SmoothZoom
 
-Last updated: December 27, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
+Last updated: December 28, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
 **In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in. In Firefox, nothing is filled in.**
 
@@ -24,7 +24,7 @@ While you zoom, it also keeps the numbers that the browser gave to the zoomed ta
 
 - **The page that you zoom.** The extension changes how the page is shown, so it reads its layout and styles. It listens to the mouse and the keyboard to know when to zoom, also in the frames of the page. Only three things leave the tab: that you zoom, how far the wheel turns, and how far you are zoomed in. The background of the extension in your browser needs them for the icon and the sounds.
 - **The address of the open tab.** The popup uses it to offer "Disable on this site".
-- **The list of open tabs**, once after the installation, so that you don't have to refresh them.
+- **The list of open tabs**, after the installation and after updates, so that you don't have to refresh them.
 - **A picture of the tab**, only if you turn on "Use screenshot". It is shown while you are zoomed in, and removed after that.
 
 ## What leaves your browser
