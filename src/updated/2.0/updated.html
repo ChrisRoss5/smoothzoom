@@ -266,26 +266,45 @@
             Send them a page where they can try the zoom right away. It works in
             all of these browsers.
           </p>
-          <button class="solid" aria-expanded="false" aria-controls="ways">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 12l12-7M6 12l12 7" />
-              <circle cx="6" cy="12" r="3.5" />
-              <circle cx="18" cy="5" r="3.5" />
-              <circle cx="18" cy="19" r="3.5" />
-            </svg>
-            Share SmoothZoom
-          </button>
+          <div class="buttons">
+            <button class="solid" aria-expanded="false" aria-controls="ways">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 12l12-7M6 12l12 7" />
+                <circle cx="6" cy="12" r="3.5" />
+                <circle cx="18" cy="5" r="3.5" />
+                <circle cx="18" cy="19" r="3.5" />
+              </svg>
+              Share SmoothZoom
+            </button>
+            <a id="donate" href="../../donate/donate.html" target="_blank">
+              <svg viewBox="-210 -310 420 310" aria-hidden="true">
+                <use href="../../img/cat.svg#cat" />
+              </svg>
+              Donate
+            </a>
+          </div>
           <div id="ways" inert>
             <div>
               <button id="copy">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M10 14a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 3.9l-1.2 1.2M14 10a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 20.1l1.2-1.2"
+                  />
+                </svg>
                 <span>Copy link</span>
                 <span role="status"></span>
               </button>
-              <a data-way="email">Email</a>
-              <a data-way="whatsapp">WhatsApp</a>
-              <a data-way="telegram">Telegram</a>
-              <a data-way="reddit">Reddit</a>
-              <a data-way="x">X</a>
+              <a data-way="email">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2" y="4.5" width="20" height="15" rx="2" />
+                  <path d="M3 6.5l9 7 9-7" />
+                </svg>
+                Email
+              </a>
+              <a data-way="whatsapp"><img src="../../img/share/whatsapp.svg" alt="" />WhatsApp</a>
+              <a data-way="telegram"><img src="../../img/share/telegram.svg" alt="" />Telegram</a>
+              <a data-way="reddit"><img src="../../img/share/reddit.png" alt="" />Reddit</a>
+              <a data-way="x"><img src="../../img/share/x.svg" alt="X" /></a>
             </div>
           </div>
         </div>
@@ -300,12 +319,6 @@
       <footer>
         <button class="link" id="top">Back to the dot</button>
         <a class="link" href="../../index.html">All settings on a test page</a>
-        <a id="donate" class="solid" href="../../donate/donate.html" target="_blank">
-          <svg viewBox="-210 -310 420 310" aria-hidden="true">
-            <use href="../../img/cat.svg#cat" />
-          </svg>
-          Donate
-        </a>
       </footer>
     </section>
 
