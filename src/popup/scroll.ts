@@ -67,23 +67,25 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
     });
 
   function onWheel(e: WheelEvent) {
+    // Has to be read first, or Firefox turns the lines of a wheel into pixels
+    const isWheel = !!e.deltaMode;
     const isAtEnd = goal == limit(goal + e.deltaY);
     if (e.defaultPrevented || !e.deltaY || e.ctrlKey) return;
     if (isAtEnd && !isRealPopup) return; // The welcome page scrolls on
     e.preventDefault();
-    const steps = e.timeStamp - lastTouch > 150 && getWheelSteps(e);
+    const steps = (isWheel || e.timeStamp - lastTouch > 150) && getWheelSteps(e, isWheel);
     if (steps) return go(steps * Math.sign(e.deltaY));
     lastTouch = e.timeStamp;
     goal = limit(goal + e.deltaY);
     start();
   }
-  /* 0 for touchpads. Wheels send 120 per step, divided by the scale of the display. */
-  function getWheelSteps(e: WheelEvent) {
-    if (e.deltaMode) return 1;
-    if (Math.abs(e.deltaY) < 20) return 0;
+  /* 0 for touchpads. Wheels send 120 per step, divided by the scale of the display, but
+  not in Firefox on every system. */
+  function getWheelSteps(e: WheelEvent, isWheel: boolean) {
+    if (!isWheel && Math.abs(e.deltaY) < 20) return 0;
     const { wheelDeltaY } = e as any;
     const steps = [1, devicePixelRatio].map((scale) => (Math.abs(wheelDeltaY) * scale) / 120);
-    return Math.round(steps.find((n) => n > 0.9 && Math.abs(n - Math.round(n)) < 0.03) || 0);
+    return Math.round(steps.find((n) => n > 0.9 && Math.abs(n - Math.round(n)) < 0.03) || +isWheel);
   }
   function onKeydown(e: KeyboardEvent) {
     const keys: { [key: string]: number } = {
