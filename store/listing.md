@@ -54,7 +54,7 @@ MAKE IT YOURS
 
 NEW IN 2.0
 • Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
-• Alt+Shift+F freezes the view. Press it again, and it follows your cursor.
+• Alt+Q freezes the view (Option+Q on Mac). Press it again, and it follows your cursor.
 • Fullscreen videos stay in fullscreen, and dialogs grow together with the page.
 • Each step of the wheel can play a sound. Pick one of 6, or your own file with up to 10 seconds.
 • The icon in the toolbar is new. It turns with the wheel and changes its colors while you are zoomed.
@@ -142,11 +142,7 @@ https://github.com/ChrisRoss5/smoothzoom/blob/master/store/privacy.md
 
 For the [developer hub](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/edit) of addons.mozilla.org. The title, the summary, the images, the homepage and the support URL are the same as above.
 
-**Description:** the same, with these three parts instead.
-
-```text
-• Alt+Q freezes the view (on Mac, Option+Shift+F). Press it again, and it follows your cursor.
-```
+**Description:** the same, with these two parts instead.
 
 ```text
 NO ADS, NO ACCOUNT, NO TRACKING

@@ -12,12 +12,6 @@ const changes = {
     manifest.permissions = manifest.permissions.filter((name) => name != "offscreen");
     const scripts = getScripts(background.service_worker);
     manifest.background = { scripts: ["sounds/sounds.js", ...scripts] };
-    // On Windows and Linux, Alt+Shift+F opens the File menu, also in other languages.
-    // None of them has a menu with Q, and Alt+Shift+Q belongs to the page (Wikipedia).
-    manifest.commands["toggle-follow-cursor"].suggested_key = {
-      default: "Alt+Q",
-      mac: "Alt+Shift+F",
-    };
     manifest.browser_specific_settings = {
       gecko: {
         // The same as in the first version, or it wouldn't be an update of it

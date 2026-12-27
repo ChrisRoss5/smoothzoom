@@ -34,7 +34,7 @@
   "commands": {
     "toggle-follow-cursor": {
       "suggested_key": {
-        "default": "Alt+Shift+F"
+        "default": "Alt+Q"
       },
       "description": "Toggle \"Always follow cursor\""
     }

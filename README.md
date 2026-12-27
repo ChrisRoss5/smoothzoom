@@ -38,7 +38,7 @@ How far can you go? This is one single page. The real extension zooms into it, f
 | **Zoom** | Hold right click and spin the wheel. A normal right click still opens the menu. On Mac and Linux, hold <kbd>Option</kbd> or <kbd>Alt</kbd> instead. |
 | **Look around** | Move the mouse. The view follows the cursor. |
 | **Go back** | Let go. |
-| **Freeze the view** | <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>, and once more to let it follow again. In Firefox on Windows and Linux, it's <kbd>Alt</kbd> + <kbd>Q</kbd>. |
+| **Freeze the view** | <kbd>Alt</kbd> + <kbd>Q</kbd> (<kbd>Option</kbd> + <kbd>Q</kbd> on Mac), and once more to let it follow again. You can change it at `chrome://extensions/shortcuts`. In Firefox, open `about:addons`, click the gear, and choose "Manage Extension Shortcuts". |
 
 ## Options
 
@@ -50,7 +50,7 @@ Click the icon of the extension to change them. The texts are the same as behind
 | --- | --- |
 | **RClick, Alt, Ctrl, Shift** | Choose a key, hold it, and use mousewheel to zoom. Default: Right Mouse Click (RClick)<br>*Right click is the default only on Windows. Mac and Linux open the menu as soon as you press it, so the default there is <kbd>Option</kbd> or <kbd>Alt</kbd>. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse.* |
 | **Hold to zoom** | When disabled, use the chosen key again to exit zoom. |
-| **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Shift+F.<br>*When disabled, the view stays where it is. In Firefox on Windows and Linux, the shortcut is Alt+Q.* |
+| **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Q.<br>*When disabled, the view stays where it is.* |
 | **Scroll while zoomed** | The wheel scrolls the page (horizontally with Shift), and zooms only while the chosen key is pressed.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
 | **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
 | **Use screenshot** | Takes a screenshot of the page right before zooming, and zooms into that.<br>*Good for slow pages. It gets blurry sooner, and videos stand still.* |
