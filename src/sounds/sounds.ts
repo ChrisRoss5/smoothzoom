@@ -418,11 +418,12 @@ const zoomSounds = (() => {
       rest += amount;
       for (; abs(rest) >= 0.99; rest -= sign(rest)) {
         const start = max(time, nextTime);
-        nextTime = start + spacing * max(0, 1 - (start - time) / maxLag);
-        playHit(sound, isIn, start);
+        const gap = spacing * max(0, 1 - (start - time) / maxLag);
+        nextTime = start + gap;
+        playHit(sound, isIn, start, gap);
       }
     }
-    function playHit(sound: Sound | OwnSound, isIn: boolean, time: number) {
+    function playHit(sound: Sound | OwnSound, isIn: boolean, time: number, gap: number) {
       /* How fast the wheel turns, from 0 to 1 */
       const speed = energy / (energy + 2);
       // Many fast ones would be louder than a few, and as even as a machine
@@ -434,7 +435,8 @@ const zoomSounds = (() => {
         return;
       }
       softer.gain.setTargetAtTime(-20 * max(0, speed - 0.5), time, 0.03);
-      const late = 0.004 * max(0, speed - 0.5) * vary(1);
+      // Uneven, but never so late that the next one comes at the same time
+      const late = min(0.004 * max(0, speed - 0.5), gap / 4) * vary(1);
       const source = context.createBufferSource();
       const output = context.createGain();
       source.buffer = getHit(sound, getIndex(isIn));
