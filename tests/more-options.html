@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
-  <!-- Shows ways to open "More options", in the real popup from dist/. Open it in a browser
-  after "npm run build". -->
+  <!-- Shows ways to open "More options", in the popup as it was before it got "Scroll": its
+  styles and its script are in here, and don't change anymore. Open it in a browser after
+  "npm run build", because the images and the sounds come from dist/. -->
   <head>
     <meta charset="utf-8" />
     <title>How "More options" could open</title>
@@ -162,8 +163,8 @@
     <div>
       <h1>How "More options" could open</h1>
       <p>
-        The popup on the right is the real one, so everything in it works. Nothing gets
-        saved. Choosing a version also opens it once.
+        The popup on the right works like the real one, but nothing gets saved. Choosing a
+        version also opens it once.
       </p>
       <div id="choices"></div>
       <div id="settings">
@@ -181,9 +182,709 @@
       </div>
     </div>
     <iframe title="Popup"></iframe>
-    <!-- Pages can't read other files if they are opened without a server. So this is a copy
-    of the markup in src/popup/popup.html, and of the cat in src/img/cat.svg. All styles,
-    scripts and images are the ones from dist/. -->
+    <!-- The markup of the popup, and the cat from src/img/cat.svg -->
+    <style id="popup-styles" media="not all">
+/* Something that can stop the zoom from working. It's in the popup and on the tour
+after installing, and its size only depends on the size of the text. */
+.warning {
+  --link: #0a62b4;
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.5em 0.8em 0.55em 2.9em;
+  border: 1px solid #efcf7f;
+  border-radius: 0.5em;
+  background: #fff7e0;
+  color: #594d33;
+  line-height: 1.35;
+  text-align: left;
+}
+.warning[hidden] {
+  display: none;
+}
+.warning::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.75em;
+  width: 1.5em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4 22 21H2Z' fill='%23f5b01e' stroke='%23f5b01e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5.5M12 18.4v.1' stroke='%23423100' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.warning a,
+.warning button {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+  user-select: auto;
+}
+.warning a:hover,
+.warning button:hover {
+  --link: #06427b;
+}
+.warning a:focus-visible,
+.warning button:focus-visible {
+  outline: 2px solid #21a0ff;
+  outline-offset: 2px;
+}
+
+/* #0070c0; */
+/* #1F4788; */
+/* #5b9bd5; */
+/* "More options" is this many times smaller until it opens */
+/* Every moment gets closer by the same factor. With usual easings, it would jump at
+the start of zooming in and at the end of zooming out. */
+body {
+  margin: 0;
+  padding: 0;
+  color: #595959;
+  font-size: 18px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  /* Other systems have wider fonts. 0.5 is the one of Segoe UI, so it changes
+  only the others. */
+  font-size-adjust: 0.5;
+  overflow: hidden;
+}
+body.no-mouse {
+  text-align: center;
+}
+body.no-mouse::before {
+  content: "The extension requires a mouse (pointing device).";
+}
+body.no-mouse > * {
+  display: none !important;
+}
+
+a {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+}
+
+label {
+  position: relative;
+}
+label:hover {
+  cursor: pointer;
+}
+label:hover:not(:has([type=color]:hover, .info:hover, :disabled)) input::after {
+  box-shadow: 0 0 13px 0 #97a6c4;
+}
+label:has(input:disabled) {
+  color: rgba(89, 89, 89, 0.5);
+  cursor: default;
+}
+label input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+label input:disabled {
+  cursor: default;
+}
+label input[type=color] {
+  width: 30px;
+  margin: 0 12px 0 auto;
+  padding: 0;
+  border: none;
+  background: none;
+  transition: filter 150ms;
+}
+label input[type=color]:hover {
+  filter: drop-shadow(0 0 6px #97a6c4);
+}
+label input:not([type=range], [type=color])::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  transition: box-shadow 150ms;
+}
+
+.line {
+  width: 30%;
+  border-top: 1px solid rgba(89, 89, 89, 0.4);
+  margin: 8px auto;
+}
+
+.bright {
+  transition: filter 150ms;
+}
+.bright:hover {
+  filter: brightness(1.1);
+  cursor: pointer;
+}
+
+.info {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: 0;
+  right: 0;
+  z-index: 1; /* above the checkbox, which "order" paints last */
+  box-sizing: border-box;
+  width: calc(100% + 20px);
+  height: 100%;
+  padding: 0 15px;
+  background: #e5ebf7;
+  color: #707070;
+  font-size: 12px;
+  line-height: 15px;
+  box-shadow: 0 0 4px #97a6c4;
+  transform: translateX(calc(100% + 16px));
+  transition: transform 250ms;
+}
+.info::before {
+  content: "?";
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 25px;
+  height: 28px;
+  font-size: 13.5px;
+  line-height: 28px;
+  text-align: center;
+  font-weight: bold;
+  border-radius: 4px 0 0 4px;
+  background: #e5ebf7;
+  box-shadow: 0 0 4px #97a6c4;
+}
+.info:hover {
+  transform: translateX(15px);
+}
+
+/* specific */
+#popup {
+  width: 356px;
+  background-image: url("../img/circles.png");
+  background-color: white;
+  background-size: cover;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+#title {
+  margin: 5px auto 0;
+}
+#title img {
+  width: 90%;
+}
+
+#warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 12px;
+  font-size: 12px;
+}
+#warnings:has(> :not([hidden])) {
+  margin-top: 6px;
+}
+
+#content {
+  position: relative;
+  margin: 10px 15px 0 0;
+}
+
+#keys {
+  position: relative;
+  display: flex;
+  margin-bottom: 12px;
+  padding: 0 5px;
+}
+#keys label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 21px;
+}
+#keys input {
+  margin-bottom: 3px;
+}
+
+/* Chrome doesn't allow popups to be higher than 600px. With all warnings there are
+only a few pixels left, so more options never make it higher. */
+#pages {
+  position: relative;
+  /* Up to the edge of the popup, for the info tabs */
+  margin-right: -15px;
+  /* A zoomed page can only cover the buttons below */
+  clip-path: inset(0 0 -25px);
+}
+
+#main,
+#more {
+  box-sizing: border-box;
+  padding-right: 15px;
+  /* This point stays in its place while zooming */
+  transform-origin: 21.3333333333px calc((100% + 2px) * 1.0666666667);
+  transition: scale 450ms linear(0, 0.0149, 0.0566, 0.1198, 0.198, 0.285, 0.375, 0.4634, 0.5469, 0.623, 0.6908, 0.7497, 0.8, 0.8423, 0.8775, 0.9064, 0.9299, 0.9488, 0.9639, 0.9757, 0.9848, 0.9916, 0.9963, 0.9991, 1), opacity 450ms, visibility 450ms;
+}
+
+/* While it's closed, it's the tiny page next to "More options". Opening it zooms
+into the main options until it covers them. */
+#more {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  scale: 0.0625;
+  pointer-events: none;
+  /* Its frame. Always 1px wide, however big the page is. */
+  /* Points down between the buttons, if there is more to scroll to */
+}
+#more::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+  background: white;
+  box-shadow: 0 0 0 16px rgba(112, 112, 112, 0.5);
+  transition: box-shadow 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1), border-radius 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1), opacity 100ms;
+}
+#more::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: -14px;
+  width: 7px;
+  height: 7px;
+  border: solid #21a0ff;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+#more.has-more-below::after {
+  opacity: 1;
+  animation: point-down 600ms ease-in-out 8 alternate;
+}
+
+@keyframes point-down {
+  to {
+    translate: 0 -4px;
+  }
+}
+/* If all settings are open, they don't fit. It fades out where there is more. */
+#scroller {
+  --above: 0px;
+  --below: 0px;
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding-right: 15px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask: linear-gradient(transparent, black var(--above) calc(100% - var(--below)), transparent);
+  transition: --above 200ms, --below 200ms;
+}
+.has-more-above #scroller {
+  --above: 30px;
+}
+.has-more-below #scroller {
+  --below: 30px;
+}
+
+@property --above {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.options label,
+#strength,
+#transition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 35px 0 20px;
+}
+
+.options input[type=checkbox] {
+  order: 1;
+}
+
+#strength > div:first-child,
+#transition > div:first-child {
+  width: 35%;
+}
+#strength input,
+#transition input {
+  flex: 1;
+  margin-left: 30px;
+}
+
+#strength-value,
+#transition-value {
+  flex: 1 1 40%;
+}
+
+#actions {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 38px 8px 20px;
+}
+
+#more-toggle,
+#reset {
+  padding: 0;
+  border: none;
+  background: none;
+  color: rgba(112, 112, 112, 0.6);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  cursor: pointer;
+  user-select: none;
+  transition: color 150ms;
+}
+#more-toggle:hover,
+#reset:hover {
+  color: #707070;
+}
+
+#more-toggle {
+  position: relative;
+  padding-left: 30.25px;
+  /* Takes the place of the tiny page, to get back */
+}
+#more-toggle::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  rotate: 45deg;
+  translate: 10px;
+  opacity: 0;
+  transition: opacity 200ms, translate 450ms;
+}
+.expanded #more-toggle::before {
+  translate: none;
+  opacity: 1;
+  transition-delay: 200ms;
+}
+
+#toggle-label {
+  display: inline-grid;
+}
+#toggle-label > * {
+  grid-area: 1/1;
+  transition: opacity 200ms 200ms, visibility 200ms 200ms;
+}
+#toggle-label > :last-child {
+  translate: -16px; /* The arrow is smaller than the tiny page */
+}
+
+#content:not(.expanded) #toggle-label > :last-child,
+.expanded #toggle-label > :first-child {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
+/* Shown if the option is on, but hidden inside of #more */
+#site-note {
+  margin-left: 8px;
+  color: #21a0ff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms, visibility 200ms;
+}
+
+#outside,
+.settings,
+#sound-error {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 200ms, visibility 200ms;
+}
+#outside > div,
+.settings > div,
+#sound-error > div {
+  min-height: 0;
+  /* Unlike overflow, it can leave room for the info tabs on the right */
+  clip-path: inset(-4px -20px);
+}
+
+/* The outline and the background can only be seen when zooming out */
+#content:not(.no-zoom-out) #outside,
+.has-background:not(.no-zoom-out) #background,
+.has-sounds #sound-settings,
+.has-sounds #sound-error.shown {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+/* Its tabs cover the one above, like the others do */
+#outside {
+  position: relative;
+  z-index: 1;
+}
+#outside:has(.info:hover) {
+  z-index: 2;
+}
+
+.expanded #main {
+  scale: 16;
+  opacity: 0;
+  visibility: hidden;
+  transition: scale 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1), opacity 450ms, visibility 450ms;
+}
+
+.expanded #more {
+  scale: 1;
+  pointer-events: auto;
+  transition: scale 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1);
+}
+.expanded #more::before {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(112, 112, 112, 0.5);
+  opacity: 0;
+  transition: box-shadow 450ms linear(0, 0.0149, 0.0566, 0.1198, 0.198, 0.285, 0.375, 0.4634, 0.5469, 0.623, 0.6908, 0.7497, 0.8, 0.8423, 0.8775, 0.9064, 0.9299, 0.9488, 0.9639, 0.9757, 0.9848, 0.9916, 0.9963, 0.9991, 1), border-radius 450ms linear(0, 0.0149, 0.0566, 0.1198, 0.198, 0.285, 0.375, 0.4634, 0.5469, 0.623, 0.6908, 0.7497, 0.8, 0.8423, 0.8775, 0.9064, 0.9299, 0.9488, 0.9639, 0.9757, 0.9848, 0.9916, 0.9963, 0.9991, 1), opacity 200ms 450ms;
+}
+
+#content:not(.expanded):has(#more-toggle:hover) #more {
+  scale: 0.075;
+}
+#content:not(.expanded):has(#more-toggle:hover) #more::before {
+  box-shadow: 0 0 0 16px #21a0ff;
+}
+
+.settings > div {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 0 35px 0 20px;
+}
+
+.settings label {
+  flex: 1;
+  height: 32px;
+  padding: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-size: 12px;
+  line-height: 16px;
+  /* The value replaces the name while it's being changed */
+}
+.settings label::before {
+  content: attr(data-value);
+  display: none;
+}
+.settings label:hover span, .settings label:has(:active) span {
+  display: none;
+}
+.settings label:hover::before, .settings label:has(:active)::before {
+  display: block;
+}
+
+.settings input {
+  zoom: 0.75;
+  width: 100%;
+  margin: 0;
+}
+
+#sound-settings > div {
+  gap: 12px;
+}
+#sound-settings label {
+  flex: 0 0 62px;
+}
+
+#sound {
+  flex: none;
+  width: 100px;
+  height: 25px;
+  margin: 2px 0 0;
+  padding: 0 4px;
+  border: 1px solid rgba(89, 89, 89, 0.4);
+  border-radius: 4px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#sound:focus-visible {
+  outline: 2px solid #21a0ff;
+  outline-offset: -1px;
+}
+
+#own-sound {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 15px;
+}
+#own-sound button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #0a62b4;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+#own-sound button:hover {
+  color: #06427b;
+}
+#own-sound:not(.has-file) #remove-sound {
+  display: none;
+}
+
+#remove-sound {
+  margin-left: 5px;
+}
+
+#own-sound-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#sound-error {
+  color: #b3261e;
+  font-size: 12px;
+  line-height: 15px;
+  /* The padding would keep it open */
+}
+#sound-error > div {
+  padding: 0 35px 0 20px;
+}
+#sound-error > div::after {
+  content: "";
+  display: block;
+  height: 4px;
+}
+
+#content:not(.expanded).disabled #site-note {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Until the saved options are loaded */
+#content:not(.ready) * {
+  transition: none;
+}
+
+/* Review on the left, donation on the right. Together as high as one line of the
+review alone would be. */
+#support {
+  position: relative;
+  display: flex;
+  height: 40px;
+  color: #707070;
+  background: linear-gradient(45deg, white, #e5ebf7);
+  box-shadow: 0 0 4px #97a6c4;
+  font-size: 16px;
+  font-style: italic;
+}
+#support a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: inherit;
+}
+#support a:focus-visible {
+  outline: 2px solid #21a0ff;
+  outline-offset: -2px;
+}
+
+#review {
+  line-height: 17px;
+  text-align: left;
+}
+#review img {
+  width: 24px;
+}
+
+/* They light up one by one */
+#stars {
+  display: block;
+  font-size: 14px;
+  line-height: 14px;
+  letter-spacing: 2.6px;
+  color: transparent;
+  background: linear-gradient(#f29d00 0 0) no-repeat 0 0/0 100%, linear-gradient(#707070 0 0);
+  background-clip: text;
+  transition: background-size 350ms steps(5);
+}
+#review:hover #stars, #review:focus-visible #stars {
+  background-size: 100% 100%, auto;
+}
+
+/* The cat looks over the edge, and comes closer like a zoomed page */
+#support #donate {
+  border-left: 1px solid rgba(151, 166, 196, 0.45);
+}
+#support #donate[hidden] {
+  display: none;
+}
+#support #donate svg {
+  --look-x: 9px;
+  --whisker: #8d8481;
+  align-self: flex-start;
+  width: 50px;
+  height: 37px;
+  margin: 2px -5px 0 0;
+  overflow: visible;
+  transform-origin: 50% 33px;
+  transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  pointer-events: none;
+}
+#support #donate span {
+  transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#support #donate:hover svg, #support #donate:focus-visible svg {
+  --look-x: 0px;
+  --pupil: 1.2;
+  transform: translateX(-7px) scale(1.6);
+}
+#support #donate:hover span, #support #donate:focus-visible span {
+  transform: translateX(4px);
+}
+
+#support #review:hover + #donate svg {
+  --look-x: -11px;
+}
+
+/* One line, if there is nothing to share it with */
+#support:has(#donate[hidden]) {
+  font-size: 18px;
+}
+#support:has(#donate[hidden]) #stars {
+  display: inline;
+  margin-left: 8px;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+    </style>
     <template id="popup-markup">
       <div hidden>
         <svg>
@@ -504,7 +1205,527 @@
       <script src="../donate/methods.js"></script>
       <script src="../sounds/sounds.js"></script>
       <script src="../sounds/own-sound.js"></script>
-      <script src="popup.js"></script>
+      <script>
+"use strict";
+const { isFirefox } = thisBrowser;
+const isPresentation = !chrome.storage;
+const extensionID = isPresentation
+    ? "nlloamlgdioincflcopfgkbikjgaiihg"
+    : chrome.runtime.id;
+const webstoreURL = isFirefox
+    ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
+    : "https://chrome.google.com/webstore/detail/" + extensionID;
+// For presentation at zoom.k1k1.dev
+if (isPresentation) {
+    document.querySelector("#available").style.display = "block";
+    // Until the page is closed
+    const allListeners = [];
+    const createStorage = () => {
+        const values = {};
+        const listeners = [];
+        const change = (keys, pairs, callback) => {
+            const changes = {};
+            for (const key of keys)
+                changes[key] = { newValue: (values[key] = pairs[key]) };
+            for (const listener of [...listeners, ...allListeners])
+                listener(changes);
+            callback === null || callback === void 0 ? void 0 : callback();
+        };
+        return {
+            get: (_keys, callback) => callback(Object.assign({}, values)),
+            set: (pairs, callback) => change(Object.keys(pairs), pairs, callback),
+            remove: (keys, callback) => change([].concat(keys), {}, callback),
+            onChanged: { addListener: (listener) => listeners.push(listener) },
+        };
+    };
+    chrome.storage = {
+        sync: createStorage(),
+        local: createStorage(),
+        onChanged: { addListener: (listener) => allListeners.push(listener) },
+    };
+}
+(() => {
+    // In tablet mode, Chrome reports this even if a mouse is connected
+    if (window.matchMedia("(any-hover: none)").matches) {
+        document.body.classList.add("no-mouse");
+        window.addEventListener("pointermove", mouseMoved);
+    }
+    const titleEl = document.querySelector("#title");
+    const reviewEl = document.querySelector("#review");
+    const donateEl = document.querySelector("#donate");
+    const strengthValueEl = document.querySelector("#strength-value");
+    const transitionValueEl = document.querySelector("#transition-value");
+    titleEl.onclick = () => isPresentation
+        ? location.assign(webstoreURL)
+        : chrome.tabs.create({ url: "../index.html" });
+    // In Firefox's store, reviews are written on the page of the add-on itself
+    reviewEl.href = isFirefox ? webstoreURL : webstoreURL + "/reviews";
+    const hasCrypto = donation.crypto.some(({ address }) => address);
+    donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
+    for (const inputEl of document.querySelectorAll("input[key]"))
+        if (inputEl.matches("[type='color'], .settings input")) {
+            inputEl.addEventListener("input", valuePicked);
+            inputEl.addEventListener("change", valueChanged);
+        }
+        else if (inputEl.type == "range")
+            inputEl.addEventListener("change", inputClicked); // Includes arrow keys
+        else
+            inputEl.addEventListener("click", inputClicked);
+    if (!/^Win/.test(navigator.platform)) {
+        const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
+        for (const el of document.querySelectorAll(".alt-key"))
+            el.textContent = altKey;
+        document.querySelector("#default-key").textContent = altKey;
+    }
+    /* Suggested changes on the welcome page. They work through the inputs above,
+    and are checked while the option has the suggested value. */
+    const stepEls = document.querySelectorAll("[data-key]");
+    let previousTransition = "200";
+    for (const stepEl of stepEls)
+        stepEl.addEventListener("click", stepClicked);
+    /* Reset. The second click confirms it, because the list of disabled sites
+    can't be brought back. */
+    const resetEl = document.querySelector("#reset");
+    let isResetConfirmed = false;
+    resetEl.onclick = () => {
+        if (isResetConfirmed) {
+            // The page of the popup shouldn't change, it isn't one of the options
+            const keys = Object.keys(storage).filter((key) => key != "showMoreOptions");
+            chrome.storage.sync.remove(keys);
+            removeOwnSound();
+        }
+        confirmReset(!isResetConfirmed);
+    };
+    resetEl.onmouseleave = () => confirmReset(false);
+    /* More options */
+    const contentEl = document.querySelector("#content");
+    const mainEl = document.querySelector("#main");
+    const moreEl = document.querySelector("#more");
+    const moreToggleEl = document.querySelector("#more-toggle");
+    const scrollerEl = document.querySelector("#scroller");
+    moreToggleEl.onclick = () => {
+        const showMoreOptions = !contentEl.classList.contains("expanded");
+        if (showMoreOptions)
+            scrollerEl.scrollTop = 0;
+        chrome.storage.sync.set({ showMoreOptions });
+    };
+    scrollerEl.addEventListener("scroll", updateScrollHints);
+    new ResizeObserver(updateScrollHints).observe(scrollerEl.firstElementChild);
+    for (const el of scrollerEl.querySelectorAll(".settings, #sound-error"))
+        el.addEventListener("transitionend", showSettings);
+    /* Firefox closes the popup when the window for picking a color opens, and then the
+    color gets lost. The test page has the same options, and stays open.
+    https://bugzilla.mozilla.org/show_bug.cgi?id=1292701
+    Its new picker (dom.forms.html_color_picker.enabled) keeps the popup open, but
+    before it opens, nothing here shows which of the two it will be. */
+    if (isFirefox)
+        for (const inputEl of document.querySelectorAll("[type='color']"))
+            openInTab(inputEl);
+    /* Sounds. The file isn't synced, because it's too big. */
+    const soundEl = document.querySelector("#sound");
+    const ownSoundEl = document.querySelector("#own-sound");
+    const ownNameEl = document.querySelector("#own-sound-name");
+    const chooseEl = document.querySelector("#choose-sound");
+    const removeEl = document.querySelector("#remove-sound");
+    const fileEl = document.querySelector("#sound-file");
+    const soundErrorEl = document.querySelector("#sound-error");
+    const ownOption = new Option("", "own");
+    for (const [id, { name }] of Object.entries(zoomSounds.sounds))
+        soundEl.add(new Option(name, id));
+    soundEl.onchange = () => pickSound(soundEl.value);
+    removeEl.onclick = removeOwnSound;
+    chooseEl.addEventListener("click", () => fileEl.click());
+    // Opera also closes the popup when the window for choosing a file opens
+    if (isFirefox || thisBrowser.isOpera)
+        openInTab(chooseEl);
+    fileEl.onchange = saveOwnSound;
+    /* The shortcut can be changed or removed in Chrome's settings. There's no event
+    for that, but the user has to come back from there. */
+    if (!isPresentation) {
+        updateShortcut();
+        window.addEventListener("focus", updateShortcut);
+        document.addEventListener("visibilitychange", updateShortcut);
+    }
+    // They are inside of labels, so clicking them would change the option
+    for (const infoEl of document.querySelectorAll(".info"))
+        infoEl.addEventListener("click", (e) => e.preventDefault());
+    /* Current site */
+    const siteEl = document.querySelector("#site");
+    // Only in the real popup
+    const blockedEl = document.querySelector("#blocked");
+    let hostname = "";
+    let tabId;
+    let siteUpdates = 0;
+    if (!isPresentation) {
+        updateSite();
+        // It can still be loading, e.g. while the new tab page is shown
+        chrome.tabs.onUpdated.addListener((id, { status }) => {
+            if (id == tabId && status)
+                updateSite();
+        });
+    }
+    /* Values that are being picked. Chrome fires "input" for each of them, and
+    "change" only once the picker closes or the slider is released. */
+    const pickedInputs = new Set();
+    let port;
+    /* Storage */
+    const defaultStorage = {
+        // Mac and Linux open the menu as soon as the right button is pressed
+        activationKey: /^Win/.test(navigator.platform) ? "rightClick" : "altKey",
+        holdToZoom: true,
+        alwaysFollowCursor: true,
+        scrollInZoom: false,
+        noZoomOut: false,
+        disableInteractivity: false,
+        useScreenshot: false,
+        showOutline: true,
+        outlineColor: "#ff0000",
+        customBackground: false,
+        backgroundColor: "#000000",
+        backgroundOpacity: 1,
+        backgroundBlur: 0,
+        backgroundGrayscale: 0,
+        backgroundCorners: 0,
+        backgroundGlow: 0,
+        animateIcon: true,
+        playSounds: false,
+        sound: "clock",
+        soundVolume: 0.5,
+        disabledSites: [],
+        strength: 0.5,
+        transition: 200,
+        showMoreOptions: false,
+    };
+    let storage = Object.assign({}, defaultStorage);
+    chrome.storage.sync.get(null, (response) => {
+        storage = Object.assign(Object.assign({}, storage), response);
+        setInputValues();
+        void contentEl.offsetHeight; // Applies the styles without transitions
+        contentEl.classList.add("ready");
+    });
+    updateOwnSound();
+    chrome.storage.sync.onChanged.addListener((changes) => {
+        for (const key of Object.keys(changes))
+            updateStorage(key, changes[key].newValue);
+        if (changes.sound)
+            updateOwnSound();
+        setInputValues();
+    });
+    /* Functions */
+    function openInTab(el) {
+        if (!document.querySelector("#blocked"))
+            return; // Only in the real popup
+        const name = isFirefox ? "Firefox" : thisBrowser.name;
+        el.title = `Opens in a tab, because ${name} would close this popup`;
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            titleEl.click();
+            window.close();
+        }, { capture: true });
+    }
+    function mouseMoved({ pointerType }) {
+        if (pointerType != "mouse")
+            return;
+        document.body.classList.remove("no-mouse");
+        window.removeEventListener("pointermove", mouseMoved);
+    }
+    async function updateSite() {
+        const update = ++siteUpdates;
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        tabId = tab === null || tab === void 0 ? void 0 : tab.id;
+        const isSite = /^https?:/.test((tab === null || tab === void 0 ? void 0 : tab.url) || "");
+        hostname = isSite ? new URL(tab.url).hostname : "";
+        siteEl.style.display = isSite ? "" : "none";
+        setInputValues();
+        // Pages that are busy or show an alert answer later
+        const blockedBy = await getBlocker(tab);
+        if (update != siteUpdates)
+            return; // Another page opened in the meantime
+        if (blockedEl)
+            blockedEl.hidden = blockedBy != "browser";
+        if (blockedBy)
+            siteEl.style.display = "none";
+    }
+    /* The browser blocks other extensions, the Chrome Web Store, and its own pages.
+    Opera also blocks search engines, e.g. Google, until the user allows them. */
+    async function getBlocker(tab) {
+        var _a;
+        // Until another page opens, the previous one is still shown
+        if (!(tab === null || tab === void 0 ? void 0 : tab.id) || tab.pendingUrl || ((_a = tab.url) === null || _a === void 0 ? void 0 : _a.startsWith(location.origin)))
+            return;
+        const script = {
+            target: { tabId: tab.id },
+            // Firefox shows XML files without styles
+            func: () => document.contentType == "application/pdf" || !document.documentElement.style,
+            injectImmediately: true,
+        };
+        try {
+            const [{ result }] = await chrome.scripting.executeScript(script);
+            if (result)
+                return "browser";
+        }
+        catch (error) {
+            const isPolicy = String(error).includes("ExtensionsSettings");
+            const isSearch = thisBrowser.isOpera && isPolicy;
+            if (isSearch)
+                saveSearchTest(true); // It has its own warning
+            return isSearch ? "search setting" : "browser";
+        }
+    }
+    function setInputValues() {
+        for (const inputEl of document.querySelectorAll("input[key]")) {
+            const key = inputEl.getAttribute("key");
+            const { activationKey, strength, transition } = storage;
+            const value = storage[key];
+            if (key == "disabledSites") {
+                inputEl.checked = storage.disabledSites.includes(hostname);
+            }
+            else if (key == activationKey) {
+                inputEl.checked = true;
+            }
+            else if (key == "holdToZoom") {
+                // Scrolling needs the zoom to stay after the key is released
+                inputEl.disabled = storage.scrollInZoom;
+                inputEl.checked = storage.holdToZoom && !storage.scrollInZoom;
+            }
+            else if (typeof value == "boolean") {
+                inputEl.checked = value;
+            }
+            else if (inputEl.type == "color") {
+                if (!pickedInputs.has(inputEl))
+                    inputEl.value = value;
+            }
+            else if (inputEl.matches(".settings input")) {
+                if (!pickedInputs.has(inputEl))
+                    showValue(inputEl, value);
+            }
+            else if (key == "strength") {
+                inputEl.value = strength.toFixed(2);
+                strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
+            }
+            else if (key == "transition") {
+                inputEl.value = transition.toString();
+                transitionValueEl.textContent = transition + "ms";
+            }
+        }
+        const { showMoreOptions, noZoomOut, customBackground, disabledSites } = storage;
+        const { sound, playSounds } = storage;
+        soundEl.value = sound.startsWith("own") ? "own" : sound;
+        // The file is on another computer, so this one plays the default
+        if (!soundEl.value)
+            soundEl.value = defaultStorage.sound;
+        contentEl.classList.toggle("expanded", showMoreOptions);
+        contentEl.classList.toggle("no-zoom-out", noZoomOut);
+        contentEl.classList.toggle("has-background", customBackground);
+        contentEl.classList.toggle("has-sounds", playSounds);
+        contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
+        // The other page is still there, but too small or too big to be used
+        mainEl.toggleAttribute("inert", showMoreOptions);
+        moreEl.toggleAttribute("inert", !showMoreOptions);
+        updateSteps();
+    }
+    function pickSound(id) {
+        // Each choice of the own one gets a new name, see types.d.ts
+        const sound = id == "own" ? "own-" + Date.now() : id;
+        chrome.storage.sync.set({ sound });
+        zoomSounds.preview(sound, storage.soundVolume);
+        showSoundError("");
+    }
+    function updateOwnSound() {
+        chrome.storage.local.get("ownSoundName", ({ ownSoundName = "" }) => {
+            ownOption.text = ownSoundName;
+            if (ownSoundName)
+                soundEl.add(ownOption);
+            else
+                ownOption.remove();
+            ownSoundEl.classList.toggle("has-file", !!ownSoundName);
+            ownNameEl.textContent = ownNameEl.title = ownSoundName || "Your own sound";
+            chooseEl.textContent = ownSoundName ? "Replace" : "Choose a file";
+            setInputValues();
+        });
+    }
+    async function saveOwnSound() {
+        const [file] = fileEl.files;
+        fileEl.value = ""; // The same file can be chosen again
+        if (!file)
+            return;
+        try {
+            const ownSound = await ownSoundFile.read(file);
+            const ownSoundName = file.name.replace(/\.\w+$/, "");
+            await new Promise((resolve, reject) => chrome.storage.local.set({ ownSound, ownSoundName }, () => {
+                const { lastError } = chrome.runtime || {};
+                if (lastError)
+                    reject(new Error("There isn't enough space to save this sound."));
+                else
+                    resolve();
+            }));
+            pickSound("own");
+        }
+        catch (error) {
+            showSoundError(error.message);
+        }
+    }
+    function removeOwnSound() {
+        chrome.storage.local.remove(["ownSound", "ownSoundName"], updateOwnSound);
+        if (storage.sound.startsWith("own"))
+            chrome.storage.sync.remove("sound");
+        showSoundError("");
+    }
+    function showSoundError(text) {
+        // The last one stays until it's gone
+        if (text)
+            soundErrorEl.firstElementChild.textContent = text;
+        soundErrorEl.classList.toggle("shown", !!text);
+    }
+    function updateScrollHints() {
+        const { scrollTop, scrollHeight, clientHeight } = scrollerEl;
+        const rest = scrollHeight - clientHeight - scrollTop;
+        moreEl.classList.toggle("has-more-above", scrollTop > 1);
+        moreEl.classList.toggle("has-more-below", rest > 1);
+    }
+    /* Scrolls down to settings that have just opened, if they are below */
+    function showSettings({ target, propertyName }) {
+        if (target != this || propertyName != "grid-template-rows")
+            return;
+        const { bottom } = scrollerEl.getBoundingClientRect();
+        const hidden = this.getBoundingClientRect().bottom - bottom;
+        if (hidden > 0)
+            scrollerEl.scrollBy({ top: hidden, behavior: "smooth" });
+    }
+    function updateShortcut() {
+        chrome.commands.getAll((commands) => {
+            const command = commands.find(({ name }) => name == "toggle-follow-cursor");
+            for (const el of document.querySelectorAll(".shortcut"))
+                el.textContent = (command === null || command === void 0 ? void 0 : command.shortcut) || el.dataset.unset;
+        });
+    }
+    function confirmReset(isConfirmed) {
+        isResetConfirmed = isConfirmed;
+        resetEl.textContent = isConfirmed ? "Click again to reset" : "Reset all";
+    }
+    function getStepInput(stepEl) {
+        const selector = `[key="${stepEl.dataset.key}"]`;
+        return document.querySelector(selector);
+    }
+    function updateSteps() {
+        for (const stepEl of stepEls) {
+            const { type, value, checked } = getStepInput(stepEl);
+            const current = type == "range" ? value : String(checked);
+            stepEl.checked = current == stepEl.value;
+        }
+    }
+    function stepClicked() {
+        const inputEl = getStepInput(this);
+        if (inputEl.type == "range") {
+            if (this.checked)
+                previousTransition = inputEl.value;
+            inputEl.value = this.checked ? this.value : previousTransition;
+            inputEl.dispatchEvent(new Event("change"));
+        }
+        else
+            inputEl.click();
+        updateSteps(); // The option can also refuse to change
+    }
+    function showValue(inputEl, value) {
+        inputEl.value = String(value);
+        inputEl.parentElement.dataset.value =
+            inputEl.max == "1" ? Math.round(value * 100) + "%" : value + "px";
+    }
+    /* Blur and grayscale can't be seen through an opaque color, so it becomes
+    transparent as soon as one of them is used */
+    function getChanges(inputEl) {
+        const key = inputEl.getAttribute("key");
+        if (inputEl.type == "color")
+            return { [key]: inputEl.value };
+        const value = parseFloat(inputEl.value);
+        if (!/Blur|Grayscale/.test(key))
+            return { [key]: value };
+        let { backgroundOpacity } = storage;
+        if (backgroundOpacity == 1 && value && value != storage[key])
+            backgroundOpacity = 0.5;
+        return { [key]: value, backgroundOpacity };
+    }
+    /* Not saved here, because Chrome allows only 120 writes per minute */
+    function valuePicked() {
+        const key = this.getAttribute("key");
+        const changes = getChanges(this);
+        // Escape brings back the saved color, without a "change" event
+        if (changes[key] == storage[key])
+            pickedInputs.delete(this);
+        else
+            pickedInputs.add(this);
+        for (const inputEl of document.querySelectorAll(".settings [key]")) {
+            const value = changes[inputEl.getAttribute("key")];
+            if (value != undefined)
+                showValue(inputEl, value);
+        }
+        previewOptions(changes);
+    }
+    function previewOptions(detail) {
+        // Outside of the real popup, the zoomed page is this one
+        if (document.querySelector("#available"))
+            window.dispatchEvent(new CustomEvent("preview-options", { detail }));
+        else if (tabId != undefined) {
+            if (!port) {
+                port = chrome.tabs.connect(tabId, { frameId: 0 });
+                port.onDisconnect.addListener(() => {
+                    void chrome.runtime.lastError; // E.g. pages without a content script
+                    port = undefined;
+                });
+            }
+            port.postMessage(detail);
+        }
+    }
+    function valueChanged() {
+        pickedInputs.delete(this);
+        const changes = getChanges(this);
+        chrome.storage.sync.set(changes);
+        if (changes.soundVolume != undefined)
+            zoomSounds.preview(storage.sound, changes.soundVolume);
+    }
+    function inputClicked() {
+        const key = this.getAttribute("key");
+        if (key == "disabledSites") {
+            const sites = storage.disabledSites.filter((site) => site != hostname);
+            if (this.checked)
+                sites.push(hostname);
+            chrome.storage.sync.set({ disabledSites: sites });
+        }
+        else if (this.type == "radio") {
+            chrome.storage.sync.set({ activationKey: key });
+        }
+        else if (key == "strength") {
+            const strength = parseFloat(this.value);
+            chrome.storage.sync.set({ strength });
+            strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
+        }
+        else if (key == "transition") {
+            const transition = Math.round(parseFloat(this.value));
+            chrome.storage.sync.set({ transition });
+            transitionValueEl.textContent = transition + "ms";
+        }
+        else {
+            if (key == "useScreenshot" && isPresentation) {
+                this.checked = false;
+                return alert("Install the extension to use this feature.");
+            }
+            chrome.storage.sync.set({ [key]: this.checked });
+            if (key == "playSounds" && this.checked)
+                zoomSounds.preview(storage.sound, storage.soundVolume);
+        }
+    }
+    /* Shared functions from content-script */
+    function getStrength(percentage) {
+        if (percentage < 0.5)
+            return 0.25 + 1.5 * percentage;
+        return 1 + 6 * (percentage - 0.5);
+    }
+    function updateStorage(key, value) {
+        storage[key] = value !== null && value !== void 0 ? value : defaultStorage[key]; // Empty after a reset
+    }
+})();
+</script>
       <script src="../warnings.js"></script>
     </template>
     <script>
@@ -549,7 +1770,7 @@
           <head>
             <base href="${new URL("../dist/popup/", location.href)}" />
             <style>
-              @import url("popup.css") layer(popup);
+              @layer popup {${document.querySelector("#popup-styles").textContent}}
               @layer popup {${document.querySelector("#added-styles").textContent}}
             </style>
             <style id="version"></style>
@@ -591,6 +1812,7 @@
           name: "Scroll",
           text: "All options are in one list, without a button to open the others. The wheel moves it option by option.",
           isList: true,
+          isCurrent: true,
           css:
             reset +
             `
@@ -615,7 +1837,6 @@
         {
           name: "Zoom",
           text: "The tiny page next to the button is the real one, and opening it zooms into it. It does what SmoothZoom does.",
-          isCurrent: true,
           css: "",
         },
         {
@@ -756,7 +1977,7 @@
         if (choice.isCurrent)
           label
             .querySelector("div")
-            .insertAdjacentHTML("beforeend", "<i>Already in the extension</i>");
+            .insertAdjacentHTML("beforeend", "<i>In the extension, with small changes</i>");
         const input = label.querySelector("input");
         input.checked = choice == version;
         input.onchange = () => choose(choice);
