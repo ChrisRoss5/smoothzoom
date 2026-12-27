@@ -63,21 +63,18 @@ async function capturePopup(worker) {
     `document.querySelector("#popup").getBoundingClientRect().toJSON()`
   );
   await popup.capture("store/source/popup.png", area);
-  // For the readme: the start and the end of the list, which show all options together
+  // For the readme: high enough for the whole list, with a warning as an example
   await popup.send("Emulation.setDeviceMetricsOverride",
-    { width: 356, height: 600, deviceScaleFactor: 2, mobile: false });
-  for (const [i, key] of ["Home", "End"].entries()) {
-    await popup.evaluate(`(async () => {
-      const list = document.querySelector("#options");
-      list.dispatchEvent(new KeyboardEvent("keydown", { key: "${key}", bubbles: true }));
-      // Until it stops
-      for (let still = 0, last; still < 8; last = list.scrollTop) {
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        still = list.scrollTop == last ? still + 1 : 0;
-      }
-    })()`);
-    await popup.capture(`${images}popup-${i + 1}.png`, area);
-  }
+    { width: 356, height: 1000, deviceScaleFactor: 2, mobile: false });
+  const fullArea = await popup.evaluate(`(async () => {
+    const find = (selector) => document.querySelector(selector);
+    find("#popup").style.maxHeight = find("#list").style.maxHeight = "none";
+    find(".gestures-warning").hidden = false;
+    // The list notices its new size after the next frame
+    for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+    return find("#popup").getBoundingClientRect().toJSON();
+  })()`);
+  await popup.capture(images + "popup.png", fullArea);
   await worker.evaluate("chrome.storage.sync.set({ playSounds: false })");
   await worker.evaluate(`chrome.tabs.remove(${tabId}).then(() => 1)`);
 }

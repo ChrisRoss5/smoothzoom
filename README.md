@@ -15,9 +15,9 @@ A browser extension that zooms into any page, right where your cursor is.<br>
 <td align="center" width="96"><a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="src/img/browsers/opera.png" width="40" alt=""><br>Opera</a></td>
 </tr></table>
 
-[![Weekly users in Chrome](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Fchrome-web-store%2Fusers%2Fnlloamlgdioincflcopfgkbikjgaiihg.json&query=%24.message&suffix=%20weekly%20users&style=flat&logo=chromewebstore&logoColor=white&label=Chrome&color=brightgreen)](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg) [![Rating in the Chrome Web Store](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Fchrome-web-store%2Frating%2Fnlloamlgdioincflcopfgkbikjgaiihg.json&query=%24.message&style=flat&logo=chromewebstore&logoColor=white&label=Rating&color=brightgreen)](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) [![Daily users in Firefox](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Famo%2Fusers%2Fsmoothzoom-quick-page-zoom.json&query=%24.message&suffix=%20daily%20users&style=flat&logo=firefoxbrowser&logoColor=white&label=Firefox&color=brightgreen)](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/)
+[![Weekly users in Chrome](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Fchrome-web-store%2Fusers%2Fnlloamlgdioincflcopfgkbikjgaiihg.json&query=%24.message&suffix=%20weekly%20users&style=flat&logo=chromewebstore&logoColor=white&label=Chrome&color=brightgreen)](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg) [![Rating in the Chrome Web Store](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Fchrome-web-store%2Frating%2Fnlloamlgdioincflcopfgkbikjgaiihg.json&query=%24.message&style=flat&logo=chromewebstore&logoColor=white&label=Rating&color=brightgreen)](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) [![Daily users in Firefox](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Famo%2Fusers%2Fsmoothzoom-quick-page-zoom.json&query=%24.message&suffix=%20daily%20users&style=flat&logo=firefoxbrowser&logoColor=white&label=Firefox&color=brightgreen)](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/) [![Rating in Firefox's store](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Famo%2Frating%2Fsmoothzoom-quick-page-zoom.json&query=%24.message&style=flat&logo=firefoxbrowser&logoColor=white&label=Rating&color=brightgreen)](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/reviews/)
 
-**[Try it without installing](https://zoom.k1k1.dev)**
+### ▶ [Try it without installing](https://zoom.k1k1.dev)
 
 [Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/donate.html)
 
@@ -40,9 +40,9 @@ How far can you go? This is one single page. The real extension zooms into it, f
 
 ## Options
 
-Click the icon of the extension to change them. The texts are the same as behind the "?" in the popup, and *comments are in italics*.
+Click the icon of the extension to change them. The texts are the same as behind the "?" in the popup, and *comments are in italics*. In the browser, the list is shorter and scrolls.
 
-<p align="center"><img src="store/images/popup-1.png" width="300" alt="The popup with the first half of the options"> &nbsp; <img src="store/images/popup-2.png" width="300" alt="The popup, scrolled to the end"></p>
+<p align="center"><img src="store/images/popup.png" width="356" alt="The popup with all options, and a warning about Opera at the top"></p>
 
 | Option | What it does |
 | --- | --- |
