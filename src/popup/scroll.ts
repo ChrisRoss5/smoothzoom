@@ -13,6 +13,9 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   /* The list moves to the goal through three filters in a row. Each one makes it softer,
   so the speed never jumps, also if the goal changes on the way. */
   let goal = 0;
+  /* The last place that it can scroll to. The browser rounds the sizes of the list, but
+  not this, so it can be a pixel or two further than they say. */
+  let end = 0;
   let filters = [0, 0, 0];
   let speed = 0;
   let lastTime = 0;
@@ -65,7 +68,8 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
 
   function onWheel(e: WheelEvent) {
     const isAtEnd = goal == limit(goal + e.deltaY);
-    if (e.defaultPrevented || !e.deltaY || e.ctrlKey || isAtEnd) return;
+    if (e.defaultPrevented || !e.deltaY || e.ctrlKey) return;
+    if (isAtEnd && !isRealPopup) return; // The welcome page scrolls on
     e.preventDefault();
     const steps = e.timeStamp - lastTouch > 150 && getWheelSteps(e);
     if (steps) return go(steps * Math.sign(e.deltaY));
@@ -112,7 +116,6 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   /* Where the list can stop: with an option at the top. Ones that don't fit get more than
   one stop, so that everything in them can be reached. */
   function getStops() {
-    const end = getEnd();
     const stops = [0];
     for (const el of optionsEl.querySelectorAll("label, .settings, #sound-error, #reset")) {
       const isPart = el.parentElement!.closest(".settings");
@@ -126,18 +129,15 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   function getNearest(y: number) {
     return getStops().reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
   }
-  function getEnd() {
-    return optionsEl.scrollHeight - optionsEl.clientHeight;
-  }
   function limit(y: number) {
-    return Math.max(0, Math.min(y, getEnd()));
+    return Math.max(0, Math.min(y, end));
   }
   /* As far as it has to, so that the fade doesn't hide it */
   function show(el: Element) {
     const { y, height } = getPlace(el);
     const visible = optionsEl.clientHeight;
     const above = Math.max(y - 32, 0);
-    const below = Math.min(y + height - visible + 32, getEnd());
+    const below = Math.min(y + height - visible + 32, end);
     const stops = getStops();
     if (goal > above) goal = Math.max(...stops.filter((y) => y <= above));
     else if (goal < below && height < visible) goal = Math.min(...stops.filter((y) => y >= below));
@@ -174,10 +174,14 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   }
   /* E.g. a warning appears, and the list gets shorter */
   function resized() {
+    const { scrollTop } = optionsEl;
+    optionsEl.scrollTop = optionsEl.scrollHeight;
+    end = optionsEl.scrollTop;
+    optionsEl.scrollTop = scrollTop;
     // Some options only appear after the popup opened
     if (isRestoring) filters.fill((optionsEl.scrollTop = goal = limit(lastGoal)));
     updateFade();
-    if (goal > getEnd()) start();
+    if (goal > end) start();
   }
   function save() {
     if (!isRealPopup || goal == lastGoal) return;
@@ -190,7 +194,7 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   function updateFade() {
     const { scrollTop } = optionsEl;
     for (const el of arrows) {
-      const rest = el.id == "up" ? scrollTop : getEnd() - scrollTop;
+      const rest = el.id == "up" ? scrollTop : end - scrollTop;
       const level = Math.sin((Math.min(Math.max(rest, 0) / 48, 1) * Math.PI) / 2);
       contentEl.style.setProperty("--" + el.id, String(level));
       el.style.visibility = level ? "" : "hidden";

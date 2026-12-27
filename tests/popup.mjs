@@ -175,6 +175,17 @@ async function checkScrolling(evaluate, send, open, prepare) {
   expect("and not at the start", place > 0, true);
   await wheel(-100, 12);
   expect("many steps go back to the start", await evaluate("list.scrollTop"), 0);
+  // Like a display at 125%, where the browser scrolls further than its rounded sizes say
+  await evaluate(`document.documentElement.style.zoom = 1.25`);
+  await wheel(100, 14);
+  await evaluate(`{
+    const places = (window.places = new Set([list.scrollTop]));
+    list.addEventListener("scroll", () => places.add(list.scrollTop));
+  }`);
+  await wheel(100, 2);
+  expect("it stays at the end if the wheel goes on", await evaluate("places.size"), 1);
+  await evaluate(`document.documentElement.style.zoom = ""`);
+  await wheel(-100, 14);
   const middle = await evaluate(`(() => {
     const { left, top, width, height } = find("#transition input").getBoundingClientRect();
     return { x: left + width / 2, y: top + height / 2 };
