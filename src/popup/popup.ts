@@ -173,7 +173,7 @@ if (isPresentation) {
     backgroundGlow: 0,
     animateIcon: true,
     playSounds: false,
-    sound: "clock",
+    sound: "bubble",
     soundVolume: 0.5,
     disabledSites: [],
     strength: 0.5,

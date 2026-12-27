@@ -44,7 +44,7 @@ Click the icon of the extension to change them.
 | **Don't zoom out below 100%** | Zooming out stops at the original size of the page. The outline and the background can only be seen when zooming out, so their options are hidden then. |
 | **Outline, Custom background** | Colors of the frame and of everything around the page, with opacity, blur, gray, round corners and glow. |
 | **Animate the icon** | While zoomed, the icon in the toolbar turns with the wheel and changes its colors. It uses some CPU in that time. |
-| **Play sounds** | A sound for each step of the wheel. There are 6 to pick from, or your own file with up to 10 seconds. |
+| **Play sounds** | A sound for each step of the wheel, and one when the zoom ends. There are 6 to pick from, or your own file with up to 10 seconds. |
 | **Disable on this site** | Turns the extension off where you don't need it. |
 
 No ads, no account, no tracking. See the [privacy policy](store/privacy.md).

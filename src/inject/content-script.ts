@@ -186,7 +186,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     backgroundGlow: 0,
     animateIcon: true,
     playSounds: false,
-    sound: "clock",
+    sound: "bubble",
     soundVolume: 0.5,
     disabledSites: [],
     strength: 0.5,
@@ -259,7 +259,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           return;
         }
         // Before the page is measured, which can take a while
-        control.playSound(e);
+        control.playSound(helpers.getSoundSteps(e));
         try {
           await control.prepareZoom();
         } catch (error) {
@@ -1239,7 +1239,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
       newLevel = Math.max(lowest, newLevel);
       const isChanged = newLevel != zoomLevel;
-      if (isChanged && !isStart) control.playSound(e);
+      if (isChanged && !isStart) control.playSound(helpers.getSoundSteps(e));
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;
@@ -1352,6 +1352,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       }
       isDoubleClick = false;
       state.isExitingZoom = true;
+      // One for the way back, unless the wheel already went all of it
+      if (zoomLevel) control.playSound(-Math.sign(zoomLevel));
       control.stopGlide();
       const property = helpers.getZoomProperty();
       const transition = `${property} ${storage.transition}ms`;
@@ -1378,11 +1380,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!(await control.playInBackground({ message: "PREPARE_SOUND", sound, seconds })))
         zoomSounds.prepare(sound, seconds);
     },
-    async playSound(e: WheelEvent) {
+    /* Negative while zooming out */
+    async playSound(steps: number) {
       const { playSounds, sound, soundVolume: volume } = storage;
       if (!playSounds) return;
       lastSoundTime = performance.now();
-      const steps = -Math.sign(helpers.getZoomDelta(e)) * helpers.getStepCount(e);
       if (!(await control.playInBackground({ message: "PLAY_SOUND", sound, steps, volume })))
         zoomSounds.play(steps, sound, volume);
     },
@@ -1812,6 +1814,9 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!gesture.isRegular) return helpers.getStepSize(e);
       const count = Math.round(helpers.getWheelDistance(e) / wheelStep.size);
       return Math.max(1, Math.min(count || 1, 20));
+    },
+    getSoundSteps(e: WheelEvent) {
+      return -Math.sign(helpers.getZoomDelta(e)) * helpers.getStepCount(e);
     },
     /* The smallest one so far. It isn't always 120, because Chrome divides it by the
     zoom of the page. */

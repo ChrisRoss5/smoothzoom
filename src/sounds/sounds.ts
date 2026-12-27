@@ -616,9 +616,9 @@ const zoomSounds = (() => {
     isAwake = true;
   }
   async function getSound(id: string) {
-    if (!id.startsWith("own")) return sounds[id] || sounds.clock;
+    if (!id.startsWith("own")) return sounds[id] || sounds.bubble;
     if (own?.id != id) own = { id, sound: loadOwnSound() };
-    return (await own.sound) || sounds.clock; // The file stays on one computer
+    return (await own.sound) || sounds.bubble; // The file stays on one computer
   }
   async function loadOwnSound() {
     const { ownSound } = await new Promise<{ [key: string]: any }>((resolve) => {

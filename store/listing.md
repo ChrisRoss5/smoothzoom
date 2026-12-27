@@ -117,7 +117,7 @@ Right after the installation, it starts the extension in tabs that are already o
 **Permission justification: offscreen**
 
 ```text
-Plays the sounds of the optional setting "Play sounds", one for each step of the mouse wheel while zooming. Websites can only play audio after a click, and the service worker can't play any, so an offscreen document with the reason AUDIO_PLAYBACK does it. It's only created while the setting is on, and Chrome closes it after 30 seconds without a sound. It has no other purpose.
+Plays the sounds of the optional setting "Play sounds", one for each step of the mouse wheel while zooming, and one when the zoom ends. Websites can only play audio after a click, and the service worker can't play any, so an offscreen document with the reason AUDIO_PLAYBACK does it. It's only created while the setting is on, and Chrome closes it after 30 seconds without a sound. It has no other purpose.
 ```
 
 **Permission justification: host permissions (<all_urls>)**

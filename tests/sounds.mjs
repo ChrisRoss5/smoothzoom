@@ -303,6 +303,7 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   await sleep(200);
   expect("and wakes up when the cursor moves in the zoom", await getState(), "running");
   await page.release(cursor);
+  expect("the end of the zoom plays one", await takePlays(), 1);
   await sleep(10500);
   await page.press(cursor);
   await sleep(200);
@@ -313,7 +314,11 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   await page.wheel(cursor, -100);
   expect("another sound can be picked while zoomed", await takePlays(), 1);
   expect("and another volume", await getVolume(), 20);
+  await page.wheel(cursor, 100);
+  await page.wheel(cursor, 100);
+  await takePlays();
   await page.release(cursor);
+  expect("the end is silent if the wheel already went back", await takePlays(), 0);
   await zoomer.setOptions({ sound: "bubble", noZoomOut: true });
   await page.press(cursor);
   await page.wheel(cursor, 100);
@@ -334,6 +339,7 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
       expect(`${key} plays without a click ${path && "and with a strict CSP"}`,
         (await takePlays()) + String(isClicked), "1false");
       await page.release(cursor, key);
+      await takePlays();
     }
   page = await zoomer.openPage(url + "frame");
   await zoomer.setOptions({ playSounds: false });
@@ -392,10 +398,11 @@ async function checkHiddenPage({ takePlays, isOpen, hold, goOn }) {
   await page.wheel(cursor, -100);
   expect("if it can't open, the website plays", await getPlays(), 1);
   await page.release(cursor);
+  expect("also the end", await getPlays(), 2);
   await zoomer.worker.evaluate("chrome.offscreen.createDocument = watched, 1");
   await page.press(cursor);
   await page.wheel(cursor, -100);
-  expect("and as soon as it can, only the hidden page", (await getPlays()) + "" + (await takePlays()), "11");
+  expect("and as soon as it can, only the hidden page", (await getPlays()) + "" + (await takePlays()), "21");
   await page.release(cursor);
 }
 async function checkFirefox() {
@@ -426,7 +433,7 @@ async function checkFirefox() {
     await zoomer.setOptions({ playSounds: false });
     expect("without sounds, it's silent" + suffix, await zoom(), 0);
     await zoomer.setOptions({ playSounds: true });
-    expect("the background plays a step" + suffix, await zoom(), 1);
+    expect("the background plays a step and the end" + suffix, await zoom(), 2);
     expect("and it's running" + suffix, await evaluate("page.context.state"), "running");
     await page.press(cursor, "altKey");
     await Promise.all(Array.from({ length: 20 }, () => page.wheel(cursor, -100, "altKey")));
@@ -434,6 +441,7 @@ async function checkFirefox() {
     await sleep(300);
     expect("fast steps are all played" + suffix, await takePlays(), 23);
     await page.release(cursor, "altKey");
+    await takePlays();
   }
   await zoomer.setOptions({ playSounds: false });
   expect("turning sounds off ends the audio", await evaluate("page.context.state"), "closed");
@@ -481,7 +489,7 @@ async function checkPopup({ evaluate }) {
   await zoomer.worker.evaluate("chrome.storage.local.remove(['ownSound', 'ownSoundName'])");
   await popup.evaluate("location.reload()");
   await sleep(800);
-  expect("without the file, it's the default", await getState(), "Clock,own-,0,");
+  expect("without the file, it's the default", await getState(), "Bubble,own-,0,");
   expect("and others can be picked again", await popup.evaluate(isPickerShown), true);
   await choose(1);
   await popup.evaluate(`{
@@ -490,7 +498,7 @@ async function checkPopup({ evaluate }) {
     reset.click();
   }`);
   await sleep(500);
-  expect("resetting deletes the file", await getState(), "Clock,,0,");
+  expect("resetting deletes the file", await getState(), "Bubble,,0,");
 
   async function checkOwnSound(seconds) {
     const page = await zoomer.openPage(url);
