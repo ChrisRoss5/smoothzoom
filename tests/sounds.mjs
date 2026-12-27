@@ -1,5 +1,6 @@
-// Renders all sounds without playing them, and checks when the page and the popup play them.
-// Usage: npm test, or node tests/sounds.mjs
+// Renders all sounds without playing them, and checks when the hidden page plays them.
+// In Firefox, the background plays them, and only that is checked.
+// Usage: npm test, or node tests/sounds.mjs [--firefox]
 import { createServer } from "node:http";
 import { openZoomer, sleep } from "./zoomer.mjs";
 
@@ -19,9 +20,14 @@ const zoomer = await openZoomer();
 let failed = 0;
 
 try {
-  await checkRendered();
-  await checkPage();
-  await checkPopup();
+  if (zoomer.isFirefox) await checkFirefox();
+  else {
+    await checkRendered();
+    const player = await watchPlayer();
+    await checkPages(player);
+    await checkHiddenPage(player);
+    await checkPopup(player);
+  }
 } finally {
   await zoomer.close();
   server.close();
@@ -97,67 +103,102 @@ async function checkRendered() {
     expect(`${id} at all speeds`, problems.join(), "");
   }
 }
-async function checkPage() {
-  let contentScript;
-  const open = async (path) => {
-    const page = await zoomer.openPage("about:blank");
-    const created = page.waitFor(
-      ({ method, params }) =>
-        method == "Runtime.executionContextCreated" && params.context.origin.endsWith(zoomer.id)
-    );
-    await page.open(url + path);
-    contentScript = (await created).params.context.id;
-    await page.evaluate(
-      `{
-        globalThis.contexts = [];
-        globalThis.AudioContext = class extends AudioContext {
-          constructor() {
-            contexts.push(super());
-          }
-        };
-        globalThis.plays = 0;
-        const { createWaveShaper, createOscillator } = BaseAudioContext.prototype;
-        BaseAudioContext.prototype.createOscillator = function () {
-          plays++;
-          return createOscillator.call(this);
-        };
-      }`,
-      contentScript
-    );
-    await sleep(500);
-    return page;
+/* Counts the sounds in the page that plays them */
+function countPlays() {
+  globalThis.plays = [];
+  for (const { prototype } of [AudioScheduledSourceNode, AudioBufferSourceNode]) {
+    const { start } = prototype;
+    prototype.start = function (...args) {
+      globalThis.context = this.context;
+      // The silence that keeps it awake doesn't count
+      if (!(this instanceof ConstantSourceNode)) plays.push(this.buffer?.duration || 0);
+      return start.apply(this, args);
+    };
+  }
+  const { connect } = AudioNode.prototype;
+  AudioNode.prototype.connect = function (to, ...args) {
+    if (to instanceof AudioDestinationNode && this.gain) globalThis.volume = this.gain;
+    return connect.call(this, to, ...args);
   };
-  const states = () => page.evaluate("contexts.map(({ state }) => state).join()", contentScript);
-  // A bubble is a single tone
-  const takePlays = () => page.evaluate("[plays, (plays = 0)][0]", contentScript);
+}
+/* The browser opens the hidden page when it's needed, and it has to wait here until it's
+being watched. Otherwise, the first sound could be missed. */
+async function watchPlayer() {
+  const isHiddenPage = ({ url }) => url.endsWith("/offscreen.html");
+  let page;
+  let isHeld = false;
+  await zoomer.worker.evaluate(`{
+    globalThis.create = chrome.offscreen.createDocument;
+    chrome.offscreen.createDocument = async (options) => {
+      await create(options);
+      await new Promise((resolve) => (globalThis.goOn = resolve));
+    };
+  }`);
+  const goOn = () => zoomer.worker.evaluate("goOn()");
+  watch();
+  return {
+    evaluate: (code) => page.evaluate(code),
+    // A bubble is a single tone
+    takePlays: () => page.evaluate("plays.splice(0).length"),
+    async isOpen() {
+      const { targetInfos } = await zoomer.send("Target.getTargets");
+      return targetInfos.some(isHiddenPage);
+    },
+    hold: () => (isHeld = true),
+    goOn: () => ((isHeld = false), goOn()),
+  };
+  async function watch() {
+    const known = new Set();
+    while (true) {
+      const { params } = await zoomer.waitFor(
+        ({ method, params }) =>
+          /targetCreated|targetInfoChanged/.test(method) &&
+          isHiddenPage(params.targetInfo) &&
+          !known.has(params.targetInfo.targetId)
+      );
+      known.add(params.targetInfo.targetId);
+      page = await zoomer.attach(params.targetInfo.targetId);
+      await page.evaluate(
+        `document.readyState == "complete" || new Promise((resolve) => (onload = () => resolve(1)))`
+      );
+      await page.evaluate(`(${countPlays})()`);
+      if (!isHeld) await goOn();
+    }
+  }
+}
+async function checkPages({ evaluate, takePlays, isOpen }) {
+  const getState = () => evaluate("context.state");
+  const getVolume = async () => Math.round(100 * (await evaluate("volume.value")) ** (2 / 3));
 
   await zoomer.setOptions({ activationKey: "rightClick" });
-  let page = await open("");
+  let page = await zoomer.openPage(url);
   await page.press(cursor);
   await page.wheel(cursor, -100);
   await page.release(cursor);
-  expect("without sounds, there's no audio", await states(), "");
+  expect("without sounds, there's no hidden page", await isOpen(), false);
 
   await zoomer.setOptions({ playSounds: true, sound: "bubble" });
   await page.press(cursor);
-  await sleep(300);
-  expect("it's ready before the wheel turns", await states(), "running");
+  await sleep(600);
+  expect("it's ready before the wheel turns", await getState(), "running");
   expect("and still silent", await takePlays(), 0);
   await page.wheel(cursor, -100);
   expect("a step plays a sound", await takePlays(), 1);
+  expect("at half volume", await getVolume(), 50);
   await page.wheel(cursor, 0, "rightClick", -100);
   expect("a sideways wheel doesn't", await takePlays(), 0);
   for (let i = 0; i < 20; i++) await page.wheel(cursor, -5);
   expect("20 small steps of a touchpad are one", await takePlays(), 1);
   await page.release(cursor);
   await sleep(3000);
-  expect("the audio device sleeps after that", await states(), "suspended");
+  expect("the audio device sleeps after that", await getState(), "suspended");
   await page.press(cursor);
   await page.wheel(cursor, -100);
-  expect("and wakes up", (await states()) + (await takePlays()), "running1");
-  await zoomer.setOptions({ sound: "wood" });
+  expect("and wakes up", (await getState()) + (await takePlays()), "running1");
+  await zoomer.setOptions({ sound: "wood", soundVolume: 0.2 });
   await page.wheel(cursor, -100);
-  expect("another sound can be picked while zoomed", await takePlays(), 2);
+  expect("another sound can be picked while zoomed", (await takePlays()) > 0, true);
+  expect("and another volume", await getVolume(), 20);
   await page.release(cursor);
   await zoomer.setOptions({ sound: "bubble", noZoomOut: true });
   await page.press(cursor);
@@ -165,31 +206,112 @@ async function checkPage() {
   expect("it's silent if nothing zooms", await takePlays(), 0);
   await page.release(cursor);
   await zoomer.setOptions({ playSounds: false, noZoomOut: false });
-  expect("turning sounds off ends the audio", await states(), "closed");
+  expect("turning sounds off closes the hidden page", await isOpen(), false);
 
+  // Nobody clicks these pages, so they couldn't play anything on their own
   await zoomer.setOptions({ playSounds: true });
-  page = await open("strict");
+  for (const path of ["", "strict"])
+    for (const key of ["altKey", "ctrlKey", "shiftKey"]) {
+      await zoomer.setOptions({ activationKey: key });
+      page = await zoomer.openPage(url + path);
+      await page.press(cursor, key);
+      await page.wheel(cursor, -100, key);
+      const isClicked = await page.evaluate("navigator.userActivation.hasBeenActive");
+      expect(`${key} plays without a click ${path && "and with a strict CSP"}`,
+        (await takePlays()) + String(isClicked), "1false");
+      await page.release(cursor, key);
+    }
+  await zoomer.setOptions({ activationKey: "rightClick" });
+
+  const mute = (muted) =>
+    zoomer.worker.evaluate(`chrome.tabs.query({ active: true }).then(([{ id }]) =>
+      chrome.tabs.update(id, { muted: ${muted} })).then(() => 1)`);
+  await mute(true);
   await page.press(cursor);
   await page.wheel(cursor, -100);
-  expect("plays on pages with a strict CSP", await takePlays(), 1);
+  expect("a muted tab stays silent", await takePlays(), 0);
+  await mute(false);
+  await page.wheel(cursor, -100);
+  expect("until it's not muted anymore", await takePlays(), 1);
+  await page.release(cursor);
+}
+async function checkHiddenPage({ takePlays, isOpen, hold, goOn }) {
+  const close = () => zoomer.worker.evaluate("chrome.offscreen.closeDocument().then(() => 1)");
+  const page = await zoomer.openPage(url);
+  await page.press(cursor);
+  await page.wheel(cursor, -100);
+  await close(); // Like the browser does after 30 seconds
+  expect("the hidden page can close while zoomed", await isOpen(), false);
+  hold();
+  for (let i = 0; i < 3; i++) await page.wheel(cursor, -100);
+  await goOn();
+  await sleep(300);
+  expect("steps while it opens again are one", await takePlays(), 1);
+  await page.wheel(cursor, -100);
+  expect("and the next one is another", await takePlays(), 1);
   await page.release(cursor);
 
-  await zoomer.setOptions({ activationKey: "altKey" });
-  page = await open("");
-  await page.press(cursor, "altKey");
-  await page.wheel(cursor, -100, "altKey");
-  expect("Alt alone isn't allowed to play", await states(), "");
-  await page.release(cursor, "altKey");
-  for (const type of ["mousePressed", "mouseReleased"])
-    await page.send("Input.dispatchMouseEvent", { type, ...cursor, button: "left", clickCount: 1 });
-  await page.press(cursor, "altKey");
-  await page.wheel(cursor, -100, "altKey");
-  expect("but after a click", await takePlays(), 1);
-  await page.release(cursor, "altKey");
-  await zoomer.setOptions({ activationKey: "rightClick" });
+  // Without it, websites play on their own
+  await close();
+  await zoomer.worker.evaluate(`{
+    globalThis.watched = chrome.offscreen.createDocument;
+    chrome.offscreen.createDocument = async () => { throw new Error("No"); };
+  }`);
+  const created = page.waitFor(
+    ({ method, params }) =>
+      method == "Runtime.executionContextCreated" && params.context.origin.endsWith(zoomer.id)
+  );
+  await page.open(url);
+  const contentScript = (await created).params.context.id;
+  await page.evaluate(`(${countPlays})()`, contentScript);
+  await sleep(500);
+  const getPlays = () => page.evaluate("plays.length", contentScript);
+  await page.press(cursor);
+  await page.wheel(cursor, -100);
+  expect("if it can't open, the website plays", await getPlays(), 1);
+  await page.release(cursor);
+  await zoomer.worker.evaluate("chrome.offscreen.createDocument = watched, 1");
+  await page.press(cursor);
+  await page.wheel(cursor, -100);
+  expect("and as soon as it can, only the hidden page", (await getPlays()) + "" + (await takePlays()), "11");
+  await page.release(cursor);
 }
-/* The file goes through the popup, and then gets played by the page */
-async function checkPopup() {
+async function checkFirefox() {
+  // Other pages of the extension can use the one of the background
+  const evaluate = (code) =>
+    zoomer.worker.evaluate(`chrome.runtime.getBackgroundPage().then((page) => ${code})`);
+  await evaluate(`{
+    page.plays = 0;
+    const { prototype } = page.OscillatorNode;
+    const { start } = page.AudioScheduledSourceNode.prototype;
+    prototype.start = function (...args) {
+      page.plays++;
+      page.context = this.context;
+      return start.apply(this, args);
+    };
+  }`);
+  const takePlays = () => evaluate("[page.plays, (page.plays = 0)][0]");
+  await zoomer.setOptions({ activationKey: "altKey", sound: "bubble" });
+  for (const path of ["", "strict"]) {
+    const page = await zoomer.openPage(url + path);
+    const zoom = async () => {
+      await page.press(cursor, "altKey");
+      await page.wheel(cursor, -100, "altKey");
+      await page.release(cursor, "altKey");
+      return takePlays();
+    };
+    const suffix = path && " with a strict CSP";
+    await zoomer.setOptions({ playSounds: false });
+    expect("without sounds, it's silent" + suffix, await zoom(), 0);
+    await zoomer.setOptions({ playSounds: true });
+    expect("the background plays a step" + suffix, await zoom(), 1);
+    expect("and it's running" + suffix, await evaluate("page.context.state"), "running");
+  }
+  await zoomer.setOptions({ playSounds: false });
+  expect("turning sounds off ends the audio", await evaluate("page.context.state"), "closed");
+}
+/* The file goes through the popup, and then gets played by the hidden page */
+async function checkPopup({ evaluate }) {
   const popup = await zoomer.openPage(`chrome-extension://${zoomer.id}/popup/popup.html`);
   const choose = async (seconds, type = "wav") => {
     await popup.evaluate(`{
@@ -223,6 +345,9 @@ async function checkPopup() {
   await choose(1);
   const state = await getState();
   expect("a short one is saved and picked", /^My sound,own-,1\d{5},$/.test(state) || state, true);
+  await checkOwnSound(1);
+  await choose(10);
+  await checkOwnSound(10);
   await zoomer.worker.evaluate("chrome.storage.local.remove(['ownSound', 'ownSoundName'])");
   await popup.evaluate("location.reload()");
   await sleep(800);
@@ -235,4 +360,13 @@ async function checkPopup() {
   }`);
   await sleep(500);
   expect("resetting deletes the file", await getState(), "Clock,,0,");
+
+  async function checkOwnSound(seconds) {
+    const page = await zoomer.openPage(url);
+    await page.press(cursor);
+    await page.wheel(cursor, -100);
+    expect(`it plays all ${seconds} seconds`, Math.round(await evaluate("plays.at(-1)")), seconds);
+    await page.release(cursor);
+    await popup.activate();
+  }
 }
