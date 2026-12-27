@@ -26,7 +26,6 @@ interface ChromeStorage {
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
-  showMoreOptions: boolean; // instead of the main ones
 }
 
 interface DefaultStorage {
@@ -53,7 +52,6 @@ interface DefaultStorage {
   disabledSites: [];
   strength: 0.5;
   transition: 200;
-  showMoreOptions: false;
 }
 
 /* Not synced, and pages only read it if they play it */

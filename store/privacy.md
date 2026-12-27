@@ -14,7 +14,7 @@ The first two are stored with the browser's storage for extensions (`chrome.stor
 
 Your own sound stays on your computer (`chrome.storage.local`). It isn't synced or sent anywhere. "Remove" next to it deletes it.
 
-"Reset all" in the popup deletes all of them, except for whether "More options" is open. The browser also deletes them from your device when you remove the extension.
+"Reset all" in the popup deletes all of them. The browser also deletes them from your device when you remove the extension.
 
 In Opera, it also remembers two things about the browser itself, to warn you about them: whether its mouse gestures are on, and whether it blocks extensions on search pages. They stay on this device.
 

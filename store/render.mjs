@@ -31,7 +31,6 @@ const source = `http://127.0.0.1:${server.address().port}/store/source/`;
 page, so that it shows the option for the current site. */
 async function capturePopup(worker) {
   const options = {
-    showMoreOptions: true,
     outlineColor: "#21a0ff",
     customBackground: true,
     backgroundColor: "#0b1530",

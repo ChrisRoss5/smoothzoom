@@ -21,26 +21,37 @@ function expect(name, value, expected) {
   if (!isEqual) failed++;
   console.log(isEqual ? `ok      ${name}` : `FAILED  ${name}: ${value} instead of ${expected}`);
 }
-async function run({ evaluate }) {
+async function run({ evaluate, send }) {
   await evaluate(`{
     globalThis.find = (selector) => document.querySelector(selector);
-    globalThis.content = find("#content");
+    globalThis.list = find("#options");
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     globalThis.finish = async () => {
-      // Opening settings can also scroll to them
       for (let i = 0; i < 3; i++) {
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await nextFrame();
+        await nextFrame();
         for (const animation of document.getAnimations())
           if (isFinite(animation.effect.getComputedTiming().endTime)) animation.finish();
       }
+    };
+    /* Until the list stops. The number of frames is far more than it needs. */
+    globalThis.settle = async () => {
+      const places = [];
+      let still = 0;
+      while (still < 8 && places.length < 600) {
+        places.push(list.scrollTop);
+        await nextFrame();
+        still = list.scrollTop == places.at(-1) ? still + 1 : 0;
+      }
+      return places;
     };
     /* What a click in the middle of these would miss */
     globalThis.getMissed = (selector) =>
       [...document.querySelectorAll(selector)].filter((el) => {
         if (!el.checkVisibility({ visibilityProperty: true })) return false;
-        const scroller = find("#scroller");
-        if (scroller.contains(el)) {
-          const middle = scroller.getBoundingClientRect().top + scroller.clientHeight / 2;
-          scroller.scrollBy({ top: el.getBoundingClientRect().top - middle, behavior: "instant" });
+        if (list.contains(el)) {
+          const middle = list.getBoundingClientRect().top + list.clientHeight / 2;
+          list.scrollBy({ top: el.getBoundingClientRect().top - middle, behavior: "instant" });
         }
         const { left, top, width, height } = el.getBoundingClientRect();
         if (!width || !height) return false;
@@ -51,25 +62,10 @@ async function run({ evaluate }) {
   }`);
   const getHeight = () => evaluate("find('#popup').getBoundingClientRect().height");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
-  const controls = "input[key], select, #own-sound button, .info";
+  const controls = "input[key], select, #own-sound button, #reset, #review, #donate, .info";
 
   await evaluate("finish()");
-  const height = await getHeight();
-  expect("all main options can be used", await getMissed("#keys input, #main input, #main .info"), "");
-  const reached = `(() => {
-    const found = [];
-    for (let y = 0; y < innerHeight; y += 3) for (let x = 0; x < innerWidth; x += 3) {
-      const el = document.elementFromPoint(x, y);
-      if (el?.closest("#more")) found.push(el.id || el.tagName);
-    }
-    return [...new Set(found)].join();
-  })()`;
-  expect("the hidden ones can't be clicked", await evaluate(reached), "");
-  await evaluate("find('#more-toggle').click()");
-  await sleep(700);
-  expect("the choice is saved", await evaluate(
-    "chrome.storage.sync.get('showMoreOptions').then((saved) => saved.showMoreOptions)"), true);
-  expect("now the main ones can't be clicked", await evaluate(reached.replace("#more", "#main")), "");
+  await checkScrolling(evaluate, send);
 
   const warnings = await evaluate("document.querySelectorAll('.warning').length");
   let checked = 0;
@@ -83,44 +79,81 @@ async function run({ evaluate }) {
         chrome.storage.sync.set(${JSON.stringify(options)});
       }`);
       await sleep(80);
-      await evaluate("finish()");
+      await evaluate("finish().then(settle)");
       const name = JSON.stringify({ ...options, isSite, hasError });
-      if ((await getHeight()) != height) problems.add("other height: " + name);
-      const missed = await getMissed(`#keys input, #more-toggle, #reset, #review, #donate, ${controls}`);
+      const height = await getHeight();
+      const isScrollable = await evaluate("list.scrollHeight > list.clientHeight + 1");
+      if (height > 600) problems.add("too high: " + name);
+      if (height < 599 && isScrollable) problems.add("could be higher: " + name);
+      const missed = await getMissed(controls);
       if (missed) problems.add(`${missed}: ${name}`);
-      const hint = await evaluate(`(async () => {
-        const scroller = find("#scroller");
-        const { scrollHeight, clientHeight } = scroller;
-        const max = scrollHeight - clientHeight;
+      const isHintRight = await evaluate(`(async () => {
+        await settle();
+        const max = list.scrollHeight - list.clientHeight;
         const states = [];
         for (const top of [0, max]) {
-          scroller.scrollTo({ top, behavior: "instant" });
+          list.scrollTo({ top, behavior: "instant" });
           await finish();
-          const { classList } = find("#more");
-          states.push(classList.contains("has-more-above") == (max > 1 && top > 1) &&
-            classList.contains("has-more-below") == (max > 1 && top < max));
+          const isShown = (id) => find(id).checkVisibility({ visibilityProperty: true });
+          states.push(isShown("#up") == (top > 0) && isShown("#down") == (top < max));
         }
         return states.every(Boolean);
       })()`);
-      if (!hint) problems.add("wrong hint to scroll: " + name);
+      if (!isHintRight) problems.add("wrong arrows: " + name);
       checked++;
     }
-  expect(`${checked} combinations of more options`, [...problems].join("; "), "");
+  expect(`${checked} combinations of options`, [...problems].join("; "), "");
+
   await zoomer.setOptions({ noZoomOut: false, customBackground: true, playSounds: true });
   for (let i = 1; i <= warnings; i++) {
     await evaluate(`document.querySelectorAll(".warning")[${i - 1}].hidden = false`);
     await evaluate("finish()");
     expect(`with ${i} warnings, everything can be used`, await getMissed(controls), "");
+    expect("and no browser cuts it off", await getHeight(), 600);
   }
-  const allWarnings = await getHeight();
-  expect("and Chrome doesn't cut it off", allWarnings <= 600 || allWarnings, true);
   await evaluate("find('#reset').click(), find('#reset').click()");
   await sleep(300);
   const saved = "chrome.storage.sync.get(null).then(JSON.stringify)";
-  expect("resetting keeps only the open page", await evaluate(saved), '{"showMoreOptions":true}');
-  await evaluate("find('#more-toggle').click()");
-  await sleep(700);
-  expect("back to the main options", await getMissed("#main input, #main .info"), "");
+  expect("resetting deletes everything", await evaluate(saved), "{}");
+}
+async function checkScrolling(evaluate, send) {
+  const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
+    const { left, right } = el.getBoundingClientRect();
+    return Math.round((left + right) / 2);
+  }).join()`);
+  expect("lines, arrows and reset are in the middle", middles.replace(/178,?/g, ""), "");
+
+  const wheel = async (deltaY, count = 1) => {
+    const settled = evaluate("new Promise((resolve) => setTimeout(resolve, 30)).then(settle)");
+    for (let i = 0; i < count; i++)
+      await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 100, y: 300, deltaX: 0, deltaY });
+    return settled;
+  };
+  const getFirst = () =>
+    evaluate(`(() => {
+      const { top } = list.getBoundingClientRect();
+      const isFirst = (el) => Math.abs(el.getBoundingClientRect().top - top) < 1;
+      const label = [...list.querySelectorAll(".options > label")].find(isFirst);
+      return label?.querySelector("[key]").getAttribute("key");
+    })()`);
+  expect("it starts with the first option", await getFirst(), "holdToZoom");
+  const places = await wheel(100);
+  expect("a step of the wheel goes to the next one", await getFirst(), "alwaysFollowCursor");
+  const steps = places.slice(1).map((y, i) => y - places[i]);
+  expect("softly", steps.every((y) => y >= 0 && y < 9) || Math.max(...steps), true);
+  await wheel(-100);
+  expect("and another one back", await getFirst(), "holdToZoom");
+  await wheel(7, 3);
+  expect("a touchpad settles at the nearest one", await getFirst(), "alwaysFollowCursor");
+  await wheel(100, 12);
+  expect("many steps end at the end",
+    await evaluate("Math.round(list.scrollTop) == list.scrollHeight - list.clientHeight"), true);
+  await evaluate("find('#up').click(), settle()");
+  await evaluate("find('#up').click(), settle()");
+  expect("the arrow goes back to the start", await evaluate("list.scrollTop"), 0);
+  await evaluate("find('[key=playSounds]').click(), new Promise((resolve) => setTimeout(resolve, 100)).then(settle)");
+  const isVisible = `find("#sound-settings").getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom`;
+  expect("settings scroll into view when they open", await evaluate(isVisible), true);
 }
 function combine(names) {
   return Array.from({ length: 2 ** names.length }, (_, i) =>

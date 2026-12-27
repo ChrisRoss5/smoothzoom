@@ -82,30 +82,14 @@ if (isPresentation) {
   let isResetConfirmed = false;
   resetEl.onclick = () => {
     if (isResetConfirmed) {
-      // The page of the popup shouldn't change, it isn't one of the options
-      const keys = Object.keys(storage).filter((key) => key != "showMoreOptions");
-      chrome.storage.sync.remove(keys);
+      chrome.storage.sync.remove(Object.keys(storage));
       removeOwnSound();
     }
     confirmReset(!isResetConfirmed);
   };
   resetEl.onmouseleave = () => confirmReset(false);
 
-  /* More options */
   const contentEl = document.querySelector("#content") as HTMLElement;
-  const mainEl = document.querySelector("#main") as HTMLElement;
-  const moreEl = document.querySelector("#more") as HTMLElement;
-  const moreToggleEl = document.querySelector("#more-toggle") as HTMLElement;
-  const scrollerEl = document.querySelector("#scroller") as HTMLElement;
-  moreToggleEl.onclick = () => {
-    const showMoreOptions = !contentEl.classList.contains("expanded");
-    if (showMoreOptions) scrollerEl.scrollTop = 0;
-    chrome.storage.sync.set({ showMoreOptions });
-  };
-  scrollerEl.addEventListener("scroll", updateScrollHints);
-  new ResizeObserver(updateScrollHints).observe(scrollerEl.firstElementChild!);
-  for (const el of scrollerEl.querySelectorAll<HTMLElement>(".settings, #sound-error"))
-    el.addEventListener("transitionend", showSettings);
 
   /* Firefox closes the popup when the window for picking a color opens, and then the
   color gets lost. The test page has the same options, and stays open.
@@ -195,7 +179,6 @@ if (isPresentation) {
     disabledSites: [],
     strength: 0.5,
     transition: 200,
-    showMoreOptions: false,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {
@@ -298,19 +281,15 @@ if (isPresentation) {
         transitionValueEl.textContent = transition + "ms";
       }
     }
-    const { showMoreOptions, noZoomOut, customBackground, disabledSites } = storage;
+    const { noZoomOut, customBackground, disabledSites } = storage;
     const { sound, playSounds } = storage;
     soundEl.value = sound.startsWith("own") ? "own" : sound;
     // The file is on another computer, so this one plays the default
     if (!soundEl.value) soundEl.value = defaultStorage.sound;
-    contentEl.classList.toggle("expanded", showMoreOptions);
     contentEl.classList.toggle("no-zoom-out", noZoomOut);
     contentEl.classList.toggle("has-background", customBackground);
     contentEl.classList.toggle("has-sounds", playSounds);
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
-    // The other page is still there, but too small or too big to be used
-    mainEl.toggleAttribute("inert", showMoreOptions);
-    moreEl.toggleAttribute("inert", !showMoreOptions);
     updateSteps();
   }
   function pickSound(id: string) {
@@ -359,19 +338,6 @@ if (isPresentation) {
     // The last one stays until it's gone
     if (text) soundErrorEl.firstElementChild!.textContent = text;
     soundErrorEl.classList.toggle("shown", !!text);
-  }
-  function updateScrollHints() {
-    const { scrollTop, scrollHeight, clientHeight } = scrollerEl;
-    const rest = scrollHeight - clientHeight - scrollTop;
-    moreEl.classList.toggle("has-more-above", scrollTop > 1);
-    moreEl.classList.toggle("has-more-below", rest > 1);
-  }
-  /* Scrolls down to settings that have just opened, if they are below */
-  function showSettings(this: HTMLElement, { target, propertyName }: TransitionEvent) {
-    if (target != this || propertyName != "grid-template-rows") return;
-    const { bottom } = scrollerEl.getBoundingClientRect();
-    const hidden = this.getBoundingClientRect().bottom - bottom;
-    if (hidden > 0) scrollerEl.scrollBy({ top: hidden, behavior: "smooth" });
   }
   function updateShortcut() {
     chrome.commands.getAll((commands) => {

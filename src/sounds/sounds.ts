@@ -80,33 +80,27 @@ const zoomSounds = (() => {
   const sounds: { [id: string]: Sound } = {
     clock: {
       name: "Clock",
-      loudness: 0.36,
-      gap: 0.055,
-      length: 0.11,
+      loudness: 0.41,
+      gap: 0.05,
+      length: 0.08,
       draw({ isIn, vary, tap, room }) {
         const pitch = isIn ? 1 : 0.8;
-        // Each tick is three touches: a pin unlocks a wheel, gets pushed by it, and stops it
-        const [push, stop] = isIn ? [3.6, 7.2] : [4.4, 9];
+        // A wristwatch. Each tick is three touches: a pin unlocks a wheel, gets pushed by it,
+        // and stops it.
         const contacts: Tap["contacts"] = [
-          [0, 0.24 * vary(0.3), 0.07],
-          [push * vary(0.08), 0.32 * vary(0.3), 0.1],
-          [stop * vary(0.04), 1, 0.08],
-          [(stop + 0.9) * vary(0.03), 0.3 * vary(0.4), 0.06],
+          [0, 0.3 * vary(0.3), 0.05],
+          [2.6 * vary(0.1), 0.35 * vary(0.3), 0.06],
+          [5.4 * vary(0.05), 1, 0.05],
+          [6.1 * vary(0.05), 0.3 * vary(0.4), 0.05],
         ];
         tap({
-          contacts, pitch, damping: 130, loss: 0.007, click: 0.5, rough: 0.5,
+          contacts, pitch, damping: 210, loss: 0.003, click: 0.6, rough: 0.5,
           modes: [
-            [1560, 0.35], [2150, 0.9], [2540, 0.45], [3120, 0.5], [3890, 0.6], [4630, 1],
-            [5420, 0.6], [6350, 0.7], [7480, 0.55], [8900, 0.5], [10600, 0.4], [12900, 0.2],
+            [2450, 0.6], [3180, 0.5], [3720, 0.9], [4480, 0.6], [5260, 0.8], [6410, 0.7],
+            [7350, 0.6], [8620, 0.55], [9900, 0.4], [11800, 0.3], [14100, 0.2],
           ],
         });
-        // The wooden case around it
-        tap({
-          contacts: contacts.map(([at, level]) => [at, level, 0.35]),
-          pitch, damping: 70, loss: 0.03,
-          modes: [[410, 0.2], [690, 0.35], [1020, 0.6], [1380, 0.3], [1790, 0.25]],
-        });
-        room(24, 0.3);
+        room(8, 0.25);
       },
     },
     dial: {
@@ -143,23 +137,20 @@ const zoomSounds = (() => {
     },
     wood: {
       name: "Wood",
-      loudness: 0.43,
+      loudness: 0.48,
       gap: 0.06,
-      length: 0.14,
-      draw({ isIn, vary, tap, tone, room }) {
-        const pitch = isIn ? 1 : 0.75;
+      length: 0.15,
+      draw({ isIn, vary, tap, room }) {
+        // Bars ring at 1, 2.76 and 5.4 times their lowest note
         tap({
-          contacts: [[0, 1, 0.17 * vary(0.2)], [0.9 * vary(0.2), 0.16 * vary(0.5), 0.2]],
-          pitch, damping: 38, loss: 0.013, click: 0.6, rough: 0.6,
+          contacts: [[0, 1, 0.12 * vary(0.2)], [0.5 * vary(0.2), 0.2 * vary(0.5), 0.1]],
+          pitch: isIn ? 1 : 0.78, damping: 45, loss: 0.007, click: 0.7, rough: 0.5,
           modes: [
-            [830, 1.3], [1190, 0.35], [1540, 0.3], [2010, 0.6], [2290, 0.5], [2870, 0.5],
-            [3560, 0.5], [4480, 0.5], [5900, 0.45], [7600, 0.35], [9400, 0.25],
+            [1840, 0.7], [1965, 0.6], [5072, 0.45], [5416, 0.4], [9940, 0.25], [10610, 0.2],
+            [3250, 0.2], [7100, 0.2], [920, 0.35],
           ],
         });
-        // The air inside, and the hand that holds it
-        tone({ from: 430 * pitch, level: 0.22, attack: 2, decay: 13 });
-        tone({ from: 260 * pitch, to: 190 * pitch, glide: 8, level: 0.2, attack: 1.5, decay: 9 });
-        room(32, 0.2);
+        room(40, 0.24);
       },
     },
     bubble: {
@@ -189,56 +180,47 @@ const zoomSounds = (() => {
         room(38, 0.24);
       },
     },
-    hologram: {
-      name: "Hologram",
-      loudness: 0.75,
-      gap: 0.07,
-      length: 0.22,
+    cork: {
+      name: "Cork",
+      loudness: 0.87,
+      gap: 0.06,
+      length: 0.12,
       draw({ isIn, vary, tap, tone, air, room }) {
-        const pitch = isIn ? 1 : 0.75;
-        // Light glass. Its modes come in pairs that are nearly the same, and shimmer.
+        const pitch = vary(0.07);
+        const [from, to] = isIn ? [270, 980] : [760, 230];
+        tone({
+          from: from * pitch, to: to * pitch, glide: 11, level: 0.9, attack: 1.5, decay: 10,
+          color: 0.9,
+        });
+        // The air that gets out, and the neck of the bottle
+        air({ from: 2400, to: 1100, glide: 4, level: 1, attack: 0.3, decay: 3, q: 1 });
         tap({
-          contacts: [[2, 1, 0.22 * vary(0.15)]], pitch, damping: 32, loss: 0.0022, click: 0.15,
-          modes: [
-            [1480, 0.28], [1494, 0.22], [3434, 0.36], [3461, 0.3], [6290, 0.3], [6338, 0.28],
-            [9812, 0.22], [9890, 0.2],
-          ],
+          contacts: [[0.3, 1, 0.3]], pitch: isIn ? 1 : 0.8, damping: 150, loss: 0.03,
+          modes: [[610, 0.3], [1480, 0.3], [2700, 0.25], [4300, 0.2]],
         });
-        // Slides to the next value
-        const [from, to] = isIn ? [560, 740] : [740, 560];
-        tone({ from, to, glide: 9, level: 0.4, attack: 3, decay: 22, color: 0.5 });
-        tone({ at: 9, from: 2 * from, to: 2 * to, glide: 9, level: 0.13, attack: 4, decay: 18, side: 0.6 });
-        tone({ at: 15, from: 3 * from, to: 3 * to, glide: 9, level: 0.08, attack: 4, decay: 15, side: -0.6 });
-        air({
-          from: isIn ? 4200 : 8500, to: isIn ? 8500 : 4200, glide: 14, level: 0.55, attack: 5,
-          decay: 11, q: 1.6,
-        });
-        room(55, 0.26);
+        room(26, 0.24);
       },
     },
-    warp: {
-      name: "Warp",
-      loudness: 0.56,
-      gap: 0.07,
-      length: 0.2,
-      draw({ isIn, vary, tap, tone, air, room }) {
-        // A soft push that can be felt more than heard
-        tone({
-          from: isIn ? 440 : 520, to: isIn ? 270 : 180, glide: 9, level: 0.6, attack: 1.2,
-          decay: 20, color: 0.9,
+    hologram: {
+      name: "Hologram",
+      loudness: 1,
+      gap: 0.075,
+      length: 0.17,
+      draw({ isIn, vary, tone, air, room }) {
+        // Five tiny grains that run up or down, from left to right
+        const notes = [990, 1485, 1980, 2640, 3520];
+        if (!isIn) notes.reverse();
+        notes.forEach((from, i) => {
+          const at = [0, 8, 15, 21, 26][i] * vary(0.05);
+          const level = 0.5 * (1 - 0.13 * i) * (990 / from) ** 0.35;
+          tone({
+            at, from: from * 1.06, to: from, glide: 1.5, level, attack: 0.7, decay: 4.5,
+            color: 0.6, side: 0.35 * (i - 2),
+          });
+          air({ at, from: 3 * from, level: 0.25, attack: 0.3, decay: 1.2, q: 3 });
         });
-        tap({
-          contacts: [[0, 1, 0.5 * vary(0.2)], [1.6 * vary(0.1), 0.3, 0.3]],
-          pitch: isIn ? 1 : 0.8, damping: 110, loss: 0.02, click: 0.5,
-          modes: [[620, 0.5], [1130, 0.4], [1870, 0.3], [2950, 0.25], [4600, 0.2]],
-        });
-        // Sound that bends through space, like the cracks in the ice of a lake
-        const [low, high] = [480 * vary(0.05), 3300 * vary(0.05)];
-        const [from, to] = isIn ? [low, high] : [high, low];
-        for (const [ratio, at, level, side] of [[1, 2, 0.42, 0], [1.5, 4, 0.24, -0.6], [2.03, 6, 0.17, 0.6]])
-          tone({ at, from: from * ratio, to: to * ratio, glide: 12, level, attack: 3, decay: 13, side });
-        air({ at: 2, from: from * 2, to: to * 2, glide: 12, level: 0.5, attack: 5, decay: 10, q: 2.5 });
-        room(60, 0.3);
+        tone({ from: 495, to: isIn ? 560 : 440, glide: 15, level: 0.22, attack: 3, decay: 18 });
+        room(50, 0.28);
       },
     },
   };

@@ -323,6 +323,11 @@ doesn't make the page scrollable. */
   }
 }
 #popup {
+  /* Lower than the real one, so that it fits into the drawing around it */
+  max-height: 455px;
+  &:has(.warning:not([hidden])) {
+    max-height: 560px;
+  }
   box-shadow: 0 0 0 1px rgba($ink, 0.12), 0 6px 24px rgba($ink, 0.22);
   z-index: 1;
 }
