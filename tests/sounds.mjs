@@ -53,7 +53,9 @@ async function checkHits() {
         for (const samples of hits.flat()) {
           const peak = samples.reduce((peak, x) => Math.max(peak, Math.abs(x)), 0);
           if (!(peak * sound.loudness > 0.05 && peak * sound.loudness < 2)) problems.add("level at " + rate);
-          if (Math.abs(samples[0]) > peak / 4 || samples[samples.length - 1]) problems.add("click at " + rate);
+          // At lower rates, one sample is as long as a touch
+          const start = rate > 40000 ? Math.abs(samples[0]) : 0;
+          if (start > peak / 4 || samples[samples.length - 1]) problems.add("click at " + rate);
           // An error in a filter would grow
           const last = samples.slice(-samples.length / 5);
           if (last.some((x) => Math.abs(x) > peak / 20)) problems.add("too long at " + rate);
@@ -68,6 +70,33 @@ async function checkHits() {
   })`);
   expect("there are 6 sounds", results.length, 6);
   for (const [id, problems] of results) expect(`all hits of ${id}`, problems, "");
+  const prepared = await evaluate(`(async () => {
+    const created = [];
+    const { AudioBuffer } = globalThis;
+    globalThis.AudioBuffer = class extends AudioBuffer {
+      constructor(options) {
+        super(options);
+        created.push(this);
+      }
+    };
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const context = new AudioContext();
+    const player = zoomSounds.createPlayer(context);
+    const { bubble } = zoomSounds.sounds;
+    player.prepare(bubble);
+    player.step(bubble, 1, context.currentTime); // Needs one now
+    const counts = [];
+    for (let i = 0; i < 6; i++) {
+      await wait(90);
+      player.step(bubble, 1, context.currentTime);
+      counts.push(created.length);
+    }
+    await wait(2500);
+    context.close();
+    globalThis.AudioBuffer = AudioBuffer;
+    return [...new Set(counts), created.length].join();
+  })()`);
+  expect("other hits aren't prepared while the wheel turns, but after that", prepared, "1,12");
 }
 /* Everything at full volume. How it sounds can only be checked with tests/sounds.html. */
 async function checkRendered() {

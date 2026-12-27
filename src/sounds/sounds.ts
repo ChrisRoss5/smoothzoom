@@ -284,16 +284,7 @@ const zoomSounds = (() => {
           const side = 0.35 * (vary(1) - 1);
           const angle = (2 * PI * frequency) / rate;
           const fade = exp(-(damping + PI * loss * frequency) / rate);
-          const [a, b, gain] = [2 * fade * cos(angle), fade * fade, strength * sin(angle)];
-          const [toLeft, toRight] = [1 - side, 1 + side];
-          let [last, beforeLast] = [0, 0];
-          for (let i = 0; i < length; i++) {
-            const value = a * last - b * beforeLast + gain * force[i];
-            beforeLast = last;
-            last = value;
-            left[i] += toLeft * value;
-            right[i] += toRight * value;
-          }
+          addRinging(force, angle, fade, strength, [left, right], side);
         }
         for (let i = 1; click && i < length; i++) {
           const value = click * (force[i] - force[i - 1]);
@@ -346,7 +337,7 @@ const zoomSounds = (() => {
             const part = (j + random()) / count;
             const delay = toSamples(1.3 + ms * part);
             const gain = (random() < 0.5 ? -1 : 1) * level * exp(-3.5 * part) * (0.5 + 0.5 * random());
-            for (let i = delay; i < length; i++) samples[i] += gain * dry[i - delay];
+            addEcho(samples, dry, delay, gain);
           }
         }
       },
@@ -357,6 +348,32 @@ const zoomSounds = (() => {
     for (const samples of [left, right])
       for (let i = 0; i < end; i++) samples[length - 1 - i] *= i / end;
     return [left, right];
+  }
+  /* Browsers only speed up functions that run often, so these are on their own */
+  function addRinging(
+    force: Float32Array,
+    angle: number,
+    fade: number,
+    strength: number,
+    [left, right]: Float32Array[],
+    side: number
+  ) {
+    const [a, b, gain] = [2 * fade * cos(angle), fade * fade, strength * sin(angle)];
+    const [toLeft, toRight] = [1 - side, 1 + side];
+    const { length } = force;
+    let last = 0;
+    let beforeLast = 0;
+    for (let i = 0; i < length; i++) {
+      const value = a * last - b * beforeLast + gain * force[i];
+      beforeLast = last;
+      last = value;
+      left[i] += toLeft * value;
+      right[i] += toRight * value;
+    }
+  }
+  function addEcho(samples: Float32Array, dry: Float32Array, delay: number, gain: number) {
+    const { length } = samples;
+    for (let i = delay; i < length; i++) samples[i] += gain * dry[i - delay];
   }
   function vary(amount: number) {
     return 1 + amount * (2 * random() - 1);
@@ -397,6 +414,9 @@ const zoomSounds = (() => {
     let hits: AudioBuffer[] = [];
     let hitsOf: Sound | undefined;
     let turn = 0;
+    let isPreparing = false;
+    let isWaiting = false;
+    let playing = 0;
     let voice: Voice | undefined;
     let lastTime = -1;
     let lastPlayed = -1;
@@ -435,16 +455,24 @@ const zoomSounds = (() => {
       const late = 0.012 * max(0, speed - 0.5) * vary(1);
       const source = context.createBufferSource();
       const output = context.createGain();
-      source.buffer = getHit(sound, 2 * turn + +isIn);
+      source.buffer = getHit(sound, getIndex(isIn));
       turn = (turn + 1) % variants;
       output.gain.value = level * sound.loudness;
       source.connect(output).connect(softer);
       // Between two samples, the browser would mix them, which dampens high frequencies
       source.start(round((time + late) * context.sampleRate) / context.sampleRate);
+      playing++;
+      source.onended = () => {
+        playing--;
+        prepareNext();
+      };
     }
     /* Each is calculated once, which takes a few milliseconds */
     function getHit(sound: Sound, index: number) {
-      if (sound != hitsOf) hits = [];
+      if (sound != hitsOf) {
+        hits = [];
+        isPreparing = false;
+      }
       hitsOf = sound;
       const { sampleRate } = context;
       return (hits[index] ||= createBuffer(
@@ -452,19 +480,33 @@ const zoomSounds = (() => {
         sampleRate
       ));
     }
-    /* One by one, whenever the browser has nothing else to do. A step that comes before
-    that doesn't wait for it. */
+    /* A zoom doesn't wait for the next one if another one is ready */
+    function getIndex(isIn: boolean) {
+      const index = 2 * turn + +isIn;
+      if (!isPreparing || hits[index]) return index;
+      const ready = hits.findIndex((hit, i) => hit && i % 2 == +isIn);
+      return ready < 0 ? index : ready;
+    }
     function prepare(sound: Sound | OwnSound) {
       if ("buffer" in sound || sound == hitsOf) return;
       hits = [];
       hitsOf = sound;
-      const next = () => {
+      isPreparing = true;
+      prepareNext();
+    }
+    /* One by one, while the browser has nothing else to do. It pauses while the wheel
+    turns, and the end of the last hit continues it. */
+    function prepareNext() {
+      if (!isPreparing || isWaiting || playing) return;
+      isWaiting = true;
+      requestIdleCallback(() => {
+        isWaiting = false;
+        if (!isPreparing || playing || context.state == "closed") return;
         const index = Array.from({ length: 2 * variants }, (_, i) => i).find((i) => !hits[i]);
-        if (index == undefined || sound != hitsOf || context.state == "closed") return;
-        getHit(sound, index);
-        requestIdleCallback(next);
-      };
-      requestIdleCallback(next);
+        isPreparing = index != undefined;
+        if (index != undefined) getHit(hitsOf!, index);
+        prepareNext();
+      });
     }
     /* Each step continues the same one, or starts it again after its end */
     function playOn(buffer: AudioBuffer, isIn: boolean, time: number) {
@@ -535,6 +577,7 @@ const zoomSounds = (() => {
       const sound = await getSound(id);
       await wake();
       player!.volume.value = getGain(volume);
+      player!.prepare(sound); // If it couldn't before, e.g. after picking another one
       player!.step(sound, max(-1, min(waiting, 1)), context!.currentTime);
     } catch {} // E.g. there is no audio device, or the extension was updated
     waiting = 0;
