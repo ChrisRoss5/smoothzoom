@@ -5,9 +5,9 @@ if (thisBrowser.isOpera)
     const defaults = {
       // Mac and Linux open the menu as soon as the right button is pressed
       activationKey: /^Win/.test(navigator.platform) ? "rightClick" : "altKey",
-      // Until a page notices it, see inject/opera.ts. Opera GX has them too, but they
-      // are off unless the user turns them on.
-      hasMouseGestures: thisBrowser.name == "Opera",
+      // Nothing tells if the gestures are on. They are off in Opera GX, unless the user
+      // turns them on.
+      isGesturesWarningHidden: thisBrowser.name != "Opera",
       isSearchBlocked: false,
       // Since the last time that the setting could change, see saveSearchTest()
       isSearchTested: false,
@@ -16,7 +16,7 @@ if (thisBrowser.isOpera)
     const find = (selector: string) => document.querySelectorAll<HTMLElement>(selector);
 
     chrome.storage.sync.get("activationKey", update);
-    chrome.storage.local.get(["hasMouseGestures", "isSearchBlocked"], update);
+    chrome.storage.local.get(["isGesturesWarningHidden", "isSearchBlocked"], update);
     // Not at zoom.k1k1.dev
     (chrome.storage as any).session?.get("isSearchTested", update);
     chrome.storage.onChanged.addListener((changes) => {
@@ -25,15 +25,16 @@ if (thisBrowser.isOpera)
         if (key in changes) saved[key] = changes[key].newValue ?? defaults[key];
       update(saved);
     });
-    for (const el of find(".gestures-warning button"))
+    for (const el of find(".gestures-warning > button"))
+      el.onclick = () => {
+        const saved = { isGesturesWarningHidden: true };
+        chrome.storage.local.set(saved);
+        update(saved);
+      };
+    for (const el of find(".gestures-warning span button"))
       // Pages can't link to it, and at zoom.k1k1.dev there's no other way
       if (!chrome.tabs) el.parentElement!.remove();
-      else
-        el.onclick = () => {
-          // Nothing tells if the user does it. If not, the next gesture shows it again.
-          chrome.storage.local.set({ hasMouseGestures: false });
-          chrome.tabs.create({ url: "opera://settings/features" });
-        };
+      else el.onclick = () => chrome.tabs.create({ url: "opera://settings/features" });
     for (const el of find(".search-warning button"))
       el.onclick = () =>
         chrome.tabs.create({ url: "chrome://extensions/?id=" + chrome.runtime.id });
@@ -41,8 +42,8 @@ if (thisBrowser.isOpera)
 
     function update(saved: Partial<typeof state>) {
       Object.assign(state, saved);
-      const { activationKey, hasMouseGestures } = state;
-      show(".gestures-warning", activationKey == "rightClick" && hasMouseGestures);
+      const { activationKey, isGesturesWarningHidden } = state;
+      show(".gestures-warning", activationKey == "rightClick" && !isGesturesWarningHidden);
       show(".search-warning", state.isSearchTested && state.isSearchBlocked);
     }
     function show(selector: string, isShown: boolean) {

@@ -105,7 +105,7 @@ SmoothZoom zooms into the page that you are looking at, toward the cursor, while
 **Permission justification: storage**
 
 ```text
-Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, and a sound file if the user chooses an own one for the zoom. The sound stays on the computer. In Opera, it also remembers whether the browser's mouse gestures are on and whether it blocks search pages, to show a warning in the popup. Nothing else is stored.
+Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, and a sound file if the user chooses an own one for the zoom. The sound stays on the computer. In Opera, it also remembers whether the browser blocks search pages, to show a warning in the popup, and whether the user hid the warning about its mouse gestures. Nothing else is stored.
 ```
 
 **Permission justification: scripting**

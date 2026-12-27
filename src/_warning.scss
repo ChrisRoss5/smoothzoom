@@ -2,6 +2,7 @@
 after installing, and its size only depends on the size of the text. */
 .warning {
   --link: #0a62b4;
+  display: flow-root;
   position: relative;
   box-sizing: border-box;
   margin: 0;
@@ -45,5 +46,10 @@ after installing, and its size only depends on the size of the text. */
       outline: 2px solid #21a0ff;
       outline-offset: 2px;
     }
+  }
+  /* Next to the last line of the text, or below it */
+  > a ~ button {
+    float: right;
+    margin-left: 1em;
   }
 }
