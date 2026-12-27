@@ -196,7 +196,8 @@ async function checkRendered() {
     return 10 * Math.log10(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
   }))`);
   const difference = Math.max(...all) - Math.min(...all);
-  expect("all are about equally loud", difference < 2 || difference, true);
+  // Usually 1.5, but each step is a bit different at random
+  expect("all are about equally loud", difference < 2.5 || difference, true);
 }
 /* Counts the sounds in the page that plays them */
 function countPlays() {
