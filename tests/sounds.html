@@ -119,11 +119,7 @@
       status.textContent = help;
 
       for (const sound of Object.values(sounds)) {
-        const text =
-          sound.gap == undefined
-            ? "One long sound that follows the speed"
-            : `Once per step, at most ${Math.round(1 / sound.gap)} per second`;
-        main.append(createRow(sound, sound.name, text));
+        main.append(createRow(sound, sound.name, "Once per step"));
       }
       volumeEl.oninput = () => player && (player.volume.value = getGain());
       fileEl.onchange = async () => {

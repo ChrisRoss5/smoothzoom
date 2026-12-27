@@ -2,8 +2,6 @@ interface Sound {
   name: string;
   /* Evens out the differences between them */
   loudness: number;
-  /* Seconds that have to pass until a step can play it again */
-  gap: number;
   /* Seconds until it's silent */
   length: number;
   /* Adds all parts of one hit */
@@ -76,12 +74,15 @@ const zoomSounds = (() => {
   const sampleRate = 48000;
   /* Hits of each sound and direction, so that no two in a row are the same */
   const variants = 6;
+  /* Seconds between two hits, if their steps come at once. At this distance, ears still
+  hear two. The more of them wait, the closer they get, so none is later than maxLag. */
+  const spacing = 0.015;
+  const maxLag = 0.06;
 
   const sounds: { [id: string]: Sound } = {
     clock: {
       name: "Clock",
       loudness: 0.41,
-      gap: 0.05,
       length: 0.08,
       draw({ isIn, vary, tap, room }) {
         const pitch = isIn ? 1 : 0.8;
@@ -106,7 +107,6 @@ const zoomSounds = (() => {
     dial: {
       name: "Dial",
       loudness: 0.39,
-      gap: 0.05,
       length: 0.09,
       draw({ isIn, vary, tap, room }) {
         const pitch = isIn ? 1 : 0.8;
@@ -138,7 +138,6 @@ const zoomSounds = (() => {
     wood: {
       name: "Wood",
       loudness: 0.48,
-      gap: 0.06,
       length: 0.15,
       draw({ isIn, vary, tap, room }) {
         // Bars ring at 1, 2.76 and 5.4 times their lowest note
@@ -156,7 +155,6 @@ const zoomSounds = (() => {
     bubble: {
       name: "Bubble",
       loudness: 0.57,
-      gap: 0.07,
       length: 0.16,
       draw({ isIn, vary, tone, air, room }) {
         const pitch = vary(0.09);
@@ -183,7 +181,6 @@ const zoomSounds = (() => {
     cork: {
       name: "Cork",
       loudness: 0.87,
-      gap: 0.06,
       length: 0.12,
       draw({ isIn, vary, tap, tone, air, room }) {
         const pitch = vary(0.07);
@@ -204,7 +201,6 @@ const zoomSounds = (() => {
     hologram: {
       name: "Hologram",
       loudness: 1,
-      gap: 0.075,
       length: 0.17,
       draw({ isIn, vary, tone, air, room }) {
         // Five tiny grains that run up or down, from left to right
@@ -401,40 +397,44 @@ const zoomSounds = (() => {
     let playing = 0;
     let voice: Voice | undefined;
     let lastTime = -1;
-    let lastPlayed = -1;
+    /* When the next hit can start */
+    let nextTime = 0;
     let energy = 0;
     /* Touchpads send many small steps, and only a full one counts */
     let rest = 0;
 
-    /* The amount is 1 for a full step, and negative while zooming out */
+    /* The amount is 1 for a full step, and negative while zooming out. It's more if the
+    browser put several steps into one event, and each of them is heard. */
     function step(sound: Sound | OwnSound, amount: number, time: number) {
       const isIn = amount > 0;
       const passed = time - lastTime;
       if (passed > 1.5) energy = rest = 0;
       energy = energy * exp(-passed / 0.25) + abs(amount);
       lastTime = time;
-      /* How fast the wheel turns, from 0 to 1 */
-      const speed = energy / (energy + 2);
-      const isOwn = "buffer" in sound;
-      const length = isOwn ? sound.buffer.duration : sound.length;
-      if (isOwn && length >= 0.5) return playOn(sound.buffer, isIn, time);
+      if ("buffer" in sound && sound.buffer.duration >= 0.5)
+        return playOn(sound.buffer, isIn, time);
 
       if (rest * amount < 0) rest = 0; // The other direction
       rest += amount;
-      // The last one of a preview can still be ahead
-      const gap = isOwn ? max(0.06, length / 3) : sound.gap;
-      if (abs(rest) < 0.99 || abs(time - lastPlayed) < gap) return;
-      rest = 0;
-      lastPlayed = time;
+      for (; abs(rest) >= 0.99; rest -= sign(rest)) {
+        const start = max(time, nextTime);
+        nextTime = start + spacing * max(0, 1 - (start - time) / maxLag);
+        playHit(sound, isIn, start);
+      }
+    }
+    function playHit(sound: Sound | OwnSound, isIn: boolean, time: number) {
+      /* How fast the wheel turns, from 0 to 1 */
+      const speed = energy / (energy + 2);
       // Many fast ones would be louder than a few, and as even as a machine
-      const level = (1 - 0.7 * speed) * vary(0.1 + 0.2 * speed);
-      if (isOwn) {
+      const quieter = min(1, (6 / energy) ** 0.25);
+      const level = (1 - 0.7 * speed) * quieter * vary(0.1 + 0.2 * speed);
+      if ("buffer" in sound) {
         voice?.level.setTargetAtTime(0, time, 0.04);
         voice = createVoice(sound.buffer, isIn, level, time);
         return;
       }
       softer.gain.setTargetAtTime(-20 * max(0, speed - 0.5), time, 0.03);
-      const late = 0.012 * max(0, speed - 0.5) * vary(1);
+      const late = 0.004 * max(0, speed - 0.5) * vary(1);
       const source = context.createBufferSource();
       const output = context.createGain();
       source.buffer = getHit(sound, getIndex(isIn));
@@ -476,6 +476,13 @@ const zoomSounds = (() => {
       isPreparing = true;
       prepareNext();
     }
+    /* The first ones for both directions. Hidden pages wait long to be idle, so a step
+    would otherwise have to calculate its own. */
+    function prepareFirst(sound: Sound | OwnSound) {
+      prepare(sound);
+      if (!("buffer" in sound))
+        for (const isIn of [true, false]) getHit(sound, getIndex(isIn));
+    }
     /* One by one, while the browser has nothing else to do. It pauses while the wheel
     turns, and the end of the last hit continues it. */
     function prepareNext() {
@@ -512,7 +519,7 @@ const zoomSounds = (() => {
       source.start(start);
       return { source, level: output.gain, start, end: start + buffer.duration };
     }
-    return { step, prepare, volume: volume.gain };
+    return { step, prepare, prepareFirst, volume: volume.gain };
   }
 
   /* Playing them in this page. The audio device sleeps while nothing plays, because it
@@ -523,8 +530,6 @@ const zoomSounds = (() => {
   let own: { id: string; sound: Promise<OwnSound | undefined> } | undefined;
   let awakeUntil = 0;
   let isAwake = false;
-  let isStarting = false;
-  let waiting = 0;
   let isBackground = false;
 
   /* Browsers need a click or a key before that, and Alt, Ctrl and Shift don't count.
@@ -541,37 +546,31 @@ const zoomSounds = (() => {
     if (message == "PREPARE_SOUND") prepare(sound);
     else play(steps, sound, volume);
   }
-  /* Creating it can take 100 ms, so this runs before the wheel turns */
+  /* The device takes a while to start, so this runs before the wheel turns */
   async function prepare(id: string) {
     if (!isAllowed()) return;
     try {
-      if (!context) {
-        createContext();
-        stayAwake(context!);
-      }
+      wake();
       const sound = await getSound(id);
-      player?.prepare(sound);
+      player!.prepareFirst(sound);
     } catch {} // The same happens in play()
   }
+  /* Nothing here waits for the device. Its time stands still until it runs, so all steps
+  until then are played as soon as it does. */
   async function play(amount: number, id: string, volume: number) {
     if (!isAllowed()) return;
-    waiting += amount;
-    if (isStarting) return;
-    isStarting = true;
     try {
-      const sound = await getSound(id);
-      await wake();
+      wake();
+      const sound = await getSound(id); // Only takes time for a file
       player!.volume.value = getGain(volume);
       player!.prepare(sound); // If it couldn't before, e.g. after picking another one
-      player!.step(sound, max(-1, min(waiting, 1)), context!.currentTime);
+      player!.step(sound, amount, context!.currentTime);
     } catch {} // E.g. there is no audio device, or the extension was updated
-    waiting = 0;
-    isStarting = false;
   }
   /* Three steps, for the popup */
   async function preview(id: string, volume: number) {
     const sound = await getSound(id);
-    await wake();
+    wake();
     const time = context!.currentTime;
     player!.volume.setTargetAtTime(0, time, 0.01); // Stops the previous one
     player = createPlayer(context!);
@@ -586,17 +585,17 @@ const zoomSounds = (() => {
   function createContext() {
     context = new AudioContext();
     player = createPlayer(context);
-    awakeUntil = 2.5;
+    awakeUntil = 0;
   }
   /* Half of the slider also sounds like half */
   function getGain(volume: number) {
     return volume ** 1.5;
   }
-  async function wake() {
+  function wake() {
     if (!context) createContext();
     awakeUntil = context!.currentTime + 2.5;
     if (!isAwake) stayAwake(context!);
-    await context!.resume();
+    context!.resume().catch(() => {}); // E.g. it was closed in the meantime
   }
   /* Ends later than all sounds, which is an event without a timer */
   function stayAwake(current: AudioContext) {

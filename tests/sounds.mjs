@@ -115,6 +115,7 @@ async function checkRendered() {
       slow: [3, 6, 1],
       normal: [8, 16, 1],
       "very fast": [50, 100, 1],
+      "several at once": [30, 30, 4],
       "zooming out": [8, 16, -1],
       touchpad: [60, 120, 0.1],
     };
@@ -124,9 +125,25 @@ async function checkRendered() {
         const context = new OfflineAudioContext(1, 6 * 48000, 48000);
         const player = zoomSounds.createPlayer(context);
         let plays = 0;
+        let [lastStart, closest, latest] = [0, 1, 0];
         const { createBufferSource } = context;
-        context.createBufferSource = () => (plays++, createBufferSource.call(context));
-        for (let i = 0; i < count; i++) player.step(sound, amount, 0.1 + i / rate);
+        context.createBufferSource = () => {
+          const source = createBufferSource.call(context);
+          const { start } = source;
+          source.start = (time) => {
+            plays++;
+            closest = Math.min(closest, time - lastStart);
+            latest = Math.max(latest, time - stepTime);
+            lastStart = time;
+            start.call(source, time);
+          };
+          return source;
+        };
+        let stepTime;
+        for (let i = 0; i < count; i++) {
+          stepTime = 0.1 + i / rate;
+          player.step(sound, amount, stepTime);
+        }
         const samples = (await context.startRendering()).getChannelData(0);
         const isHeard = (sample) => Math.abs(sample) > 0.001;
         let end = samples.length;
@@ -136,7 +153,8 @@ async function checkRendered() {
         const jumps = [start, end].map((i) => Math.abs((samples[i] || 0) - (samples[i - 1] || 0)));
         const windows = Array.from({ length: 60 }, (_, i) =>
           Math.sqrt(samples.slice(i * 4800, (i + 1) * 4800).reduce((sum, x) => sum + x * x, 0) / 4800));
-        results.push({ id, speed, plays, count, isOneVoice: id == "long file",
+        results.push({ id, speed, plays, closest, latest, isOneVoice: id == "long file",
+          steps: Math.round(count * Math.abs(amount)),
           peak: samples.reduce((peak, x) => Math.max(peak, Math.abs(x)), 0),
           loudness: 20 * Math.log10(Math.max(...windows)),
           tail: end / 48000 - 0.1 - last, delay: start / 48000 - 0.1, jump: Math.max(...jumps) });
@@ -147,7 +165,8 @@ async function checkRendered() {
     const all = results.filter((result) => result.id == id);
     const get = (speed) => all.find((result) => result.speed == speed);
     const highest = (key) => Math.max(...all.map((result) => result[key]));
-    const [one, fast, touchpad] = [get("one step"), get("very fast"), get("touchpad")];
+    const [one, fast] = [get("one step"), get("very fast")];
+    const lost = all.filter(({ plays, steps, isOneVoice }) => !isOneVoice && plays != steps);
     const problems = [
       highest("peak") > 0.87 && "too loud",
       Math.min(...all.map(({ peak }) => peak)) < 0.03 && "silent",
@@ -155,8 +174,10 @@ async function checkRendered() {
       highest("jump") > 0.05 && "clicks at the start or end",
       highest("tail") > 2.4 && "longer than the audio device stays awake",
       one.delay > 0.02 && "late",
-      !one.isOneVoice && fast.plays > 40 && "too many in 2 seconds: " + fast.plays,
-      !one.isOneVoice && touchpad.plays != 12 && "small steps count as " + touchpad.plays,
+      get("several at once").loudness - one.loudness > 12 && "gets loud with several at once",
+      ...lost.map(({ speed, plays, steps }) => `${speed} plays ${plays} of ${steps}`),
+      Math.min(...all.map(({ closest }) => closest)) < 0.002 && "two at the same time",
+      highest("latest") > 0.065 && "lags behind",
     ].filter(Boolean);
     expect(`${id} at all speeds`, problems.join(), "");
   }
@@ -262,6 +283,20 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   expect("a sideways wheel doesn't", await takePlays(), 0);
   for (let i = 0; i < 20; i++) await page.wheel(cursor, -5);
   expect("20 small steps of a touchpad are one", await takePlays(), 1);
+  // Without waiting for each, and slower computers also merge some of them
+  const steps = Array.from({ length: 60 }, (_, i) =>
+    sleep(16 * i).then(() => page.wheel(cursor, i % 20 < 10 ? -100 : 100)));
+  await Promise.all(steps);
+  expect("60 steps in a second are all heard", await takePlays(), 60);
+  const isBusy = page.evaluate(`{
+    const end = performance.now() + 400;
+    while (performance.now() < end);
+  }`);
+  await sleep(100);
+  await Promise.all(Array.from({ length: 5 }, () => page.wheel(cursor, -100)));
+  await isBusy;
+  expect("and 5 while the page is busy", await takePlays(), 5);
+
   await page.release(cursor);
   await sleep(3000);
   expect("the audio device sleeps after that", await getState(), "suspended");
@@ -319,7 +354,7 @@ async function checkHiddenPage({ takePlays, isOpen, hold, goOn }) {
   for (let i = 0; i < 3; i++) await page.wheel(cursor, -100);
   await goOn();
   await sleep(300);
-  expect("steps while it opens again are one", await takePlays(), 1);
+  expect("steps while it opens again are played after that", await takePlays(), 3);
   await page.wheel(cursor, -100);
   expect("and the next one is another", await takePlays(), 1);
   await page.release(cursor);
@@ -379,6 +414,12 @@ async function checkFirefox() {
     await zoomer.setOptions({ playSounds: true });
     expect("the background plays a step" + suffix, await zoom(), 1);
     expect("and it's running" + suffix, await evaluate("page.context.state"), "running");
+    await page.press(cursor, "altKey");
+    await Promise.all(Array.from({ length: 20 }, () => page.wheel(cursor, -100, "altKey")));
+    await page.wheel(cursor, -300, "altKey"); // Three steps in one event
+    await sleep(300);
+    expect("fast steps are all played" + suffix, await takePlays(), 23);
+    await page.release(cursor, "altKey");
   }
   await zoomer.setOptions({ playSounds: false });
   expect("turning sounds off ends the audio", await evaluate("page.context.state"), "closed");
