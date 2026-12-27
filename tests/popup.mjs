@@ -128,10 +128,12 @@ async function run({ evaluate, send, open }) {
     const height = await getHeight();
     expect("and no browser cuts it off", height <= 600 || height, true);
   }
+  await evaluate("chrome.storage.local.set({ isGesturesWarningHidden: true })");
   await evaluate("find('#reset').click(), find('#reset').click()");
   await sleep(300);
-  const saved = "chrome.storage.sync.get(null).then(JSON.stringify)";
-  expect("resetting deletes everything", await evaluate(saved), "{}");
+  const saved = `Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(null)])
+    .then(JSON.stringify)`;
+  expect("resetting deletes everything", await evaluate(saved), "[{},{}]");
 }
 /* Values from older versions stay until the user changes them */
 async function checkSteps(evaluate, send) {

@@ -84,6 +84,8 @@ if (isPresentation) {
   resetEl.onclick = () => {
     if (isResetConfirmed) {
       chrome.storage.sync.remove(Object.keys(storage));
+      // The warning of Opera comes back too, see warnings.ts
+      chrome.storage.local.remove("isGesturesWarningHidden");
       removeOwnSound();
     }
     confirmReset(!isResetConfirmed);
