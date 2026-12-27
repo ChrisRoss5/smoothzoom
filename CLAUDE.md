@@ -23,7 +23,7 @@ Lessons that aren't obvious from the code. Setup, structure and releases are in 
 
 ## Testing
 
-- `npm test` tries all ways to start and end the zoom. `npm run check [url...]` checks real sites for elements that move. Run both after changes in `src/inject/`, and build first. Both also exist for Firefox (`test:firefox`, `check:firefox`), one at a time.
+- `npm test` tries all ways to start and end the zoom, the sounds, and the options of the popup. `npm run check [url...]` checks real sites for elements that move. Run both after changes in `src/inject/`, and build first. Both also exist for Firefox (`test:firefox`, `check:firefox`), one at a time.
 - Look at screenshots too. An element can be in the right place and still look wrong.
 - Show that a bug happens without the fix before you call it fixed.
 - Only use headless browsers with a temporary profile. `scripts/chrome.mjs` and `scripts/firefox.mjs` start them. Never start the installed Firefox, or it changes the user's own.

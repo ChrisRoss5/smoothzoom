@@ -7,7 +7,7 @@
 A browser extension that zooms into any page, right where your cursor is.<br>
 **Hold right click and spin the wheel.** Let go, and you're back.
 
-**[Add it to Chrome](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg)** &nbsp;·&nbsp; **[Try it without installing](https://zoom.k1k1.dev)**
+**[Add it to Chrome](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg)** &nbsp;·&nbsp; **[Add it to Firefox](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/)** &nbsp;·&nbsp; **[Try it without installing](https://zoom.k1k1.dev)**
 
 </div>
 
@@ -46,6 +46,7 @@ Click the icon of the extension to change them.
 | **Animate the icon** | While zoomed, the icon in the toolbar turns with the wheel and changes its colors. It uses some CPU in that time. |
 | **Play sounds** | A sound for each step of the wheel, and one when the zoom ends. There are 6 to pick from, or your own file with up to 10 seconds. |
 | **Disable on this site** | Turns the extension off where you don't need it. |
+| **Reset all** | Brings back the default settings. |
 
 No ads, no account, no tracking. See the [privacy policy](store/privacy.md).
 
@@ -66,7 +67,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | --- | --- |
 | `src/` | The extension (MV3). Every file keeps its path in `dist/`: `.ts` and `.scss` get compiled, everything else is copied. |
 | `src-firefox/` | Files that replace the ones with the same name in Firefox |
-| `src/background/` | Service worker, and the hidden page that plays the sounds. Websites could only play them after a click, and Firefox doesn't need the page. |
+| `src/background/` | Service worker, the moving icon in the toolbar, and the hidden page that plays the sounds. Websites could only play them after a click, and Firefox doesn't need the page. |
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
@@ -80,10 +81,11 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `dist/`, `dist-firefox/` | Build output for Chrome and Firefox, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch` |
 | `scripts/build-firefox.mjs` | Makes `dist-firefox/` out of `dist/`: another manifest, and a few texts. It fails if one of these texts was changed in `src/`. |
+| `scripts/icons.mjs` | Renders the icon files in `src/img/` with the code in `src/background/icon.ts`. Only needed after changing its design. |
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
 | `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
-| `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store |
-| `store/images/` | Images for the Chrome Web Store and this readme. All of them are rendered. |
+| `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store and for Firefox's store |
+| `store/images/` | Images for both stores and this readme. All of them are rendered. |
 | `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |
 | `feedback/` | Exported responses of the uninstall form, with the date in the name. Not in git, because they can contain email addresses. |
 
@@ -104,7 +106,7 @@ The five screenshots are one page, `store/source/page.html`. Each one is inside 
 
 It's the same code, which checks for features where Firefox differs. The oldest supported version is 148, because of `location.ancestorOrigins`. The ID in the manifest has to stay the same, or it wouldn't be an update of the [add-on](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/) anymore.
 
-`npm run lint:firefox` runs [Mozilla's checker](https://github.com/mozilla/web-ext) on `dist-firefox/`. Its warnings about `innerHTML` are fine, because only our own drawings go in there.
+`npm run lint:firefox` runs [Mozilla's checker](https://github.com/mozilla/web-ext) on `dist-firefox/`. Its two warnings about `innerHTML` are fine, because only our own drawings and texts go in there.
 
 On Windows, the tests use a copy of the installed Firefox in the temporary folder, since starting the real one could install an update. Set `FIREFOX` to its path if it isn't found.
 
