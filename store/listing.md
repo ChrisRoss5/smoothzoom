@@ -49,7 +49,7 @@ MAKE IT YOURS
 • Set how far each step of the wheel goes, and how smooth it is.
 • Choose the colors of the outline and the background, with blur, round corners and glow.
 • Stop zooming out at the original size of the page.
-• Let it tick, pop or whoosh while you zoom, or use your own sound.
+• Let it tick, knock or bubble while you zoom, or use your own sound.
 • Turn it off on the sites where you don't need it.
 
 NEW IN 2.0

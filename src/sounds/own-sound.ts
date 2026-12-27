@@ -6,7 +6,7 @@ const ownSoundFile = (() => {
   const maxSize = 10; // MB
   const maxLength = 10; // Seconds
 
-  /* Returns 16 bit samples of one channel as text, about 120 KB per second. The
+  /* Returns 16 bit samples of one channel as text, about 130 KB per second. The
   extension can save 10 MB. */
   async function read(file: File) {
     const size = file.size / 1e6;

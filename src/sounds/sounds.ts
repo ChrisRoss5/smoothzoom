@@ -2,406 +2,493 @@ interface Sound {
   name: string;
   /* Evens out the differences between them */
   loudness: number;
-  /* Seconds that have to pass until a step can play it again. Without it, one voice
-  plays on as long as the wheel turns, and each step only changes it. */
-  gap?: number;
-  /* How fast the last one makes room for the next one */
-  release?: number;
-  play(voice: Voice): void;
+  /* Seconds that have to pass until a step can play it again */
+  gap: number;
+  /* Seconds until it's silent */
+  length: number;
+  /* Adds all parts of one hit */
+  draw(hit: Hit): void;
 }
-interface Voice {
-  context: BaseAudioContext;
-  output: GainNode;
-  /* When this step happened, in seconds of the context */
-  time: number;
+/* A file of the user */
+interface OwnSound {
+  buffer: AudioBuffer;
+}
+/* One of the variants that a sound plays in turn. All times in it are in milliseconds,
+and all frequencies in Hz. */
+interface Hit {
   isIn: boolean;
-  /* Goes up while zooming in, and down while zooming out */
-  position: number;
-  /* How fast the wheel turns, from 0 to 1 */
-  speed: number;
-  start: number;
-  end: number;
-  /* What a voice that plays on needs for the next steps */
-  sources: AudioScheduledSourceNode[];
-  params: { [name: string]: AudioParam };
+  /* About 1, and different in each hit: vary(0.1) is between 0.9 and 1.1 */
+  vary(amount: number): number;
+  tap(part: Tap): void;
+  tone(part: Tone): void;
+  air(part: Air): void;
+  /* Reflections inside of something small, of all parts that were added before */
+  room(length: number, level: number): void;
 }
-interface Part {
-  /* Hz at the start and at the end */
+/* Something solid that gets touched, and rings with many frequencies at once */
+interface Tap {
+  /* When, how strongly and for how long. Harder things touch each other shorter. */
+  contacts: [at: number, level: number, length: number][];
+  /* Frequencies and their levels */
+  modes: [frequency: number, level: number][];
+  pitch?: number;
+  /* How fast all of them fade (1/s), and how much faster the high ones do: about 0.002
+  is metal or glass, and 0.02 or more is wood */
+  damping: number;
+  loss: number;
+  /* The touch itself, without the ringing */
+  click?: number;
+  /* How uneven the surfaces are, from 0 to 1 */
+  rough?: number;
+}
+interface Tone {
+  at?: number;
   from: number;
   to?: number;
+  /* The time until it's most of the way there */
+  glide?: number;
   level: number;
-  /* Seconds */
-  delay?: number;
-  attack?: number;
-  /* Until it's 20 times quieter */
+  attack: number;
+  /* The time until it's 2.7 times quieter */
   decay: number;
-  type?: OscillatorType;
+  /* Overtones, which fade twice as fast */
+  color?: number;
+  /* -1 is left, and 1 is right */
+  side?: number;
 }
-interface NoisePart extends Part {
-  filter?: BiquadFilterType;
+interface Air extends Omit<Tone, "color" | "side"> {
   /* Higher is narrower */
-  q?: number;
+  q: number;
+}
+/* A long file that is playing */
+interface Voice {
+  source: AudioBufferSourceNode;
+  level: AudioParam;
+  start: number;
+  end: number;
 }
 
-/* The sounds of the zoom. They are calculated with Web Audio when they are needed, so
-there are no files. Used by the content script and the popup. */
+/* The sounds of the zoom. They are calculated when they are needed, so there are no
+files. Used by the content script and the popup. */
 const zoomSounds = (() => {
-  const { abs, exp, max, min, random, round, sign, tanh } = Math;
-  /* The notes of the sounds with a melody, in half tones. They all fit together. */
-  const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-  /* Samples per second */
-  const sampleRate = 44100;
-  let noise: AudioBuffer | undefined;
+  const { abs, cos, exp, imul, max, min, PI, random, round, sign, sin, tan, tanh } = Math;
+  /* Samples per second of the user's file. Most devices play this many. */
+  const sampleRate = 48000;
+  /* Hits of each sound and direction, so that no two in a row are the same */
+  const variants = 6;
 
   const sounds: { [id: string]: Sound } = {
     clock: {
       name: "Clock",
-      loudness: 1.25,
-      gap: 0.06,
-      release: 0.02,
-      play(voice) {
-        const pitch = (voice.isIn ? 1 : 0.76) * vary(0.02);
-        addNoise(voice, { from: 4600 * pitch, q: 3, level: 0.75, decay: 0.012 });
-        addTone(voice, { from: 2150 * pitch, level: 0.34, decay: 0.03 });
-        addTone(voice, { from: 1020 * pitch, level: 0.2, decay: 0.045 });
+      loudness: 0.36,
+      gap: 0.055,
+      length: 0.11,
+      draw({ isIn, vary, tap, room }) {
+        const pitch = isIn ? 1 : 0.8;
+        // Each tick is three touches: a pin unlocks a wheel, gets pushed by it, and stops it
+        const [push, stop] = isIn ? [3.6, 7.2] : [4.4, 9];
+        const contacts: Tap["contacts"] = [
+          [0, 0.24 * vary(0.3), 0.07],
+          [push * vary(0.08), 0.32 * vary(0.3), 0.1],
+          [stop * vary(0.04), 1, 0.08],
+          [(stop + 0.9) * vary(0.03), 0.3 * vary(0.4), 0.06],
+        ];
+        tap({
+          contacts, pitch, damping: 130, loss: 0.007, click: 0.5, rough: 0.5,
+          modes: [
+            [1560, 0.35], [2150, 0.9], [2540, 0.45], [3120, 0.5], [3890, 0.6], [4630, 1],
+            [5420, 0.6], [6350, 0.7], [7480, 0.55], [8900, 0.5], [10600, 0.4], [12900, 0.2],
+          ],
+        });
+        // The wooden case around it
+        tap({
+          contacts: contacts.map(([at, level]) => [at, level, 0.35]),
+          pitch, damping: 70, loss: 0.03,
+          modes: [[410, 0.2], [690, 0.35], [1020, 0.6], [1380, 0.3], [1790, 0.25]],
+        });
+        room(24, 0.3);
       },
     },
-    click: {
-      name: "Soft click",
-      loudness: 1.2,
+    dial: {
+      name: "Dial",
+      loudness: 0.39,
       gap: 0.05,
-      release: 0.02,
-      play(voice) {
-        const pitch = (voice.isIn ? 1 : 0.8) * vary(0.04);
-        addNoise(voice, { from: 1500 * pitch, filter: "lowpass", level: 0.6, attack: 0.002, decay: 0.018 });
-        addTone(voice, { from: 420 * pitch, to: 250 * pitch, level: 0.5, attack: 0.002, decay: 0.04 });
-      },
-    },
-    camera: {
-      name: "Camera ring",
-      loudness: 1.6,
-      gap: 0.06,
-      release: 0.03,
-      play(voice) {
-        const pitch = (voice.isIn ? 1 : 0.85) * vary(0.03);
-        // The ring slides into the next notch
-        addNoise(voice, { from: 2300 * pitch, q: 1.5, level: 0.16, attack: 0.012, decay: 0.05 });
-        for (const [delay, level] of [[0.004, 0.45], [0.022, 0.8]]) {
-          addNoise(voice, { from: 5200 * pitch, q: 2, level, decay: 0.009, delay });
-          addTone(voice, { from: 3300 * pitch, level: level * 0.3, decay: 0.02, delay });
-        }
-      },
-    },
-    typewriter: {
-      name: "Typewriter",
-      loudness: 0.85,
-      gap: 0.06,
-      release: 0.04,
-      play(voice) {
-        const pitch = (voice.isIn ? 1 : 0.88) * vary(0.06);
-        addNoise(voice, { from: 1900 * pitch, q: 0.8, level: 0.85, decay: 0.022 });
-        addTone(voice, { from: 170 * pitch, to: 85 * pitch, level: 0.6, attack: 0.002, decay: 0.06 });
-        addTone(voice, { from: 2750 * pitch, level: 0.1, decay: 0.09 });
+      length: 0.09,
+      draw({ isIn, vary, tap, room }) {
+        const pitch = isIn ? 1 : 0.8;
+        // A spring slides up a tooth, and snaps into the next gap
+        const snap = 4.2 * vary(0.06);
+        const contacts: Tap["contacts"] = [
+          [0, 0.1 * vary(0.4), 0.05],
+          [1.2 * vary(0.2), 0.07 * vary(0.5), 0.05],
+          [2.3 * vary(0.1), 0.1 * vary(0.5), 0.05],
+          [snap, 1, 0.055],
+          [snap + 0.7 * vary(0.1), 0.38 * vary(0.3), 0.05],
+          [snap + 2.1 * vary(0.1), 0.14 * vary(0.4), 0.05],
+        ];
+        tap({
+          contacts, pitch, damping: 150, loss: 0.003, click: 0.7, rough: 0.4,
+          modes: [
+            [2310, 0.45], [2780, 0.55], [3460, 0.7], [4210, 0.5], [5130, 0.85], [6070, 0.5], [7240, 0.6],
+            [8330, 0.4], [9710, 0.5], [11200, 0.35], [13100, 0.25], [15300, 0.15],
+          ],
+        });
+        // The knob, and the finger that dampens it
+        tap({
+          contacts: [[snap, 1, 0.3]], pitch, damping: 190, loss: 0.02,
+          modes: [[560, 0.5], [930, 0.5], [1370, 0.7], [1840, 0.6]],
+        });
+        room(12, 0.22);
       },
     },
     wood: {
       name: "Wood",
-      loudness: 0.8,
-      gap: 0.07,
-      release: 0.03,
-      play(voice) {
-        const pitch = (voice.isIn ? 1 : 0.75) * vary(0.015);
-        addTone(voice, { from: 830 * pitch, level: 0.62, attack: 0.001, decay: 0.075 });
-        addTone(voice, { from: 2010 * pitch, level: 0.25, attack: 0.001, decay: 0.03 });
-        addNoise(voice, { from: 2600 * pitch, level: 0.3, decay: 0.008 });
+      loudness: 0.43,
+      gap: 0.06,
+      length: 0.14,
+      draw({ isIn, vary, tap, tone, room }) {
+        const pitch = isIn ? 1 : 0.75;
+        tap({
+          contacts: [[0, 1, 0.17 * vary(0.2)], [0.9 * vary(0.2), 0.16 * vary(0.5), 0.2]],
+          pitch, damping: 38, loss: 0.013, click: 0.6, rough: 0.6,
+          modes: [
+            [830, 1.3], [1190, 0.35], [1540, 0.3], [2010, 0.6], [2290, 0.5], [2870, 0.5],
+            [3560, 0.5], [4480, 0.5], [5900, 0.45], [7600, 0.35], [9400, 0.25],
+          ],
+        });
+        // The air inside, and the hand that holds it
+        tone({ from: 430 * pitch, level: 0.22, attack: 2, decay: 13 });
+        tone({ from: 260 * pitch, to: 190 * pitch, glide: 8, level: 0.2, attack: 1.5, decay: 9 });
+        room(32, 0.2);
       },
     },
     bubble: {
       name: "Bubble",
-      loudness: 0.65,
-      gap: 0.08,
-      release: 0.03,
-      play(voice) {
-        const pitch = vary(0.12);
-        const [from, to] = voice.isIn ? [380, 1050] : [900, 340];
-        addTone(voice, { from: from * pitch, to: to * pitch, level: 0.7, attack: 0.006, decay: 0.095 });
+      loudness: 0.57,
+      gap: 0.07,
+      length: 0.16,
+      draw({ isIn, vary, tone, air, room }) {
+        const pitch = vary(0.09);
+        const [from, to] = isIn ? [400, 1080] : [960, 360];
+        // The surface opens
+        air({ from: 2600, to: 1500, glide: 3, level: 0.35, attack: 0.4, decay: 2.2, q: 1.2 });
+        tone({
+          at: 1.5, from: from * pitch, to: to * pitch, glide: 30, level: 0.8, attack: 4,
+          decay: 24, color: 0.45,
+        });
+        // Smaller ones that come along
+        const small = isIn ? 1.35 : 0.75;
+        tone({
+          at: 17 * vary(0.2), from: 1750 * vary(0.12), to: 1750 * small, glide: 8,
+          level: 0.3 * vary(0.3), attack: 1, decay: 7, color: 0.2, side: -0.4,
+        });
+        tone({
+          at: 31 * vary(0.2), from: 2700 * vary(0.12), to: 2700 * small, glide: 5,
+          level: 0.18 * vary(0.4), attack: 0.7, decay: 4, side: 0.5,
+        });
+        room(38, 0.24);
       },
     },
-    marimba: {
-      name: "Marimba",
-      loudness: 0.45,
-      gap: 0.08,
-      release: 0.16,
-      play(voice) {
-        const from = getNote(voice, 261.6);
-        addTone(voice, { from, level: 0.55, attack: 0.002, decay: 0.42 });
-        addTone(voice, { from: from * 3.93, level: 0.16, attack: 0.001, decay: 0.09 });
-        addTone(voice, { from: from * 9.2, level: 0.05, attack: 0.001, decay: 0.03 });
+    hologram: {
+      name: "Hologram",
+      loudness: 0.75,
+      gap: 0.07,
+      length: 0.22,
+      draw({ isIn, vary, tap, tone, air, room }) {
+        const pitch = isIn ? 1 : 0.75;
+        // Light glass. Its modes come in pairs that are nearly the same, and shimmer.
+        tap({
+          contacts: [[2, 1, 0.22 * vary(0.15)]], pitch, damping: 32, loss: 0.0022, click: 0.15,
+          modes: [
+            [1480, 0.28], [1494, 0.22], [3434, 0.36], [3461, 0.3], [6290, 0.3], [6338, 0.28],
+            [9812, 0.22], [9890, 0.2],
+          ],
+        });
+        // Slides to the next value
+        const [from, to] = isIn ? [560, 740] : [740, 560];
+        tone({ from, to, glide: 9, level: 0.4, attack: 3, decay: 22, color: 0.5 });
+        tone({ at: 9, from: 2 * from, to: 2 * to, glide: 9, level: 0.13, attack: 4, decay: 18, side: 0.6 });
+        tone({ at: 15, from: 3 * from, to: 3 * to, glide: 9, level: 0.08, attack: 4, decay: 15, side: -0.6 });
+        air({
+          from: isIn ? 4200 : 8500, to: isIn ? 8500 : 4200, glide: 14, level: 0.55, attack: 5,
+          decay: 11, q: 1.6,
+        });
+        room(55, 0.26);
       },
     },
-    glass: {
-      name: "Glass",
-      loudness: 0.5,
-      gap: 0.09,
-      release: 0.2,
-      play(voice) {
-        const from = getNote(voice, 1046.5, 6);
-        addTone(voice, { from, level: 0.3, attack: 0.002, decay: 0.75 });
-        addTone(voice, { from: from * 2.32, level: 0.13, attack: 0.001, decay: 0.4 });
-        addTone(voice, { from: from * 4.25, level: 0.06, attack: 0.001, decay: 0.16 });
-      },
-    },
-    arcade: {
-      name: "Arcade",
-      loudness: 1,
-      gap: 0.09,
-      release: 0.015,
-      play(voice) {
-        const [first, second] = voice.isIn ? [523, 784] : [523, 349];
-        addTone(voice, { type: "square", from: first, level: 0.24, attack: 0.002, decay: 0.05 });
-        addTone(voice, { type: "square", from: second, level: 0.24, attack: 0.002, decay: 0.09, delay: 0.04 });
-      },
-    },
-    zipper: {
-      name: "Zipper",
-      loudness: 1,
-      play(voice) {
-        const { context, isIn, speed, params } = voice;
-        if (!params.level) {
-          const [teeth, noise] = [context.createOscillator(), createNoise(context)];
-          const [depth, gate, level] = [0.5, 0.25, 0].map((value) => createGain(context, value));
-          const filter = createFilter(context, "bandpass", isIn ? 2200 : 3400, 1.4);
-          teeth.type = "sawtooth";
-          teeth.frequency.value = isIn ? 28 : 52;
-          teeth.connect(depth).connect(gate.gain); // Each tooth lets some noise through
-          noise.connect(gate).connect(filter).connect(level).connect(voice.output);
-          voice.params = { level: level.gain, teeth: teeth.frequency, filter: filter.frequency };
-          startAll(voice, [teeth, noise]);
-        }
-        const pitch = isIn ? 1 : 0.6;
-        glide(voice, "teeth", (45 + 75 * speed) * pitch, 0.08);
-        glide(voice, "filter", (2600 + 2200 * speed) * pitch, 0.1);
-        swell(voice, { level: 0.6 + 0.4 * speed, attack: 0.02, hold: 0.13, release: 0.05 });
-      },
-    },
-    whistle: {
-      name: "Slide whistle",
-      loudness: 0.35,
-      play(voice) {
-        const { context, isIn, position, speed, params } = voice;
-        // About two half tones per step, and less the higher or lower it gets
-        const pitch = 880 * 2 ** (1.1 * tanh(position / 7));
-        if (!params.level) {
-          const [tone, tremble] = [context.createOscillator(), context.createOscillator()];
-          const breath = createNoise(context);
-          const [depth, air, level] = [14, 0.12, 0].map((value) => createGain(context, value));
-          tone.frequency.value = pitch * (isIn ? 0.8 : 1.25);
-          tremble.frequency.value = 6;
-          tremble.connect(depth).connect(tone.detune);
-          tone.connect(level).connect(voice.output);
-          breath.connect(createFilter(context, "bandpass", 2000, 2)).connect(air).connect(level);
-          voice.params = { level: level.gain, tone: tone.frequency };
-          startAll(voice, [tone, tremble, breath]);
-        }
-        glide(voice, "tone", pitch, 0.06);
-        swell(voice, { level: 0.26 + 0.1 * speed, attack: 0.025, hold: 0.16, release: 0.07 });
-      },
-    },
-    whoosh: {
-      name: "Whoosh",
-      loudness: 0.42,
-      play(voice) {
-        const { context, isIn, speed, params } = voice;
-        if (!params.level) {
-          const [noise, level] = [createNoise(context), createGain(context, 0)];
-          const filter = createFilter(context, "bandpass", isIn ? 260 : 1100, 0.9);
-          noise.connect(filter).connect(level).connect(voice.output);
-          voice.params = { level: level.gain, filter: filter.frequency };
-          startAll(voice, [noise]);
-        }
-        glide(voice, "filter", isIn ? 700 + 1700 * speed : 420 + 500 * speed, 0.22);
-        swell(voice, { level: 0.8 + 0.5 * speed, attack: 0.09, hold: 0.25, release: 0.2 });
+    warp: {
+      name: "Warp",
+      loudness: 0.56,
+      gap: 0.07,
+      length: 0.2,
+      draw({ isIn, vary, tap, tone, air, room }) {
+        // A soft push that can be felt more than heard
+        tone({
+          from: isIn ? 440 : 520, to: isIn ? 270 : 180, glide: 9, level: 0.6, attack: 1.2,
+          decay: 20, color: 0.9,
+        });
+        tap({
+          contacts: [[0, 1, 0.5 * vary(0.2)], [1.6 * vary(0.1), 0.3, 0.3]],
+          pitch: isIn ? 1 : 0.8, damping: 110, loss: 0.02, click: 0.5,
+          modes: [[620, 0.5], [1130, 0.4], [1870, 0.3], [2950, 0.25], [4600, 0.2]],
+        });
+        // Sound that bends through space, like the cracks in the ice of a lake
+        const [low, high] = [480 * vary(0.05), 3300 * vary(0.05)];
+        const [from, to] = isIn ? [low, high] : [high, low];
+        for (const [ratio, at, level, side] of [[1, 2, 0.42, 0], [1.5, 4, 0.24, -0.6], [2.03, 6, 0.17, 0.6]])
+          tone({ at, from: from * ratio, to: to * ratio, glide: 12, level, attack: 3, decay: 13, side });
+        air({ at: 2, from: from * 2, to: to * 2, glide: 12, level: 0.5, attack: 5, decay: 10, q: 2.5 });
+        room(60, 0.3);
       },
     },
   };
 
-  /* Short ones play on each step. Longer ones play on until the wheel stops, and start
-  again if they end before that. */
-  function createOwnSound(samples: Float32Array): Sound {
-    const buffer = createBuffer(samples);
-    const length = buffer.duration;
-    const createSource = ({ context, isIn }: Voice) => {
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.playbackRate.value = isIn ? 1 : 0.9;
-      return source;
+  /* Creating hits */
+
+  function createHit(sound: Sound, isIn: boolean, seed: number, rate: number) {
+    const length = round(sound.length * rate);
+    const [left, right] = [new Float32Array(length), new Float32Array(length)];
+    const toSamples = (ms: number) => max(1, round((ms * rate) / 1000));
+    // The same numbers each time, so a sound never changes
+    const random = createRandom(seed);
+    const vary = (amount: number) => 1 + amount * (2 * random() - 1);
+    const highest = 0.45 * rate;
+    /* Until it's too quiet to hear */
+    const getEnvelopes = (attack: number, decay: number, start: number) => {
+      const [rise, fall] = [toSamples(attack), toSamples(decay)];
+      const count = max(0, min(length - start, rise + 10 * fall));
+      return new Float32Array(count).map((_, i) =>
+        i < rise ? 0.5 - 0.5 * cos((PI * i) / rise) : exp((rise - i) / fall)
+      );
     };
-    if (length < 0.5)
-      return {
-        name: "",
-        loudness: 1,
-        gap: max(0.06, length / 3),
-        release: 0.04,
-        play(voice) {
-          const source = createSource(voice);
-          source.connect(voice.output);
-          source.start(voice.time);
-        },
-      };
-    return {
-      name: "",
-      loudness: 1,
-      play(voice) {
-        if (!voice.params.level) {
-          const [source, level] = [createSource(voice), createGain(voice.context, 0)];
-          source.connect(level).connect(voice.output);
-          voice.params = { level: level.gain };
-          startAll(voice, [source]);
+
+    const hit: Hit = {
+      isIn,
+      vary,
+      tap({ contacts, modes, pitch = 1, damping, loss, click = 0, rough = 0 }) {
+        const force = new Float32Array(length);
+        for (const [at, level, ms] of contacts) {
+          const start = round((at * rate) / 1000);
+          const count = max(2, (ms * rate) / 1000);
+          // As strong as one sample of 1, however long it is
+          for (let i = 0; i < count && start + i < length; i++)
+            force[start + i] +=
+              ((level * PI) / 2 / count) * sin((PI * (i + 0.5)) / count) * vary(rough);
         }
-        swell(voice, { level: 1, attack: 0.002, hold: min(length, 1), release: 0.12 });
-        voice.end = min(voice.end, voice.start + length);
+        for (const [j, [mode, level]] of modes.entries()) {
+          const frequency = mode * pitch * vary(0.002);
+          if (frequency > highest) continue;
+          // Each hit is at another place, where some of them ring more than others. They
+          // don't all move the same way at first, which would be a loud peak.
+          const strength = level * vary(0.3) * (j % 4 == 1 || j % 4 == 2 ? -1 : 1);
+          const side = 0.35 * (vary(1) - 1);
+          const angle = (2 * PI * frequency) / rate;
+          const fade = exp(-(damping + PI * loss * frequency) / rate);
+          const [a, b, gain] = [2 * fade * cos(angle), fade * fade, strength * sin(angle)];
+          const [toLeft, toRight] = [1 - side, 1 + side];
+          let [last, beforeLast] = [0, 0];
+          for (let i = 0; i < length; i++) {
+            const value = a * last - b * beforeLast + gain * force[i];
+            beforeLast = last;
+            last = value;
+            left[i] += toLeft * value;
+            right[i] += toRight * value;
+          }
+        }
+        for (let i = 1; click && i < length; i++) {
+          const value = click * (force[i] - force[i - 1]);
+          left[i] += value;
+          right[i] += value;
+        }
+      },
+      tone({ at = 0, from, to = from, glide = 1, level, attack, decay, color = 0, side = 0 }) {
+        const start = toSamples(at);
+        const envelopes = getEnvelopes(attack, decay, start);
+        const slide = exp(-1 / toSamples(glide));
+        let [angle, distance] = [0, from - to];
+        for (let i = 0; i < envelopes.length; i++) {
+          angle += (2 * PI * min(highest, to + distance)) / rate;
+          distance *= slide;
+          const envelope = envelopes[i];
+          const value = level * envelope * sin(angle + color * envelope * sin(angle));
+          left[start + i] += value * (1 - side);
+          right[start + i] += value * (1 + side);
+        }
+      },
+      air({ at = 0, from, to = from, glide = 1, level, attack, decay, q }) {
+        const start = toSamples(at);
+        const envelopes = getEnvelopes(attack, decay, start);
+        const slide = toSamples(glide);
+        for (const samples of [left, right]) {
+          let [low, band, g] = [0, 0, 0];
+          for (let i = 0; i < envelopes.length; i++) {
+            // Slow, and often enough
+            if (i % 8 == 0)
+              g = tan((PI * min(highest, to + (from - to) * exp(-i / slide))) / rate);
+            const noise = 2 * random() - 1;
+            const high = (noise - low - (g + 1 / q) * band) / (1 + g * (g + 1 / q));
+            const value = g * high + band;
+            const nextLow = g * value + low;
+            band = g * high + value;
+            low = g * value + nextLow;
+            samples[start + i] += (level * envelopes[i] * value) / q;
+          }
+        }
+      },
+      room(ms, level) {
+        // Always the same room, but different for each ear
+        const random = createRandom(7);
+        for (const samples of [left, right]) {
+          const dry = samples.slice();
+          for (let i = 1; i < length; i++) dry[i] = 0.5 * dry[i] + 0.5 * dry[i - 1];
+          const count = 22;
+          for (let j = 0; j < count; j++) {
+            const part = (j + random()) / count;
+            const delay = toSamples(1.3 + ms * part);
+            const gain = (random() < 0.5 ? -1 : 1) * level * exp(-3.5 * part) * (0.5 + 0.5 * random());
+            for (let i = delay; i < length; i++) samples[i] += gain * dry[i - delay];
+          }
+        }
       },
     };
+    sound.draw(hit);
+    // Whatever is left at the end would be a click
+    const end = round(length / 5);
+    for (const samples of [left, right])
+      for (let i = 0; i < end; i++) samples[length - 1 - i] *= i / end;
+    return [left, right];
   }
-
-  /* Parts of the sounds */
-
-  /* Slightly different each time, like real ones */
   function vary(amount: number) {
     return 1 + amount * (2 * random() - 1);
   }
-  /* Goes up the scale and starts again after its last note */
-  function getNote({ position }: Voice, lowest: number, count = scale.length) {
-    const index = (round(position) + 1) % count;
-    return lowest * 2 ** (scale[(index + count) % count] / 12);
+  /* Math.random() can't start from a number. This is Mulberry32. */
+  function createRandom(state: number) {
+    return () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let x = imul(state ^ (state >>> 15), 1 | state);
+      x = (x + imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 2 ** 32;
+    };
   }
-  function addTone(voice: Voice, part: Part) {
-    const { type = "sine", from, to = from, decay } = part;
-    const tone = voice.context.createOscillator();
-    const { level, start, end } = createLevel(voice, part);
-    tone.type = type;
-    tone.frequency.setValueAtTime(from, start);
-    if (to != from) tone.frequency.exponentialRampToValueAtTime(to, start + decay);
-    tone.connect(level).connect(voice.output);
-    tone.start(start);
-    tone.stop(end);
-  }
-  function addNoise(voice: Voice, part: NoisePart) {
-    const { filter = "bandpass", from, q = 1 } = part;
-    const source = createNoise(voice.context);
-    const { level, start, end } = createLevel(voice, part);
-    const band = createFilter(voice.context, filter, from, q);
-    source.connect(band).connect(level).connect(voice.output);
-    source.start(start, random());
-    source.stop(end);
-  }
-  /* A jump at the start or at the end would be another click */
-  function createLevel(voice: Voice, { level: loudest, delay = 0, attack = 0.0007, decay }: Part) {
-    const level = createGain(voice.context, 0);
-    const start = voice.time + delay;
-    level.gain.setValueAtTime(0, start);
-    level.gain.linearRampToValueAtTime(loudest, start + attack);
-    level.gain.setTargetAtTime(0, start + attack, decay / 3);
-    return { level, start, end: start + attack + 2.5 * decay };
-  }
-  function createGain(context: BaseAudioContext, value: number) {
-    const node = context.createGain();
-    node.gain.value = value;
-    return node;
-  }
-  function createFilter(context: BaseAudioContext, type: BiquadFilterType, frequency: number, q: number) {
-    const filter = context.createBiquadFilter();
-    filter.type = type;
-    filter.frequency.value = frequency;
-    filter.Q.value = q;
-    return filter;
-  }
-  function createBuffer(samples: Float32Array) {
-    const buffer = new AudioBuffer({ length: samples.length, sampleRate });
-    buffer.copyToChannel(samples, 0);
+  function createBuffer(channels: Float32Array[], sampleRate: number) {
+    const [{ length }] = channels;
+    const buffer = new AudioBuffer({ length, sampleRate, numberOfChannels: channels.length });
+    channels.forEach((samples, i) => buffer.copyToChannel(samples, i));
     return buffer;
   }
-  function createNoise(context: BaseAudioContext) {
-    noise ||= createBuffer(Float32Array.from({ length: 2 * sampleRate }, () => vary(1) - 1));
-    const source = context.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    return source;
+  function createOwnSound(samples: Float32Array): OwnSound {
+    return { buffer: createBuffer([samples], sampleRate) };
   }
 
-  /* Voices that play on */
-
-  function startAll(voice: Voice, sources: AudioScheduledSourceNode[]) {
-    voice.sources = sources;
-    for (const source of sources) source.start(voice.time);
-  }
-  function glide({ params, time }: Voice, name: string, value: number, duration: number) {
-    // What it's doing now goes on, and only what was planned for later is gone
-    params[name].cancelScheduledValues(time);
-    params[name].setTargetAtTime(value, time, duration);
-  }
-  /* Fades out if no other step comes in time */
-  function swell(
-    voice: Voice,
-    { level, attack, hold, release }: { level: number; attack: number; hold: number; release: number }
-  ) {
-    glide(voice, "level", level, attack);
-    voice.params.level.setTargetAtTime(0, voice.time + hold, release);
-    voice.end = voice.time + hold + 7 * release;
-    for (const source of voice.sources) source.stop(voice.end);
-  }
-
-  /* Turns the steps of the wheel into voices. Never louder than 0.9, whatever plays. */
+  /* Turns the steps of the wheel into sound. Never louder than 0.9, whatever plays. */
   function createPlayer(context: BaseAudioContext) {
+    const softer = context.createBiquadFilter();
     const limiter = context.createWaveShaper();
     const volume = context.createGain();
+    softer.type = "highshelf";
+    softer.frequency.value = 3000;
     limiter.curve = Float32Array.from({ length: 1025 }, (_, i) => {
       const x = i / 512 - 1;
       const [level, soft] = [abs(x), 0.6];
       return level < soft ? x : sign(x) * (soft + 0.3 * tanh((level - soft) / 0.3));
     });
-    limiter.connect(volume).connect(context.destination);
+    // The limiter comes last, so it only has something to do at high volumes
+    softer.connect(volume).connect(limiter).connect(context.destination);
+    let hits: AudioBuffer[] = [];
+    let hitsOf: Sound | undefined;
+    let turn = 0;
     let voice: Voice | undefined;
     let lastTime = -1;
+    let lastPlayed = -1;
     let energy = 0;
-    let position = 0;
     /* Touchpads send many small steps, and only a full one counts */
     let rest = 0;
 
     /* The amount is 1 for a full step, and negative while zooming out */
-    function step(sound: Sound, amount: number, time: number) {
+    function step(sound: Sound | OwnSound, amount: number, time: number) {
       const isIn = amount > 0;
       const passed = time - lastTime;
-      if (passed > 1.5) position = energy = rest = 0;
+      if (passed > 1.5) energy = rest = 0;
       energy = energy * exp(-passed / 0.25) + abs(amount);
       lastTime = time;
+      /* How fast the wheel turns, from 0 to 1 */
       const speed = energy / (energy + 2);
-      const { gap, release = 0.05 } = sound;
-      if (gap == undefined) {
-        position += amount;
-        if (!voice || time > voice.end) voice = createVoice(time, sound.loudness);
-        Object.assign(voice, { time, isIn, position, speed });
-        sound.play(voice);
-        return;
-      }
+      const isOwn = "buffer" in sound;
+      const length = isOwn ? sound.buffer.duration : sound.length;
+      if (isOwn && length >= 0.5) return playOn(sound.buffer, isIn, time);
+
       if (rest * amount < 0) rest = 0; // The other direction
       rest += amount;
       // The last one of a preview can still be ahead
-      if (abs(rest) < 0.99 || (voice && abs(time - voice.start) < gap)) return;
+      const gap = isOwn ? max(0.06, length / 3) : sound.gap;
+      if (abs(rest) < 0.99 || abs(time - lastPlayed) < gap) return;
       rest = 0;
-      position += sign(amount);
-      voice?.output.gain.setTargetAtTime(0, time, release);
-      // Many fast ones would be louder than a few
-      voice = createVoice(time, sound.loudness * (1 - 0.7 * speed) * vary(0.1));
-      Object.assign(voice, { isIn, position, speed });
-      sound.play(voice);
+      lastPlayed = time;
+      // Many fast ones would be louder than a few, and as even as a machine
+      const level = (1 - 0.7 * speed) * vary(0.1 + 0.2 * speed);
+      if (isOwn) {
+        voice?.level.setTargetAtTime(0, time, 0.04);
+        voice = createVoice(sound.buffer, isIn, level, time);
+        return;
+      }
+      softer.gain.setTargetAtTime(-20 * max(0, speed - 0.5), time, 0.03);
+      const late = 0.012 * max(0, speed - 0.5) * vary(1);
+      const source = context.createBufferSource();
+      const output = context.createGain();
+      source.buffer = getHit(sound, 2 * turn + +isIn);
+      turn = (turn + 1) % variants;
+      output.gain.value = level * sound.loudness;
+      source.connect(output).connect(softer);
+      // Between two samples, the browser would mix them, which dampens high frequencies
+      source.start(round((time + late) * context.sampleRate) / context.sampleRate);
     }
-    function createVoice(time: number, level: number): Voice {
-      const output = createGain(context, level);
-      output.connect(limiter);
-      return { context, output, time, start: time, end: time, isIn: true, position, speed: 0, sources: [], params: {} };
+    /* Each is calculated once, which takes a few milliseconds */
+    function getHit(sound: Sound, index: number) {
+      if (sound != hitsOf) hits = [];
+      hitsOf = sound;
+      const { sampleRate } = context;
+      return (hits[index] ||= createBuffer(
+        createHit(sound, index % 2 == 1, index >> 1, sampleRate),
+        sampleRate
+      ));
     }
-    return { step, volume: volume.gain };
+    /* One by one, whenever the browser has nothing else to do. A step that comes before
+    that doesn't wait for it. */
+    function prepare(sound: Sound | OwnSound) {
+      if ("buffer" in sound || sound == hitsOf) return;
+      hits = [];
+      hitsOf = sound;
+      const next = () => {
+        const index = Array.from({ length: 2 * variants }, (_, i) => i).find((i) => !hits[i]);
+        if (index == undefined || sound != hitsOf || context.state == "closed") return;
+        getHit(sound, index);
+        requestIdleCallback(next);
+      };
+      requestIdleCallback(next);
+    }
+    /* Each step continues the same one, or starts it again after its end */
+    function playOn(buffer: AudioBuffer, isIn: boolean, time: number) {
+      if (!voice || time > voice.end) voice = createVoice(buffer, isIn, 0, time);
+      const { source, level, start } = voice;
+      const end = time + min(buffer.duration, 1);
+      // Fades out if no other step comes in time
+      level.cancelScheduledValues(time);
+      level.setTargetAtTime(1, time, 0.002);
+      level.setTargetAtTime(0, end, 0.12);
+      voice.end = min(end + 0.84, start + buffer.duration / source.playbackRate.value);
+      source.stop(voice.end);
+    }
+    function createVoice(buffer: AudioBuffer, isIn: boolean, level: number, start: number): Voice {
+      const source = context.createBufferSource();
+      const output = context.createGain();
+      source.buffer = buffer;
+      source.playbackRate.value = isIn ? 1 : 0.9;
+      output.gain.value = level;
+      source.connect(output).connect(volume);
+      source.start(start);
+      return { source, level: output.gain, start, end: start + buffer.duration };
+    }
+    return { step, prepare, volume: volume.gain };
   }
 
   /* Playing them in this page. The audio device sleeps while nothing plays, because it
@@ -409,7 +496,7 @@ const zoomSounds = (() => {
 
   let context: AudioContext | undefined;
   let player: ReturnType<typeof createPlayer> | undefined;
-  let own: { id: string; sound: Promise<Sound | undefined> } | undefined;
+  let own: { id: string; sound: Promise<OwnSound | undefined> } | undefined;
   let awakeUntil = 0;
   let isAwake = false;
   let isStarting = false;
@@ -428,13 +515,16 @@ const zoomSounds = (() => {
     else play(steps, sound, volume);
   }
   /* Creating it can take 100 ms, so this runs before the wheel turns */
-  function prepare(id: string) {
-    if (context || !isAllowed()) return;
-    getSound(id).catch(() => {}); // The same happens in play()
+  async function prepare(id: string) {
+    if (!isAllowed()) return;
     try {
-      createContext();
-      stayAwake(context!);
-    } catch {}
+      if (!context) {
+        createContext();
+        stayAwake(context!);
+      }
+      const sound = await getSound(id);
+      player?.prepare(sound);
+    } catch {} // The same happens in play()
   }
   async function play(amount: number, id: string, volume: number) {
     if (!isAllowed()) return;
@@ -519,5 +609,5 @@ const zoomSounds = (() => {
     return samples;
   }
 
-  return { sounds, sampleRate, createOwnSound, createPlayer, playForPage, prepare, play, preview, close };
+  return { sounds, sampleRate, createHit, createOwnSound, createPlayer, playForPage, prepare, play, preview, close };
 })();

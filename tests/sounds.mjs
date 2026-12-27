@@ -23,6 +23,7 @@ try {
   if (zoomer.isFirefox) await checkFirefox();
   else {
     await checkRendered();
+    await checkHits();
     const player = await watchPlayer();
     await checkPages(player);
     await checkHiddenPage(player);
@@ -40,6 +41,33 @@ function expect(name, value, expected) {
   const isEqual = value === expected;
   if (!isEqual) failed++;
   console.log(isEqual ? `ok      ${name}` : `FAILED  ${name}: ${value} instead of ${expected}`);
+}
+/* Each hit alone, at all sample rates that audio devices have */
+async function checkHits() {
+  const { evaluate } = await zoomer.openPage(`chrome-extension://${zoomer.id}/popup/popup.html`);
+  const results = await evaluate(`Object.entries(zoomSounds.sounds).map(([id, sound]) => {
+    const problems = new Set();
+    for (const rate of [8000, 16000, 44100, 48000, 96000, 192000])
+      for (const isIn of [true, false]) {
+        const hits = [1, 2, 3].map((seed) => zoomSounds.createHit(sound, isIn, seed, rate));
+        for (const samples of hits.flat()) {
+          const peak = samples.reduce((peak, x) => Math.max(peak, Math.abs(x)), 0);
+          if (!(peak * sound.loudness > 0.05 && peak * sound.loudness < 2)) problems.add("level at " + rate);
+          if (Math.abs(samples[0]) > peak / 4 || samples[samples.length - 1]) problems.add("click at " + rate);
+          // An error in a filter would grow
+          const last = samples.slice(-samples.length / 5);
+          if (last.some((x) => Math.abs(x) > peak / 20)) problems.add("too long at " + rate);
+        }
+        const isSame = (a, b) => a.every((x, i) => x == b[i]);
+        const [[left, right], [next]] = hits;
+        if (isSame(left, next)) problems.add("no variants");
+        if (isSame(left, right)) problems.add("not stereo");
+        if (!isSame(left, zoomSounds.createHit(sound, isIn, 1, rate)[0])) problems.add("changes");
+      }
+    return [id, [...problems].join()];
+  })`);
+  expect("there are 6 sounds", results.length, 6);
+  for (const [id, problems] of results) expect(`all hits of ${id}`, problems, "");
 }
 /* Everything at full volume. How it sounds can only be checked with tests/sounds.html. */
 async function checkRendered() {
@@ -67,8 +95,9 @@ async function checkRendered() {
         const context = new OfflineAudioContext(1, 6 * 48000, 48000);
         const player = zoomSounds.createPlayer(context);
         let plays = 0;
-        const counted = { ...sound, play: (voice) => (plays++, sound.play(voice)) };
-        for (let i = 0; i < count; i++) player.step(counted, amount, 0.1 + i / rate);
+        const { createBufferSource } = context;
+        context.createBufferSource = () => (plays++, createBufferSource.call(context));
+        for (let i = 0; i < count; i++) player.step(sound, amount, 0.1 + i / rate);
         const samples = (await context.startRendering()).getChannelData(0);
         const isHeard = (sample) => Math.abs(sample) > 0.001;
         let end = samples.length;
@@ -78,7 +107,7 @@ async function checkRendered() {
         const jumps = [start, end].map((i) => Math.abs((samples[i] || 0) - (samples[i - 1] || 0)));
         const windows = Array.from({ length: 60 }, (_, i) =>
           Math.sqrt(samples.slice(i * 4800, (i + 1) * 4800).reduce((sum, x) => sum + x * x, 0) / 4800));
-        results.push({ id, speed, plays, count, isOneVoice: sound.gap == undefined,
+        results.push({ id, speed, plays, count, isOneVoice: id == "long file",
           peak: samples.reduce((peak, x) => Math.max(peak, Math.abs(x)), 0),
           loudness: 20 * Math.log10(Math.max(...windows)),
           tail: end / 48000 - 0.1 - last, delay: start / 48000 - 0.1, jump: Math.max(...jumps) });
@@ -102,6 +131,21 @@ async function checkRendered() {
     ].filter(Boolean);
     expect(`${id} at all speeds`, problems.join(), "");
   }
+  const all = await evaluate(`Promise.all(Object.values(zoomSounds.sounds).map(async (sound) => {
+    const context = new OfflineAudioContext(2, 5 * 48000, 48000);
+    const player = zoomSounds.createPlayer(context);
+    for (let i = 0; i < 40; i++) player.step(sound, i < 20 ? 1 : -1, 0.1 + i / 8);
+    // Ears hear high frequencies better (like in ITU-R BS.1770)
+    const weighted = new OfflineAudioContext(2, 5 * 48000, 48000);
+    const source = new AudioBufferSourceNode(weighted, { buffer: await context.startRendering() });
+    source.connect(new BiquadFilterNode(weighted, { type: "highshelf", frequency: 1500, gain: 4 }))
+      .connect(weighted.destination);
+    source.start();
+    const samples = (await weighted.startRendering()).getChannelData(0);
+    return 10 * Math.log10(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
+  }))`);
+  const difference = Math.max(...all) - Math.min(...all);
+  expect("all are about equally loud", difference < 2 || difference, true);
 }
 /* Counts the sounds in the page that plays them */
 function countPlays() {
@@ -197,7 +241,7 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   expect("and wakes up", (await getState()) + (await takePlays()), "running1");
   await zoomer.setOptions({ sound: "wood", soundVolume: 0.2 });
   await page.wheel(cursor, -100);
-  expect("another sound can be picked while zoomed", (await takePlays()) > 0, true);
+  expect("another sound can be picked while zoomed", await takePlays(), 1);
   expect("and another volume", await getVolume(), 20);
   await page.release(cursor);
   await zoomer.setOptions({ sound: "bubble", noZoomOut: true });
@@ -282,8 +326,8 @@ async function checkFirefox() {
     zoomer.worker.evaluate(`chrome.runtime.getBackgroundPage().then((page) => ${code})`);
   await evaluate(`{
     page.plays = 0;
-    const { prototype } = page.OscillatorNode;
-    const { start } = page.AudioScheduledSourceNode.prototype;
+    const { prototype } = page.AudioBufferSourceNode;
+    const { start } = prototype;
     prototype.start = function (...args) {
       page.plays++;
       page.context = this.context;
