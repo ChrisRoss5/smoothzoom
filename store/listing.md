@@ -53,12 +53,14 @@ MAKE IT YOURS
 • Turn it off on the sites where you don't need it.
 
 NEW IN 2.0
-• Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
+• Now for 5 browsers: Chrome, Edge, Brave, Opera and Firefox.
 • Alt+Q freezes the view (Option+Q on Mac). Press it again, and it follows your cursor.
-• Fullscreen videos stay in fullscreen, and dialogs grow together with the page.
-• Each step of the wheel can play a sound. Pick one of 6, or your own file with up to 10 seconds.
+• Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
+• Fullscreen videos zoom with every key, and dialogs grow together with the page.
 • The icon in the toolbar is new. It turns with the wheel and changes its colors while you are zoomed.
-• Smaller steps, your own colors, and a button that resets everything.
+• Your own color for the outline, and a background with blur, round corners and glow.
+• Each step of the wheel can play a sound. Pick one of 6, or your own file with up to 10 seconds.
+• Smaller steps, and a button that resets everything.
 • Works on many more sites, and in tabs that were open before you installed it.
 
 NO ADS, NO ACCOUNT, NO TRACKING
