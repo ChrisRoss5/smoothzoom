@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-  <!-- Shows ways to open "More options", in the popup as it was before it got "Scroll": its
-  styles and its script are in here, and don't change anymore. Open it in a browser after
-  "npm run build", because the images and the sounds come from dist/. -->
+  <!-- Shows ways to fit all options into the popup. "Scroll" is the real one from dist/, and
+  the others are built out of it. Open it in a browser after "npm run build". -->
   <head>
     <meta charset="utf-8" />
     <title>How "More options" could open</title>
@@ -76,9 +75,173 @@
         box-shadow: 0 6px 24px #4a5a7a59;
       }
     </style>
-    <!-- Only for some of the versions. All rules of the popup are in a layer, so that the
-    ones of a version always win. -->
-    <style id="added-styles" media="not all">
+    <!-- Only for the versions with two pages. All rules of the popup are in a layer, so that
+    these always win. The first ones zoom, and the other versions change that. -->
+    <style id="two-pages" media="not all">
+      #pages {
+        position: relative;
+        flex: none;
+        /* Up to the edge of the popup, for the info tabs */
+        margin-right: -15px;
+        /* A zoomed page can only cover the buttons below */
+        clip-path: inset(0 0 -25px);
+      }
+      #main,
+      #more {
+        box-sizing: border-box;
+        padding-right: 15px;
+        /* This point stays in its place while zooming */
+        transform-origin: 21.333px calc((100% + 2px) * 1.066667);
+        transition: scale 450ms var(--zoom-out), opacity 450ms, visibility 450ms;
+      }
+      /* While it's closed, it's the tiny page next to "More options". Opening it zooms into
+      the main options until it covers them. */
+      #more {
+        position: absolute;
+        inset: 0;
+        padding: 0;
+        scale: 0.0625;
+        pointer-events: none;
+      }
+      /* Its frame. Always 1px wide, however big the page is. */
+      #more::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 32px;
+        background: white;
+        box-shadow: 0 0 0 16px #70707080;
+        transition: box-shadow 450ms var(--zoom-in), border-radius 450ms var(--zoom-in),
+          opacity 100ms;
+      }
+      /* Points down between the buttons, if there is more to scroll to */
+      #more::after {
+        content: "";
+        position: absolute;
+        left: calc(50% - 4px);
+        bottom: -14px;
+        width: 7px;
+        height: 7px;
+        border: solid #21a0ff;
+        border-width: 0 2px 2px 0;
+        rotate: 45deg;
+        opacity: 0;
+        transition: opacity 200ms;
+      }
+      #more.has-more-below::after {
+        opacity: 1;
+      }
+      #scroller {
+        position: relative;
+        box-sizing: border-box;
+        height: 100%;
+        padding-right: 15px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+        mask: linear-gradient(
+          transparent,
+          black var(--above, 0px) calc(100% - var(--below, 0px)),
+          transparent
+        );
+      }
+      .has-more-above #scroller {
+        --above: 30px;
+      }
+      .has-more-below #scroller {
+        --below: 30px;
+      }
+      #actions {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 38px 8px 20px;
+      }
+      #more-toggle,
+      #reset {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: none;
+        color: #70707099;
+        font-family: inherit;
+        font-size: 11px;
+        line-height: 15px;
+        translate: none;
+        cursor: pointer;
+        user-select: none;
+        transition: color 150ms;
+      }
+      #more-toggle:hover,
+      #reset:hover {
+        color: #707070;
+      }
+      #more-toggle {
+        position: relative;
+        padding-left: 30.25px;
+      }
+      /* Takes the place of the tiny page, to get back */
+      #more-toggle::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 4px;
+        width: 5px;
+        height: 5px;
+        border: solid currentColor;
+        border-width: 0 0 1.5px 1.5px;
+        rotate: 45deg;
+        translate: 10px;
+        opacity: 0;
+        transition: opacity 200ms, translate 450ms;
+      }
+      .expanded #more-toggle::before {
+        translate: none;
+        opacity: 1;
+        transition-delay: 200ms;
+      }
+      #toggle-label {
+        display: inline-grid;
+      }
+      #toggle-label > * {
+        grid-area: 1 / 1;
+        transition: opacity 200ms 200ms, visibility 200ms 200ms;
+      }
+      #toggle-label > :last-child {
+        translate: -16px; /* The arrow is smaller than the tiny page */
+      }
+      #content:not(.expanded) #toggle-label > :last-child,
+      .expanded #toggle-label > :first-child {
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0s;
+      }
+      .expanded #main {
+        scale: 16;
+        opacity: 0;
+        visibility: hidden;
+        transition: scale 450ms var(--zoom-in), opacity 450ms, visibility 450ms;
+      }
+      .expanded #more {
+        scale: 1;
+        pointer-events: auto;
+        transition: scale 450ms var(--zoom-in);
+      }
+      .expanded #more::before {
+        border-radius: 2px;
+        box-shadow: 0 0 0 1px #70707080;
+        opacity: 0;
+        transition: box-shadow 450ms var(--zoom-out), border-radius 450ms var(--zoom-out),
+          opacity 200ms 450ms;
+      }
+      #content:not(.expanded):has(#more-toggle:hover) #more {
+        scale: 0.075;
+      }
+      #content:not(.expanded):has(#more-toggle:hover) #more::before {
+        box-shadow: 0 0 0 16px #21a0ff;
+      }
+      #content:not(.ready) * {
+        transition: none !important;
+      }
       #tabs {
         display: none;
         position: relative;
@@ -118,53 +281,14 @@
       .expanded #tabs::after {
         translate: 100%;
       }
-      /* Buttons that go on by a few options, and show that there are more */
-      .arrow {
-        display: none;
-        position: absolute;
-        z-index: 2;
-        left: calc(50% - 25px);
-        width: 36px;
-        height: 18px;
-        padding: 0;
-        border: none;
-        /* Hides the letters behind it */
-        background: radial-gradient(closest-side, white 40%, transparent);
-        cursor: pointer;
-      }
-      .arrow::before {
-        content: "";
-        position: absolute;
-        left: 14px;
-        top: 5px;
-        width: 7px;
-        height: 7px;
-        border: solid #21a0ff;
-        border-width: 0 2px 2px 0;
-        rotate: 45deg;
-        transition: scale 200ms;
-      }
-      .arrow:hover::before {
-        scale: 1.25;
-      }
-      #up::before {
-        top: 7px;
-        rotate: 225deg;
-      }
-      /* Only when the popup opens */
-      @keyframes nod {
-        50% {
-          translate: 0 4px;
-        }
-      }
     </style>
   </head>
   <body>
     <div>
       <h1>How "More options" could open</h1>
       <p>
-        The popup on the right works like the real one, but nothing gets saved. Choosing a
-        version also opens it once.
+        The popup on the right is the real one, so everything in it works. It keeps the
+        settings until you close this page. Choosing a version also opens it once.
       </p>
       <div id="choices"></div>
       <div id="settings">
@@ -182,710 +306,11 @@
       </div>
     </div>
     <iframe title="Popup"></iframe>
-    <!-- The markup of the popup, and the cat from src/img/cat.svg -->
-    <style id="popup-styles" media="not all">
-/* Something that can stop the zoom from working. It's in the popup and on the tour
-after installing, and its size only depends on the size of the text. */
-.warning {
-  --link: #0a62b4;
-  position: relative;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0.5em 0.8em 0.55em 2.9em;
-  border: 1px solid #efcf7f;
-  border-radius: 0.5em;
-  background: #fff7e0;
-  color: #594d33;
-  line-height: 1.35;
-  text-align: left;
-}
-.warning[hidden] {
-  display: none;
-}
-.warning::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0.75em;
-  width: 1.5em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4 22 21H2Z' fill='%23f5b01e' stroke='%23f5b01e' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M12 9.5v5.5M12 18.4v.1' stroke='%23423100' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
-}
-.warning a,
-.warning button {
-  display: inline;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  text-align: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  cursor: pointer;
-  user-select: auto;
-}
-.warning a:hover,
-.warning button:hover {
-  --link: #06427b;
-}
-.warning a:focus-visible,
-.warning button:focus-visible {
-  outline: 2px solid #21a0ff;
-  outline-offset: 2px;
-}
-
-/* #0070c0; */
-/* #1F4788; */
-/* #5b9bd5; */
-/* "More options" is this many times smaller until it opens */
-/* Every moment gets closer by the same factor. With usual easings, it would jump at
-the start of zooming in and at the end of zooming out. */
-body {
-  margin: 0;
-  padding: 0;
-  color: #595959;
-  font-size: 18px;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  /* Other systems have wider fonts. 0.5 is the one of Segoe UI, so it changes
-  only the others. */
-  font-size-adjust: 0.5;
-  overflow: hidden;
-}
-body.no-mouse {
-  text-align: center;
-}
-body.no-mouse::before {
-  content: "The extension requires a mouse (pointing device).";
-}
-body.no-mouse > * {
-  display: none !important;
-}
-
-a {
-  display: block;
-  text-decoration: none;
-  text-align: center;
-}
-
-label {
-  position: relative;
-}
-label:hover {
-  cursor: pointer;
-}
-label:hover:not(:has([type=color]:hover, .info:hover, :disabled)) input::after {
-  box-shadow: 0 0 13px 0 #97a6c4;
-}
-label:has(input:disabled) {
-  color: rgba(89, 89, 89, 0.5);
-  cursor: default;
-}
-label input {
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-}
-label input:disabled {
-  cursor: default;
-}
-label input[type=color] {
-  width: 30px;
-  margin: 0 12px 0 auto;
-  padding: 0;
-  border: none;
-  background: none;
-  transition: filter 150ms;
-}
-label input[type=color]:hover {
-  filter: drop-shadow(0 0 6px #97a6c4);
-}
-label input:not([type=range], [type=color])::after {
-  content: "";
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 9px;
-  transition: box-shadow 150ms;
-}
-
-.line {
-  width: 30%;
-  border-top: 1px solid rgba(89, 89, 89, 0.4);
-  margin: 8px auto;
-}
-
-.bright {
-  transition: filter 150ms;
-}
-.bright:hover {
-  filter: brightness(1.1);
-  cursor: pointer;
-}
-
-.info {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  top: 0;
-  right: 0;
-  z-index: 1; /* above the checkbox, which "order" paints last */
-  box-sizing: border-box;
-  width: calc(100% + 20px);
-  height: 100%;
-  padding: 0 15px;
-  background: #e5ebf7;
-  color: #707070;
-  font-size: 12px;
-  line-height: 15px;
-  box-shadow: 0 0 4px #97a6c4;
-  transform: translateX(calc(100% + 16px));
-  transition: transform 250ms;
-}
-.info::before {
-  content: "?";
-  position: absolute;
-  left: -24px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 25px;
-  height: 28px;
-  font-size: 13.5px;
-  line-height: 28px;
-  text-align: center;
-  font-weight: bold;
-  border-radius: 4px 0 0 4px;
-  background: #e5ebf7;
-  box-shadow: 0 0 4px #97a6c4;
-}
-.info:hover {
-  transform: translateX(15px);
-}
-
-/* specific */
-#popup {
-  width: 356px;
-  background-image: url("../img/circles.png");
-  background-color: white;
-  background-size: cover;
-  background-repeat: no-repeat;
-  overflow: hidden;
-}
-
-#title {
-  margin: 5px auto 0;
-}
-#title img {
-  width: 90%;
-}
-
-#warnings {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0 12px;
-  font-size: 12px;
-}
-#warnings:has(> :not([hidden])) {
-  margin-top: 6px;
-}
-
-#content {
-  position: relative;
-  margin: 10px 15px 0 0;
-}
-
-#keys {
-  position: relative;
-  display: flex;
-  margin-bottom: 12px;
-  padding: 0 5px;
-}
-#keys label {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 21px;
-}
-#keys input {
-  margin-bottom: 3px;
-}
-
-/* Chrome doesn't allow popups to be higher than 600px. With all warnings there are
-only a few pixels left, so more options never make it higher. */
-#pages {
-  position: relative;
-  /* Up to the edge of the popup, for the info tabs */
-  margin-right: -15px;
-  /* A zoomed page can only cover the buttons below */
-  clip-path: inset(0 0 -25px);
-}
-
-#main,
-#more {
-  box-sizing: border-box;
-  padding-right: 15px;
-  /* This point stays in its place while zooming */
-  transform-origin: 21.3333333333px calc((100% + 2px) * 1.0666666667);
-  transition: scale 450ms linear(0, 0.0149, 0.0566, 0.1198, 0.198, 0.285, 0.375, 0.4634, 0.5469, 0.623, 0.6908, 0.7497, 0.8, 0.8423, 0.8775, 0.9064, 0.9299, 0.9488, 0.9639, 0.9757, 0.9848, 0.9916, 0.9963, 0.9991, 1), opacity 450ms, visibility 450ms;
-}
-
-/* While it's closed, it's the tiny page next to "More options". Opening it zooms
-into the main options until it covers them. */
-#more {
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  scale: 0.0625;
-  pointer-events: none;
-  /* Its frame. Always 1px wide, however big the page is. */
-  /* Points down between the buttons, if there is more to scroll to */
-}
-#more::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 32px;
-  background: white;
-  box-shadow: 0 0 0 16px rgba(112, 112, 112, 0.5);
-  transition: box-shadow 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1), border-radius 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1), opacity 100ms;
-}
-#more::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 8px);
-  bottom: -14px;
-  width: 7px;
-  height: 7px;
-  border: solid #21a0ff;
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-  opacity: 0;
-  transition: opacity 200ms;
-}
-#more.has-more-below::after {
-  opacity: 1;
-  animation: point-down 600ms ease-in-out 8 alternate;
-}
-
-@keyframes point-down {
-  to {
-    translate: 0 -4px;
-  }
-}
-/* If all settings are open, they don't fit. It fades out where there is more. */
-#scroller {
-  --above: 0px;
-  --below: 0px;
-  position: relative;
-  box-sizing: border-box;
-  height: 100%;
-  padding-right: 15px;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  mask: linear-gradient(transparent, black var(--above) calc(100% - var(--below)), transparent);
-  transition: --above 200ms, --below 200ms;
-}
-.has-more-above #scroller {
-  --above: 30px;
-}
-.has-more-below #scroller {
-  --below: 30px;
-}
-
-@property --above {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --below {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-.options label,
-#strength,
-#transition {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-  height: 32px;
-  padding: 0 35px 0 20px;
-}
-
-.options input[type=checkbox] {
-  order: 1;
-}
-
-#strength > div:first-child,
-#transition > div:first-child {
-  width: 35%;
-}
-#strength input,
-#transition input {
-  flex: 1;
-  margin-left: 30px;
-}
-
-#strength-value,
-#transition-value {
-  flex: 1 1 40%;
-}
-
-#actions {
-  display: flex;
-  justify-content: space-between;
-  padding: 2px 38px 8px 20px;
-}
-
-#more-toggle,
-#reset {
-  padding: 0;
-  border: none;
-  background: none;
-  color: rgba(112, 112, 112, 0.6);
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 15px;
-  cursor: pointer;
-  user-select: none;
-  transition: color 150ms;
-}
-#more-toggle:hover,
-#reset:hover {
-  color: #707070;
-}
-
-#more-toggle {
-  position: relative;
-  padding-left: 30.25px;
-  /* Takes the place of the tiny page, to get back */
-}
-#more-toggle::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 4px;
-  width: 5px;
-  height: 5px;
-  border: solid currentColor;
-  border-width: 0 0 1.5px 1.5px;
-  rotate: 45deg;
-  translate: 10px;
-  opacity: 0;
-  transition: opacity 200ms, translate 450ms;
-}
-.expanded #more-toggle::before {
-  translate: none;
-  opacity: 1;
-  transition-delay: 200ms;
-}
-
-#toggle-label {
-  display: inline-grid;
-}
-#toggle-label > * {
-  grid-area: 1/1;
-  transition: opacity 200ms 200ms, visibility 200ms 200ms;
-}
-#toggle-label > :last-child {
-  translate: -16px; /* The arrow is smaller than the tiny page */
-}
-
-#content:not(.expanded) #toggle-label > :last-child,
-.expanded #toggle-label > :first-child {
-  opacity: 0;
-  visibility: hidden;
-  transition-delay: 0s;
-}
-
-/* Shown if the option is on, but hidden inside of #more */
-#site-note {
-  margin-left: 8px;
-  color: #21a0ff;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 200ms, visibility 200ms;
-}
-
-#outside,
-.settings,
-#sound-error {
-  display: grid;
-  grid-template-columns: 100%;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition: grid-template-rows 200ms, visibility 200ms;
-}
-#outside > div,
-.settings > div,
-#sound-error > div {
-  min-height: 0;
-  /* Unlike overflow, it can leave room for the info tabs on the right */
-  clip-path: inset(-4px -20px);
-}
-
-/* The outline and the background can only be seen when zooming out */
-#content:not(.no-zoom-out) #outside,
-.has-background:not(.no-zoom-out) #background,
-.has-sounds #sound-settings,
-.has-sounds #sound-error.shown {
-  grid-template-rows: 1fr;
-  visibility: visible;
-}
-
-/* Its tabs cover the one above, like the others do */
-#outside {
-  position: relative;
-  z-index: 1;
-}
-#outside:has(.info:hover) {
-  z-index: 2;
-}
-
-.expanded #main {
-  scale: 16;
-  opacity: 0;
-  visibility: hidden;
-  transition: scale 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1), opacity 450ms, visibility 450ms;
-}
-
-.expanded #more {
-  scale: 1;
-  pointer-events: auto;
-  transition: scale 450ms linear(0, 0.0009, 0.0037, 0.0084, 0.0152, 0.0243, 0.0361, 0.0512, 0.0701, 0.0936, 0.1225, 0.1577, 0.2, 0.2503, 0.3092, 0.377, 0.4531, 0.5366, 0.625, 0.715, 0.802, 0.8802, 0.9434, 0.9851, 1);
-}
-.expanded #more::before {
-  border-radius: 2px;
-  box-shadow: 0 0 0 1px rgba(112, 112, 112, 0.5);
-  opacity: 0;
-  transition: box-shadow 450ms linear(0, 0.0149, 0.0566, 0.1198, 0.198, 0.285, 0.375, 0.4634, 0.5469, 0.623, 0.6908, 0.7497, 0.8, 0.8423, 0.8775, 0.9064, 0.9299, 0.9488, 0.9639, 0.9757, 0.9848, 0.9916, 0.9963, 0.9991, 1), border-radius 450ms linear(0, 0.0149, 0.0566, 0.1198, 0.198, 0.285, 0.375, 0.4634, 0.5469, 0.623, 0.6908, 0.7497, 0.8, 0.8423, 0.8775, 0.9064, 0.9299, 0.9488, 0.9639, 0.9757, 0.9848, 0.9916, 0.9963, 0.9991, 1), opacity 200ms 450ms;
-}
-
-#content:not(.expanded):has(#more-toggle:hover) #more {
-  scale: 0.075;
-}
-#content:not(.expanded):has(#more-toggle:hover) #more::before {
-  box-shadow: 0 0 0 16px #21a0ff;
-}
-
-.settings > div {
-  position: relative;
-  display: flex;
-  gap: 8px;
-  padding: 0 35px 0 20px;
-}
-
-.settings label {
-  flex: 1;
-  height: 32px;
-  padding: 0;
-  flex-direction: column;
-  justify-content: flex-start;
-  font-size: 12px;
-  line-height: 16px;
-  /* The value replaces the name while it's being changed */
-}
-.settings label::before {
-  content: attr(data-value);
-  display: none;
-}
-.settings label:hover span, .settings label:has(:active) span {
-  display: none;
-}
-.settings label:hover::before, .settings label:has(:active)::before {
-  display: block;
-}
-
-.settings input {
-  zoom: 0.75;
-  width: 100%;
-  margin: 0;
-}
-
-#sound-settings > div {
-  gap: 12px;
-}
-#sound-settings label {
-  flex: 0 0 62px;
-}
-
-#sound {
-  flex: none;
-  width: 100px;
-  height: 25px;
-  margin: 2px 0 0;
-  padding: 0 4px;
-  border: 1px solid rgba(89, 89, 89, 0.4);
-  border-radius: 4px;
-  background: white;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-#sound:focus-visible {
-  outline: 2px solid #21a0ff;
-  outline-offset: -1px;
-}
-
-#own-sound {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  line-height: 15px;
-}
-#own-sound button {
-  padding: 0;
-  border: none;
-  background: none;
-  color: #0a62b4;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  cursor: pointer;
-}
-#own-sound button:hover {
-  color: #06427b;
-}
-#own-sound:not(.has-file) #remove-sound {
-  display: none;
-}
-
-#remove-sound {
-  margin-left: 5px;
-}
-
-#own-sound-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#sound-error {
-  color: #b3261e;
-  font-size: 12px;
-  line-height: 15px;
-  /* The padding would keep it open */
-}
-#sound-error > div {
-  padding: 0 35px 0 20px;
-}
-#sound-error > div::after {
-  content: "";
-  display: block;
-  height: 4px;
-}
-
-#content:not(.expanded).disabled #site-note {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* Until the saved options are loaded */
-#content:not(.ready) * {
-  transition: none;
-}
-
-/* Review on the left, donation on the right. Together as high as one line of the
-review alone would be. */
-#support {
-  position: relative;
-  display: flex;
-  height: 40px;
-  color: #707070;
-  background: linear-gradient(45deg, white, #e5ebf7);
-  box-shadow: 0 0 4px #97a6c4;
-  font-size: 16px;
-  font-style: italic;
-}
-#support a {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: inherit;
-}
-#support a:focus-visible {
-  outline: 2px solid #21a0ff;
-  outline-offset: -2px;
-}
-
-#review {
-  line-height: 17px;
-  text-align: left;
-}
-#review img {
-  width: 24px;
-}
-
-/* They light up one by one */
-#stars {
-  display: block;
-  font-size: 14px;
-  line-height: 14px;
-  letter-spacing: 2.6px;
-  color: transparent;
-  background: linear-gradient(#f29d00 0 0) no-repeat 0 0/0 100%, linear-gradient(#707070 0 0);
-  background-clip: text;
-  transition: background-size 350ms steps(5);
-}
-#review:hover #stars, #review:focus-visible #stars {
-  background-size: 100% 100%, auto;
-}
-
-/* The cat looks over the edge, and comes closer like a zoomed page */
-#support #donate {
-  border-left: 1px solid rgba(151, 166, 196, 0.45);
-}
-#support #donate[hidden] {
-  display: none;
-}
-#support #donate svg {
-  --look-x: 9px;
-  --whisker: #8d8481;
-  align-self: flex-start;
-  width: 50px;
-  height: 37px;
-  margin: 2px -5px 0 0;
-  overflow: visible;
-  transform-origin: 50% 33px;
-  transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
-  pointer-events: none;
-}
-#support #donate span {
-  transition: transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-#support #donate:hover svg, #support #donate:focus-visible svg {
-  --look-x: 0px;
-  --pupil: 1.2;
-  transform: translateX(-7px) scale(1.6);
-}
-#support #donate:hover span, #support #donate:focus-visible span {
-  transform: translateX(4px);
-}
-
-#support #review:hover + #donate svg {
-  --look-x: -11px;
-}
-
-/* One line, if there is nothing to share it with */
-#support:has(#donate[hidden]) {
-  font-size: 18px;
-}
-#support:has(#donate[hidden]) #stars {
-  display: inline;
-  margin-left: 8px;
-  font-size: inherit;
-  letter-spacing: 0;
-}
-    </style>
-    <template id="popup-markup">
+    <!-- Pages can't read other files if they are opened without a server. So this is a copy
+    of the body of src/popup/popup.html, and of the cat in src/img/cat.svg. All styles, scripts
+    and images are the ones from dist/. "npm test" fails if the first copy is old, and
+    "node tests/popup.mjs --update" replaces it. -->
+    <template id="cat-markup">
       <div hidden>
         <svg>
           <g id="cat">
@@ -940,6 +365,8 @@ review alone would be. */
           </g>
         </svg>
       </div>
+    </template>
+    <template id="popup-markup">
       <div id="popup">
         <a id="title" class="bright" target="_blank">
           <img src="../img/smooth-zoom.png" />
@@ -986,204 +413,194 @@ review alone would be. */
           </div>
 
           <div class="line"></div>
+          <div id="site-note">Off on this site</div>
 
-          <!-- Two pages of the same size. Only one of them can be used at a time. -->
-          <div id="pages">
-            <div id="main">
-              <div class="options">
-                <label>
-                  Hold to zoom:
-                  <input tabindex="-1" type="checkbox" key="holdToZoom" />
-                  <div class="info">
-                    When disabled, use the chosen key again to exit zoom.
-                  </div>
-                </label>
-                <label>
-                  Always follow cursor:
-                  <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
-                  <div class="info">
-                    <span>
-                      Allows a viewport to always follow the mouse cursor while in zoom.
-                      Shortcut: <span class="shortcut" data-unset="not set">Alt+Shift+F</span>.
-                    </span>
-                  </div>
-                </label>
-                <label>
-                  Scroll while zoomed:
-                  <input tabindex="-1" type="checkbox" key="scrollInZoom" />
-                  <div class="info">
-                    The wheel scrolls the page (horizontally with Shift), and zooms
-                    only while the chosen key is pressed.
-                  </div>
-                </label>
-                <label>
-                  Disable interactivity:
-                  <input tabindex="-1" type="checkbox" key="disableInteractivity" />
-                  <div class="info">
-                    Disables website interactivity (CSS pointer-events) while in
-                    zoom.
-                  </div>
-                </label>
-                <label>
-                  Use screenshot:
-                  <input tabindex="-1" type="checkbox" key="useScreenshot" />
-                  <div class="info">
-                    Takes a screenshot of a website, moment before it starts zooming
-                    into it.
-                  </div>
-                </label>
-              </div>
-
-              <div class="line"></div>
-
-              <label id="strength">
-                <div>Strength:</div>
-                <input
-                  tabindex="-1"
-                  type="range"
-                  min="-0.1333"
-                  max="1"
-                  value="0.5"
-                  step="any"
-                  key="strength"
-                />
-                <div class="info">
-                  Current multiplier:
-                  <div id="strength-value">1.00</div>
-                  Minimum: 1.05 Maximum: 5
-                </div>
-              </label>
-              <label id="transition">
-                <div>Smoothness:</div>
-                <input
-                  tabindex="-1"
-                  type="range"
-                  min="0"
-                  max="400"
-                  value="200"
-                  step="any"
-                  key="transition"
-                />
-                <div class="info">
-                  Current duration:
-                  <div id="transition-value">200ms</div>
-                  Minimum: 0 Maximum:&nbsp;400
-                </div>
-              </label>
-            </div>
-            <div id="more" inert>
-              <div id="scroller">
-                <div>
-                  <div class="options">
-                    <label>
-                      Don't zoom out below 100%:
-                      <input tabindex="-1" type="checkbox" key="noZoomOut" />
-                      <div class="info">
-                        Zooming out stops at the original size of the page.
-                      </div>
-                    </label>
-                    <div id="outside">
-                      <div class="options">
-                        <label>
-                          Outline:
-                          <input tabindex="-1" type="checkbox" key="showOutline" />
-                          <input tabindex="-1" type="color" key="outlineColor" />
-                          <div class="info">
-                            Outlines the original viewport when zooming out.
-                          </div>
-                        </label>
-                        <label>
-                          Custom background:
-                          <input tabindex="-1" type="checkbox" key="customBackground" />
-                          <input tabindex="-1" type="color" key="backgroundColor" />
-                          <div class="info">
-                            Fills everything outside the original viewport when zooming out.
-                          </div>
-                        </label>
-                        <div id="background" class="settings">
-                          <div>
-                            <label>
-                              <span>Opacity</span>
-                              <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
-                            </label>
-                            <label>
-                              <span>Blur</span>
-                              <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
-                            </label>
-                            <label>
-                              <span>Gray</span>
-                              <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
-                            </label>
-                            <label>
-                              <span>Corners</span>
-                              <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
-                            </label>
-                            <label>
-                              <span>Glow</span>
-                              <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
-                            </label>
-                            <div class="info">
-                              Blur and gray need opacity below 100%. Glow uses the outline
-                              color. If zooming out is slow, turn off blur.
-                            </div>
-                          </div>
-                        </div>
-                      </div>
+          <div id="list">
+            <div id="options">
+              <div>
+                <div class="options">
+                  <label>
+                    Hold to zoom:
+                    <input tabindex="-1" type="checkbox" key="holdToZoom" />
+                    <div class="info">
+                      When disabled, use the chosen key again to exit zoom.
                     </div>
-                    <label>
-                      Animate the icon:
-                      <input tabindex="-1" type="checkbox" key="animateIcon" />
-                      <div class="info">
-                        The icon in the toolbar turns and changes its colors while
-                        zoomed, which uses some CPU.
-                      </div>
-                    </label>
+                  </label>
+                  <label>
+                    Always follow cursor:
+                    <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
+                    <div class="info">
+                      <span>
+                        Allows a viewport to always follow the mouse cursor while in zoom.
+                        Shortcut: <span class="shortcut" data-unset="not set">Alt+Shift+F</span>.
+                      </span>
+                    </div>
+                  </label>
+                  <label>
+                    Scroll while zoomed:
+                    <input tabindex="-1" type="checkbox" key="scrollInZoom" />
+                    <div class="info">
+                      The wheel scrolls the page (horizontally with Shift), and zooms
+                      only while the chosen key is pressed.
+                    </div>
+                  </label>
+                  <label>
+                    Disable interactivity:
+                    <input tabindex="-1" type="checkbox" key="disableInteractivity" />
+                    <div class="info">
+                      Disables website interactivity (CSS pointer-events) while in
+                      zoom.
+                    </div>
+                  </label>
+                  <label>
+                    Use screenshot:
+                    <input tabindex="-1" type="checkbox" key="useScreenshot" />
+                    <div class="info">
+                      Takes a screenshot of a website, moment before it starts zooming
+                      into it.
+                    </div>
+                  </label>
+                </div>
+                <div class="line"></div>
+                <label id="strength">
+                  <div>Strength:</div>
+                  <input
+                    tabindex="-1"
+                    type="range"
+                    min="-0.1333"
+                    max="1"
+                    value="0.5"
+                    step="any"
+                    key="strength"
+                  />
+                  <div class="info">
+                    Current multiplier:
+                    <div id="strength-value">1.00</div>
+                    Minimum: 1.05 Maximum: 5
                   </div>
-                  <div class="line"></div>
-                  <div class="options">
-                    <label>
-                      Play sounds:
-                      <input tabindex="-1" type="checkbox" key="playSounds" />
-                      <div class="info">
-                        A sound for each step of the wheel while you zoom.
-                      </div>
-                    </label>
-                    <div id="sound-settings" class="settings">
-                      <div>
-                        <select id="sound" tabindex="-1" aria-label="Sound"></select>
-                        <label>
-                          <span>Volume</span>
-                          <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="soundVolume" />
-                        </label>
-                        <div id="own-sound">
-                          <div id="own-sound-name"></div>
-                          <button id="choose-sound" tabindex="-1"></button>
-                          <button id="remove-sound" tabindex="-1">Remove</button>
-                          <input id="sound-file" type="file" accept="audio/*" hidden />
-                        </div>
+                </label>
+                <label id="transition">
+                  <div>Smoothness:</div>
+                  <input
+                    tabindex="-1"
+                    type="range"
+                    min="0"
+                    max="400"
+                    value="200"
+                    step="any"
+                    key="transition"
+                  />
+                  <div class="info">
+                    Current duration:
+                    <div id="transition-value">200ms</div>
+                    Minimum: 0 Maximum:&nbsp;400
+                  </div>
+                </label>
+                <div class="options">
+                  <label>
+                    Don't zoom out below 100%:
+                    <input tabindex="-1" type="checkbox" key="noZoomOut" />
+                    <div class="info">
+                      Zooming out stops at the original size of the page.
+                    </div>
+                  </label>
+                  <div id="outside">
+                    <div class="options">
+                      <label>
+                        Outline:
+                        <input tabindex="-1" type="checkbox" key="showOutline" />
+                        <input tabindex="-1" type="color" key="outlineColor" />
                         <div class="info">
-                          Your own sound can be up to 10 seconds long. It stays on this
-                          computer.
+                          Outlines the original viewport when zooming out.
+                        </div>
+                      </label>
+                      <label>
+                        Custom background:
+                        <input tabindex="-1" type="checkbox" key="customBackground" />
+                        <input tabindex="-1" type="color" key="backgroundColor" />
+                        <div class="info">
+                          Fills everything outside the original viewport when zooming out.
+                        </div>
+                      </label>
+                      <div id="background" class="settings">
+                        <div>
+                          <label>
+                            <span>Opacity</span>
+                            <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
+                          </label>
+                          <label>
+                            <span>Blur</span>
+                            <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
+                          </label>
+                          <label>
+                            <span>Gray</span>
+                            <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
+                          </label>
+                          <label>
+                            <span>Corners</span>
+                            <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
+                          </label>
+                          <label>
+                            <span>Glow</span>
+                            <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
+                          </label>
+                          <div class="info">
+                            Blur and gray need opacity below 100%. Glow uses the outline
+                            color. If zooming out is slow, turn off blur.
+                          </div>
                         </div>
                       </div>
                     </div>
-                    <div id="sound-error"><div role="alert"></div></div>
-                    <label id="site" style="display: none">
-                      Disable on this site:
-                      <input tabindex="-1" type="checkbox" key="disabledSites" />
-                      <div class="info">Turns SmoothZoom off for the current website.</div>
-                    </label>
                   </div>
+                  <label>
+                    Animate the icon:
+                    <input tabindex="-1" type="checkbox" key="animateIcon" />
+                    <div class="info">
+                      The icon in the toolbar turns and changes its colors while
+                      zoomed, which uses some CPU.
+                    </div>
+                  </label>
                 </div>
+                <div class="line"></div>
+                <div class="options">
+                  <label>
+                    Play sounds:
+                    <input tabindex="-1" type="checkbox" key="playSounds" />
+                    <div class="info">
+                      A sound for each step of the wheel while you zoom.
+                    </div>
+                  </label>
+                  <div id="sound-settings" class="settings">
+                    <div>
+                      <select id="sound" tabindex="-1" aria-label="Sound"></select>
+                      <label>
+                        <span>Volume</span>
+                        <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="soundVolume" />
+                      </label>
+                      <div id="own-sound">
+                        <div id="own-sound-name"></div>
+                        <button id="choose-sound" tabindex="-1"></button>
+                        <button id="remove-sound" tabindex="-1">Remove</button>
+                        <input id="sound-file" type="file" accept="audio/*" hidden />
+                      </div>
+                      <div class="info">
+                        Your own sound can be up to 10 seconds long. It stays on this
+                        computer.
+                      </div>
+                    </div>
+                  </div>
+                  <div id="sound-error"><div role="alert"></div></div>
+                  <label id="site" style="display: none">
+                    Disable on this site:
+                    <input tabindex="-1" type="checkbox" key="disabledSites" />
+                    <div class="info">Turns SmoothZoom off for the current website.</div>
+                  </label>
+                </div>
+                <button id="reset" tabindex="-1">Reset all</button>
               </div>
             </div>
-          </div>
-          <div id="actions">
-            <button id="more-toggle" tabindex="-1">
-              <span id="toggle-label"><span>More options</span><span>Main options</span></span>
-              <span id="site-note">Off on this site</span>
-            </button>
-            <button id="reset" tabindex="-1">Reset all</button>
+            <div id="up" class="arrow"></div>
+            <div id="down" class="arrow"></div>
           </div>
         </div>
 
@@ -1205,533 +622,14 @@ review alone would be. */
       <script src="../donate/methods.js"></script>
       <script src="../sounds/sounds.js"></script>
       <script src="../sounds/own-sound.js"></script>
-      <script>
-"use strict";
-const { isFirefox } = thisBrowser;
-const isPresentation = !chrome.storage;
-const extensionID = isPresentation
-    ? "nlloamlgdioincflcopfgkbikjgaiihg"
-    : chrome.runtime.id;
-const webstoreURL = isFirefox
-    ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
-    : "https://chrome.google.com/webstore/detail/" + extensionID;
-// For presentation at zoom.k1k1.dev
-if (isPresentation) {
-    document.querySelector("#available").style.display = "block";
-    // Until the page is closed
-    const allListeners = [];
-    const createStorage = () => {
-        const values = {};
-        const listeners = [];
-        const change = (keys, pairs, callback) => {
-            const changes = {};
-            for (const key of keys)
-                changes[key] = { newValue: (values[key] = pairs[key]) };
-            for (const listener of [...listeners, ...allListeners])
-                listener(changes);
-            callback === null || callback === void 0 ? void 0 : callback();
-        };
-        return {
-            get: (_keys, callback) => callback(Object.assign({}, values)),
-            set: (pairs, callback) => change(Object.keys(pairs), pairs, callback),
-            remove: (keys, callback) => change([].concat(keys), {}, callback),
-            onChanged: { addListener: (listener) => listeners.push(listener) },
-        };
-    };
-    chrome.storage = {
-        sync: createStorage(),
-        local: createStorage(),
-        onChanged: { addListener: (listener) => allListeners.push(listener) },
-    };
-}
-(() => {
-    // In tablet mode, Chrome reports this even if a mouse is connected
-    if (window.matchMedia("(any-hover: none)").matches) {
-        document.body.classList.add("no-mouse");
-        window.addEventListener("pointermove", mouseMoved);
-    }
-    const titleEl = document.querySelector("#title");
-    const reviewEl = document.querySelector("#review");
-    const donateEl = document.querySelector("#donate");
-    const strengthValueEl = document.querySelector("#strength-value");
-    const transitionValueEl = document.querySelector("#transition-value");
-    titleEl.onclick = () => isPresentation
-        ? location.assign(webstoreURL)
-        : chrome.tabs.create({ url: "../index.html" });
-    // In Firefox's store, reviews are written on the page of the add-on itself
-    reviewEl.href = isFirefox ? webstoreURL : webstoreURL + "/reviews";
-    const hasCrypto = donation.crypto.some(({ address }) => address);
-    donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
-    for (const inputEl of document.querySelectorAll("input[key]"))
-        if (inputEl.matches("[type='color'], .settings input")) {
-            inputEl.addEventListener("input", valuePicked);
-            inputEl.addEventListener("change", valueChanged);
-        }
-        else if (inputEl.type == "range")
-            inputEl.addEventListener("change", inputClicked); // Includes arrow keys
-        else
-            inputEl.addEventListener("click", inputClicked);
-    if (!/^Win/.test(navigator.platform)) {
-        const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
-        for (const el of document.querySelectorAll(".alt-key"))
-            el.textContent = altKey;
-        document.querySelector("#default-key").textContent = altKey;
-    }
-    /* Suggested changes on the welcome page. They work through the inputs above,
-    and are checked while the option has the suggested value. */
-    const stepEls = document.querySelectorAll("[data-key]");
-    let previousTransition = "200";
-    for (const stepEl of stepEls)
-        stepEl.addEventListener("click", stepClicked);
-    /* Reset. The second click confirms it, because the list of disabled sites
-    can't be brought back. */
-    const resetEl = document.querySelector("#reset");
-    let isResetConfirmed = false;
-    resetEl.onclick = () => {
-        if (isResetConfirmed) {
-            // The page of the popup shouldn't change, it isn't one of the options
-            const keys = Object.keys(storage).filter((key) => key != "showMoreOptions");
-            chrome.storage.sync.remove(keys);
-            removeOwnSound();
-        }
-        confirmReset(!isResetConfirmed);
-    };
-    resetEl.onmouseleave = () => confirmReset(false);
-    /* More options */
-    const contentEl = document.querySelector("#content");
-    const mainEl = document.querySelector("#main");
-    const moreEl = document.querySelector("#more");
-    const moreToggleEl = document.querySelector("#more-toggle");
-    const scrollerEl = document.querySelector("#scroller");
-    moreToggleEl.onclick = () => {
-        const showMoreOptions = !contentEl.classList.contains("expanded");
-        if (showMoreOptions)
-            scrollerEl.scrollTop = 0;
-        chrome.storage.sync.set({ showMoreOptions });
-    };
-    scrollerEl.addEventListener("scroll", updateScrollHints);
-    new ResizeObserver(updateScrollHints).observe(scrollerEl.firstElementChild);
-    for (const el of scrollerEl.querySelectorAll(".settings, #sound-error"))
-        el.addEventListener("transitionend", showSettings);
-    /* Firefox closes the popup when the window for picking a color opens, and then the
-    color gets lost. The test page has the same options, and stays open.
-    https://bugzilla.mozilla.org/show_bug.cgi?id=1292701
-    Its new picker (dom.forms.html_color_picker.enabled) keeps the popup open, but
-    before it opens, nothing here shows which of the two it will be. */
-    if (isFirefox)
-        for (const inputEl of document.querySelectorAll("[type='color']"))
-            openInTab(inputEl);
-    /* Sounds. The file isn't synced, because it's too big. */
-    const soundEl = document.querySelector("#sound");
-    const ownSoundEl = document.querySelector("#own-sound");
-    const ownNameEl = document.querySelector("#own-sound-name");
-    const chooseEl = document.querySelector("#choose-sound");
-    const removeEl = document.querySelector("#remove-sound");
-    const fileEl = document.querySelector("#sound-file");
-    const soundErrorEl = document.querySelector("#sound-error");
-    const ownOption = new Option("", "own");
-    for (const [id, { name }] of Object.entries(zoomSounds.sounds))
-        soundEl.add(new Option(name, id));
-    soundEl.onchange = () => pickSound(soundEl.value);
-    removeEl.onclick = removeOwnSound;
-    chooseEl.addEventListener("click", () => fileEl.click());
-    // Opera also closes the popup when the window for choosing a file opens
-    if (isFirefox || thisBrowser.isOpera)
-        openInTab(chooseEl);
-    fileEl.onchange = saveOwnSound;
-    /* The shortcut can be changed or removed in Chrome's settings. There's no event
-    for that, but the user has to come back from there. */
-    if (!isPresentation) {
-        updateShortcut();
-        window.addEventListener("focus", updateShortcut);
-        document.addEventListener("visibilitychange", updateShortcut);
-    }
-    // They are inside of labels, so clicking them would change the option
-    for (const infoEl of document.querySelectorAll(".info"))
-        infoEl.addEventListener("click", (e) => e.preventDefault());
-    /* Current site */
-    const siteEl = document.querySelector("#site");
-    // Only in the real popup
-    const blockedEl = document.querySelector("#blocked");
-    let hostname = "";
-    let tabId;
-    let siteUpdates = 0;
-    if (!isPresentation) {
-        updateSite();
-        // It can still be loading, e.g. while the new tab page is shown
-        chrome.tabs.onUpdated.addListener((id, { status }) => {
-            if (id == tabId && status)
-                updateSite();
-        });
-    }
-    /* Values that are being picked. Chrome fires "input" for each of them, and
-    "change" only once the picker closes or the slider is released. */
-    const pickedInputs = new Set();
-    let port;
-    /* Storage */
-    const defaultStorage = {
-        // Mac and Linux open the menu as soon as the right button is pressed
-        activationKey: /^Win/.test(navigator.platform) ? "rightClick" : "altKey",
-        holdToZoom: true,
-        alwaysFollowCursor: true,
-        scrollInZoom: false,
-        noZoomOut: false,
-        disableInteractivity: false,
-        useScreenshot: false,
-        showOutline: true,
-        outlineColor: "#ff0000",
-        customBackground: false,
-        backgroundColor: "#000000",
-        backgroundOpacity: 1,
-        backgroundBlur: 0,
-        backgroundGrayscale: 0,
-        backgroundCorners: 0,
-        backgroundGlow: 0,
-        animateIcon: true,
-        playSounds: false,
-        sound: "clock",
-        soundVolume: 0.5,
-        disabledSites: [],
-        strength: 0.5,
-        transition: 200,
-        showMoreOptions: false,
-    };
-    let storage = Object.assign({}, defaultStorage);
-    chrome.storage.sync.get(null, (response) => {
-        storage = Object.assign(Object.assign({}, storage), response);
-        setInputValues();
-        void contentEl.offsetHeight; // Applies the styles without transitions
-        contentEl.classList.add("ready");
-    });
-    updateOwnSound();
-    chrome.storage.sync.onChanged.addListener((changes) => {
-        for (const key of Object.keys(changes))
-            updateStorage(key, changes[key].newValue);
-        if (changes.sound)
-            updateOwnSound();
-        setInputValues();
-    });
-    /* Functions */
-    function openInTab(el) {
-        if (!document.querySelector("#blocked"))
-            return; // Only in the real popup
-        const name = isFirefox ? "Firefox" : thisBrowser.name;
-        el.title = `Opens in a tab, because ${name} would close this popup`;
-        el.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            titleEl.click();
-            window.close();
-        }, { capture: true });
-    }
-    function mouseMoved({ pointerType }) {
-        if (pointerType != "mouse")
-            return;
-        document.body.classList.remove("no-mouse");
-        window.removeEventListener("pointermove", mouseMoved);
-    }
-    async function updateSite() {
-        const update = ++siteUpdates;
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        tabId = tab === null || tab === void 0 ? void 0 : tab.id;
-        const isSite = /^https?:/.test((tab === null || tab === void 0 ? void 0 : tab.url) || "");
-        hostname = isSite ? new URL(tab.url).hostname : "";
-        siteEl.style.display = isSite ? "" : "none";
-        setInputValues();
-        // Pages that are busy or show an alert answer later
-        const blockedBy = await getBlocker(tab);
-        if (update != siteUpdates)
-            return; // Another page opened in the meantime
-        if (blockedEl)
-            blockedEl.hidden = blockedBy != "browser";
-        if (blockedBy)
-            siteEl.style.display = "none";
-    }
-    /* The browser blocks other extensions, the Chrome Web Store, and its own pages.
-    Opera also blocks search engines, e.g. Google, until the user allows them. */
-    async function getBlocker(tab) {
-        var _a;
-        // Until another page opens, the previous one is still shown
-        if (!(tab === null || tab === void 0 ? void 0 : tab.id) || tab.pendingUrl || ((_a = tab.url) === null || _a === void 0 ? void 0 : _a.startsWith(location.origin)))
-            return;
-        const script = {
-            target: { tabId: tab.id },
-            // Firefox shows XML files without styles
-            func: () => document.contentType == "application/pdf" || !document.documentElement.style,
-            injectImmediately: true,
-        };
-        try {
-            const [{ result }] = await chrome.scripting.executeScript(script);
-            if (result)
-                return "browser";
-        }
-        catch (error) {
-            const isPolicy = String(error).includes("ExtensionsSettings");
-            const isSearch = thisBrowser.isOpera && isPolicy;
-            if (isSearch)
-                saveSearchTest(true); // It has its own warning
-            return isSearch ? "search setting" : "browser";
-        }
-    }
-    function setInputValues() {
-        for (const inputEl of document.querySelectorAll("input[key]")) {
-            const key = inputEl.getAttribute("key");
-            const { activationKey, strength, transition } = storage;
-            const value = storage[key];
-            if (key == "disabledSites") {
-                inputEl.checked = storage.disabledSites.includes(hostname);
-            }
-            else if (key == activationKey) {
-                inputEl.checked = true;
-            }
-            else if (key == "holdToZoom") {
-                // Scrolling needs the zoom to stay after the key is released
-                inputEl.disabled = storage.scrollInZoom;
-                inputEl.checked = storage.holdToZoom && !storage.scrollInZoom;
-            }
-            else if (typeof value == "boolean") {
-                inputEl.checked = value;
-            }
-            else if (inputEl.type == "color") {
-                if (!pickedInputs.has(inputEl))
-                    inputEl.value = value;
-            }
-            else if (inputEl.matches(".settings input")) {
-                if (!pickedInputs.has(inputEl))
-                    showValue(inputEl, value);
-            }
-            else if (key == "strength") {
-                inputEl.value = strength.toFixed(2);
-                strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
-            }
-            else if (key == "transition") {
-                inputEl.value = transition.toString();
-                transitionValueEl.textContent = transition + "ms";
-            }
-        }
-        const { showMoreOptions, noZoomOut, customBackground, disabledSites } = storage;
-        const { sound, playSounds } = storage;
-        soundEl.value = sound.startsWith("own") ? "own" : sound;
-        // The file is on another computer, so this one plays the default
-        if (!soundEl.value)
-            soundEl.value = defaultStorage.sound;
-        contentEl.classList.toggle("expanded", showMoreOptions);
-        contentEl.classList.toggle("no-zoom-out", noZoomOut);
-        contentEl.classList.toggle("has-background", customBackground);
-        contentEl.classList.toggle("has-sounds", playSounds);
-        contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
-        // The other page is still there, but too small or too big to be used
-        mainEl.toggleAttribute("inert", showMoreOptions);
-        moreEl.toggleAttribute("inert", !showMoreOptions);
-        updateSteps();
-    }
-    function pickSound(id) {
-        // Each choice of the own one gets a new name, see types.d.ts
-        const sound = id == "own" ? "own-" + Date.now() : id;
-        chrome.storage.sync.set({ sound });
-        zoomSounds.preview(sound, storage.soundVolume);
-        showSoundError("");
-    }
-    function updateOwnSound() {
-        chrome.storage.local.get("ownSoundName", ({ ownSoundName = "" }) => {
-            ownOption.text = ownSoundName;
-            if (ownSoundName)
-                soundEl.add(ownOption);
-            else
-                ownOption.remove();
-            ownSoundEl.classList.toggle("has-file", !!ownSoundName);
-            ownNameEl.textContent = ownNameEl.title = ownSoundName || "Your own sound";
-            chooseEl.textContent = ownSoundName ? "Replace" : "Choose a file";
-            setInputValues();
-        });
-    }
-    async function saveOwnSound() {
-        const [file] = fileEl.files;
-        fileEl.value = ""; // The same file can be chosen again
-        if (!file)
-            return;
-        try {
-            const ownSound = await ownSoundFile.read(file);
-            const ownSoundName = file.name.replace(/\.\w+$/, "");
-            await new Promise((resolve, reject) => chrome.storage.local.set({ ownSound, ownSoundName }, () => {
-                const { lastError } = chrome.runtime || {};
-                if (lastError)
-                    reject(new Error("There isn't enough space to save this sound."));
-                else
-                    resolve();
-            }));
-            pickSound("own");
-        }
-        catch (error) {
-            showSoundError(error.message);
-        }
-    }
-    function removeOwnSound() {
-        chrome.storage.local.remove(["ownSound", "ownSoundName"], updateOwnSound);
-        if (storage.sound.startsWith("own"))
-            chrome.storage.sync.remove("sound");
-        showSoundError("");
-    }
-    function showSoundError(text) {
-        // The last one stays until it's gone
-        if (text)
-            soundErrorEl.firstElementChild.textContent = text;
-        soundErrorEl.classList.toggle("shown", !!text);
-    }
-    function updateScrollHints() {
-        const { scrollTop, scrollHeight, clientHeight } = scrollerEl;
-        const rest = scrollHeight - clientHeight - scrollTop;
-        moreEl.classList.toggle("has-more-above", scrollTop > 1);
-        moreEl.classList.toggle("has-more-below", rest > 1);
-    }
-    /* Scrolls down to settings that have just opened, if they are below */
-    function showSettings({ target, propertyName }) {
-        if (target != this || propertyName != "grid-template-rows")
-            return;
-        const { bottom } = scrollerEl.getBoundingClientRect();
-        const hidden = this.getBoundingClientRect().bottom - bottom;
-        if (hidden > 0)
-            scrollerEl.scrollBy({ top: hidden, behavior: "smooth" });
-    }
-    function updateShortcut() {
-        chrome.commands.getAll((commands) => {
-            const command = commands.find(({ name }) => name == "toggle-follow-cursor");
-            for (const el of document.querySelectorAll(".shortcut"))
-                el.textContent = (command === null || command === void 0 ? void 0 : command.shortcut) || el.dataset.unset;
-        });
-    }
-    function confirmReset(isConfirmed) {
-        isResetConfirmed = isConfirmed;
-        resetEl.textContent = isConfirmed ? "Click again to reset" : "Reset all";
-    }
-    function getStepInput(stepEl) {
-        const selector = `[key="${stepEl.dataset.key}"]`;
-        return document.querySelector(selector);
-    }
-    function updateSteps() {
-        for (const stepEl of stepEls) {
-            const { type, value, checked } = getStepInput(stepEl);
-            const current = type == "range" ? value : String(checked);
-            stepEl.checked = current == stepEl.value;
-        }
-    }
-    function stepClicked() {
-        const inputEl = getStepInput(this);
-        if (inputEl.type == "range") {
-            if (this.checked)
-                previousTransition = inputEl.value;
-            inputEl.value = this.checked ? this.value : previousTransition;
-            inputEl.dispatchEvent(new Event("change"));
-        }
-        else
-            inputEl.click();
-        updateSteps(); // The option can also refuse to change
-    }
-    function showValue(inputEl, value) {
-        inputEl.value = String(value);
-        inputEl.parentElement.dataset.value =
-            inputEl.max == "1" ? Math.round(value * 100) + "%" : value + "px";
-    }
-    /* Blur and grayscale can't be seen through an opaque color, so it becomes
-    transparent as soon as one of them is used */
-    function getChanges(inputEl) {
-        const key = inputEl.getAttribute("key");
-        if (inputEl.type == "color")
-            return { [key]: inputEl.value };
-        const value = parseFloat(inputEl.value);
-        if (!/Blur|Grayscale/.test(key))
-            return { [key]: value };
-        let { backgroundOpacity } = storage;
-        if (backgroundOpacity == 1 && value && value != storage[key])
-            backgroundOpacity = 0.5;
-        return { [key]: value, backgroundOpacity };
-    }
-    /* Not saved here, because Chrome allows only 120 writes per minute */
-    function valuePicked() {
-        const key = this.getAttribute("key");
-        const changes = getChanges(this);
-        // Escape brings back the saved color, without a "change" event
-        if (changes[key] == storage[key])
-            pickedInputs.delete(this);
-        else
-            pickedInputs.add(this);
-        for (const inputEl of document.querySelectorAll(".settings [key]")) {
-            const value = changes[inputEl.getAttribute("key")];
-            if (value != undefined)
-                showValue(inputEl, value);
-        }
-        previewOptions(changes);
-    }
-    function previewOptions(detail) {
-        // Outside of the real popup, the zoomed page is this one
-        if (document.querySelector("#available"))
-            window.dispatchEvent(new CustomEvent("preview-options", { detail }));
-        else if (tabId != undefined) {
-            if (!port) {
-                port = chrome.tabs.connect(tabId, { frameId: 0 });
-                port.onDisconnect.addListener(() => {
-                    void chrome.runtime.lastError; // E.g. pages without a content script
-                    port = undefined;
-                });
-            }
-            port.postMessage(detail);
-        }
-    }
-    function valueChanged() {
-        pickedInputs.delete(this);
-        const changes = getChanges(this);
-        chrome.storage.sync.set(changes);
-        if (changes.soundVolume != undefined)
-            zoomSounds.preview(storage.sound, changes.soundVolume);
-    }
-    function inputClicked() {
-        const key = this.getAttribute("key");
-        if (key == "disabledSites") {
-            const sites = storage.disabledSites.filter((site) => site != hostname);
-            if (this.checked)
-                sites.push(hostname);
-            chrome.storage.sync.set({ disabledSites: sites });
-        }
-        else if (this.type == "radio") {
-            chrome.storage.sync.set({ activationKey: key });
-        }
-        else if (key == "strength") {
-            const strength = parseFloat(this.value);
-            chrome.storage.sync.set({ strength });
-            strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
-        }
-        else if (key == "transition") {
-            const transition = Math.round(parseFloat(this.value));
-            chrome.storage.sync.set({ transition });
-            transitionValueEl.textContent = transition + "ms";
-        }
-        else {
-            if (key == "useScreenshot" && isPresentation) {
-                this.checked = false;
-                return alert("Install the extension to use this feature.");
-            }
-            chrome.storage.sync.set({ [key]: this.checked });
-            if (key == "playSounds" && this.checked)
-                zoomSounds.preview(storage.sound, storage.soundVolume);
-        }
-    }
-    /* Shared functions from content-script */
-    function getStrength(percentage) {
-        if (percentage < 0.5)
-            return 0.25 + 1.5 * percentage;
-        return 1 + 6 * (percentage - 0.5);
-    }
-    function updateStorage(key, value) {
-        storage[key] = value !== null && value !== void 0 ? value : defaultStorage[key]; // Empty after a reset
-    }
-})();
-</script>
+      <script src="popup.js"></script>
+      <script src="scroll.js"></script>
       <script src="../warnings.js"></script>
     </template>
     <script>
-      // The parts of chrome.* that the popup uses. Nothing gets saved.
+      // The parts of chrome.* that the popup uses. Everything stays until this page closes.
       function createChrome() {
-        const createStorage = (values = {}) => {
+        const createStorage = (values) => {
           const listeners = [];
           const change = (keys, pairs, callback) => {
             const changes = {};
@@ -1749,7 +647,7 @@ if (isPresentation) {
         const onEvent = { addListener() {} };
         const shortcut = { name: "toggle-follow-cursor", shortcut: "Alt+Shift+F" };
         const value = {
-          storage: { sync: createStorage(), local: createStorage(), onChanged: onEvent },
+          storage: { sync: createStorage(parent.synced), local: createStorage(parent.local), onChanged: onEvent },
           runtime: { id: "nlloamlgdioincflcopfgkbikjgaiihg" },
           tabs: {
             create() {},
@@ -1764,22 +662,75 @@ if (isPresentation) {
         Object.defineProperty(window, "chrome", { value });
         window.close = () => {};
       }
-      const markupEl = document.querySelector("#popup-markup");
-      const popupPage = `<!DOCTYPE html>
-        <html lang="en">
-          <head>
-            <base href="${new URL("../dist/popup/", location.href)}" />
-            <style>
-              @layer popup {${document.querySelector("#popup-styles").textContent}}
-              @layer popup {${document.querySelector("#added-styles").textContent}}
-            </style>
-            <style id="version"></style>
-          </head>
-          <body>
-            <script>(${createChrome})();<\/script>
-            ${markupEl.innerHTML.replace("../img/cat.svg#cat", "#cat")}
-          </body>
-        </html>`;
+      /* Slows down everything that "Scroll" measures the time with */
+      function slowDown() {
+        const { requestAnimationFrame: request, performance: clock } = window;
+        const getNow = clock.now.bind(clock);
+        const { get } = Object.getOwnPropertyDescriptor(Event.prototype, "timeStamp");
+        clock.now = () => 0.15 * getNow();
+        window.requestAnimationFrame = (run) => request((now) => run(0.15 * now));
+        Object.defineProperty(Event.prototype, "timeStamp", {
+          get() {
+            return 0.15 * get.call(this);
+          },
+        });
+      }
+      /* Puts the options on two pages, and adds the button that opens the second one */
+      function splitPages() {
+        const list = document.querySelector("#list");
+        const all = [...list.querySelector("#options > div").children];
+        const middle = all.indexOf(list.querySelector("#transition")) + 1;
+        const pages = document.createElement("div");
+        const actions = document.createElement("div");
+        pages.id = "pages";
+        pages.innerHTML = `<div id="main"></div>
+          <div id="more" inert><div id="scroller"><div></div></div></div>`;
+        actions.id = "actions";
+        actions.innerHTML = `<button id="more-toggle" tabindex="-1"><span id="toggle-label"
+          ><span>More options</span><span>Main options</span></span></button>`;
+        pages.querySelector("#main").append(...all.slice(0, middle));
+        pages.querySelector("#scroller > div").append(...all.slice(middle, -1));
+        actions.append(all.at(-1)); // Reset
+        list.replaceWith(pages, actions);
+      }
+      /* Every moment gets closer by the same factor. With usual easings, it would jump at the
+      start of zooming in and at the end of zooming out. */
+      function getZoomEasing(isOut) {
+        const points = Array.from({ length: 25 }, (_, i) => {
+          const time = i / 24;
+          const smooth = time * time * (3 - 2 * time);
+          return (isOut ? 16 - 16 ** (1 - smooth) : 16 ** smooth - 1) / 15;
+        });
+        return `linear(${points.map((y) => y.toFixed(4))})`;
+      }
+      function getPopupPage({ css, isList }) {
+        const find = (selector) => document.querySelector(selector);
+        const markup = find("#cat-markup").innerHTML + find("#popup-markup").innerHTML;
+        const end = markup.indexOf("<script");
+        const content = markup.slice(0, end).replace("../img/cat.svg#cat", "#cat");
+        const scripts = markup.slice(end);
+        const styles = `:root { --zoom-in: ${getZoomEasing()}; --zoom-out: ${getZoomEasing(true)}; }
+          ${find("#two-pages").textContent} ${css}`;
+        return `<!DOCTYPE html>
+          <html lang="en">
+            <head>
+              <base href="${new URL("../dist/popup/", location.href)}" />
+              <style>
+                @import url("popup.css") layer(popup);
+                ${isList ? "" : styles}
+              </style>
+            </head>
+            <body>
+              <script>(${createChrome})();<\/script>
+              ${content}
+              <script>
+                ${slowEl.checked ? `(${slowDown})();` : ""}
+                ${isList ? "" : `(${splitPages})();`}
+              <\/script>
+              ${isList ? scripts : scripts.replace('<script src="scroll.js"><\/script>', "")}
+            </body>
+          </html>`;
+      }
       const reset = `
         #main, #more { scale: none; opacity: 1; transform-origin: 50% 50%; transition: none; }
         #more::before { content: none; }
@@ -1794,45 +745,11 @@ if (isPresentation) {
         #content { --closed: 225deg; --open: 45deg; }
         #content:not(.ready) * { transition: none !important; }
       `;
-      /* The ends of the list fade out as far as there is more to scroll to: --up and --down
-      go from 0 to 1. Without corners in the curve, no edge can be seen. */
-      function getFade() {
-        const height = 56;
-        const getStops = (name, getPlace) =>
-          Array.from({ length: 9 }, (_, i) => {
-            const hidden = (1 - Math.sin((i / 8) * (Math.PI / 2))).toFixed(3);
-            return `rgb(0 0 0 / calc(1 - ${hidden} * var(--${name}))) ${getPlace((i / 8) * height)}`;
-          });
-        const top = getStops("up", (y) => y + "px");
-        const bottom = getStops("down", (y) => `calc(100% - ${y}px)`).reverse();
-        return `linear-gradient(${[...top, ...bottom]})`;
-      }
       const versions = [
         {
           name: "Scroll",
           text: "All options are in one list, without a button to open the others. The wheel moves it option by option.",
           isList: true,
-          isCurrent: true,
-          css:
-            reset +
-            `
-            /* From the keys to the footer. The other versions need the last 25px for buttons. */
-            #pages {
-              position: relative; height: 266px; overflow: hidden auto; overscroll-behavior: contain;
-              scrollbar-width: none; clip-path: none; outline: none; mask: ${getFade()};
-            }
-            #more { position: relative; padding-right: 15px; pointer-events: auto !important; }
-            #more::before, #more::after { content: none; }
-            #scroller { height: auto; padding: 0; overflow: visible; mask: none; }
-            #more-toggle { display: none; }
-            #actions { height: 32px; align-items: center; justify-content: center; padding: 0 0 4px; }
-            #reset { padding: 4px 10px; font-size: 13px; }
-            /* The arrow takes its place */
-            #content > .line { opacity: calc(1 - var(--up)); }
-            .arrow { display: block; }
-            #up { opacity: var(--up); }
-            #down { opacity: var(--down); animation: nod 1.4s ease-in-out 700ms 2; }
-          `,
         },
         {
           name: "Zoom",
@@ -1868,12 +785,11 @@ if (isPresentation) {
           css:
             reset +
             `
-            #content > .line { display: none; }
+            #content > .line, #site-note { display: none !important; }
             #tabs { display: flex; }
             #toggle-label { display: none; }
             #more-toggle::before { content: none; }
             #more-toggle { padding: 0; pointer-events: none; }
-            #site-note { margin: 0; }
             #main, #more { clip-path: inset(0); transition: translate 320ms cubic-bezier(0.3, 0, 0.1, 1), visibility 320ms; }
             #more { translate: 100%; visibility: hidden; }
             .expanded #main { translate: -100%; visibility: hidden; }
@@ -1965,37 +881,69 @@ if (isPresentation) {
       const fullEl = document.querySelector("#full");
       const warningsEl = document.querySelector("#warnings");
       const choicesEl = document.querySelector("#choices");
+      // The settings, which stay the same in all versions
+      var synced = {};
+      var local = {};
       let version = versions[0];
       let openTimer;
-      let scroller;
 
       for (const choice of versions) {
         const label = document.createElement("label");
         label.innerHTML = `<input type="radio" name="version" /><div><b></b></div><span></span>`;
         label.querySelector("b").textContent = choice.name;
         label.querySelector("span").textContent = choice.text;
-        if (choice.isCurrent)
-          label
-            .querySelector("div")
-            .insertAdjacentHTML("beforeend", "<i>In the extension, with small changes</i>");
+        if (choice.isList)
+          label.querySelector("div").insertAdjacentHTML("beforeend", "<i>In the extension</i>");
         const input = label.querySelector("input");
         input.checked = choice == version;
-        input.onchange = () => choose(choice);
+        input.onchange = () => {
+          version = choice;
+          load();
+        };
         choicesEl.append(label);
       }
       frame.onload = start;
-      frame.srcdoc = popupPage;
+      slowEl.onchange = load;
+      warningsEl.onchange = applyWarnings;
+      fullEl.onchange = () => {
+        for (const key of ["customBackground", "playSounds"]) {
+          const input = frame.contentDocument.querySelector(`[key=${key}]`);
+          if (input.checked != fullEl.checked) input.click();
+        }
+      };
+      load();
 
+      function load() {
+        clearTimeout(openTimer);
+        frame.srcdoc = getPopupPage(version);
+      }
       function start() {
         const { contentWindow: popup, contentDocument: page } = frame;
+        const popupEl = page.querySelector("#popup");
+        new popup.ResizeObserver(() => {
+          frame.style.height = popupEl.offsetHeight + "px";
+        }).observe(popupEl);
+        applyWarnings();
+        if (!version.isList) startPages(popup, page);
+      }
+      function startPages(popup, page) {
         const find = (selector) => page.querySelector(selector);
-        const content = find("#content");
-        const toggle = find("#more-toggle");
+        const [content, main, more] = ["#content", "#main", "#more"].map(find);
+        const [scroller, toggle] = ["#scroller", "#more-toggle"].map(find);
         const isOpen = () => content.classList.contains("expanded");
 
-        scroller = createScroller(popup);
+        toggle.onclick = () => {
+          content.classList.toggle("expanded");
+          main.inert = isOpen();
+          more.inert = !isOpen();
+          if (isOpen()) scroller.scrollTop = 0;
+          // All moves are transitions
+          popup.requestAnimationFrame(() => {
+            if (slowEl.checked)
+              for (const animation of page.getAnimations()) animation.playbackRate = 0.15;
+          });
+        };
 
-        // The real popup doesn't have tabs
         const tabs = page.createElement("div");
         tabs.id = "tabs";
         for (const [i, name] of ["Main options", "More options"].entries()) {
@@ -2017,240 +965,36 @@ if (isPresentation) {
           });
         }
 
-        // All moves are transitions
-        toggle.addEventListener("click", () =>
-          popup.requestAnimationFrame(() => {
-            if (slowEl.checked)
-              for (const animation of page.getAnimations()) animation.playbackRate = 0.15;
-          })
-        );
+        const updateHints = () => {
+          const { scrollTop, scrollHeight, clientHeight } = scroller;
+          more.classList.toggle("has-more-above", scrollTop > 1);
+          more.classList.toggle("has-more-below", scrollHeight - clientHeight - scrollTop > 1);
+        };
+        scroller.addEventListener("scroll", updateHints);
+        new popup.ResizeObserver(updateHints).observe(scroller.firstElementChild);
+        // Settings that have just opened can be below
+        scroller.addEventListener("transitionend", ({ target, propertyName }) => {
+          if (propertyName != "grid-template-rows") return;
+          const { bottom } = scroller.getBoundingClientRect();
+          const hidden = target.getBoundingClientRect().bottom - bottom;
+          if (hidden > 0) scroller.scrollBy({ top: hidden, behavior: "smooth" });
+        });
+
         let lastWheel = -1000;
         find("#pages").addEventListener("wheel", ({ deltaY, timeStamp }) => {
           if (!version.hasWheel || !deltaY) return;
           // One turn per gesture, and it scrolls first
           const isNew = timeStamp - lastWheel > 250;
           lastWheel = timeStamp;
-          const isBack = isOpen() && deltaY < 0 && find("#scroller").scrollTop < 1;
+          const isBack = isOpen() && deltaY < 0 && scroller.scrollTop < 1;
           if (isNew && (isBack || (!isOpen() && deltaY > 0))) toggle.click();
         });
-        new popup.ResizeObserver(() => {
-          frame.style.height = find("#popup").offsetHeight + "px";
-        }).observe(find("#popup"));
-        applyVersion();
-        scroller.apply();
-        applyWarnings();
-      }
-      /* Everything that Scroll needs. The browser's own scrolling isn't soft: with CSS scroll
-      snap, a step jumps over three options and then creeps back, and if animations are
-      off in Windows, it never moves smoothly. So this follows the wheel on its own. */
-      function createScroller(popup) {
-        const { document: page } = popup;
-        const [content, main, more, pages, actions] = ["content", "main", "more", "pages", "actions"].map(
-          (id) => page.getElementById(id)
-        );
-        const arrows = [-1, 1].map((direction) => {
-          const arrow = page.createElement("button");
-          arrow.id = direction < 0 ? "up" : "down";
-          arrow.className = "arrow";
-          arrow.tabIndex = -1;
-          arrow.title = "More options";
-          arrow.onclick = () => version.isList && go(3 * direction);
-          content.append(arrow);
-          return arrow;
-        });
-        /* The list moves to the goal through three filters in a row. Each one makes it
-        softer, so the speed never jumps, also if the goal changes on the way. */
-        let goal = 0;
-        let filters = [0, 0, 0];
-        let speed = 0;
-        let lastTime = 0;
-        let nextFrame;
-        /* When fingers on a touchpad moved it for the last time */
-        let lastTouch = -1000;
-        /* Settings that are opening below their option */
-        let opening;
-
-        // Also over the keys, and never for the sliders
-        page.addEventListener("wheel", onWheel, { passive: false });
-        page.addEventListener("keydown", (e) => {
-          const steps = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5, Home: -99, End: 99 }[e.key];
-          const isUsed = e.target.matches("select, [type=range], [type=radio]");
-          if (!version.isList || !steps || isUsed) return;
-          e.preventDefault();
-          go(steps);
-        });
-        pages.addEventListener("focusin", ({ target }) => {
-          if (!version.isList) return;
-          // The browser jumps there, but that can't be seen before the next frame
-          popup.requestAnimationFrame(() => {
-            pages.scrollTop = filters[2];
-            show(target.closest("[data-row]") || target);
-          });
-        });
-        pages.addEventListener("scroll", updateFade);
-        new popup.ResizeObserver(updateFade).observe(more);
-        pages.addEventListener("touchstart", stop, { passive: true });
-        // Only after fingers on the screen, because everything else stops at an option
-        pages.addEventListener("scrollend", () => {
-          if (!version.isList || nextFrame) return;
-          filters.fill(pages.scrollTop);
-          goal = getNearest(pages.scrollTop);
-          start();
-        });
-        more.addEventListener("transitionrun", ({ target, propertyName }) => {
-          if (!version.isList || propertyName != "grid-template-rows") return;
-          opening = target;
-          start();
-        });
-        for (const type of ["transitionend", "transitioncancel"])
-          more.addEventListener(type, ({ target }) => {
-            if (target == opening) opening = undefined;
-          });
-        // Everything can be used at any time
-        const observer = new popup.MutationObserver(enable);
-        for (const el of [main, more]) observer.observe(el, { attributeFilter: ["inert"] });
-        return { apply };
-
-        function apply() {
-          stop();
-          opening = undefined;
-          (version.isList ? more : content).append(actions);
-          for (const el of pages.querySelectorAll("input, select, button"))
-            if (version.isList && !el.hidden) el.removeAttribute("tabindex");
-            else el.tabIndex = -1;
-          enable();
-          goal = pages.scrollTop = 0;
-          filters.fill(0);
-          updateFade();
-        }
-        function enable() {
-          if (!version.isList) return;
-          for (const el of [main, more]) if (el.inert) el.inert = false;
-        }
-        function onWheel(e) {
-          if (!version.isList || !e.deltaY || e.ctrlKey) return;
-          e.preventDefault();
-          const steps = e.timeStamp - lastTouch > 150 && getWheelSteps(e);
-          if (steps) return go(steps * Math.sign(e.deltaY));
-          lastTouch = e.timeStamp;
-          goal = limit(goal + e.deltaY);
-          start();
-        }
-        /* 0 for touchpads. Wheels send 120 per step, divided by the scale of the display. */
-        function getWheelSteps({ deltaMode, deltaY, wheelDeltaY }) {
-          if (deltaMode) return 1;
-          if (Math.abs(deltaY) < 20) return 0;
-          const steps = [1, popup.devicePixelRatio].map((scale) => (Math.abs(wheelDeltaY) * scale) / 120);
-          return Math.round(steps.find((n) => n > 0.9 && Math.abs(n - Math.round(n)) < 0.03) || 0);
-        }
-        /* Goes on by this many options, from the one that it's already going to */
-        function go(steps) {
-          const stops = getStops();
-          const ahead = steps > 0 ? stops.filter((y) => y > goal + 1) : stops.filter((y) => y < goal - 1).reverse();
-          lastTouch = -1000;
-          if (!ahead.length) return;
-          goal = ahead[Math.min(Math.abs(steps), ahead.length) - 1];
-          start();
-        }
-        /* Where the list can stop: with an option at the top. Ones that don't fit get more
-        than one stop, so that everything in them can be reached. */
-        function getStops() {
-          const end = pages.scrollHeight - pages.clientHeight;
-          const { top } = pages.getBoundingClientRect();
-          const stops = [0];
-          for (const row of [...pages.querySelectorAll("[data-row]:not(.line)"), actions]) {
-            const { top: rowTop, height } = row.getBoundingClientRect();
-            const y = rowTop - top + pages.scrollTop;
-            for (let i = 0; i < height; i += pages.clientHeight / 2) stops.push(y + i);
-          }
-          // The last hop shouldn't be tiny
-          return [...stops.filter((y) => y < end - 12), end];
-        }
-        function getNearest(y) {
-          return getStops().reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
-        }
-        function limit(y) {
-          return Math.max(0, Math.min(y, pages.scrollHeight - pages.clientHeight));
-        }
-        /* As far as it has to, so that the fade doesn't hide it */
-        function show(el) {
-          const { top, bottom, height } = pages.getBoundingClientRect();
-          const row = el.getBoundingClientRect();
-          const above = row.top - top + pages.scrollTop - 32;
-          const below = row.bottom - bottom + pages.scrollTop + 32;
-          const stops = getStops();
-          if (goal > above) goal = stops.findLast((y) => y <= Math.max(above, 0));
-          else if (goal < below && row.height < height)
-            goal = stops.find((y) => y >= Math.min(below, limit(Infinity)));
-          start();
-        }
-        function start() {
-          if (nextFrame) return;
-          lastTime = popup.performance.now();
-          speed = 0;
-          nextFrame = popup.requestAnimationFrame(move);
-        }
-        function stop() {
-          popup.cancelAnimationFrame(nextFrame);
-          nextFrame = undefined;
-        }
-        function move(now) {
-          const isTouched = now - lastTouch < 120;
-          if (opening) show(opening);
-          else if (!isTouched) goal = getNearest(goal);
-          // It stays closer to fingers. The change is soft too.
-          const time = (Math.min(Math.max(now - lastTime, 0), 50) / 1000) * (slowEl.checked ? 0.15 : 1);
-          lastTime = now;
-          speed += ((isTouched ? 60 : 17) - speed) * (speed ? 1 - Math.exp(-15 * time) : 1);
-          const part = 1 - Math.exp(-speed * time);
-          let from = limit(goal);
-          filters = filters.map((y) => (from = limit(y + (from - y) * part)));
-          const isThere = !opening && !isTouched && filters.every((y) => Math.abs(y - goal) < 0.3);
-          if (isThere) filters.fill(goal);
-          pages.scrollTop = filters[2];
-          nextFrame = isThere ? undefined : popup.requestAnimationFrame(move);
-        }
-        function updateFade() {
-          const { scrollTop } = pages;
-          const soften = (y) => Math.sin((Math.min(Math.max(y, 0) / 48, 1) * Math.PI) / 2);
-          const levels = { "--up": soften(scrollTop), "--down": soften(limit(Infinity) - scrollTop) };
-          for (const [name, level] of Object.entries(levels)) content.style.setProperty(name, level);
-          const { offsetTop, offsetHeight } = pages;
-          arrows[0].style.top = offsetTop - 18 + "px";
-          arrows[1].style.top = offsetTop + offsetHeight - 18 + "px";
-          arrows[0].style.visibility = levels["--up"] ? "" : "hidden";
-          arrows[1].style.visibility = levels["--down"] ? "" : "hidden";
-        }
-      }
-      function applyVersion() {
-        const { contentDocument: page } = frame;
-        page.querySelector("#version").textContent = version.css;
+        openTimer = setTimeout(() => toggle.click(), 500);
       }
       function applyWarnings() {
         const warnings = frame.contentDocument.querySelectorAll(".warning");
         warnings.forEach((el, i) => (el.hidden = i >= warningsEl.value));
       }
-      function choose(choice) {
-        clearTimeout(openTimer);
-        version = choice;
-        const { contentDocument: page } = frame;
-        const content = page.querySelector("#content");
-        const toggle = page.querySelector("#more-toggle");
-        content.classList.remove("ready"); // No transitions
-        applyVersion();
-        if (content.classList.contains("expanded")) toggle.click();
-        scroller.apply();
-        void content.offsetHeight;
-        content.classList.add("ready");
-        if (!version.isList) openTimer = setTimeout(() => toggle.click(), 500);
-      }
-      warningsEl.onchange = applyWarnings;
-      fullEl.onchange = () => {
-        for (const key of ["customBackground", "playSounds"]) {
-          const input = frame.contentDocument.querySelector(`[key=${key}]`);
-          if (input.checked != fullEl.checked) input.click();
-        }
-      };
     </script>
   </body>
 </html>

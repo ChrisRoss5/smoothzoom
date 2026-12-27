@@ -1,7 +1,21 @@
 // Opens the popup with all combinations of its options, and checks that everything
 // that is visible can be used, and nothing else.
-// Usage: npm test, or node tests/popup.mjs
+// Usage: npm test, or node tests/popup.mjs [--update]
+// With --update, it only copies the markup of the popup into more-options.html.
+import { readFileSync, writeFileSync } from "node:fs";
 import { openZoomer, sleep } from "./zoomer.mjs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+const copy = read("more-options.html");
+const [, body] = read("../src/popup/popup.html").split(/<body>\n|  <\/body>/);
+const updated = copy.replace(
+  /(<template id="popup-markup">\n)[^]*?(\n    <\/template>)/,
+  (_, start, end) => start + body.trimEnd().replace(/^(?=.)/gm, "  ") + end
+);
+if (process.argv.includes("--update")) {
+  writeFileSync(new URL("more-options.html", import.meta.url), updated);
+  process.exit();
+}
 
 const zoomer = await openZoomer();
 let failed = 0;
@@ -15,6 +29,7 @@ try {
   await zoomer.close();
 }
 expect("no errors in the extension", zoomer.errors.length, 0);
+expect("more-options.html has the same markup", copy === updated, true);
 console.log(failed ? `${failed} failed` : "All passed");
 process.exit(failed ? 1 : 0);
 
