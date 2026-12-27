@@ -123,6 +123,7 @@ function run() {
     onKeydown(e: KeyboardEvent) {
       if (!e.repeat) isWheelIgnored = false;
       isShortcut = !helpers.isZoomOver(e);
+      if (!e.repeat && !isShortcut) messenger.createMessage("onPrepareSound", {});
     },
     onKeyup(e: KeyboardEvent) {
       if (!helpers.isZoomOver(e)) return;

@@ -78,6 +78,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let gesture = { time: -1e5, isRegular: true, isReady: false };
   /* The wheelDelta of a single step, see getStepCount() */
   let wheelStep = { size: Infinity, ratio: 0 };
+  /* When the audio device was used, see onMousemove() */
+  let lastSoundTime = -1e5;
   /* How far the wheel moved the view from the cursor, see moveView() */
   let viewOffset = { x: 0, y: 0 };
   let lastCursor = { x: 0, y: 0 };
@@ -282,8 +284,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           control.exitZoom(true);
         else if (!state.isExitingZoom) isDoubleClick = true; // As if released
       }
-      if (!state.inZoom || state.isExitingZoom || !storage.alwaysFollowCursor)
-        return;
+      if (!state.inZoom || state.isExitingZoom) return;
+      // After a pause, the wheel often turns after the cursor moved
+      if (performance.now() - lastSoundTime > 5000) control.prepareSound(10);
+      if (!storage.alwaysFollowCursor) return;
       control.transformOrigin(e, 0);
       control.zoomTopLayer("none");
     },
@@ -327,6 +331,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       isShortcut = !helpers.isZoomOver(e);
       const isModifier = /^(Alt|AltGraph|Control|Meta|Shift)$/.test(e.key);
       if (!isModifier) control.stopGlide(); // The key can scroll the page
+    },
+    /* The key was pressed in a frame */
+    onPrepareSound() {
+      control.prepareSound();
     },
     /* Links can scroll the page */
     onClick(e: MouseEvent) {
@@ -556,7 +564,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!data?.event?.isFrameEvent || !source) return;
       // Pages can send messages too
       const isAllowed =
-        /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|FrameReady)$/;
+        /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|PrepareSound|FrameReady)$/;
       if (!isAllowed.test(data.listener)) return;
       if (!frames.has(source)) frames.set(source, undefined);
       if (data.listener == "onFrameReady") {
@@ -1362,15 +1370,18 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       state.inFullscreenZoom = false;
       state.isExitingZoom = false;
     },
-    async prepareSound() {
+    /* The key can also be pressed for something else, so it isn't for long */
+    async prepareSound(seconds = 3) {
       const { playSounds, sound, disabledSites } = storage;
       if (!playSounds || disabledSites.includes(location.hostname)) return;
-      if (!(await control.playInBackground({ message: "PREPARE_SOUND", sound })))
-        zoomSounds.prepare(sound);
+      lastSoundTime = performance.now();
+      if (!(await control.playInBackground({ message: "PREPARE_SOUND", sound, seconds })))
+        zoomSounds.prepare(sound, seconds);
     },
     async playSound(e: WheelEvent) {
       const { playSounds, sound, soundVolume: volume } = storage;
       if (!playSounds) return;
+      lastSoundTime = performance.now();
       const steps = -Math.sign(helpers.getZoomDelta(e)) * helpers.getStepCount(e);
       if (!(await control.playInBackground({ message: "PLAY_SOUND", sound, steps, volume })))
         zoomSounds.play(steps, sound, volume);

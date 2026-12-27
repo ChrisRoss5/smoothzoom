@@ -66,6 +66,7 @@ interface SoundRequest {
   sound: string;
   steps?: number; // of the wheel, negative while zooming out
   volume?: number;
+  seconds?: number; // that the audio device stays awake
 }
 
 /* Missing in the types. Unlike chrome.storage.onChanged, pages don't get the changes
@@ -77,7 +78,7 @@ declare namespace chrome.storage {
 }
 
 interface MessageData {
-  listener: "onWheel" | "onMousemove" | "onMousedown" | "onMouseup" | "onKeyup" | "onFrameReady";
+  listener: "onWheel" | "onMousemove" | "onMousedown" | "onMouseup" | "onKeyup" | "onPrepareSound" | "onFrameReady";
   event: any;
   frameId?: number;
 }

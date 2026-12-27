@@ -11,7 +11,7 @@ const server = createServer(({ url }, response) => {
     headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
     headers["Permissions-Policy"] = "autoplay=()";
   }
-  response.writeHead(200, headers).end(page);
+  response.writeHead(200, headers).end(url == "/frame" ? `${page}<iframe src="/"></iframe>` : page);
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = `http://127.0.0.1:${server.address().port}/`;
@@ -297,12 +297,18 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   await isBusy;
   expect("and 5 while the page is busy", await takePlays(), 5);
 
+  await sleep(10500);
+  expect("the audio device sleeps after a while", await getState(), "suspended");
+  await page.move(cursor);
+  await sleep(200);
+  expect("and wakes up when the cursor moves in the zoom", await getState(), "running");
   await page.release(cursor);
-  await sleep(3000);
-  expect("the audio device sleeps after that", await getState(), "suspended");
+  await sleep(10500);
   await page.press(cursor);
+  await sleep(200);
+  expect("or with the key", (await getState()) + (await takePlays()), "running0");
   await page.wheel(cursor, -100);
-  expect("and wakes up", (await getState()) + (await takePlays()), "running1");
+  expect("so it's ready for the next step", await takePlays(), 1);
   await zoomer.setOptions({ sound: "wood", soundVolume: 0.2 });
   await page.wheel(cursor, -100);
   expect("another sound can be picked while zoomed", await takePlays(), 1);
@@ -329,6 +335,14 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
         (await takePlays()) + String(isClicked), "1false");
       await page.release(cursor, key);
     }
+  page = await zoomer.openPage(url + "frame");
+  await zoomer.setOptions({ playSounds: false });
+  await zoomer.setOptions({ playSounds: true });
+  await page.evaluate("frames[0].focus()");
+  await page.press(cursor, "shiftKey");
+  await sleep(600);
+  expect("the key also prepares it in a frame", await isOpen(), true);
+  await page.release(cursor, "shiftKey");
   await zoomer.setOptions({ activationKey: "rightClick" });
 
   const mute = (muted) =>

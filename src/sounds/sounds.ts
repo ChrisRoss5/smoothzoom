@@ -541,16 +541,16 @@ const zoomSounds = (() => {
   function playForPage(request: SoundRequest, tab?: chrome.tabs.Tab) {
     // This isn't a part of the tab, so its sound would still be on
     if (tab?.mutedInfo?.muted) return;
-    const { message, sound, steps = 0, volume = 0 } = request;
+    const { message, sound, steps = 0, volume = 0, seconds } = request;
     isBackground = true;
-    if (message == "PREPARE_SOUND") prepare(sound);
+    if (message == "PREPARE_SOUND") prepare(sound, seconds);
     else play(steps, sound, volume);
   }
   /* The device takes a while to start, so this runs before the wheel turns */
-  async function prepare(id: string) {
+  async function prepare(id: string, seconds?: number) {
     if (!isAllowed()) return;
     try {
-      wake();
+      wake(seconds);
       const sound = await getSound(id);
       player!.prepareFirst(sound);
     } catch {} // The same happens in play()
@@ -591,9 +591,10 @@ const zoomSounds = (() => {
   function getGain(volume: number) {
     return volume ** 1.5;
   }
-  function wake() {
+  /* Longer than all sounds, and than most pauses between two steps of a zoom */
+  function wake(seconds = 10) {
     if (!context) createContext();
-    awakeUntil = context!.currentTime + 2.5;
+    awakeUntil = max(awakeUntil, context!.currentTime + seconds);
     if (!isAwake) stayAwake(context!);
     context!.resume().catch(() => {}); // E.g. it was closed in the meantime
   }
