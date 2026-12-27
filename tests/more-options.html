@@ -461,7 +461,6 @@
                     </div>
                   </label>
                 </div>
-                <div class="line"></div>
                 <label id="strength">
                   <div>Strength:</div>
                   <input
@@ -494,6 +493,7 @@
                     if a website is slow.
                   </div>
                 </label>
+                <div class="line"></div>
                 <div class="options">
                   <label>
                     Don't zoom out below 100%:
@@ -559,7 +559,6 @@
                     </div>
                   </label>
                 </div>
-                <div class="line"></div>
                 <div class="options">
                   <label>
                     Play sounds:
@@ -676,6 +675,7 @@
       /* Puts the options on two pages, and adds the button that opens the second one */
       function splitPages() {
         const list = document.querySelector("#list");
+        list.querySelector(".line").remove(); // The second page starts there
         const all = [...list.querySelector("#options > div").children];
         const middle = all.indexOf(list.querySelector("#transition")) + 1;
         const pages = document.createElement("div");
