@@ -134,6 +134,7 @@ async function run({ evaluate, send, open }) {
   expect("resetting deletes everything", await evaluate(saved), "{}");
 }
 async function checkScrolling(evaluate, send, open, prepare) {
+  await evaluate(`find("#site").style.display = ""`);
   const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
     const { left, right } = el.getBoundingClientRect();
     return Math.round((left + right) / 2);
@@ -150,7 +151,7 @@ async function checkScrolling(evaluate, send, open, prepare) {
     evaluate(`(() => {
       const { top } = list.getBoundingClientRect();
       const isFirst = (el) => Math.abs(el.getBoundingClientRect().top - top) < 1;
-      const label = [...list.querySelectorAll(".options > label")].find(isFirst);
+      const label = [...list.querySelectorAll(".options > label, #site label")].find(isFirst);
       return label?.querySelector("[key]").getAttribute("key");
     })()`);
   expect("it starts with the first option", await getFirst(), "holdToZoom");

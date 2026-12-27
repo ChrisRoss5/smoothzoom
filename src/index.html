@@ -787,8 +787,6 @@
                       zoomed, which uses some CPU.
                     </div>
                   </label>
-                </div>
-                <div class="options">
                   <label>
                     Play sounds:
                     <input tabindex="-1" type="checkbox" key="playSounds" />
@@ -816,11 +814,14 @@
                     </div>
                   </div>
                   <div id="sound-error"><div role="alert"></div></div>
-                  <label id="site" style="display: none">
-                    Disable on this site:
-                    <input tabindex="-1" type="checkbox" key="disabledSites" />
-                    <div class="info">Turns SmoothZoom off for the current website.</div>
-                  </label>
+                  <div id="site" style="display: none">
+                    <div class="line"></div>
+                    <label>
+                      Disable on this site:
+                      <input tabindex="-1" type="checkbox" key="disabledSites" />
+                      <div class="info">Turns SmoothZoom off for the current website.</div>
+                    </label>
+                  </div>
                 </div>
                 <button id="reset" tabindex="-1">Reset all</button>
               </div>
