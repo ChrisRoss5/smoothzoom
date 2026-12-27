@@ -162,6 +162,7 @@ Firefox doesn't let add-ons run on its own pages, in its PDF viewer and on some 
 | --- | --- |
 | Privacy policy | The text of `privacy.md` |
 | Data collection | None. It comes from `data_collection_permissions` in the manifest, which `scripts/build-firefox.mjs` adds. |
+| Icon | `src/img/icon-128.png`. Check it after the upload, because Mozilla can keep the old one. |
 | Works on | Only Firefox for desktop. It needs a mouse. |
 | Do you need to submit source code? | Yes, see "Release" in the README |
 
