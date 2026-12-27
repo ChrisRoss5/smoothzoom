@@ -18,9 +18,11 @@ Your own sound stays on your computer (`chrome.storage.local`). It isn't synced 
 
 In Opera, it also remembers two things for its warnings: whether Opera blocks extensions on search pages, and whether you hid the warning about its mouse gestures. They stay on this device.
 
+While you zoom, it also keeps the numbers that the browser gave to the zoomed tabs, to bring back their normal icon. They don't say which pages are open, and they are gone when the browser closes.
+
 ## What it uses, but never stores or sends
 
-- **The page that you zoom.** The extension changes how the page is shown, so it reads its layout and styles. It listens to the mouse and the keyboard to know when to zoom, also in the frames of the page. Only two things leave the tab: that you zoom, and how far the wheel turns. The background of the extension in your browser needs them for the icon and the sounds.
+- **The page that you zoom.** The extension changes how the page is shown, so it reads its layout and styles. It listens to the mouse and the keyboard to know when to zoom, also in the frames of the page. Only three things leave the tab: that you zoom, how far the wheel turns, and how far you are zoomed in. The background of the extension in your browser needs them for the icon and the sounds.
 - **The address of the open tab.** The popup uses it to offer "Disable on this site".
 - **The list of open tabs**, once after the installation, so that you don't have to refresh them.
 - **A picture of the tab**, only if you turn on "Use screenshot". It is shown while you are zoomed in, and removed after that.

@@ -56,6 +56,8 @@ NEW IN 2.0
 • Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
 • Alt+Shift+F freezes the view. Press it again, and it follows your cursor.
 • Fullscreen videos stay in fullscreen, and dialogs grow together with the page.
+• Each step of the wheel can play a sound. Pick one of 6, or your own file with up to 10 seconds.
+• The icon in the toolbar is new. It turns with the wheel and changes its colors while you are zoomed.
 • Smaller steps, your own colors, and a button that resets everything.
 • Works on many more sites, and in tabs that were open before you installed it.
 
@@ -105,7 +107,7 @@ SmoothZoom zooms into the page that you are looking at, toward the cursor, while
 **Permission justification: storage**
 
 ```text
-Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, and a sound file if the user chooses an own one for the zoom. The sound stays on the computer. In Opera, it also remembers whether the browser blocks search pages, to show a warning in the popup, and whether the user hid the warning about its mouse gestures. Nothing else is stored.
+Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, and a sound file if the user chooses an own one for the zoom. The sound stays on the computer. In Opera, it also remembers whether the browser blocks search pages, to show a warning in the popup, and whether the user hid the warning about its mouse gestures. Until the browser closes, it also keeps the IDs of zoomed tabs, to bring back their normal icon. Nothing else is stored.
 ```
 
 **Permission justification: scripting**
@@ -123,7 +125,7 @@ Plays the sounds of the optional setting "Play sounds", one for each step of the
 **Permission justification: host permissions (<all_urls>)**
 
 ```text
-Users can zoom into any page, so the content script has to run on every page: it listens to the activation key and the mouse wheel, and applies a CSS transform to the page. The optional setting "Use screenshot" also needs this access to capture the visible tab, which is shown while zoomed in and removed afterwards. No page content is stored or sent anywhere.
+Users can zoom into any page, so the content script has to run on every page: it listens to the activation key and the mouse wheel, and applies a CSS transform to the page. The optional setting "Use screenshot" also needs this access to capture the visible tab, which is shown while zoomed in and removed afterwards. The popup needs it to read the address of the open tab, for the option "Disable on this site". No page content is stored or sent anywhere.
 ```
 
 **Are you using remote code?** No.
@@ -148,7 +150,7 @@ For the [developer hub](https://addons.mozilla.org/developers/addon/smoothzoom-q
 
 ```text
 NO ADS, NO ACCOUNT, NO TRACKING
-SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Firefox's own storage, and Firefox syncs them if you use its sync for add-ons. If you remove SmoothZoom, an optional feedback form opens. Nothing is filled in.
+SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Firefox's own storage, and Firefox syncs them if you use its sync for add-ons. Your own sound never leaves your computer. If you remove SmoothZoom, an optional feedback form opens. Nothing is filled in.
 ```
 
 ```text
@@ -166,12 +168,19 @@ Firefox doesn't let add-ons run on its own pages, in its PDF viewer and on some 
 **Notes to reviewer**
 
 ```text
-The source code is the repository https://github.com/ChrisRoss5/smoothzoom at the tag of this version. TypeScript and Sass get compiled, nothing is minified or obfuscated, and there are no libraries.
+The source code is the repository https://github.com/ChrisRoss5/smoothzoom at the tag of this version. TypeScript and Sass get compiled, nothing is minified or obfuscated, and there are no libraries. No code is loaded from the internet, and the add-on makes no network requests.
 
-To build it with Node 24 and its npm, on any system:
+To build it on any system, with Node 24 and the npm that comes with it (package-lock.json has the exact versions of TypeScript, 4.6.2, and Sass, 1.62.1):
 npm ci
 npm run build
 The result is in dist-firefox/.
+
+Permissions:
+- storage: saves the settings, the sites where the user turned the add-on off, and an own sound file if the user chooses one.
+- scripting: when the popup opens, it checks if the add-on can run on the current page, to show a message if it can't.
+- <all_urls>: users can zoom into any page. It also allows the optional setting "Use screenshot", which zooms a picture of the tab, and "Disable on this site", which needs the address of the tab.
+
+The linter shows two warnings about innerHTML, in donate/qr.js and updated/2.0/updated.js. Only our own drawings and texts go in there.
 
 To try it: hold right click on any page and spin the mouse wheel. On Mac and Linux, hold Option or Alt instead.
 ```
