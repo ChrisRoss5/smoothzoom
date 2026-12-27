@@ -37,8 +37,13 @@ interface ChangedStyle {
   history: Set<string>;
 }
 
-if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
-  chrome.runtime.sendMessage({ message: "OPEN_WELCOME" });
+// Firefox doesn't have window.chrome here
+if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "zoom.k1k1.dev") {
+  const openWelcome = () => chrome.runtime.sendMessage({ message: "OPEN_WELCOME" });
+  // Chrome can load it before the user goes there, while another page is still open
+  if ((document as any).prerendering)
+    document.addEventListener("prerenderingchange", openWelcome, { once: true });
+  else openWelcome();
   window.stop();
 }
 

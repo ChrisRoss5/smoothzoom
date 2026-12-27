@@ -48,9 +48,7 @@ const listeners = {
           );
         break;
       case "OPEN_WELCOME":
-        chrome.tabs.query({ url: "*://zoom.k1k1.dev/*" }, (tabs) => {
-          chrome.tabs.update(tabs[0].id!, { url: "../index.html" });
-        });
+        chrome.tabs.update(sender.tab!.id!, { url: "../index.html" });
         break;
       case "PREPARE_SOUND":
       case "PLAY_SOUND":
