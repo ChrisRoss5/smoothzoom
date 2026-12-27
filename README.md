@@ -4,6 +4,8 @@
 
 # SmoothZoom – Quick Page Zoom
 
+<sub>Available since 2022</sub>
+
 A browser extension that zooms into any page, right where your cursor is.<br>
 **Hold right click and spin the wheel.** Let go, and you're back.
 
