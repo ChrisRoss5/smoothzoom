@@ -76,11 +76,12 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
   };
   const isWindows = /^Win/.test(navigator.platform);
   // The options can already be different if they were synced
-  const options = {
+  const defaults = {
     activationKey: (isWindows ? "rightClick" : "altKey") as ActivationKey,
     holdToZoom: true,
     scrollInZoom: false,
   };
+  const options = { ...defaults };
   const listeners = new AbortController();
   const observer = new MutationObserver(onZoomChange);
   if (thisBrowser.name) find(".browser-name").textContent = thisBrowser.name + "'s";
@@ -117,7 +118,7 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
     });
     chrome.storage.sync.onChanged.addListener((changes) => {
       for (const key of Object.keys(options) as (keyof typeof options)[])
-        if (key in changes) (options as any)[key] = changes[key].newValue;
+        if (key in changes) (options as any)[key] = changes[key].newValue ?? defaults[key];
       updateText();
     });
   });
