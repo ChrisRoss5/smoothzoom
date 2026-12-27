@@ -4,9 +4,9 @@ Lessons that aren't obvious from the code. Setup, structure and releases are in 
 
 ## Before you change something
 
-- The user's own Chrome loads `dist/` from this folder. Rebuild after each change, and never leave it broken. Agents work in their own worktree.
+- The user's own Chrome loads `dist/` from this folder, and Firefox gets `dist-firefox/`, which the build makes out of it. What's different in Firefox belongs into `scripts/build-firefox.mjs` or `src-firefox/`. Rebuild after each change, and never leave it broken. Agents work in their own worktree.
 - `src/index.html` has a copy of the popup's markup: change both. It's also the demo at zoom.k1k1.dev, where most `chrome.*` APIs don't exist.
-- Chrome cuts off popups above 600px, and with all warnings ours is at 597px. "More options" replaces the main ones in the same place, so nothing there can make it higher.
+- All browsers cut off popups above 600px. Ours never gets higher, because its list of options gets shorter and scrolls. Everything outside of the list (logo, warnings, keys, review) takes space away from it.
 - No new permissions that users would notice: no warning or question when they install, update or use it, in any of the browsers. Prove it before you add one. No network requests or remote files. If the handling of data changes, update `store/privacy.md` and the privacy part of `store/listing.md`.
 - After a visible change in the popup, the store images need `npm run store`.
 - A new version gets its own folder in `src/updated/` and a link in `src/index.html`.
@@ -23,10 +23,10 @@ Lessons that aren't obvious from the code. Setup, structure and releases are in 
 
 ## Testing
 
-- `npm test` tries all ways to start and end the zoom. `npm run check [url...]` checks real sites for elements that move. Run both after changes in `src/inject/`, and build first.
+- `npm test` tries all ways to start and end the zoom. `npm run check [url...]` checks real sites for elements that move. Run both after changes in `src/inject/`, and build first. Both also exist for Firefox (`test:firefox`, `check:firefox`), one at a time.
 - Look at screenshots too. An element can be in the right place and still look wrong.
 - Show that a bug happens without the fix before you call it fixed.
-- Only use a headless Chrome with a temporary profile. `scripts/chrome.mjs` starts one.
-- Chrome stops drawing a page that is covered by another tab. Activate the page first, or animations and screenshots hang.
-- Headless Chrome has no real GPU, touchpad or toolbar. Ask the user to try these by hand.
+- Only use headless browsers with a temporary profile. `scripts/chrome.mjs` and `scripts/firefox.mjs` start them. Never start the installed Firefox, or it changes the user's own.
+- Browsers stop drawing a page that is covered by another tab. Activate the page first, or animations and screenshots hang.
+- Headless browsers have no real GPU, speakers, touchpad or toolbar. Ask the user to try these by hand.
 - Measure speed only while nothing else is running.
