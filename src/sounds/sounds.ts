@@ -60,18 +60,11 @@ interface Air extends Omit<Tone, "color" | "side"> {
   /* Higher is narrower */
   q: number;
 }
-/* A long file that is playing */
-interface Voice {
-  source: AudioBufferSourceNode;
-  level: AudioParam;
-  start: number;
-  end: number;
-}
 
 /* The sounds of the zoom. They are calculated when they are needed, so there are no
 files. Used by the content script and the popup. */
 const zoomSounds = (() => {
-  const { abs, cos, exp, imul, max, min, PI, random, round, sign, sin, tan, tanh } = Math;
+  const { abs, cos, exp, imul, max, min, PI, random, round, sign, sin, sqrt, tan, tanh } = Math;
   /* Samples per second of the user's file. Most devices play this many. */
   const sampleRate = 48000;
   /* Hits of each sound and direction, so that no two in a row are the same */
@@ -405,7 +398,8 @@ const zoomSounds = (() => {
     let isPreparing = false;
     let isWaiting = false;
     let playing = 0;
-    let voice: Voice | undefined;
+    /* When the own ones end that are still playing */
+    let ends: number[] = [];
     let lastTime = -1;
     /* When the next hit can start */
     let nextTime = 0;
@@ -422,9 +416,6 @@ const zoomSounds = (() => {
       if (passed > 1.5) energy = rest = 0;
       energy = energy * exp(-passed / 0.25) + abs(amount);
       lastTime = time;
-      if ("buffer" in sound && sound.buffer.duration >= 0.5)
-        return playOn(sound.buffer, isIn, time);
-
       if (rest * amount < 0) rest = 0; // The other direction
       rest += amount;
       for (; abs(rest) >= 0.99; rest -= sign(rest)) {
@@ -442,21 +433,24 @@ const zoomSounds = (() => {
       // Many fast ones would be louder than a few, and as even as a machine
       const quieter = min(1, (6 / energy) ** 0.25);
       const level = (1 - 0.7 * speed) * quieter * vary(0.1 + 0.2 * speed);
-      if ("buffer" in sound) {
-        voice?.level.setTargetAtTime(0, time, 0.04);
-        voice = createVoice(sound.buffer, isIn, level, time, rate);
-        return;
-      }
+      const isOwn = "buffer" in sound;
       softer.gain.setTargetAtTime(-20 * max(0, speed - 0.5), time, 0.03);
       // Uneven, but never so late that the next one comes at the same time
       const late = min(0.004 * max(0, speed - 0.5), gap / 4) * vary(1);
       const source = context.createBufferSource();
       const output = context.createGain();
-      source.buffer = getHit(sound, getIndex(isIn));
+      source.buffer = isOwn ? sound.buffer : getHit(sound, getIndex(isIn));
       source.playbackRate.value = rate;
       turn = (turn + 1) % variants;
-      output.gain.value = level * sound.loudness;
-      source.connect(output).connect(softer);
+      if (isOwn) {
+        // It has nothing else to tell the directions apart
+        if (!isIn) source.playbackRate.value *= 0.9;
+        // It can be long, and many at once would be nothing but noise
+        ends = ends.filter((end) => end > time);
+        ends.push(time + sound.buffer.duration / source.playbackRate.value);
+        output.gain.value = 1 / sqrt(ends.length);
+      } else output.gain.value = level * sound.loudness;
+      source.connect(output).connect(isOwn ? volume : softer);
       // Between two samples, the browser would mix them, which dampens high frequencies
       source.start(round((time + late) * context.sampleRate) / context.sampleRate);
       playing++;
@@ -517,30 +511,6 @@ const zoomSounds = (() => {
         if (index != undefined) getHit(hitsOf!, index);
         prepareNext();
       });
-    }
-    /* Each step continues the same one, or starts it again after its end */
-    function playOn(buffer: AudioBuffer, isIn: boolean, time: number) {
-      if (!voice || time > voice.end) voice = createVoice(buffer, isIn, 0, time);
-      const { source, level, start } = voice;
-      const end = time + min(buffer.duration, 1);
-      // Fades out if no other step comes in time
-      level.cancelScheduledValues(time);
-      level.setTargetAtTime(1, time, 0.002);
-      level.setTargetAtTime(0, end, 0.12);
-      voice.end = min(end + 0.84, start + buffer.duration / source.playbackRate.value);
-      source.stop(voice.end);
-    }
-    function createVoice(
-      buffer: AudioBuffer, isIn: boolean, level: number, start: number, rate = 1
-    ): Voice {
-      const source = context.createBufferSource();
-      const output = context.createGain();
-      source.buffer = buffer;
-      source.playbackRate.value = isIn ? rate : 0.9 * rate;
-      output.gain.value = level;
-      source.connect(output).connect(volume);
-      source.start(start);
-      return { source, level: output.gain, start, end: start + buffer.duration };
     }
     return { step, prepare, prepareFirst, volume: volume.gain };
   }
@@ -615,7 +585,7 @@ const zoomSounds = (() => {
     return volume ** 1.5;
   }
   /* Longer than all sounds, and than most pauses between two steps of a zoom */
-  function wake(seconds = 10) {
+  function wake(seconds = 12) {
     if (!context) createContext();
     awakeUntil = max(awakeUntil, context!.currentTime + seconds);
     if (!isAwake) stayAwake(context!);

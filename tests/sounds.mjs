@@ -122,7 +122,7 @@ async function checkRendered() {
     const results = [];
     for (const [id, sound] of Object.entries(sounds))
       for (const [speed, [rate, count, amount]] of Object.entries(speeds)) {
-        const context = new OfflineAudioContext(1, 6 * 48000, 48000);
+        const context = new OfflineAudioContext(1, (id == "long file" ? 12 : 6) * 48000, 48000);
         const player = zoomSounds.createPlayer(context);
         let plays = 0;
         let [lastStart, closest, latest] = [0, 1, 0];
@@ -153,7 +153,7 @@ async function checkRendered() {
         const jumps = [start, end].map((i) => Math.abs((samples[i] || 0) - (samples[i - 1] || 0)));
         const windows = Array.from({ length: 60 }, (_, i) =>
           Math.sqrt(samples.slice(i * 4800, (i + 1) * 4800).reduce((sum, x) => sum + x * x, 0) / 4800));
-        results.push({ id, speed, plays, closest, latest, isOneVoice: id == "long file",
+        results.push({ id, speed, plays, closest, latest,
           steps: Math.round(count * Math.abs(amount)),
           peak: samples.reduce((peak, x) => Math.max(peak, Math.abs(x)), 0),
           loudness: 20 * Math.log10(Math.max(...windows)),
@@ -166,13 +166,14 @@ async function checkRendered() {
     const get = (speed) => all.find((result) => result.speed == speed);
     const highest = (key) => Math.max(...all.map((result) => result[key]));
     const [one, fast] = [get("one step"), get("very fast")];
-    const lost = all.filter(({ plays, steps, isOneVoice }) => !isOneVoice && plays != steps);
+    const lost = all.filter(({ plays, steps }) => plays != steps);
     const problems = [
       highest("peak") > 0.87 && "too loud",
       Math.min(...all.map(({ peak }) => peak)) < 0.03 && "silent",
       fast.loudness - one.loudness > 10 && "gets loud with many steps",
       highest("jump") > 0.05 && "clicks at the start or end",
-      highest("tail") > 2.4 && "longer than the audio device stays awake",
+      // Ours are short, and the file has 4 seconds
+      highest("tail") > (id == "long file" ? 4.6 : 2.4) && "too long",
       one.delay > 0.02 && "late",
       get("several at once").loudness - one.loudness > 12 && "gets loud with several at once",
       ...lost.map(({ speed, plays, steps }) => `${speed} plays ${plays} of ${steps}`),
@@ -301,14 +302,14 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   await isBusy;
   expect("and 5 while the page is busy", await takePlays(), 5);
 
-  await sleep(10500);
+  await sleep(12500);
   expect("the audio device sleeps after a while", await getState(), "suspended");
   await page.move(cursor);
   await sleep(200);
   expect("and wakes up when the cursor moves in the zoom", await getState(), "running");
   await page.release(cursor);
   expect("the end of the zoom plays one", await takePlays(), 1);
-  await sleep(10500);
+  await sleep(12500);
   await page.press(cursor);
   await sleep(200);
   expect("or with the key", (await getState()) + (await takePlays()), "running0");
