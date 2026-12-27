@@ -2214,23 +2214,33 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     has selectors that only work inside of @scope */
     getFixedElementSelectors(root: Document | ShadowRoot) {
       const selectors = ["[style*='position:fixed'],[style*='position: fixed']"];
-      // Rules can be nested in @media, @supports, @layer, @import or other rules
-      const readRules = (rules: CSSRuleList, parent = "") => {
-        for (const rule of rules) {
-          let selector = parent;
-          if (rule instanceof CSSStyleRule) {
-            selector = rule.selectorText;
-            if (parent) selector = selector.replace(/&/g, `:is(${parent})`);
-          }
+      // The style rule that a rule is in, or itself, with "&" resolved
+      const getSelector = (rule: CSSRule | null): string => {
+        while (rule && !(rule instanceof CSSStyleRule)) rule = rule.parentRule;
+        if (!rule) return "";
+        const parent = getSelector(rule.parentRule);
+        const selector = (rule as CSSStyleRule).selectorText;
+        return parent ? selector.replace(/&/g, `:is(${parent})`) : selector;
+      };
+      // Rules can be nested in @media, @supports, @layer, @import or other rules.
+      // Large sites have 20,000 of them, so this only reads what it needs. Most
+      // don't have a position, and iterators are slower.
+      const readRules = (rules: CSSRuleList) => {
+        for (let i = 0, { length } = rules; i < length; i++) {
+          const rule = rules[i];
           // Includes CSSNestedDeclarations, e.g. @media inside of a style rule
           const position = (rule as CSSStyleRule).style?.position;
-          if (selector && /fixed|var\(/.test(position)) selectors.push(selector);
-          const isScope = rule.constructor.name == "CSSScopeRule";
-          if (isScope && /fixed|var\(/.test(rule.cssText)) throw rule;
-          if (rule instanceof CSSImportRule && rule.styleSheet)
-            readRules(rule.styleSheet.cssRules);
+          if (position && /fixed|var\(/.test(position)) {
+            const selector = getSelector(rule);
+            if (selector) selectors.push(selector);
+          }
           const { cssRules } = rule as CSSGroupingRule;
-          if (cssRules?.length) readRules(cssRules, selector);
+          if (cssRules?.length) {
+            const isScope = rule.constructor.name == "CSSScopeRule";
+            if (isScope && /fixed|var\(/.test(rule.cssText)) throw rule;
+            readRules(cssRules);
+          } else if (rule instanceof CSSImportRule && rule.styleSheet)
+            readRules(rule.styleSheet.cssRules);
         }
       };
       try {
