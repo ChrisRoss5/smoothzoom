@@ -14,14 +14,16 @@ $blue: #21a0ff;
 the middle of the popup has to make up for it. */
 $tabs: 15px;
 
+/* Set by scroll.ts on each element that uses them. Inherited ones would recalculate the
+style of the whole popup when it opens and scrolls. */
 @property --up {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 @property --down {
   syntax: "<number>";
-  inherits: true;
+  inherits: false;
   initial-value: 0;
 }
 /* The ends of the list fade out as far as there is more to scroll to. Without corners
@@ -500,8 +502,9 @@ nothing moves. */
     height: 4px;
   }
 }
-/* Until the saved options are loaded */
-#content:not(.ready) * {
+/* Until the saved options are loaded. Only the ones that these change, because with "*",
+all styles would be calculated again. */
+#content:not(.ready) :is(#outside, .settings, #sound-error, #sound) {
   transition: none;
 }
 /* Review on the left, donation on the right. Together as high as one line of the

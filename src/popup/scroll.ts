@@ -4,9 +4,11 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
 
 (() => {
   const popupEl = document.querySelector("#popup") as HTMLElement;
-  const contentEl = popupEl.querySelector("#content") as HTMLElement;
   const optionsEl = popupEl.querySelector("#options") as HTMLElement;
   const arrows = popupEl.querySelectorAll<HTMLElement>(".arrow");
+  const fadingEls = popupEl.querySelectorAll<HTMLElement>(
+    "#content > .line, #site-note, #options, .arrow"
+  );
   // The welcome page has a copy of the popup, and scrolls on its own next to it
   const isRealPopup = !!document.querySelector("#blocked");
   const areaEl = isRealPopup ? document : popupEl;
@@ -198,7 +200,8 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
     for (const el of arrows) {
       const rest = el.id == "up" ? scrollTop : end - scrollTop;
       const level = Math.sin((Math.min(Math.max(rest, 0) / 48, 1) * Math.PI) / 2);
-      contentEl.style.setProperty("--" + el.id, String(level));
+      for (const fadingEl of fadingEls)
+        fadingEl.style.setProperty("--" + el.id, String(level));
       el.style.visibility = level ? "" : "hidden";
     }
   }
