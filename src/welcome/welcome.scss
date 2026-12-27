@@ -218,10 +218,11 @@ because that doesn't make the page scrollable. */
 }
 /* Everything around the page is drawn in units of img/cat.svg, where the page is
 440 units wide. The pictures are much bigger than their elements, because that
-doesn't make the page scrollable. */
-#cat,
-#belly,
-#paws {
+doesn't make the page scrollable. Without "svg", Firefox would also use these rules
+for the parts of img/cat.svg, which have the same names. */
+svg#cat,
+svg#belly,
+svg#paws {
   --unit: calc(100vw / 440);
   --size: calc(8 * var(--unit));
   position: absolute;
@@ -233,15 +234,24 @@ doesn't make the page scrollable. */
   overflow: visible;
   color: $blue;
   pointer-events: none;
+  /* Otherwise, Chrome draws them again with each step of the zoom, even where nobody
+  can see them. They stay until the page is back to its size, which takes up to
+  400 ms (Smoothness in the popup). */
+  visibility: hidden;
+  transition: visibility 0s 500ms;
+  &.holding {
+    visibility: visible;
+    transition: none;
+  }
 }
-#belly {
+svg#belly {
   top: calc(100vh - var(--size) / 2);
 }
-#paws {
+svg#paws {
   z-index: 1;
   /* Above the page, where nobody can see them */
   translate: 0 calc(-60 * var(--unit));
-  transition: translate 150ms;
+  transition: translate 150ms, visibility 0s 500ms;
   &.holding {
     translate: none;
     transition: translate 450ms cubic-bezier(0.3, 1.5, 0.5, 1);

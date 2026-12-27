@@ -6,7 +6,7 @@ const secretEl = document.querySelector("#secret") as HTMLElement;
 const authorEl = document.querySelector("#author") as HTMLElement;
 const closeAuthorEl = authorEl.querySelector("button") as HTMLElement;
 const catEl = document.querySelector("#cat") as SVGSVGElement;
-const pawsEl = document.querySelector("#paws") as SVGSVGElement;
+const outsideEls = document.querySelectorAll("#cat, #belly, #paws");
 const versionEl = authorEl.querySelector("#version") as HTMLSelectElement;
 
 closeAuthorEl.onclick = hideOverlay;
@@ -202,10 +202,10 @@ function showPhonePage() {
     if (pointerType == "mouse") document.body.classList.remove("phone");
   });
 }
-/* The cat grabs the page as soon as it gets smaller */
+/* The cat grabs the page as soon as it gets smaller, and is hidden before */
 function updatePaws() {
   const [, scale] = /scale\(([\d.]+)/.exec(document.documentElement.style.transform) || [];
-  pawsEl.classList.toggle("holding", Number(scale) < 1);
+  for (const el of outsideEls) el.classList.toggle("holding", Number(scale) < 1);
 }
 /* The eyes of the cat follow the cursor. They are outside of the page, so only
 while it's zoomed. */
