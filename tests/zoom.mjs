@@ -261,6 +261,23 @@ async function checkOwnPages() {
     const shown = await evaluate("document.querySelector('#sounds :checked').value");
     expect("and shows the one from the popup", shown, "cork");
     await zoomer.setOptions({ sound: "bubble" });
+    // An old value without steps, then the same steps as in the popup
+    await zoomer.setOptions({ strength: 0.42 });
+    const getStrength = `chrome.storage.sync.get("strength").then(({ strength }) =>
+      document.querySelector("#strength").textContent + " " + strength)`;
+    expect("an old strength stays", await evaluate(getStrength), "+88% 0.42");
+    for (const [name, change, expected] of [
+      ["an arrow key", `new KeyboardEvent("keydown", { key: "ArrowRight" })`, "+90% 0.4333"],
+      ["the slider", `(el.value = -0.12, new Event("change"))`, "+5% -0.1333"],
+    ]) {
+      await evaluate(`(() => {
+        const el = document.querySelector("[data-key=strength]");
+        el.dispatchEvent(${change});
+      })()`);
+      await sleep(300);
+      expect(`${name} goes to a step`, await evaluate(getStrength), expected);
+    }
+    await zoomer.setOptions({ strength: 0.5 });
   }
 }
 /* The one in the toolbar. It should only change while the zoom is active. */

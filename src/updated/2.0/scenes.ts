@@ -54,6 +54,8 @@ const world = (() => {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
+    /* How much each step of the wheel zooms in */
+    strength: 1,
   };
 
   /* Drawing */
@@ -452,7 +454,49 @@ const world = (() => {
     ctx.restore();
   }
 
-  /* 2. The icon in the toolbar, which turns with the wheel. It's on a page that is
+  /* 2. Every step of the wheel, as a ring */
+
+  const steps: Scene = {
+    cover: () => "white",
+    ...roundHole(8),
+    draw(view) {
+      const { ctx, zoom } = view;
+      fill(view, "white");
+      if (zoom < 0.02) return;
+      drawSteps(view, 0.05, "#bcdcf9", 1.4);
+      drawSteps(view, state.strength, blue, 4);
+      drawRings(view, 330, ringColor, { alpha: 0.9, turn: state.turn * 0.4 });
+      ctx.fillStyle = "white";
+      circle(ctx, 0, 0, 30);
+      ctx.fill();
+      ctx.fillStyle = blue;
+      circle(ctx, 0, 0, 14);
+      ctx.fill();
+    },
+  };
+  /* Each ring shows how much of the page is left in view after another step */
+  function drawSteps(
+    view: SceneView,
+    strength: number,
+    color: string,
+    width: number
+  ) {
+    const { ctx } = view;
+    ctx.strokeStyle = color;
+    let previous = 314;
+    for (let i = 1; i < 200; i++) {
+      const radius = 314 / (1 + i * strength);
+      if (radius < 34) break;
+      // Thinner where they get closer together
+      ctx.lineWidth = max(0.8, min(width, (previous - radius) * 0.36));
+      previous = radius;
+      if (!isRingVisible(view, radius, width)) continue;
+      circle(ctx, 0, 0, radius);
+      ctx.stroke();
+    }
+  }
+
+  /* 3. The icon in the toolbar, which turns with the wheel. It's on a page that is
   zoomed out, with its outline and the background around it. Sounds spread from it. */
 
   const { shapes, angles, tilt, cycle, getColor } = toolbarIcon.design;
@@ -475,7 +519,7 @@ const world = (() => {
   };
 
   const look: Scene = {
-    cover: () => "white",
+    cover: () => blue,
     ...roundHole(8),
     draw(view) {
       const { ctx, zoom } = view;
@@ -594,7 +638,7 @@ const world = (() => {
     return hypot(x, y) < shape.arcs[1] * iconSize;
   }
 
-  /* 3. A film with the smaller features. The dot before it is its curtain. */
+  /* 4. A film with the smaller features. The dot before it is its curtain. */
 
   const film = {
     /* How many seconds of it were shown */
@@ -1197,7 +1241,7 @@ const world = (() => {
     return isMoving || hypot(left.x, left.y) > 0.5;
   }
 
-  /* 4. Many different sites */
+  /* 5. Many different sites */
 
   const site = { width: 132, height: 92, gapX: 164, gapY: 122 };
   const hues = ["#ff7a59", "#2fb67c", "#7b61ff", "#f2b632", "#0d74cf", "#e8508a"];
@@ -1359,7 +1403,7 @@ const world = (() => {
   }
 
   /* The last one is the first one again */
-  const scenes = [dot, scroll, look, movie, sites];
+  const scenes = [dot, scroll, steps, look, movie, sites];
 
   return {
     state,

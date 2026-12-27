@@ -280,6 +280,21 @@ input[type="color"] {
   border: none;
   background: none;
 }
+.range {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+  input {
+    display: block;
+    width: 100%;
+    margin: 0.5em 0 0;
+  }
+}
+output {
+  color: #0a6fc9;
+}
 /* The buttons to pick a sound */
 #sounds {
   display: flex;

@@ -13,7 +13,7 @@ interface Stop {
   const { min, max, abs, exp, log, round, hypot } = Math;
   const { scenes, state, smooth } = world;
   const lastStop = scenes.length; // Shows the first scene again
-  const [lookStop, filmStop, siteStop] = [2, 3, 4];
+  const [lookStop, filmStop, siteStop] = [3, 4, 5];
   const degreesPerPixel = 0.0011;
 
   const find = <T extends HTMLElement>(selector: string) =>
@@ -73,6 +73,7 @@ interface Stop {
     playSounds: false,
     sound: "bubble",
     soundVolume: 0.5,
+    strength: 0.5,
     transition: 200,
   };
   const defaultStorage = { ...storage };
@@ -105,7 +106,7 @@ interface Stop {
     stops = [];
     depths = [0];
     // How long the page stays at each scene
-    const pauses = [0, 440, 220, 260, 220, 0];
+    const pauses = [0, 440, 120, 220, 260, 220, 0];
     let start = 0;
     for (let i = 0; i <= lastStop; i++) {
       stops.push({ start, end: start + pauses[i] });
@@ -582,6 +583,7 @@ interface Stop {
       else if (inputEl.type == "radio") inputEl.checked = inputEl.value == value;
       else inputEl.value = String(value);
     }
+    showPercent(getPercent(storage.strength));
     find("#freeze").setAttribute("aria-pressed", String(!state.isFollowing));
     find("#freeze-state").textContent = state.isFollowing
       ? "holds the view still while the cursor moves."
@@ -608,6 +610,7 @@ interface Stop {
   }
   function onInput(this: HTMLInputElement) {
     if (this.type == "color") previewColor({ [this.dataset.key!]: this.value });
+    else if (this.type == "range") showPercent(getPercent(parseFloat(this.value), true));
   }
   function onChange(this: HTMLInputElement) {
     const { type, checked, value } = this;
@@ -615,11 +618,37 @@ interface Stop {
     if (type == "checkbox") {
       chrome.storage.sync.set({ [key]: checked });
       if (key == "playSounds" && checked) playSound();
-    } else {
+    } else if (type == "range") saveStrength(getPercent(parseFloat(value), true));
+    else {
       // A color is only visible if it's turned on
       const option = key == "outlineColor" ? "showOutline" : "customBackground";
       chrome.storage.sync.set({ [key]: value, [option]: true });
     }
+  }
+  /* Strength has the same steps as in popup.ts. Older versions didn't have any, and
+  what they saved stays until the user changes it. */
+  function getPercent(value: number, isRounded = false) {
+    const percent = round(value < 0.5 ? 25 + 150 * value : 100 + 600 * (value - 0.5));
+    if (!isRounded) return percent;
+    return percent < 8 ? 5 : round(percent / 10) * 10; // 5% is the lowest one
+  }
+  function showPercent(percent: number) {
+    state.strength = percent / 100;
+    find("#strength").textContent = `+${percent}%`;
+    requestFrame();
+  }
+  function saveStrength(percent: number) {
+    const value = percent < 100 ? (percent - 25) / 150 : 0.5 + (percent - 100) / 600;
+    updateStorage({ strength: round(value * 1e4) / 1e4 }); // The slider moves to the step
+    chrome.storage.sync.set({ strength: storage.strength });
+  }
+  function onStrengthKeydown(e: KeyboardEvent) {
+    const isUp = /^Arrow(Up|Right)$/.test(e.key);
+    if (!isUp && !/^Arrow(Down|Left)$/.test(e.key)) return;
+    e.preventDefault();
+    const steps = getPercent(storage.strength) / 10;
+    const next = 10 * (isUp ? Math.floor(steps) + 1 : Math.ceil(steps) - 1);
+    saveStrength(max(5, min(next, 400)));
   }
   function updateStorage(changes: { [key: string]: any }) {
     for (const key of Object.keys(storage) as (keyof typeof storage)[])
@@ -668,7 +697,7 @@ interface Stop {
 
   /* Start */
 
-  const names = "Start,Scroll,Look and sound,Film,Websites,End";
+  const names = "Start,Scroll,Strength,Look and sound,Film,Websites,End";
   names.split(",").forEach((name, i) => {
     const el = document.createElement("button");
     el.innerHTML = `<span>${name}</span>`;
@@ -682,6 +711,7 @@ interface Stop {
     el.addEventListener("input", onInput);
     el.addEventListener("change", onChange);
   }
+  find('[data-key="strength"]').onkeydown = onStrengthKeydown;
   for (const [id, { name }] of Object.entries(zoomSounds.sounds)) {
     const el = document.createElement("label");
     const inputEl = document.createElement("input");
