@@ -184,12 +184,18 @@ if (isPresentation) {
     transition: 200,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
-  chrome.storage.sync.get(null, (response) => {
-    storage = { ...storage, ...(response as ChromeStorage) };
-    updateOwnSound(() => {
-      void contentEl.offsetHeight; // Applies the styles without transitions
-      contentEl.classList.add("ready");
-    });
+  const loaded = new Promise<void>((resolve) =>
+    chrome.storage.sync.get(null, (response) => {
+      storage = { ...storage, ...(response as ChromeStorage) };
+      resolve();
+    })
+  );
+  // At the same time, because the popup could appear before a second answer
+  updateOwnSound(async () => {
+    await loaded;
+    setInputValues();
+    void contentEl.offsetHeight; // Applies the styles without transitions
+    contentEl.classList.add("ready");
   });
   chrome.storage.sync.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
