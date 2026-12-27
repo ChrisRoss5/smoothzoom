@@ -304,23 +304,15 @@ label {
   }
   input {
     flex: 1;
+    min-width: 0;
     margin-left: 30px;
   }
-  /* The value replaces the name, like in the settings below */
-  &::before {
+  &::after {
     content: attr(data-value);
-    display: none;
-    width: 35%;
-    color: #0a62b4;
-  }
-  &:hover:not(:has(.info:hover)),
-  &:has(:active) {
-    > div:first-child {
-      display: none;
-    }
-    &::before {
-      display: block;
-    }
+    width: 54px; // Fits the longest one, so the slider keeps its width
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 }
 #reset {

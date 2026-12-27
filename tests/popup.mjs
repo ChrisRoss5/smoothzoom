@@ -183,7 +183,7 @@ async function checkScrolling(evaluate, send, open, prepare) {
   await drag("mousePressed", middle.x);
   await drag("mouseMoved", middle.x + 200);
   await sleep(100);
-  const getValue = `getComputedStyle(find("#transition"), "::before").content + list.scrollTop`;
+  const getValue = `getComputedStyle(find("#transition"), "::after").content + list.scrollTop`;
   expect("the value changes while a slider is dragged", await evaluate(getValue), '"400ms"0');
   await drag("mouseReleased", middle.x + 200);
   const isArrowClicked = `(() => {
