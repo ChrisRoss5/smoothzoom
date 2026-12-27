@@ -415,7 +415,7 @@ const zoomSounds = (() => {
 
     /* The amount is 1 for a full step, and negative while zooming out. It's more if the
     browser put several steps into one event, and each of them is heard. The depth is how
-    many steps the zoom is away from the original size after that. */
+    many steps of the default strength the zoom is away from the original size. */
     function step(sound: Sound | OwnSound, amount: number, time: number, depth = 0) {
       const isIn = amount > 0;
       const passed = time - lastTime;
@@ -431,8 +431,7 @@ const zoomSounds = (() => {
         const start = max(time, nextTime);
         const gap = spacing * max(0, 1 - (start - time) / maxLag);
         nextTime = start + gap;
-        const waiting = rest - sign(rest);
-        playHit(sound, isIn, start, gap, getRate(sound, depth && depth - waiting));
+        playHit(sound, isIn, start, gap, getRate(sound, depth));
       }
     }
     function playHit(
@@ -565,10 +564,10 @@ const zoomSounds = (() => {
   function playForPage(request: SoundRequest, tab?: chrome.tabs.Tab) {
     // This isn't a part of the tab, so its sound would still be on
     if (tab?.mutedInfo?.muted) return;
-    const { message, sound, steps = 0, volume = 0, seconds } = request;
+    const { message, sound, steps = 0, volume = 0, depth, seconds } = request;
     isBackground = true;
     if (message == "PREPARE_SOUND") prepare(sound, seconds);
-    else play(steps, sound, volume);
+    else play(steps, sound, volume, depth);
   }
   /* The device takes a while to start, so this runs before the wheel turns */
   async function prepare(id: string, seconds?: number) {
@@ -581,14 +580,14 @@ const zoomSounds = (() => {
   }
   /* Nothing here waits for the device. Its time stands still until it runs, so all steps
   until then are played as soon as it does. */
-  async function play(amount: number, id: string, volume: number) {
+  async function play(amount: number, id: string, volume: number, depth?: number) {
     if (!isAllowed()) return;
     try {
       wake();
       const sound = await getSound(id); // Only takes time for a file
       player!.volume.value = getGain(volume);
       player!.prepare(sound); // If it couldn't before, e.g. after picking another one
-      player!.step(sound, amount, context!.currentTime);
+      player!.step(sound, amount, context!.currentTime, depth);
     } catch {} // E.g. there is no audio device, or the extension was updated
   }
   /* Three steps, for the popup */
@@ -599,7 +598,7 @@ const zoomSounds = (() => {
     player!.volume.setTargetAtTime(0, time, 0.01); // Stops the previous one
     player = createPlayer(context!);
     player.volume.value = getGain(volume);
-    for (const delay of [0, 0.15, 0.3]) player.step(sound, 1, time + delay);
+    for (const i of [0, 1, 2]) player.step(sound, 1, time + 0.15 * i, i + 1);
   }
   function close() {
     context?.close();

@@ -259,7 +259,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
           return;
         }
         // Before the page is measured, which can take a while
-        control.playSound(helpers.getSoundSteps(e));
+        control.playSound(helpers.getSoundSteps(e), helpers.getNextLevel(e));
         try {
           await control.prepareZoom();
         } catch (error) {
@@ -1226,20 +1226,10 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       control.stopGlide();
       const started = !zoomLevel;
       const zoomType = -Math.sign(helpers.getZoomDelta(e)) as -1 | 1;
-      const strength =
-        zoomType * helpers.getStrength(storage.strength) * helpers.getStepSize(e);
       if (zoomLevel <= 0) viewOffset = { x: 0, y: 0 };
-      const divisor = zoomLevel < 0 || (started && zoomType == -1) ? 10 : 1;
-      let newLevel = zoomLevel + strength / divisor;
-      // Steps are 10x smaller below the original size, so never step over it
-      if (zoomLevel * newLevel < 0) newLevel = 0;
-      // Rounding removes leftovers like 5e-17, which would count as zoomed in
-      newLevel = Math.round(newLevel * 1e6) / 1e6;
-      // The option can also be turned on while zoomed out
-      const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
-      newLevel = Math.max(lowest, newLevel);
+      const newLevel = helpers.getNextLevel(e);
       const isChanged = newLevel != zoomLevel;
-      if (isChanged && !isStart) control.playSound(helpers.getSoundSteps(e));
+      if (isChanged && !isStart) control.playSound(helpers.getSoundSteps(e), newLevel);
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;
@@ -1353,7 +1343,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       isDoubleClick = false;
       state.isExitingZoom = true;
       // One for the way back, unless the wheel already went all of it
-      if (zoomLevel) control.playSound(-Math.sign(zoomLevel));
+      if (zoomLevel) control.playSound(-Math.sign(zoomLevel), 0);
       control.stopGlide();
       const property = helpers.getZoomProperty();
       const transition = `${property} ${storage.transition}ms`;
@@ -1380,13 +1370,15 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!(await control.playInBackground({ message: "PREPARE_SOUND", sound, seconds })))
         zoomSounds.prepare(sound, seconds);
     },
-    /* Negative while zooming out */
-    async playSound(steps: number) {
+    /* The steps are negative while zooming out. The pitch follows the new level. */
+    async playSound(steps: number, level: number) {
       const { playSounds, sound, soundVolume: volume } = storage;
       if (!playSounds) return;
       lastSoundTime = performance.now();
-      if (!(await control.playInBackground({ message: "PLAY_SOUND", sound, steps, volume })))
-        zoomSounds.play(steps, sound, volume);
+      const depth = level < 0 ? 10 * level : level; // See getNextLevel()
+      const request = { message: "PLAY_SOUND", sound, steps, volume, depth } as const;
+      if (!(await control.playInBackground(request)))
+        zoomSounds.play(steps, sound, volume, depth);
     },
     /* It can always play, but pages need a click first. Returns false if it can't: in old
     browsers, on the demo page, or after an update of the extension. */
@@ -1808,6 +1800,21 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     getStepSize(e: WheelEvent) {
       if (gesture.isRegular) return 1;
       return Math.min(1, Math.abs(helpers.getZoomDelta(e)) / 100);
+    },
+    /* The level after this step. It's 0 at the original size, and 1 at 200%. */
+    getNextLevel(e: WheelEvent) {
+      const zoomType = -Math.sign(helpers.getZoomDelta(e));
+      const strength =
+        zoomType * helpers.getStrength(storage.strength) * helpers.getStepSize(e);
+      const divisor = zoomLevel < 0 || (!zoomLevel && zoomType == -1) ? 10 : 1;
+      let level = zoomLevel + strength / divisor;
+      // Steps are 10x smaller below the original size, so never step over it
+      if (zoomLevel * level < 0) level = 0;
+      // Rounding removes leftovers like 5e-17, which would count as zoomed in
+      level = Math.round(level * 1e6) / 1e6;
+      // The option can also be turned on while zoomed out
+      const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
+      return Math.max(lowest, level);
     },
     /* If a wheel turns fast, the browser puts several steps into one event */
     getStepCount(e: WheelEvent) {

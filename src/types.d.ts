@@ -66,6 +66,7 @@ interface SoundRequest {
   sound: string;
   steps?: number; // of the wheel, negative while zooming out
   volume?: number;
+  depth?: number; // of the zoom, see step() in sounds.ts
   seconds?: number; // that the audio device stays awake
 }
 

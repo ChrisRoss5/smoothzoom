@@ -200,12 +200,16 @@ async function checkRendered() {
 /* Counts the sounds in the page that plays them */
 function countPlays() {
   globalThis.plays = [];
+  globalThis.semitones = [];
   for (const { prototype } of [AudioScheduledSourceNode, AudioBufferSourceNode]) {
     const { start } = prototype;
     prototype.start = function (...args) {
       globalThis.context = this.context;
       // The silence that keeps it awake doesn't count
-      if (!(this instanceof ConstantSourceNode)) plays.push(this.buffer?.duration || 0);
+      if (!(this instanceof ConstantSourceNode)) {
+        plays.push(this.buffer?.duration || 0);
+        semitones.push(Math.round(12 * Math.log2(this.playbackRate.value)));
+      }
       return start.apply(this, args);
     };
   }
@@ -327,8 +331,19 @@ async function checkPages({ evaluate, takePlays, isOpen }) {
   await zoomer.setOptions({ playSounds: false, noZoomOut: false });
   expect("turning sounds off closes the hidden page", await isOpen(), false);
 
-  // Nobody clicks these pages, so they couldn't play anything on their own
   await zoomer.setOptions({ playSounds: true });
+  for (const [direction, expected] of [[-1, "1,2,3,2,0"], [1, "-1,-2,-3,-2,0"]]) {
+    await page.press(cursor);
+    await sleep(600);
+    await evaluate("semitones.splice(0), 1");
+    for (const delta of [100, 100, 100, -100]) await page.wheel(cursor, delta * direction);
+    await page.release(cursor);
+    expect(`the pitch follows the zoom ${direction < 0 ? "in" : "out"}`,
+      await evaluate("semitones.join()"), expected);
+  }
+  await takePlays();
+
+  // Nobody clicks these pages, so they couldn't play anything on their own
   for (const path of ["", "strict"])
     for (const key of ["altKey", "ctrlKey", "shiftKey"]) {
       await zoomer.setOptions({ activationKey: key });
