@@ -190,7 +190,7 @@ function countPlays() {
   }
   const { connect } = AudioNode.prototype;
   AudioNode.prototype.connect = function (to, ...args) {
-    if (to instanceof AudioDestinationNode && this.gain) globalThis.volume = this.gain;
+    if (to instanceof WaveShaperNode) globalThis.volume = this.gain;
     return connect.call(this, to, ...args);
   };
 }
