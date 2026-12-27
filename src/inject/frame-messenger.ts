@@ -4,6 +4,10 @@ listeners don't get registered on dynamically created frames. */
 if (window.self != window.top) run();
 
 function run() {
+  // The same as in content-script.ts
+  if ((document as any).hasSmoothZoom) return;
+  (document as any).hasSmoothZoom = true;
+  const abandoned = new AbortController();
   /* setInterval(() => document.body.innerHTML = "", 1000) */
   let isShortcut = false;
   /* The same as in content-script.ts */
@@ -65,6 +69,7 @@ function run() {
 
   const listeners = {
     onWheel(e: WheelEvent) {
+      if (helpers.isAbandoned()) return;
       if (!e.isTrusted) return; // Created by the page
       const isPressed = helpers.isZoomReady(e);
       const isReady = helpers.isGestureReady(e, isPressed);
@@ -145,6 +150,12 @@ function run() {
   const helpers = {
     isZoomOut({ shiftKey, deltaX, deltaY }: WheelEvent) {
       return (deltaY || (shiftKey ? deltaX : 0)) > 0;
+    },
+    /* The same as in content-script.ts */
+    isAbandoned() {
+      if (chrome.runtime?.id || state.inZoom) return false;
+      abandoned.abort();
+      return true;
     },
     isZoomReady(e: WheelEvent) {
       if (storage.disabledSites.includes(topHostname)) return false;
@@ -248,6 +259,7 @@ function run() {
       utils.shareState(newState);
     },
     onMessage(e: MessageEvent) {
+      if (helpers.isAbandoned()) return;
       const isFromParent = e.source == window.parent;
       // Messages of the page could otherwise circulate between frames forever
       if (e.data?.event?.isFrameEvent) {
@@ -314,22 +326,24 @@ function run() {
 
   /* Listeners Registration */
 
-  const options = { passive: false, capture: true };
+  const { signal } = abandoned;
+  const capture = { capture: true, signal };
+  const options = { ...capture, passive: false };
   function addListeners() {
     window.addEventListener("wheel", listeners.onWheel, options);
     /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
     and pointerup don't fire while another button is pressed. */
-    window.addEventListener("pointermove", listeners.onMousemove, true);
+    window.addEventListener("pointermove", listeners.onMousemove, capture);
     // Pointer events don't fire while something is dragged
-    window.addEventListener("dragover", listeners.onMousemove, true);
-    window.addEventListener("pointerdown", listeners.onMousedown, true);
-    window.addEventListener("mousedown", listeners.onMousedown, true);
-    window.addEventListener("pointerup", listeners.onMouseup, true);
-    window.addEventListener("mouseup", listeners.onMouseup, true);
-    window.addEventListener("contextmenu", listeners.onContextmenu, true);
-    window.addEventListener("keydown", listeners.onKeydown, true);
-    window.addEventListener("keyup", listeners.onKeyup, true);
-    window.addEventListener("message", messenger.onMessage);
+    window.addEventListener("dragover", listeners.onMousemove, capture);
+    window.addEventListener("pointerdown", listeners.onMousedown, capture);
+    window.addEventListener("mousedown", listeners.onMousedown, capture);
+    window.addEventListener("pointerup", listeners.onMouseup, capture);
+    window.addEventListener("mouseup", listeners.onMouseup, capture);
+    window.addEventListener("contextmenu", listeners.onContextmenu, capture);
+    window.addEventListener("keydown", listeners.onKeydown, capture);
+    window.addEventListener("keyup", listeners.onKeyup, capture);
+    window.addEventListener("message", messenger.onMessage, { signal });
   }
   addListeners();
   // document.open() removes them. Adding the same ones twice does nothing.

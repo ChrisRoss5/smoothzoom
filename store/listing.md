@@ -115,7 +115,7 @@ Saves the user's settings from the popup (e.g. the activation key, strength and 
 **Permission justification: scripting**
 
 ```text
-Right after the installation, it starts the extension in tabs that are already open, so that the user doesn't have to refresh them. When the popup opens, it checks whether the extension can run on the current page, to show a message if it can't. In Opera, a page of the extension also checks whether the browser blocks search pages. Only code from the package is injected.
+Right after the installation or an update, it starts the extension in tabs that are already open, so that the user doesn't have to refresh them. When the popup opens, it checks whether the extension can run on the current page, to show a message if it can't. In Opera, a page of the extension also checks whether the browser blocks search pages. Only code from the package is injected.
 ```
 
 **Permission justification: offscreen**

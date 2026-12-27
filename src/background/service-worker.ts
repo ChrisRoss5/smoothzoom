@@ -28,6 +28,8 @@ const listeners = {
         control.keepActivationKey();
         chrome.tabs.create({ url: "../updated/2.0/updated.html" });
       }
+      // Before 2.0, the old scripts don't stop, and both would zoom
+      if (!isBefore) control.injectIntoOpenTabs();
     }
   },
   onMessage(
@@ -113,7 +115,7 @@ const control = {
       (chrome.storage as any).session.set({ isSearchTested: true });
   },
   /* Chrome only injects manifest content scripts into pages loaded after the
-  installation, so tabs that are already open would need a refresh. */
+  installation or update, so tabs that are already open would need a refresh. */
   async injectIntoOpenTabs() {
     if (thisBrowser.isFirefox) return; // It already did that
     const contentScripts = chrome.runtime.getManifest().content_scripts || [];

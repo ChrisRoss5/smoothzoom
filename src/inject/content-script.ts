@@ -48,6 +48,12 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
 }
 
 (() => {
+  // E.g. if a page was still loading during the installation, see injectIntoOpenTabs()
+  if ((document as any).hasSmoothZoom) return;
+  (document as any).hasSmoothZoom = true;
+  /* Ends all listeners, see isAbandoned(). The demo page never had an extension. */
+  const abandoned = new AbortController();
+  const isExtension = !!chrome.runtime?.id;
   let html = document.documentElement;
   const changedStyles = new Map<HTMLElement, ChangedStyle>();
   let targetEl = html;
@@ -230,6 +236,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
 
   const listeners = {
     async onWheel(e: WheelEvent) {
+      if (helpers.isAbandoned()) return;
       if (e.isTrusted === false) return; // Created by the page
       const isPressed = helpers.isZoomReady(e);
       const isReady = helpers.isGestureReady(e, isPressed);
@@ -244,6 +251,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           window.removeEventListener("wheel", listeners.onScrollWheel);
           window.addEventListener("wheel", listeners.onScrollWheel, {
             passive: false,
+            signal: abandoned.signal,
           });
           return;
         }
@@ -567,7 +575,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         .then(() => window.dispatchEvent(new Event("zoom-stopped")));
     },
     onMessage({ data, source }: { data: MessageData; source?: WindowProxy }) {
-      if (!data?.event?.isFrameEvent || !source) return;
+      if (!data?.event?.isFrameEvent || !source || helpers.isAbandoned()) return;
       // Pages can send messages too
       const isAllowed =
         /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|PrepareSound|FrameReady)$/;
@@ -1498,6 +1506,13 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         pageY,
       };
     },
+    /* Scripts keep running in open pages after the extension was removed, updated or
+    reloaded. Without this, they would zoom before the new ones, with old options. */
+    isAbandoned() {
+      if (!isExtension || chrome.runtime?.id || state.inZoom) return false;
+      abandoned.abort();
+      return true;
+    },
     isZoomReady(e: WheelEvent) {
       if (storage.disabledSites.includes(location.hostname)) return false;
       return (
@@ -2257,34 +2272,36 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
 
   const observer = new MutationObserver(listeners.onMutation);
   const state = new Proxy(sharedState, { set: listeners.onStateChange });
-  const options = { passive: false, capture: true };
+  const { signal } = abandoned;
+  const capture = { capture: true, signal };
+  const options = { ...capture, passive: false };
   function addListeners() {
     window.addEventListener("wheel", listeners.onWheel, options);
     /* Mouse events don't fire if the page cancels pointerdown, and pointerdown
     and pointerup don't fire while another button is pressed. */
-    window.addEventListener("pointermove", listeners.onMousemove, true);
+    window.addEventListener("pointermove", listeners.onMousemove, capture);
     // Pointer events don't fire while something is dragged
-    window.addEventListener("dragover", listeners.onMousemove, true);
-    window.addEventListener("pointerdown", listeners.onMousedown, true);
-    window.addEventListener("mousedown", listeners.onMousedown, true);
-    window.addEventListener("pointerup", listeners.onMouseup, true);
-    window.addEventListener("mouseup", listeners.onMouseup, true);
-    window.addEventListener("contextmenu", listeners.onContextmenu, true);
-    window.addEventListener("keydown", listeners.onKeydown, true);
-    window.addEventListener("click", listeners.onClick, true);
-    window.addEventListener("hashchange", listeners.onHashchange);
-    window.addEventListener("keyup", listeners.onKeyup, true);
-    window.addEventListener("scroll", listeners.onScroll, true);
-    window.addEventListener("focus", listeners.onFocus, true);
-    window.addEventListener("animationend", listeners.onAnimationend, true);
-    window.addEventListener("fullscreenchange", listeners.onFullscreenchange, true);
-    window.addEventListener("toggle", listeners.onToggle, true);
-    window.addEventListener("beforeprint", listeners.onBeforeprint);
-    window.addEventListener("resize", listeners.onResize);
-    window.addEventListener("pagehide", listeners.onPagehide);
-    window.addEventListener("visibilitychange", listeners.onVisibilitychange);
-    window.addEventListener("stop-zoom", listeners.onStopZoom);
-    window.addEventListener("message", (listeners as any).onMessage);
+    window.addEventListener("dragover", listeners.onMousemove, capture);
+    window.addEventListener("pointerdown", listeners.onMousedown, capture);
+    window.addEventListener("mousedown", listeners.onMousedown, capture);
+    window.addEventListener("pointerup", listeners.onMouseup, capture);
+    window.addEventListener("mouseup", listeners.onMouseup, capture);
+    window.addEventListener("contextmenu", listeners.onContextmenu, capture);
+    window.addEventListener("keydown", listeners.onKeydown, capture);
+    window.addEventListener("click", listeners.onClick, capture);
+    window.addEventListener("hashchange", listeners.onHashchange, { signal });
+    window.addEventListener("keyup", listeners.onKeyup, capture);
+    window.addEventListener("scroll", listeners.onScroll, capture);
+    window.addEventListener("focus", listeners.onFocus, capture);
+    window.addEventListener("animationend", listeners.onAnimationend, capture);
+    window.addEventListener("fullscreenchange", listeners.onFullscreenchange, capture);
+    window.addEventListener("toggle", listeners.onToggle, capture);
+    window.addEventListener("beforeprint", listeners.onBeforeprint, { signal });
+    window.addEventListener("resize", listeners.onResize, { signal });
+    window.addEventListener("pagehide", listeners.onPagehide, { signal });
+    window.addEventListener("visibilitychange", listeners.onVisibilitychange, { signal });
+    window.addEventListener("stop-zoom", listeners.onStopZoom, { signal });
+    window.addEventListener("message", (listeners as any).onMessage, { signal });
   }
   addListeners();
   // document.open() removes them. Adding the same ones twice does nothing.

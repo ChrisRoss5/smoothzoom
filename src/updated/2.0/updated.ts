@@ -727,6 +727,8 @@ interface Stop {
   if (thisBrowser.name)
     for (const el of findAll(".browser-name")) el.textContent = thisBrowser.name + "'s";
   find(".mac-only").hidden = altKey != "Option";
+  // Firefox starts the new version in them, see injectIntoOpenTabs()
+  for (const el of findAll(".open-tabs")) el.hidden = thisBrowser.isFirefox;
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
   // Some Linux desktops do, e.g. Xfce
   for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";

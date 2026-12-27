@@ -1,6 +1,7 @@
 // Starts and ends the zoom in every way, on a local page.
 // Usage: npm test, or npm run test:firefox
 import { createServer } from "node:http";
+import { resolve } from "node:path";
 import { openZoomer, sleep } from "./zoomer.mjs";
 
 const pages = {
@@ -29,6 +30,7 @@ try {
   await run(page);
   await checkIcon(page, url);
   await checkOwnPages();
+  if (!zoomer.isFirefox) await checkOpenTabs(url); // Firefox does it by itself
 } finally {
   await zoomer.close();
   server.close();
@@ -279,6 +281,57 @@ async function checkOwnPages() {
     }
     await zoomer.setOptions({ strength: 0.5 });
   }
+}
+/* Tabs that aren't reloaded after the extension was updated, or removed and installed
+again. The old scripts still run in them. */
+async function checkOpenTabs(url) {
+  const page = await zoomer.openPage(url);
+  const { press, release, wheel, evaluate, activate } = page;
+  const getScale = async (point) => {
+    await press(point);
+    await wheel(point, -100);
+    const { scale } = await page.getState();
+    await release(point);
+    return scale;
+  };
+  const load = async () => {
+    await zoomer.send("Extensions.loadUnpacked", { path: resolve("dist") });
+    await sleep(1500);
+    const { targetInfos } = await zoomer.send("Target.getTargets");
+    const { targetId } = targetInfos.find(
+      ({ type, url }) => type == "service_worker" && url.includes(zoomer.id)
+    );
+    await activate(); // It could have opened a page
+    return zoomer.attach(targetId);
+  };
+  const check = async (name, worker) => {
+    await worker.evaluate("chrome.storage.sync.set({ strength: 0.75 })");
+    await sleep(150);
+    expect(`${name}, open tabs use the new options`, await getScale(cursor), 3.5);
+    expect("also in frames", await getScale(inFrame), 3.5);
+    await worker.evaluate("chrome.storage.sync.set({ activationKey: 'altKey' })");
+    await sleep(150);
+    expect("and nothing else zooms", await getScale(cursor), 1);
+    await worker.evaluate("chrome.storage.sync.clear()");
+    await sleep(150);
+  };
+  await evaluate("scrollTo(0, 0)");
+  const updated = await load();
+  await check("after an update", updated);
+  // Its form would open and cover the page
+  await updated.evaluate("chrome.runtime.setUninstallURL('')");
+  await zoomer.send("Extensions.uninstall", { id: zoomer.id });
+  await sleep(300);
+  expect("without the extension, open tabs don't zoom", await getScale(cursor), 1);
+  const worker = await load();
+  await check("after installing it again", worker);
+  // E.g. if the page was still loading, it gets the scripts twice
+  await worker.evaluate("control.injectIntoOpenTabs()");
+  await sleep(500);
+  expect("scripts that start twice zoom once, also in frames", await getScale(inFrame), 2);
+  // Harmless, the browser refuses the shared scripts then
+  const others = zoomer.errors.filter((text) => !/has already been declared/.test(text));
+  zoomer.errors.splice(0, Infinity, ...others);
 }
 /* The one in the toolbar. It should only change while the zoom is active. */
 async function checkIcon({ press, release, wheel, activate, reload }, url) {
