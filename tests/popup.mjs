@@ -1,6 +1,6 @@
 // Opens the popup with all combinations of its options, and checks that everything
 // that is visible can be used, and nothing else.
-// Usage: npm test, or node tests/popup.mjs [--update]
+// Usage: npm test, npm run test:firefox, or node tests/popup.mjs [--firefox] [--update]
 // With --update, it only copies the markup of the popup into more-options.html.
 import { readFileSync, writeFileSync } from "node:fs";
 import { openZoomer, sleep } from "./zoomer.mjs";
@@ -23,7 +23,7 @@ let page;
 
 try {
   const size = { width: 356, height: 600 };
-  page = `chrome-extension://${zoomer.id}/popup/popup.html`;
+  page = await zoomer.worker.evaluate("chrome.runtime.getURL('popup/popup.html')");
   await run(await zoomer.openPage(page, size));
 } finally {
   await zoomer.close();
@@ -38,7 +38,8 @@ function expect(name, value, expected) {
   if (!isEqual) failed++;
   console.log(isEqual ? `ok      ${name}` : `FAILED  ${name}: ${value} instead of ${expected}`);
 }
-async function run({ evaluate, send, open }) {
+async function run(actions) {
+  const { evaluate } = actions;
   const prepare = () => evaluate(`{
     globalThis.find = (selector) => document.querySelector(selector);
     globalThis.list = find("#options");
@@ -77,13 +78,13 @@ async function run({ evaluate, send, open }) {
         return !el.contains(document.elementFromPoint(x, top + height / 2));
       }).map((el) => el.getAttribute("key") || el.id || el.textContent.trim().slice(0, 20));
   }`);
-  const getHeight = () => evaluate("find('#popup').getBoundingClientRect().height");
+  const getHeight = () => evaluate("Math.round(find('#popup').getBoundingClientRect().height)");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
   await prepare();
   const controls = "input[key], select, #own-sound button, #reset, #review, #donate, .info";
 
   await evaluate("finish()");
-  await checkScrolling(evaluate, send, open, prepare);
+  await checkScrolling(actions, prepare);
 
   const warnings = await evaluate("document.querySelectorAll('.warning').length");
   let checked = 0;
@@ -105,7 +106,8 @@ async function run({ evaluate, send, open }) {
       if (missed) problems.add(`${missed}: ${name}`);
       const isHintRight = await evaluate(`(async () => {
         await settle();
-        const max = list.scrollHeight - list.clientHeight;
+        list.scrollTo({ top: list.scrollHeight, behavior: "instant" });
+        const max = list.scrollTop; // Can be further than the rounded sizes say
         const states = [];
         for (const top of [0, max]) {
           list.scrollTo({ top, behavior: "instant" });
@@ -136,7 +138,7 @@ async function run({ evaluate, send, open }) {
   expect("resetting deletes everything", await evaluate(saved), "[{},{}]");
 }
 /* Values from older versions stay until the user changes them */
-async function checkSteps(evaluate, send) {
+async function checkSteps({ evaluate, mouse, key }) {
   const getValue = (id) => evaluate(`find("#${id}").dataset.value`);
   const get = async () => (await getValue("strength")) + " " + (await getValue("transition"));
   const save = (values) =>
@@ -145,10 +147,9 @@ async function checkSteps(evaluate, send) {
     evaluate(`chrome.storage.sync.get(["strength", "transition"]).then(({ strength, transition }) => strength + " " + transition)`);
   await save({ strength: 0.5213, transition: 133 });
   expect("old values stay", (await get()) + ", " + (await getSaved()), "+113% 133ms, 0.5213 133");
-  const press = async (id, key) => {
+  const press = async (id, name) => {
     await evaluate(`find("#${id} input").focus()`);
-    for (const type of ["keyDown", "keyUp"])
-      await send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: key == "ArrowRight" ? 39 : 37 });
+    for (const type of ["press", "release"]) await key(type, name);
     await sleep(100);
   };
   await press("strength", "ArrowRight");
@@ -160,15 +161,14 @@ async function checkSteps(evaluate, send) {
       const { left, top, height, width } = find("#${id} input").getBoundingClientRect();
       return { left, y: top + height / 2, width };
     })()`);
-    const drag = (type, x) =>
-      send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: 1, clickCount: 1 });
-    await drag("mousePressed", left + width / 2);
+    const drag = (type, x) => mouse(type, { x, y }, "left");
+    await drag("press", left + width / 2);
     for (let x = 0; x <= width; x++) {
-      await drag("mouseMoved", left + x);
+      await drag("move", left + x);
       values[id].add(parseInt(await getValue(id)));
     }
-    await drag("mouseMoved", left + width * 0.3);
-    await drag("mouseReleased", left + width * 0.3);
+    await drag("move", left + width * 0.3);
+    await drag("release", left + width * 0.3);
     await sleep(100);
   }
   const wrong = [...values.strength, ...values.transition].filter((x) => x % 10 && x != 5);
@@ -182,7 +182,8 @@ async function checkSteps(evaluate, send) {
   await press("strength", "ArrowLeft");
   expect("also with the keys", parseInt(await getValue("strength")) % 10, 0);
 }
-async function checkScrolling(evaluate, send, open, prepare) {
+async function checkScrolling(actions, prepare) {
+  const { evaluate, mouse, open } = actions;
   await evaluate(`find("#site").style.display = ""`);
   const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
     const { left, right } = el.getBoundingClientRect();
@@ -192,8 +193,8 @@ async function checkScrolling(evaluate, send, open, prepare) {
 
   const wheel = async (deltaY, count = 1) => {
     const settled = evaluate("new Promise((resolve) => setTimeout(resolve, 30)).then(settle)");
-    for (let i = 0; i < count; i++)
-      await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 100, y: 300, deltaX: 0, deltaY });
+    for (let i = 0; i < count; i++) await actions.sendWheel({ x: 100, y: 300 }, 0, deltaY);
+    await evaluate("settle().then(() => 1)"); // The last ones can arrive later
     return settled;
   };
   const getFirst = () =>
@@ -214,7 +215,7 @@ async function checkScrolling(evaluate, send, open, prepare) {
   expect("a touchpad settles at the nearest one", await getFirst(), "alwaysFollowCursor");
   await wheel(100, 12);
   expect("many steps end at the end",
-    await evaluate("Math.round(list.scrollTop) == list.scrollHeight - list.clientHeight"), true);
+    await evaluate("list.scrollHeight - list.clientHeight - list.scrollTop < 1"), true);
   await wheel(-100, 4);
   const place = await evaluate("list.scrollTop");
   await open(page);
@@ -239,15 +240,14 @@ async function checkScrolling(evaluate, send, open, prepare) {
     const { left, top, width, height } = find("#transition input").getBoundingClientRect();
     return { x: left + width / 2, y: top + height / 2 };
   })()`);
-  const drag = (type, x) =>
-    send("Input.dispatchMouseEvent", { type, x, y: middle.y, button: "left", buttons: 1, clickCount: 1 });
-  await drag("mousePressed", middle.x);
-  await drag("mouseMoved", middle.x + 200);
+  const drag = (type, x) => mouse(type, { x, y: middle.y }, "left");
+  await drag("press", middle.x);
+  await drag("move", middle.x + 200);
   await sleep(100);
   const getValue = `getComputedStyle(find("#transition"), "::after").content + list.scrollTop`;
   expect("the value changes while a slider is dragged", await evaluate(getValue), '"400ms"0');
-  await drag("mouseReleased", middle.x + 200);
-  await checkSteps(evaluate, send);
+  await drag("release", middle.x + 200);
+  await checkSteps(actions);
   const isArrowClicked = `(() => {
     const { left, bottom } = find("#down").getBoundingClientRect();
     return !!document.elementFromPoint(left + 18, bottom - 8)?.closest(".arrow");

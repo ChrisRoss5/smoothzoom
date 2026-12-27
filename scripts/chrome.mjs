@@ -9,6 +9,8 @@ const keys = {
   altKey: { key: "Alt", code: "AltLeft", windowsVirtualKeyCode: 18, modifiers: 1 },
   ctrlKey: { key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17, modifiers: 2 },
   shiftKey: { key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16, modifiers: 8 },
+  ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 },
+  ArrowRight: { key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 },
 };
 
 export async function openChrome(extension = "dist") {
@@ -67,14 +69,14 @@ export async function openChrome(extension = "dist") {
         writeFileSync(path, Buffer.from(data, "base64"));
       },
       /* The same methods as in firefox.mjs. type is "press", "release" or "move", and
-      modifier is one of the keys below, or empty. */
+      names of keys are the ones above. */
       mouse: (type, { x, y }, button = "none") =>
         send("Input.dispatchMouseEvent", {
           type: { press: "mousePressed", release: "mouseReleased", move: "mouseMoved" }[type],
           x,
           y,
           button,
-          buttons: type == "press" ? 2 : 0,
+          buttons: type == "release" ? 0 : { left: 1, right: 2 }[button] || 0,
           clickCount: type == "move" ? 0 : 1,
         }),
       /* A step of a regular wheel is 100. Up is negative. */
@@ -95,10 +97,10 @@ export async function openChrome(extension = "dist") {
           speed: 700,
           gestureSourceType: "mouse",
         }),
-      key: (type, modifier) =>
+      key: (type, name) =>
         send("Input.dispatchKeyEvent", {
           type: type == "press" ? "keyDown" : "keyUp",
-          ...keys[modifier],
+          ...keys[name],
           ...(type == "release" && { modifiers: 0 }),
         }),
       reload: () => send("Page.reload"),

@@ -54,6 +54,7 @@ function getActions({ mouse, wheel, key, evaluate }) {
       await wheel(point, deltaX, deltaY, activationKey);
       await sleep(350);
     },
+    sendWheel: wheel, // Without waiting for the zoom
     getState: () =>
       evaluate(`(() => {
         const html = document.documentElement;

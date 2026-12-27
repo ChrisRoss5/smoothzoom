@@ -62,7 +62,8 @@ export async function openFirefox(extension = "dist-firefox") {
       browser, so they take the same way as real ones, and can also open menus. */
       mouse(type, point, name) {
         const types = { press: "mousedown", release: "mouseup", move: "mousemove" };
-        const [button, buttons] = name == "right" ? [2, type == "release" ? 0 : 2] : [0, 0];
+        const button = name == "right" ? 2 : 0;
+        const buttons = type == "release" ? 0 : { left: 1, right: 2 }[name] || 0;
         const events = [{ type: types[type], button, buttons }];
         // Usually comes from the system, at the same moment: on Windows with the
         // release, and on others with the press
@@ -87,10 +88,10 @@ export async function openFirefox(extension = "dist-firefox") {
         const events = Array(75).fill({ deltaY: 12, deltaMode: 0 });
         return input("synthesizeWheelAtPoint", point, events, 16);
       },
-      key: (type, modifier) =>
+      key: (type, name) =>
         browser.evaluate(`{
           const { event } = ${importEvents};
-          const key = ${JSON.stringify(keys[modifier])};
+          const key = ${JSON.stringify(keys[name])};
           event.sendSingleKey(key, window, "${type == "press" ? "keydown" : "keyup"}");
         }`),
       setPlatform: (platform) =>
@@ -137,6 +138,8 @@ const keys = {
   altKey: { key: "Alt", code: "AltLeft" },
   ctrlKey: { key: "Control", code: "ControlLeft" },
   shiftKey: { key: "Shift", code: "ShiftLeft" },
+  ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft" },
+  ArrowRight: { key: "ArrowRight", code: "ArrowRight" },
 };
 /* What its own tests use */
 const importEvents = `ChromeUtils.importESModule("chrome://remote/content/shared/webdriver/Event.sys.mjs")`;
