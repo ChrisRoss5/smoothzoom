@@ -27,7 +27,8 @@ export async function openZoomer() {
   async function collectErrors() {
     const isError = ({ method, params }) =>
       method == "Runtime.exceptionThrown" ||
-      (method == "log.entryAdded" && params.level == "error");
+      (method == "Log.entryAdded" && params.entry.level == "error") ||
+      (method == "log.entryAdded" && params.level == "error"); // Firefox
     while (true) {
       const text = JSON.stringify((await browser.waitFor(isError)).params);
       if (/-extension:\/\//.test(text)) errors.push(text.slice(0, 500));

@@ -110,6 +110,7 @@ export async function openChrome(extension = "dist") {
     if (metrics) {
       await send("Page.enable");
       await send("Runtime.enable"); // Reports errors
+      await send("Log.enable"); // And the ones in listeners of the extension
       await send("Emulation.setDeviceMetricsOverride", {
         deviceScaleFactor: 1,
         mobile: false,

@@ -28,6 +28,7 @@ try {
   const page = await zoomer.openPage(url);
   await run(page);
   await checkIcon(page, url);
+  await checkOwnPages();
 } finally {
   await zoomer.close();
   server.close();
@@ -205,6 +206,22 @@ async function run(page) {
     await wheel(cursor, -100, key);
     await expectScale(`${key} is the default on ${platform}`, 2);
     await release(cursor, key);
+  }
+}
+/* They load the scripts on their own, and one of them could be missing */
+async function checkOwnPages() {
+  const root = await zoomer.worker.evaluate("chrome.runtime.getURL('')");
+  await zoomer.setOptions({ holdToZoom: true });
+  for (const path of ["index.html", "updated/2.0/updated.html", "donate/donate.html"]) {
+    const { press, wheel, release, getState } = await zoomer.openPage(root + path);
+    await zoomer.setOptions({ scrollInZoom: true });
+    await press(cursor);
+    await wheel(cursor, -100);
+    await release(cursor);
+    expect(`${path} zooms`, (await getState()).isZoomed, true);
+    await zoomer.setOptions({ scrollInZoom: false });
+    await sleep(600);
+    expect("and follows the options", (await getState()).isZoomed, false);
   }
 }
 /* The one in the toolbar. It should only change while the zoom is active. */

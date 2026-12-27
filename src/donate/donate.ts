@@ -239,9 +239,11 @@
     closeEl.onclick = close;
   }
   // The extension works in here too, so the codes can also be reached with it
-  if (window.chrome?.storage) {
-    const scriptEl = document.createElement("script");
-    scriptEl.src = "../inject/content-script.js";
-    document.body.append(scriptEl);
-  }
+  if (window.chrome?.storage)
+    for (const file of ["sounds/sounds.js", "inject/content-script.js"]) {
+      const scriptEl = document.createElement("script");
+      scriptEl.src = "../" + file;
+      scriptEl.async = false; // Keeps the order
+      document.body.append(scriptEl);
+    }
 })();
