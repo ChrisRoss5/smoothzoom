@@ -117,33 +117,44 @@
       .expanded #tabs::after {
         translate: 100%;
       }
-      /* A scrollbar that lies over the content, so it never moves it */
-      #thumb {
+      /* Buttons that go on by a few options, and show that there are more */
+      .arrow {
         display: none;
         position: absolute;
         z-index: 2;
-        right: -14px;
-        width: 4px;
-        border-radius: 3px;
-        background: #97a6c4;
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 200ms, visibility 200ms, background 150ms, width 150ms;
+        left: calc(50% - 25px);
+        width: 36px;
+        height: 18px;
+        padding: 0;
+        border: none;
+        /* Hides the letters behind it */
+        background: radial-gradient(closest-side, white 40%, transparent);
+        cursor: pointer;
       }
-      #thumb::before {
+      .arrow::before {
         content: "";
         position: absolute;
-        inset: 0 -1px 0 -4px;
+        left: 14px;
+        top: 5px;
+        width: 7px;
+        height: 7px;
+        border: solid #21a0ff;
+        border-width: 0 2px 2px 0;
+        rotate: 45deg;
+        transition: scale 200ms;
       }
-      #thumb:hover,
-      #thumb:active {
-        width: 6px;
-        background: #21a0ff;
+      .arrow:hover::before {
+        scale: 1.25;
       }
-      .has-above #thumb,
-      .has-below #thumb {
-        opacity: 1;
-        visibility: visible;
+      #up::before {
+        top: 7px;
+        rotate: 225deg;
+      }
+      /* Only when the popup opens */
+      @keyframes nod {
+        50% {
+          translate: 0 4px;
+        }
       }
     </style>
   </head>
@@ -434,7 +445,7 @@
                       <input tabindex="-1" type="checkbox" key="playSounds" />
                       <div class="info">
                         They play while you zoom. With Alt, Ctrl or Shift, a page is
-                        silent until you click it once.
+                          silent until you click it once.
                       </div>
                     </label>
                     <div id="sound-settings" class="settings">
@@ -527,7 +538,7 @@
             connect: () => ({ postMessage() {}, onDisconnect: onEvent }),
             onUpdated: onEvent,
           },
-          scripting: { executeScript: async () => [{ result: "text/html" }] },
+          scripting: { executeScript: async () => [{ result: false }] },
           commands: { getAll: (callback) => callback([shortcut]) },
         };
         Object.defineProperty(window, "chrome", { value });
@@ -563,49 +574,43 @@
         #content { --closed: 225deg; --open: 45deg; }
         #content:not(.ready) * { transition: none !important; }
       `;
+      /* The ends of the list fade out as far as there is more to scroll to: --up and --down
+      go from 0 to 1. Without corners in the curve, no edge can be seen. */
+      function getFade() {
+        const height = 56;
+        const getStops = (name, getPlace) =>
+          Array.from({ length: 9 }, (_, i) => {
+            const hidden = (1 - Math.sin((i / 8) * (Math.PI / 2))).toFixed(3);
+            return `rgb(0 0 0 / calc(1 - ${hidden} * var(--${name}))) ${getPlace((i / 8) * height)}`;
+          });
+        const top = getStops("up", (y) => y + "px");
+        const bottom = getStops("down", (y) => `calc(100% - ${y}px)`).reverse();
+        return `linear-gradient(${[...top, ...bottom]})`;
+      }
       const versions = [
         {
           name: "Scroll",
-          text: "The other options open below the main ones, and it scrolls down to them. Nothing new to learn, and all options are on one page.",
-          closeText: "Fewer options",
-          hasScroll: true,
+          text: "All options are in one list, without a button to open the others. The wheel moves it option by option.",
+          isList: true,
           css:
             reset +
             `
-            #content { --closed: -45deg; --open: 135deg; }
-            /* As high as the main options, so there's nothing to scroll until more are open */
+            /* From the keys to the footer. The other versions need the last 25px for buttons. */
             #pages {
-              --above: 0px; --below: 0px;
-              height: 241px; overflow: hidden auto; overscroll-behavior: contain;
-              scrollbar-width: none; clip-path: none;
-              mask: linear-gradient(transparent, black var(--above) calc(100% - var(--below)), transparent);
-              transition: --above 200ms, --below 200ms;
+              position: relative; height: 266px; overflow: hidden auto; overscroll-behavior: contain;
+              scrollbar-width: none; clip-path: none; outline: none; mask: ${getFade()};
             }
-            .has-above #pages { --above: 30px; }
-            .has-below #pages { --below: 30px; }
-            .expanded #main { visibility: visible; }
-            #more { display: none; position: relative; padding-right: 15px; }
-            .unfolded #more { display: flow-root; }
-            #more::after { content: none; }
-            #more::before {
-              content: ""; display: block; position: static; width: 30%; margin: 8px auto;
-              border-top: 1px solid #59595966; border-radius: 0; box-shadow: none; opacity: 1; transition: none;
-            }
+            #more { position: relative; padding-right: 15px; pointer-events: auto !important; }
+            #more::before, #more::after { content: none; }
             #scroller { height: auto; padding: 0; overflow: visible; mask: none; }
-            /* Points to where there is more. The upper one takes the place of the line. */
-            #content > .line, #actions { position: relative; }
-            #content > .line { transition: border-color 200ms; }
-            #content.has-above > .line { border-color: transparent; }
-            #content > .line::after, #actions::after {
-              content: ""; position: absolute; z-index: 1; left: calc(50% - 4px); width: 7px; height: 7px;
-              border: solid #21a0ff; border-width: 0 2px 2px 0; opacity: 0; transition: opacity 200ms;
-            }
-            #content > .line::after { top: -2px; rotate: 225deg; }
-            #actions::after { left: calc(50% - 8px); top: 1px; rotate: 45deg; }
-            #content.has-above > .line::after, .has-below > #actions::after {
-              opacity: 1; animation: point-down 600ms ease-in-out 8 alternate;
-            }
-            #thumb { display: block; }
+            #more-toggle { display: none; }
+            #actions { height: 32px; align-items: center; justify-content: center; padding: 0 0 4px; }
+            #reset { padding: 4px 10px; font-size: 13px; }
+            /* The arrow takes its place */
+            #content > .line { opacity: calc(1 - var(--up)); }
+            .arrow { display: block; }
+            #up { opacity: var(--up); }
+            #down { opacity: var(--down); animation: nod 1.4s ease-in-out 700ms 2; }
           `,
         },
         {
@@ -795,7 +800,7 @@
         // All moves are transitions
         toggle.addEventListener("click", () =>
           popup.requestAnimationFrame(() => {
-            if (slowEl.checked && !version.hasScroll)
+            if (slowEl.checked)
               for (const animation of page.getAnimations()) animation.playbackRate = 0.15;
           })
         );
@@ -812,108 +817,194 @@
           frame.style.height = find("#popup").offsetHeight + "px";
         }).observe(find("#popup"));
         applyVersion();
+        scroller.apply();
         applyWarnings();
       }
-      /* Everything that Scroll needs. The keys above and the buttons below stay in place,
-      and only the options between them scroll. */
+      /* Everything that Scroll needs. The browser's own scrolling isn't soft: with CSS scroll
+      snap, a step jumps over three options and then creeps back, and if animations are
+      off in Windows, it never moves smoothly. So this follows the wheel on its own. */
       function createScroller(popup) {
         const { document: page } = popup;
-        const content = page.querySelector("#content");
-        const main = page.querySelector("#main");
-        const more = page.querySelector("#more");
-        const pages = page.querySelector("#pages");
-        const toggle = page.querySelector("#more-toggle");
-        const thumb = page.createElement("div");
-        thumb.id = "thumb";
-        content.append(thumb);
-        const isOpen = () => content.classList.contains("expanded");
+        const [content, main, more, pages, actions] = ["content", "main", "more", "pages", "actions"].map(
+          (id) => page.getElementById(id)
+        );
+        const arrows = [-1, 1].map((direction) => {
+          const arrow = page.createElement("button");
+          arrow.id = direction < 0 ? "up" : "down";
+          arrow.className = "arrow";
+          arrow.tabIndex = -1;
+          arrow.title = "More options";
+          arrow.onclick = () => version.isList && go(3 * direction);
+          content.append(arrow);
+          return arrow;
+        });
+        /* The list moves to the goal through three filters in a row. Each one makes it
+        softer, so the speed never jumps, also if the goal changes on the way. */
+        let goal = 0;
+        let filters = [0, 0, 0];
+        let speed = 0;
+        let lastTime = 0;
         let nextFrame;
+        /* When fingers on a touchpad moved it for the last time */
+        let lastTouch = -1000;
+        /* Settings that are opening below their option */
+        let opening;
 
-        toggle.addEventListener("click", () => {
-          if (!version.hasScroll) return;
-          const time = slowEl.checked ? 2700 : 400;
-          if (!isOpen()) return glide(() => 0, time, fold);
-          content.classList.add("unfolded");
-          // A bit of the main options stays, to show that they are still there
-          glide(() => more.offsetTop - 15, time);
-        });
-        // The user is faster. Closing always goes on, because the options are about to go.
-        pages.addEventListener("wheel", () => isOpen() && stop(), { passive: true });
-        pages.addEventListener("scroll", update);
-        new popup.ResizeObserver(update).observe(more);
-        // Settings that open below their option. The place they end at moves meanwhile.
-        more.addEventListener("transitionrun", ({ target, propertyName }) => {
-          if (!version.hasScroll || propertyName != "grid-template-rows") return;
-          const from = pages.scrollTop;
-          glide(() => {
-            const { bottom } = target.getBoundingClientRect();
-            const hidden = bottom - pages.getBoundingClientRect().bottom;
-            // Not where it fades out
-            return Math.max(from, pages.scrollTop + hidden + 30);
-          }, 300);
-        });
-        // The popup turns the main options off while the others are open
-        new popup.MutationObserver(() => {
-          if (version.hasScroll && main.inert) main.inert = false;
-        }).observe(main, { attributeFilter: ["inert"] });
-
-        thumb.addEventListener("pointerdown", (e) => {
+        // Also over the keys, and never for the sliders
+        page.addEventListener("wheel", onWheel, { passive: false });
+        page.addEventListener("keydown", (e) => {
+          const steps = { ArrowDown: 1, ArrowUp: -1, PageDown: 5, PageUp: -5, Home: -99, End: 99 }[e.key];
+          const isUsed = e.target.matches("select, [type=range], [type=radio]");
+          if (!version.isList || !steps || isUsed) return;
           e.preventDefault();
-          stop();
-          thumb.setPointerCapture(e.pointerId);
-          const from = pages.scrollTop;
-          const move = ({ clientY }) => {
-            const { scrollHeight, clientHeight } = pages;
-            pages.scrollTop = from + ((clientY - e.clientY) * scrollHeight) / clientHeight;
-          };
-          thumb.addEventListener("pointermove", move);
-          thumb.addEventListener(
-            "lostpointercapture",
-            () => thumb.removeEventListener("pointermove", move),
-            { once: true }
-          );
+          go(steps);
         });
-        return { fold };
+        pages.addEventListener("focusin", ({ target }) => {
+          if (!version.isList) return;
+          // The browser jumps there, but that can't be seen before the next frame
+          popup.requestAnimationFrame(() => {
+            pages.scrollTop = filters[2];
+            show(target.closest("[data-row]") || target);
+          });
+        });
+        pages.addEventListener("scroll", updateFade);
+        new popup.ResizeObserver(updateFade).observe(more);
+        pages.addEventListener("touchstart", stop, { passive: true });
+        // Only after fingers on the screen, because everything else stops at an option
+        pages.addEventListener("scrollend", () => {
+          if (!version.isList || nextFrame) return;
+          filters.fill(pages.scrollTop);
+          goal = getNearest(pages.scrollTop);
+          start();
+        });
+        more.addEventListener("transitionrun", ({ target, propertyName }) => {
+          if (!version.isList || propertyName != "grid-template-rows") return;
+          opening = target;
+          start();
+        });
+        for (const type of ["transitionend", "transitioncancel"])
+          more.addEventListener(type, ({ target }) => {
+            if (target == opening) opening = undefined;
+          });
+        // Everything can be used at any time
+        const observer = new popup.MutationObserver(enable);
+        for (const el of [main, more]) observer.observe(el, { attributeFilter: ["inert"] });
+        return { apply };
 
-        function glide(getTarget, time, done) {
+        function apply() {
           stop();
-          const from = pages.scrollTop;
-          const start = popup.performance.now();
-          const move = (now) => {
-            const part = Math.min(Math.max((now - start) / time, 0), 1);
-            const eased = part < 0.5 ? 4 * part ** 3 : 1 - 4 * (1 - part) ** 3;
-            pages.scrollTop = from + (getTarget() - from) * eased;
-            if (part < 1) nextFrame = popup.requestAnimationFrame(move);
-            else done?.();
-          };
+          opening = undefined;
+          (version.isList ? more : content).append(actions);
+          for (const el of pages.querySelectorAll("input, select, button"))
+            if (version.isList && !el.hidden) el.removeAttribute("tabindex");
+            else el.tabIndex = -1;
+          enable();
+          goal = pages.scrollTop = 0;
+          filters.fill(0);
+          updateFade();
+        }
+        function enable() {
+          if (!version.isList) return;
+          for (const el of [main, more]) if (el.inert) el.inert = false;
+        }
+        function onWheel(e) {
+          if (!version.isList || !e.deltaY || e.ctrlKey) return;
+          e.preventDefault();
+          const steps = e.timeStamp - lastTouch > 150 && getWheelSteps(e);
+          if (steps) return go(steps * Math.sign(e.deltaY));
+          lastTouch = e.timeStamp;
+          goal = limit(goal + e.deltaY);
+          start();
+        }
+        /* 0 for touchpads. Wheels send 120 per step, divided by the scale of the display. */
+        function getWheelSteps({ deltaMode, deltaY, wheelDeltaY }) {
+          if (deltaMode) return 1;
+          if (Math.abs(deltaY) < 20) return 0;
+          const steps = [1, popup.devicePixelRatio].map((scale) => (Math.abs(wheelDeltaY) * scale) / 120);
+          return Math.round(steps.find((n) => n > 0.9 && Math.abs(n - Math.round(n)) < 0.03) || 0);
+        }
+        /* Goes on by this many options, from the one that it's already going to */
+        function go(steps) {
+          const stops = getStops();
+          const ahead = steps > 0 ? stops.filter((y) => y > goal + 1) : stops.filter((y) => y < goal - 1).reverse();
+          lastTouch = -1000;
+          if (!ahead.length) return;
+          goal = ahead[Math.min(Math.abs(steps), ahead.length) - 1];
+          start();
+        }
+        /* Where the list can stop: with an option at the top. Ones that don't fit get more
+        than one stop, so that everything in them can be reached. */
+        function getStops() {
+          const end = pages.scrollHeight - pages.clientHeight;
+          const { top } = pages.getBoundingClientRect();
+          const stops = [0];
+          for (const row of [...pages.querySelectorAll("[data-row]:not(.line)"), actions]) {
+            const { top: rowTop, height } = row.getBoundingClientRect();
+            const y = rowTop - top + pages.scrollTop;
+            for (let i = 0; i < height; i += pages.clientHeight / 2) stops.push(y + i);
+          }
+          // The last hop shouldn't be tiny
+          return [...stops.filter((y) => y < end - 12), end];
+        }
+        function getNearest(y) {
+          return getStops().reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
+        }
+        function limit(y) {
+          return Math.max(0, Math.min(y, pages.scrollHeight - pages.clientHeight));
+        }
+        /* As far as it has to, so that the fade doesn't hide it */
+        function show(el) {
+          const { top, bottom, height } = pages.getBoundingClientRect();
+          const row = el.getBoundingClientRect();
+          const above = row.top - top + pages.scrollTop - 32;
+          const below = row.bottom - bottom + pages.scrollTop + 32;
+          const stops = getStops();
+          if (goal > above) goal = stops.findLast((y) => y <= Math.max(above, 0));
+          else if (goal < below && row.height < height)
+            goal = stops.find((y) => y >= Math.min(below, limit(Infinity)));
+          start();
+        }
+        function start() {
+          if (nextFrame) return;
+          lastTime = popup.performance.now();
+          speed = 0;
           nextFrame = popup.requestAnimationFrame(move);
         }
         function stop() {
           popup.cancelAnimationFrame(nextFrame);
+          nextFrame = undefined;
         }
-        function fold() {
-          stop();
-          content.classList.remove("unfolded");
-          pages.scrollTop = 0;
+        function move(now) {
+          const isTouched = now - lastTouch < 120;
+          if (opening) show(opening);
+          else if (!isTouched) goal = getNearest(goal);
+          // It stays closer to fingers. The change is soft too.
+          const time = (Math.min(Math.max(now - lastTime, 0), 50) / 1000) * (slowEl.checked ? 0.15 : 1);
+          lastTime = now;
+          speed += ((isTouched ? 60 : 17) - speed) * (speed ? 1 - Math.exp(-15 * time) : 1);
+          const part = 1 - Math.exp(-speed * time);
+          let from = limit(goal);
+          filters = filters.map((y) => (from = limit(y + (from - y) * part)));
+          const isThere = !opening && !isTouched && filters.every((y) => Math.abs(y - goal) < 0.3);
+          if (isThere) filters.fill(goal);
+          pages.scrollTop = filters[2];
+          nextFrame = isThere ? undefined : popup.requestAnimationFrame(move);
         }
-        function update() {
-          const { scrollTop, scrollHeight, clientHeight, offsetTop } = pages;
-          const isScrolling = version.hasScroll && scrollHeight > clientHeight;
-          content.classList.toggle("has-above", isScrolling && scrollTop > 1);
-          content.classList.toggle(
-            "has-below",
-            isScrolling && scrollHeight - clientHeight - scrollTop > 1
-          );
-          const scale = clientHeight / scrollHeight;
-          thumb.style.top = offsetTop + scrollTop * scale + "px";
-          thumb.style.height = clientHeight * scale + "px";
+        function updateFade() {
+          const { scrollTop } = pages;
+          const soften = (y) => Math.sin((Math.min(Math.max(y, 0) / 48, 1) * Math.PI) / 2);
+          const levels = { "--up": soften(scrollTop), "--down": soften(limit(Infinity) - scrollTop) };
+          for (const [name, level] of Object.entries(levels)) content.style.setProperty(name, level);
+          const { offsetTop, offsetHeight } = pages;
+          arrows[0].style.top = offsetTop - 18 + "px";
+          arrows[1].style.top = offsetTop + offsetHeight - 18 + "px";
+          arrows[0].style.visibility = levels["--up"] ? "" : "hidden";
+          arrows[1].style.visibility = levels["--down"] ? "" : "hidden";
         }
       }
       function applyVersion() {
         const { contentDocument: page } = frame;
         page.querySelector("#version").textContent = version.css;
-        page.querySelector("#toggle-label > :last-child").textContent =
-          version.closeText || "Main options";
       }
       function applyWarnings() {
         const warnings = frame.contentDocument.querySelectorAll(".warning");
@@ -928,10 +1019,10 @@
         content.classList.remove("ready"); // No transitions
         applyVersion();
         if (content.classList.contains("expanded")) toggle.click();
-        scroller.fold();
+        scroller.apply();
         void content.offsetHeight;
         content.classList.add("ready");
-        openTimer = setTimeout(() => toggle.click(), 500);
+        if (!version.isList) openTimer = setTimeout(() => toggle.click(), 500);
       }
       warningsEl.onchange = applyWarnings;
       fullEl.onchange = () => {
