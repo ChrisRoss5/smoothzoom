@@ -182,7 +182,7 @@
 
     <section id="list">
       <h2>What's new in 2.0</h2>
-      <p>Many of these fixes come from your feedback. Thank you!</p>
+      <p>Many of these changes come from your feedback. Thank you!</p>
       <p class="key-tip" role="status" hidden>
         <span>
           On your system, right click opens the menu before you can zoom.
@@ -193,32 +193,33 @@
           <span class="alt-tip"><br />If Alt zooms your whole desktop, pick Ctrl in the popup.</span>
         </span>
       </p>
+      <p class="support">
+        <b>SmoothZoom now supports 5 browsers:</b> Chrome, Edge, Brave, Opera and
+        Firefox. Firefox has its own version with the same features, and the others
+        install it from the Chrome Web Store.
+      </p>
       <div class="groups">
         <div>
           <h3>Zooming</h3>
           <ul>
-            <li>
-              <b>Scroll while zoomed.</b> The wheel scrolls the zoomed page, and
-              with <kbd>Shift</kbd> it goes sideways. Turn it on in the popup.
-            </li>
             <li>
               <b class="shortcut">Alt+Q</b> freezes the view and
               lets it follow the cursor again. The keys can be changed in
               <button class="link" id="shortcuts"><span class="browser-name">the browser's</span> shortcuts</button>.
             </li>
             <li>
-              <b>Fullscreen videos</b> zoom without leaving fullscreen, also with
-              <kbd class="alt-key">Alt</kbd>, <kbd>Ctrl</kbd> and <kbd>Shift</kbd>.
+              <b>Scroll while zoomed.</b> The wheel scrolls the zoomed page, and
+              with <kbd>Shift</kbd> it goes sideways. Turn it on in the popup.
+            </li>
+            <li>
+              <b>Smaller steps.</b> The lowest Strength is +5% instead of +25%.
+            </li>
+            <li>
+              <b>Fullscreen videos</b> zoom with every key, and go back when you let
+              go.
             </li>
             <li>
               <b>Dialogs and popovers</b> zoom together with the page.
-            </li>
-            <li>
-              <b>Gentler steps.</b> The lowest strength is +5% instead of +25%,
-              and zooming out no longer jumps all the way out.
-            </li>
-            <li>
-              <b>Every step counts</b>, however fast you turn the wheel.
             </li>
           </ul>
         </div>
@@ -226,64 +227,47 @@
           <h3>Look and sound</h3>
           <ul>
             <li>
-              <b>Play sounds</b> while you zoom. Pick one of 6, or your own file
-              with up to 10 seconds.
-            </li>
-            <li>
               <b>The icon in the toolbar</b> is new. It turns with the wheel and
               changes its colors while you are zoomed. You can keep it still.
             </li>
+            <li><b>Outline.</b> Pick its color, or turn it off.</li>
             <li>
-              <b>Outline and background color</b> can be chosen. Changes show live
-              on the page.
+              <b>Custom background.</b> Pick a color for everything around the page
+              when you zoom out, with opacity, blur, gray, round corners and glow.
             </li>
             <li>
-              <b>Custom background</b> has new effects: opacity, blur, gray, round
-              corners and glow.
+              <b>Play sounds</b> while you zoom. Pick one of 6, or your own file
+              with up to 10 seconds.
             </li>
           </ul>
         </div>
         <div>
           <h3>Popup</h3>
           <ul>
-            <li>
-              <b>All options</b> are in one list that scrolls. Strength and
-              Smoothness show their values.
-            </li>
+            <li><b>Strength and Smoothness</b> always show their values.</li>
             <li>
               <b>Don't zoom out below 100%</b> stops at the original size.
             </li>
-            <li><b>Disable on this site</b> turns the extension off where you don't need it.</li>
+            <li>
+              <b>Disable on this site</b> turns SmoothZoom off where you don't need
+              it.
+            </li>
             <li><b>Reset all</b> brings back the default settings.</li>
-            <li>It tells you when SmoothZoom can't run on a page.</li>
+            <li><b>A message</b> tells you if SmoothZoom can't run on a page.</li>
           </ul>
         </div>
         <div>
           <h3>Fixes</h3>
           <ul>
-            <li>
-              Large pages start zooming faster, and it works while a page is still
-              loading.
-            </li>
-            <li>
-              Pages don't stay zoomed anymore if you let go in another window, or
-              when you go back to them.
-            </li>
-            <li class="windows-only">
-              The right-click menu doesn't open after a zoom without Smoothness, and
-              neither does the one of Google Maps.
-            </li>
+            <li>Fixed headers and menus stay in place on many more sites.</li>
             <li>
               Touchpads zoom gradually instead of far too fast, and the page doesn't
               scroll away when you let go.
             </li>
-            <li>
-              Fixed headers stay in place on many more sites, and so do the
-              previews on YouTube.
-            </li>
-            <li>Embedded frames, web components and right-to-left pages work.</li>
+            <li>The zoom ends if you let go in another window.</li>
+            <li>Zooming out doesn't jump far past the original size anymore.</li>
+            <li>Right-to-left pages don't move to the side when you zoom.</li>
             <li class="mac-only" hidden>Zooming with <kbd>Shift</kbd> works on Macs.</li>
-            <li>Firefox has the same version as Chrome again.</li>
           </ul>
         </div>
       </div>
