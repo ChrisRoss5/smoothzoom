@@ -700,9 +700,12 @@ interface Stop {
   }
   for (const [id, { name }] of Object.entries(zoomSounds.sounds)) {
     const el = document.createElement("label");
-    el.innerHTML = `<input type="radio" name="sound" data-key="sound" value="${id}" />${name}`;
+    const inputEl = document.createElement("input");
+    Object.assign(inputEl, { type: "radio", name: "sound", value: id });
+    inputEl.dataset.key = "sound";
     // Includes the arrow keys, and clicking the same one again
-    (el.firstChild as HTMLElement).onclick = () => pickSound(id);
+    inputEl.onclick = () => pickSound(id);
+    el.append(inputEl, name);
     find("#sounds").append(el);
   }
   for (const el of findAll("[data-close]")) el.onclick = close;
