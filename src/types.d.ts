@@ -62,6 +62,14 @@ interface LocalStorage {
   ownSound: string; // see own-sound.ts
 }
 
+/* From a page to the background. The answer is true if it plays there. */
+interface SoundRequest {
+  message: "PREPARE_SOUND" | "PLAY_SOUND";
+  sound: string;
+  steps?: number; // of the wheel, negative while zooming out
+  volume?: number;
+}
+
 /* Missing in the types. Unlike chrome.storage.onChanged, pages don't get the changes
 of the local storage too, which can be an own sound of 1 MB. */
 declare namespace chrome.storage {

@@ -414,10 +414,18 @@ const zoomSounds = (() => {
   let isAwake = false;
   let isStarting = false;
   let waiting = 0;
+  let isBackground = false;
 
-  /* Browsers need a click or a key before that, and Alt, Ctrl and Shift don't count */
+  /* Browsers need a click or a key before that, and Alt, Ctrl and Shift don't count.
+  Only the background of the extension can always play. */
   function isAllowed() {
-    return (navigator as any).userActivation?.hasBeenActive ?? true;
+    return isBackground || ((navigator as any).userActivation?.hasBeenActive ?? true);
+  }
+  /* Only runs in the background, see background/sounds.ts */
+  function playForPage({ message, sound, steps = 0, volume = 0 }: SoundRequest) {
+    isBackground = true;
+    if (message == "PREPARE_SOUND") prepare(sound);
+    else play(steps, sound, volume);
   }
   /* Creating it can take 100 ms, so this runs before the wheel turns */
   function prepare(id: string) {
@@ -493,9 +501,11 @@ const zoomSounds = (() => {
     return (await own.sound) || sounds.clock; // The file stays on one computer
   }
   async function loadOwnSound() {
-    const { ownSound } = await new Promise<{ [key: string]: any }>((resolve) =>
-      chrome.storage.local.get("ownSound", resolve)
-    );
+    const { ownSound } = await new Promise<{ [key: string]: any }>((resolve) => {
+      if (chrome.storage) chrome.storage.local.get("ownSound", resolve);
+      // Offscreen documents don't have it
+      else chrome.runtime.sendMessage({ message: "GET_OWN_SOUND" }, resolve);
+    });
     return ownSound && createOwnSound(decode(ownSound));
   }
   /* The opposite of encode() in own-sound.ts */
@@ -509,5 +519,5 @@ const zoomSounds = (() => {
     return samples;
   }
 
-  return { sounds, sampleRate, createOwnSound, createPlayer, prepare, play, preview, close };
+  return { sounds, sampleRate, createOwnSound, createPlayer, playForPage, prepare, play, preview, close };
 })();
