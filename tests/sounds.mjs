@@ -418,6 +418,8 @@ async function checkPopup({ evaluate }) {
   await choose(1);
   const state = await getState();
   expect("a short one is saved and picked", /^My sound,own-,1\d{5},$/.test(state) || state, true);
+  const isPickerShown = `document.querySelector("#sound").checkVisibility({ visibilityProperty: true })`;
+  expect("the others can't be picked then", await popup.evaluate(isPickerShown), false);
   await checkOwnSound(1);
   await choose(10);
   await checkOwnSound(10);
@@ -425,6 +427,7 @@ async function checkPopup({ evaluate }) {
   await popup.evaluate("location.reload()");
   await sleep(800);
   expect("without the file, it's the default", await getState(), "Clock,own-,0,");
+  expect("and others can be picked again", await popup.evaluate(isPickerShown), true);
   await choose(1);
   await popup.evaluate(`{
     const reset = document.querySelector("#reset");

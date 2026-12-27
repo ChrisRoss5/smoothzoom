@@ -46,8 +46,6 @@ if (isPresentation) {
   const titleEl = document.querySelector("#title") as HTMLElement;
   const reviewEl = document.querySelector("#review") as HTMLAnchorElement;
   const donateEl = document.querySelector("#donate") as HTMLElement;
-  const strengthValueEl = document.querySelector("#strength-value")!;
-  const transitionValueEl = document.querySelector("#transition-value")!;
   titleEl.onclick = () =>
     isPresentation
       ? location.assign(webstoreURL)
@@ -60,9 +58,10 @@ if (isPresentation) {
     if (inputEl.matches("[type='color'], .settings input")) {
       inputEl.addEventListener("input", valuePicked);
       inputEl.addEventListener("change", valueChanged);
-    } else if (inputEl.type == "range")
+    } else if (inputEl.type == "range") {
+      inputEl.addEventListener("input", () => showValue(inputEl));
       inputEl.addEventListener("change", inputClicked); // Includes arrow keys
-    else inputEl.addEventListener("click", inputClicked);
+    } else inputEl.addEventListener("click", inputClicked);
 
   if (!/^Win/.test(navigator.platform)) {
     const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
@@ -183,11 +182,11 @@ if (isPresentation) {
   let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {
     storage = { ...storage, ...(response as ChromeStorage) };
-    setInputValues();
-    void contentEl.offsetHeight; // Applies the styles without transitions
-    contentEl.classList.add("ready");
+    updateOwnSound(() => {
+      void contentEl.offsetHeight; // Applies the styles without transitions
+      contentEl.classList.add("ready");
+    });
   });
-  updateOwnSound();
   chrome.storage.sync.onChanged.addListener((changes) => {
     for (const key of Object.keys(changes))
       updateStorage(key as keyof ChromeStorage, changes[key].newValue);
@@ -274,11 +273,9 @@ if (isPresentation) {
       } else if (inputEl.matches(".settings input")) {
         if (!pickedInputs.has(inputEl)) showValue(inputEl, value as number);
       } else if (key == "strength") {
-        inputEl.value = strength.toFixed(2);
-        strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
+        showValue(inputEl, strength);
       } else if (key == "transition") {
-        inputEl.value = transition.toString();
-        transitionValueEl.textContent = transition + "ms";
+        showValue(inputEl, transition);
       }
     }
     const { noZoomOut, customBackground, disabledSites } = storage;
@@ -289,6 +286,9 @@ if (isPresentation) {
     contentEl.classList.toggle("no-zoom-out", noZoomOut);
     contentEl.classList.toggle("has-background", customBackground);
     contentEl.classList.toggle("has-sounds", playSounds);
+    // The others can be picked again once it's removed
+    const isOwn = soundEl.value == "own" && ownSoundEl.classList.contains("has-file");
+    contentEl.classList.toggle("has-own-sound", isOwn);
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
     updateSteps();
   }
@@ -299,7 +299,7 @@ if (isPresentation) {
     zoomSounds.preview(sound, storage.soundVolume);
     showSoundError("");
   }
-  function updateOwnSound() {
+  function updateOwnSound(onUpdated?: () => void) {
     chrome.storage.local.get("ownSoundName", ({ ownSoundName = "" }) => {
       ownOption.text = ownSoundName;
       if (ownSoundName) soundEl.add(ownOption);
@@ -308,6 +308,7 @@ if (isPresentation) {
       ownNameEl.textContent = ownNameEl.title = ownSoundName || "Your own sound";
       chooseEl.textContent = ownSoundName ? "Replace" : "Choose a file";
       setInputValues();
+      onUpdated?.();
     });
   }
   async function saveOwnSound() {
@@ -330,7 +331,7 @@ if (isPresentation) {
     }
   }
   function removeOwnSound() {
-    chrome.storage.local.remove(["ownSound", "ownSoundName"], updateOwnSound);
+    chrome.storage.local.remove(["ownSound", "ownSoundName"], () => updateOwnSound());
     if (storage.sound.startsWith("own")) chrome.storage.sync.remove("sound");
     showSoundError("");
   }
@@ -370,10 +371,15 @@ if (isPresentation) {
     } else inputEl.click();
     updateSteps(); // The option can also refuse to change
   }
-  function showValue(inputEl: HTMLInputElement, value: number) {
-    inputEl.value = String(value);
-    inputEl.parentElement!.dataset.value =
-      inputEl.max == "1" ? Math.round(value * 100) + "%" : value + "px";
+  function showValue(inputEl: HTMLInputElement, value = parseFloat(inputEl.value)) {
+    const key = inputEl.getAttribute("key");
+    // Setting the same value could move a slider that's being dragged
+    if (parseFloat(inputEl.value) != value) inputEl.value = String(value);
+    let text = value + "px";
+    if (key == "strength") text = `+${Math.round(getStrength(value) * 100)}%`;
+    else if (key == "transition") text = Math.round(value) + "ms";
+    else if (inputEl.max == "1") text = Math.round(value * 100) + "%";
+    inputEl.parentElement!.dataset.value = text;
   }
   /* Blur and grayscale can't be seen through an opaque color, so it becomes
   transparent as soon as one of them is used */
@@ -431,13 +437,9 @@ if (isPresentation) {
     } else if (this.type == "radio") {
       chrome.storage.sync.set({ activationKey: key });
     } else if (key == "strength") {
-      const strength = parseFloat(this.value);
-      chrome.storage.sync.set({ strength });
-      strengthValueEl.textContent = (1 + getStrength(strength)).toFixed(2);
+      chrome.storage.sync.set({ strength: parseFloat(this.value) });
     } else if (key == "transition") {
-      const transition = Math.round(parseFloat(this.value));
-      chrome.storage.sync.set({ transition });
-      transitionValueEl.textContent = transition + "ms";
+      chrome.storage.sync.set({ transition: Math.round(parseFloat(this.value)) });
     } else {
       if (key == "useScreenshot" && isPresentation) {
         this.checked = false;

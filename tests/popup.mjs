@@ -174,6 +174,18 @@ async function checkScrolling(evaluate, send, open, prepare) {
   expect("and not at the start", place > 0, true);
   await wheel(-100, 12);
   expect("many steps go back to the start", await evaluate("list.scrollTop"), 0);
+  const middle = await evaluate(`(() => {
+    const { left, top, width, height } = find("#transition input").getBoundingClientRect();
+    return { x: left + width / 2, y: top + height / 2 };
+  })()`);
+  const drag = (type, x) =>
+    send("Input.dispatchMouseEvent", { type, x, y: middle.y, button: "left", buttons: 1, clickCount: 1 });
+  await drag("mousePressed", middle.x);
+  await drag("mouseMoved", middle.x + 200);
+  await sleep(100);
+  const getValue = `getComputedStyle(find("#transition"), "::before").content + list.scrollTop`;
+  expect("the value changes while a slider is dragged", await evaluate(getValue), '"400ms"0');
+  await drag("mouseReleased", middle.x + 200);
   const isArrowClicked = `(() => {
     const { left, bottom } = find("#down").getBoundingClientRect();
     return !!document.elementFromPoint(left + 18, bottom - 8)?.closest(".arrow");

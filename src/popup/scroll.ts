@@ -32,6 +32,8 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   areaEl.addEventListener("wheel", onWheel as EventListener, { passive: false });
   areaEl.addEventListener("keydown", onKeydown as EventListener);
   optionsEl.addEventListener("focusin", ({ target }) => {
+    // Whatever gets clicked is visible, and a slider shouldn't move away from the mouse
+    if (!(target as Element).matches(":focus-visible")) return;
     // The browser jumps there, but that can't be seen before the next frame
     requestAnimationFrame(() => {
       optionsEl.scrollTop = filters[2];

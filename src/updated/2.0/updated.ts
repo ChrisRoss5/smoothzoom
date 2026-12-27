@@ -572,7 +572,7 @@ interface Stop {
       if (inputEl.type == "checkbox") inputEl.checked = value as boolean;
       else inputEl.value = String(value);
     }
-    find("#strength").textContent = (1 + state.strength).toFixed(2);
+    find("#strength").textContent = `+${Math.round(state.strength * 100)}%`;
     find("#freeze").setAttribute("aria-pressed", String(!state.isFollowing));
     find("#freeze-state").textContent = state.isFollowing
       ? "holds the view still while the cursor moves."
@@ -607,7 +607,7 @@ interface Stop {
     if (this.type == "color") previewColor({ [key]: this.value });
     else if (this.type == "range") {
       state.strength = getStrength(parseFloat(this.value));
-      find("#strength").textContent = (1 + state.strength).toFixed(2);
+      find("#strength").textContent = `+${Math.round(state.strength * 100)}%`;
       requestFrame();
     }
   }

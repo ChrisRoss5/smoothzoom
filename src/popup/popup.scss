@@ -306,10 +306,22 @@ label {
     flex: 1;
     margin-left: 30px;
   }
-}
-#strength-value,
-#transition-value {
-  flex: 1 1 40%;
+  /* The value replaces the name, like in the settings below */
+  &::before {
+    content: attr(data-value);
+    display: none;
+    width: 35%;
+    color: #0a62b4;
+  }
+  &:hover:not(:has(.info:hover)),
+  &:has(:active) {
+    > div:first-child {
+      display: none;
+    }
+    &::before {
+      display: block;
+    }
+  }
 }
 #reset {
   display: block;
@@ -437,9 +449,19 @@ nothing moves. */
   font-size: 13px;
   text-overflow: ellipsis;
   cursor: pointer;
+  transition: width 300ms, margin 300ms, padding 300ms, opacity 200ms, visibility 300ms;
   &:focus-visible {
     outline: 2px solid $blue;
     outline-offset: -1px;
+  }
+  /* Comes back when the user's own sound gets removed */
+  .has-own-sound & {
+    width: 0;
+    margin-right: -12px; // The gap
+    padding: 0;
+    border-width: 0;
+    opacity: 0;
+    visibility: hidden;
   }
 }
 #own-sound {
