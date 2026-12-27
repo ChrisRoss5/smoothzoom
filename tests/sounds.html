@@ -56,8 +56,18 @@
       .sound > div {
         flex: 1 1 340px;
       }
+      .sound b {
+        display: inline-block;
+        min-width: 44px;
+      }
+      .sound.old {
+        background: #ffffff80;
+      }
+      h2 {
+        margin: 14px 0 0;
+        font-size: 18px;
+      }
       small {
-        margin-left: 8px;
         color: #6b7187;
       }
       button {
@@ -94,14 +104,15 @@
     </main>
     <script src="../dist/sounds/sounds.js"></script>
     <script src="../dist/sounds/own-sound.js"></script>
+    <script src="sound-versions.js"></script>
     <script>
-      const { sounds, createPlayer } = zoomSounds; // Fails without dist/
+      const { sounds } = zoomSounds; // Fails without dist/
       const main = document.querySelector("main");
       const status = document.querySelector("#status");
       const volumeEl = document.querySelector("#volume");
       const fileEl = document.querySelector("#file");
       const help =
-        "Click a speed, or turn the wheel over a sound to try your own. Browsers need one click on the page first.";
+        "A is the version in the extension, and B and C are other ideas. Click a speed, or turn the wheel over a row to try your own. Browsers need one click on the page first.";
       /* Steps per second, number of them, and the size of each */
       const speeds = {
         "1 step": [1, 1, 1],
@@ -113,17 +124,22 @@
       };
       let context;
       let player;
+      let playerOf;
       let playing;
       let gesture = { isRegular: true, end: 0 };
       main.hidden = false;
       status.textContent = help;
 
-      for (const sound of Object.values(sounds)) {
-        const text =
-          sound.gap == undefined
-            ? "One long sound that follows the speed"
-            : `Once per step, at most ${Math.round(1 / sound.gap)} per second`;
-        main.append(createRow(sound, sound.name, text));
+      for (const [id, sound] of Object.entries(sounds)) {
+        const title = document.createElement("h2");
+        title.textContent = sound.name;
+        main.append(title);
+        for (const [version, { text, ...other }] of Object.entries(soundVersions[id]))
+          main.append(createRow(version == "A" ? sound : other, version, text));
+        if (!oldSounds.sounds[id]) continue;
+        const row = createRow(oldSounds.sounds[id], "Old", "The first version, to compare", oldSounds);
+        row.classList.add("old");
+        main.append(row);
       }
       volumeEl.oninput = () => player && (player.volume.value = getGain());
       fileEl.onchange = async () => {
@@ -137,28 +153,31 @@
           row.id = "own";
           document.querySelector("#settings").after(row);
           status.textContent = help;
-          play(own, speeds.Normal, row.querySelectorAll("button")[2]);
+          play(own, speeds.Normal, row.querySelectorAll("button")[2], zoomSounds.createPlayer);
         } catch ({ message }) {
           status.textContent = message;
         }
       };
 
-      function createRow(sound, name, text) {
+      /* The old ones have their own player */
+      function createRow(sound, name, text, { createPlayer } = zoomSounds) {
         const row = document.createElement("div");
         const title = document.createElement("div");
+        const nameEl = document.createElement("b");
         const description = document.createElement("small");
         row.className = "sound";
         description.textContent = text;
-        title.append(name, description);
+        nameEl.textContent = name;
+        title.append(nameEl, " ", description);
         row.append(title);
         for (const [speed, steps] of Object.entries(speeds)) {
           const button = document.createElement("button");
           button.textContent = speed;
           button.onclick = () =>
-            button == playing ? stop() : play(sound, steps, button);
+            button == playing ? stop() : play(sound, steps, button, createPlayer);
           row.append(button);
         }
-        row.addEventListener("wheel", (e) => turn(e, sound), { passive: false });
+        row.addEventListener("wheel", (e) => turn(e, sound, createPlayer), { passive: false });
         return row;
       }
       async function readFile(file) {
@@ -169,18 +188,20 @@
       function getGain() {
         return volumeEl.value ** 1.5;
       }
-      async function start() {
+      async function start(createPlayer) {
         context ||= new AudioContext();
         await context.resume();
-        if (!player) {
+        if (!player || playerOf != createPlayer) {
+          stop();
+          playerOf = createPlayer;
           player = createPlayer(context);
           player.volume.value = getGain();
         }
         return player;
       }
-      async function play(sound, [rate, count, size], button) {
+      async function play(sound, [rate, count, size], button, createPlayer) {
         stop();
-        const player = await start();
+        const player = await start(createPlayer);
         const direction = document.querySelector("[name=direction]:checked").value;
         const time = context.currentTime + 0.05;
         for (let i = 0; i < count; i++)
@@ -202,7 +223,7 @@
         playing = undefined;
       }
       /* Simpler than in the extension: a mouse has full steps, and a touchpad small ones */
-      async function turn(e, sound) {
+      async function turn(e, sound, createPlayer) {
         e.preventDefault();
         if (!navigator.userActivation.hasBeenActive || !e.deltaY) return;
         const { deltaY, deltaMode, timeStamp } = e;
@@ -210,7 +231,7 @@
         gesture.end = timeStamp + 200;
         const size = gesture.isRegular ? Math.sign(deltaY) : Math.max(-1, Math.min(deltaY / 100, 1));
         if (playing) stop();
-        (await start()).step(sound, -size, context.currentTime);
+        (await start(createPlayer)).step(sound, -size, context.currentTime);
       }
     </script>
   </body>
