@@ -75,6 +75,19 @@ async function run(page) {
   for (let i = 0; i < 20; i++) await wheel(cursor, -5);
   await expectScale("20 small steps of a touchpad are one step", 2);
   await release(cursor);
+  await press(cursor);
+  await wheel(cursor, -100);
+  // The browser puts them into one event then
+  const isBusy = page.evaluate(`{
+    const end = performance.now() + 500;
+    while (performance.now() < end);
+  }`);
+  await sleep(100);
+  await Promise.all([1, 2, 3].map(() => wheel(cursor, -100)));
+  await isBusy;
+  await sleep(300);
+  await expectScale("three steps while the page is busy are three", 5);
+  await release(cursor);
 
   await press(inFrame);
   await wheel(inFrame, -100);

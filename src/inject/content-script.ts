@@ -76,7 +76,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
   let lastWheel = { time: -1e5, x: 0, y: 0, nestedEl: null as Element | null };
   /* The last wheel event, see isGestureReady() */
   let gesture = { time: -1e5, isRegular: true, isReady: false };
-  /* The wheelDelta of a single step, see getStepCount() */
+  /* The wheelDelta of a single step, see getStepSize() */
   let wheelStep = { size: Infinity, ratio: 0 };
   /* When the audio device was used, see onMousemove() */
   let lastSoundTime = -1e5;
@@ -1513,6 +1513,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
       gesture = { time, isRegular, isReady };
       if (isRegular) helpers.measureStep(e);
+      // Touchpads can look like a wheel by chance, with any size
+      else wheelStep.size = Infinity;
       return isReady;
     },
     /* E.g. the key was released in another tab or window */
@@ -1798,8 +1800,11 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     /* Touchpads, Magic Mouse and wheels that spin freely send many small events
     instead of one per step, so each of them is only a part of a step */
     getStepSize(e: WheelEvent) {
-      if (gesture.isRegular) return 1;
-      return Math.min(1, Math.abs(helpers.getZoomDelta(e)) / 100);
+      if (!gesture.isRegular)
+        return Math.min(1, Math.abs(helpers.getZoomDelta(e)) / 100);
+      // If a wheel turns fast, the browser puts several steps into one event
+      const count = Math.round(helpers.getWheelDistance(e) / wheelStep.size);
+      return Math.max(1, Math.min(count || 1, 20));
     },
     /* The level after this step. It's 0 at the original size, and 1 at 200%. */
     getNextLevel(e: WheelEvent) {
@@ -1816,14 +1821,8 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
       return Math.max(lowest, level);
     },
-    /* If a wheel turns fast, the browser puts several steps into one event */
-    getStepCount(e: WheelEvent) {
-      if (!gesture.isRegular) return helpers.getStepSize(e);
-      const count = Math.round(helpers.getWheelDistance(e) / wheelStep.size);
-      return Math.max(1, Math.min(count || 1, 20));
-    },
     getSoundSteps(e: WheelEvent) {
-      return -Math.sign(helpers.getZoomDelta(e)) * helpers.getStepCount(e);
+      return -Math.sign(helpers.getZoomDelta(e)) * helpers.getStepSize(e);
     },
     /* The smallest one so far. It isn't always 120, because Chrome divides it by the
     zoom of the page. */
@@ -1836,6 +1835,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
     /* On Mac, wheels are accelerated, so it doesn't tell the number of steps */
     getWheelDistance(e: WheelEvent) {
       if (/^Mac/.test(navigator.platform)) return 0;
+      if (!helpers.getZoomDelta(e)) return 0; // Sideways, which can have another size
       const { wheelDeltaX, wheelDeltaY } = e as any;
       return Math.abs(wheelDeltaY || wheelDeltaX) || 0;
     },
