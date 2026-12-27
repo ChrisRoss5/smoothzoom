@@ -38,6 +38,7 @@ SmoothZoom is a browser extension that zooms into any page, right where your cur
 Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu. On Mac and Linux, hold Option or Alt instead.
 
 GOOD FOR
+• Reading small text, like with a magnifier that covers the whole page
 • Small print, charts, maps and pictures
 • Videos, also in fullscreen
 • Showing details while you teach or share your screen
