@@ -36,6 +36,7 @@ async function capturePopup(worker) {
     backgroundColor: "#0b1530",
     backgroundCorners: 30,
     backgroundGlow: 40,
+    playSounds: true, // Shows its settings
   };
   const created = chrome.waitFor(
     ({ method, params }) =>
@@ -62,6 +63,22 @@ async function capturePopup(worker) {
     `document.querySelector("#popup").getBoundingClientRect().toJSON()`
   );
   await popup.capture("store/source/popup.png", area);
+  // For the readme: the start and the end of the list, which show all options together
+  await popup.send("Emulation.setDeviceMetricsOverride",
+    { width: 356, height: 600, deviceScaleFactor: 2, mobile: false });
+  for (const [i, key] of ["Home", "End"].entries()) {
+    await popup.evaluate(`(async () => {
+      const list = document.querySelector("#options");
+      list.dispatchEvent(new KeyboardEvent("keydown", { key: "${key}", bubbles: true }));
+      // Until it stops
+      for (let still = 0, last; still < 8; last = list.scrollTop) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        still = list.scrollTop == last ? still + 1 : 0;
+      }
+    })()`);
+    await popup.capture(`${images}popup-${i + 1}.png`, area);
+  }
+  await worker.evaluate("chrome.storage.sync.set({ playSounds: false })");
   await worker.evaluate(`chrome.tabs.remove(${tabId}).then(() => 1)`);
 }
 

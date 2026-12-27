@@ -7,7 +7,19 @@
 A browser extension that zooms into any page, right where your cursor is.<br>
 **Hold right click and spin the wheel.** Let go, and you're back.
 
-**[Add it to Chrome](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg)** &nbsp;·&nbsp; **[Add it to Firefox](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/)** &nbsp;·&nbsp; **[Try it without installing](https://zoom.k1k1.dev)**
+<table><tr>
+<td align="center" width="96"><a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="src/img/browsers/edge.png" width="40" alt=""><br>Edge</a></td>
+<td align="center" width="96"><a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="src/img/browsers/brave.png" width="40" alt=""><br>Brave</a></td>
+<td align="center" width="96"><a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="src/img/browsers/chrome.png" width="40" alt=""><br>Chrome</a></td>
+<td align="center" width="96"><a href="https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"><img src="src/img/browsers/firefox.png" width="40" alt=""><br>Firefox</a></td>
+<td align="center" width="96"><a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="src/img/browsers/opera.png" width="40" alt=""><br>Opera</a></td>
+</tr></table>
+
+[![Weekly users in Chrome](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Fchrome-web-store%2Fusers%2Fnlloamlgdioincflcopfgkbikjgaiihg.json&query=%24.message&suffix=%20weekly%20users&style=flat&logo=chromewebstore&logoColor=white&label=Chrome&color=brightgreen)](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg) [![Rating in the Chrome Web Store](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Fchrome-web-store%2Frating%2Fnlloamlgdioincflcopfgkbikjgaiihg.json&query=%24.message&style=flat&logo=chromewebstore&logoColor=white&label=Rating&color=brightgreen)](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) [![Daily users in Firefox](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fimg.shields.io%2Famo%2Fusers%2Fsmoothzoom-quick-page-zoom.json&query=%24.message&suffix=%20daily%20users&style=flat&logo=firefoxbrowser&logoColor=white&label=Firefox&color=brightgreen)](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/)
+
+**[Try it without installing](https://zoom.k1k1.dev)**
+
+[Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/donate.html)
 
 </div>
 
@@ -26,31 +38,60 @@ How far can you go? This is one single page. The real extension zooms into it, f
 | **Go back** | Let go. |
 | **Freeze the view** | <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>, and once more to let it follow again. In Firefox on Windows and Linux, it's <kbd>Alt</kbd> + <kbd>Q</kbd>. |
 
-It doesn't work where browsers allow no extensions: on their own pages, in their PDF viewers, and in their stores.
-
 ## Options
 
-Click the icon of the extension to change them.
+Click the icon of the extension to change them. The texts are the same as behind the "?" in the popup, and *comments are in italics*.
+
+<p align="center"><img src="store/images/popup-1.png" width="300" alt="The popup with the first half of the options"> &nbsp; <img src="store/images/popup-2.png" width="300" alt="The popup, scrolled to the end"></p>
 
 | Option | What it does |
 | --- | --- |
-| **RClick, Alt, Ctrl, Shift** | The key that you hold. Right click is the default only on Windows, because Mac and Linux open the menu as soon as you press it. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse. |
-| **Hold to zoom** | Turn it off to stay zoomed after you let go. Press the key again to go back. |
-| **Always follow cursor** | Turn it off to keep the view where it is. |
-| **Scroll while zoomed** | The wheel scrolls the page, sideways with <kbd>Shift</kbd>, and zooms only while you hold the key. |
-| **Disable interactivity** | The page ignores the mouse while you are zoomed in. |
-| **Use screenshot** | Zooms a picture of the page. Good for slow pages. |
-| **Strength, Smoothness** | How far each step of the wheel goes, and how long it takes. |
-| **Don't zoom out below 100%** | Zooming out stops at the original size of the page. The outline and the background can only be seen when zooming out, so their options are hidden then. |
-| **Outline, Custom background** | Colors of the frame and of everything around the page, with opacity, blur, gray, round corners and glow. |
-| **Animate the icon** | While zoomed, the icon in the toolbar turns with the wheel and changes its colors. It uses some CPU in that time. |
-| **Play sounds** | A sound for each step of the wheel, and one when the zoom ends. There are 6 to pick from, or your own file with up to 10 seconds. |
-| **Disable on this site** | Turns the extension off where you don't need it. |
-| **Reset all** | Brings back the default settings. |
+| **RClick, Alt, Ctrl, Shift** | Choose a key, hold it, and use mousewheel to zoom. Default: Right Mouse Click (RClick)<br>*Right click is the default only on Windows. Mac and Linux open the menu as soon as you press it, so the default there is <kbd>Option</kbd> or <kbd>Alt</kbd>. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse.* |
+| **Hold to zoom** | When disabled, use the chosen key again to exit zoom. |
+| **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Shift+F.<br>*When disabled, the view stays where it is. In Firefox on Windows and Linux, the shortcut is Alt+Q.* |
+| **Scroll while zoomed** | The wheel scrolls the page (horizontally with Shift), and zooms only while the chosen key is pressed.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
+| **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
+| **Use screenshot** | Takes a screenshot of the page right before zooming, and zooms into that.<br>*Good for slow pages. It gets blurry sooner, and videos stand still.* |
+| **Strength** | How much each step of the wheel zooms in. Below 100%, the steps are 10 times smaller. |
+| **Smoothness** | How long each step takes. At 0ms, it jumps right away, which helps if a website is slow. |
+| **Don't zoom out below 100%** | Zooming out stops at the original size of the page.<br>*Outline and Custom background are hidden then, because they can only be seen when zooming out.* |
+| **Outline** | Outlines the original viewport when zooming out.<br>*Click the color to change it.* |
+| **Custom background** | Fills everything outside the original viewport when zooming out.<br>*Click the color to change it.* |
+| **Opacity, Blur, Gray, Corners, Glow** | Blur and gray need opacity below 100%. Glow uses the outline color. If zooming out is slow, turn off blur.<br>*They belong to Custom background.* |
+| **Animate the icon** | The icon in the toolbar turns and changes its colors while zoomed, which uses some CPU. |
+| **Play sounds** | A sound for each step of the wheel, and one when the zoom ends.<br>*There are 6 to pick from. The deeper you zoom, the higher they get.* |
+| **Volume, Your own sound** | Your own sound can be up to 10 seconds long. It stays on this computer.<br>*It replaces the 6 sounds until you remove it.* |
+| **Disable on this site** | Turns SmoothZoom off for the current website.<br>*The popup then says "Off on this site".* |
+| **Reset all** | Click again to reset<br>*Brings back the default settings. It asks because it also clears the list of disabled sites and your own sound.* |
+
+## Warnings and limits
+
+What the popup can say, and what it means:
+
+| Warning | What it means |
+| --- | --- |
+| **SmoothZoom can't run on this page. Try another one.** | Browsers allow no extensions on their own pages (like the settings or a new tab), in their PDF viewers, and in their stores. Firefox also blocks them on some sites of Mozilla. |
+| **Opera blocks search pages, for example Google. Allow access to search page results** | Only in Opera. The button opens the settings of SmoothZoom, where you can turn on "Allow access to search page results". |
+| **Opera's own mouse gestures use right click too. Read about them or turn them off** | Only in Opera. While you look around, they can go back or close the tab. Turn them off, or pick another key. If they don't bother you, click "Hide forever". |
+| **This file has 25 MB. Choose one up to 10 MB.** | Your own sound is too big. |
+| **This sound is 1:30 long. Choose one up to 10 seconds.** | Your own sound is too long. Cut it first. |
+| **This file is silent. Choose another one.** | There's nothing to hear in it. |
+| **The browser can't play this file. Try an MP3 or a WAV file.** | Not every browser knows every type of sound. |
+
+What browsers don't allow, or do in their own way:
+
+| Limit | What happens |
+| --- | --- |
+| **Fixed backgrounds** | Pictures with `background-attachment: fixed` can move or disappear while you are zoomed in on a scrolled page. |
+| **Embedded PDFs and protected frames** | The zoom can't start while the cursor is over them. Turn on "Disable interactivity", start next to them, and move the cursor over them. |
+| **Blurry text** | Google Docs, Sheets and other apps that draw their own text get blurry, because they draw it for the original size. |
 
 No ads, no account, no tracking. See the [privacy policy](store/privacy.md).
 
 ## Dev
+
+<details>
+<summary><b>Setup, structure, tests, store images and releases</b></summary>
 
 ```
 npm install
@@ -70,7 +111,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/background/` | Service worker, the moving icon in the toolbar, and the hidden page that plays the sounds. Websites could only play them after a click, and Firefox doesn't need the page. |
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
-| `src/popup/` | Popup. `src/index.html` has a copy of its markup. |
+| `src/popup/` | Popup. `src/index.html` has a copy of its markup, and this readme has its texts, which `npm test` checks. |
 | `src/browser.ts` | Finds out which browser it is, for everything else |
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
@@ -127,3 +168,15 @@ Unused code that was deleted in `1254243` ("Remove unused debugger and JavaScrip
 
 - **Finding fixed elements with `chrome.debugger`** (`getFixedElements()` and `findSelectors()` in `service-worker.ts`): read all stylesheets of a page, including cross-origin ones. Not needed since 2.0, which checks every element if a stylesheet can't be read. It required the `debugger` permission and showed the "started debugging this browser" bar.
 - **"Disable JavaScript" option with `chrome.contentSettings`** (`toggleJavascript()` in `service-worker.ts`, `content-script.ts` and `popup.ts`): blocked JavaScript while zoomed. It was never shown in the popup, because the change only takes effect after a reload and applies to the whole website. It required `contentSettings` as an optional permission.
+
+</details>
+
+---
+
+<div align="center">
+
+Something doesn't work, or you have an idea? Tell me.
+
+[Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/donate.html)
+
+</div>

@@ -136,6 +136,22 @@ async function run(actions) {
   const saved = `Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(null)])
     .then(JSON.stringify)`;
   expect("resetting deletes everything", await evaluate(saved), "[{},{}]");
+  await checkReadme(evaluate);
+}
+/* The readme has the same texts, so that they can be found there */
+async function checkReadme(evaluate) {
+  const clean = (text) => text.replace(/<[^>]+>|\*/g, " ").replace(/\s+/g, " ").trim();
+  const texts = await evaluate(`(() => {
+    const popup = new DOMParser().parseFromString(${JSON.stringify(body)}, "text/html");
+    for (const el of popup.querySelectorAll(".gestures-warning > button")) el.remove();
+    const names = [...popup.querySelectorAll("#options label")].map((el) =>
+      [...el.childNodes].map((node) => (node.nodeType == 3 || !node.matches(".info") ? node.textContent : "")).join(""));
+    return [...popup.querySelectorAll(".info, .warning")].map((el) => el.textContent)
+      .concat(names.map((name) => name.trim().replace(/:$/, "")));
+  })()`);
+  const readme = clean(read("../README.md"));
+  const missing = texts.map(clean).filter((text) => !readme.includes(text));
+  expect("the readme has the same texts", missing.join(" | "), "");
 }
 /* Values from older versions stay until the user changes them */
 async function checkSteps({ evaluate, mouse, key }) {
