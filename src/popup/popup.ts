@@ -59,8 +59,10 @@ if (isPresentation) {
       inputEl.addEventListener("input", valuePicked);
       inputEl.addEventListener("change", valueChanged);
     } else if (inputEl.type == "range") {
-      inputEl.addEventListener("input", () => showValue(inputEl));
+      const isStrength = inputEl.getAttribute("key") == "strength";
+      inputEl.addEventListener("input", () => showValue(inputEl, undefined, isStrength));
       inputEl.addEventListener("change", inputClicked); // Includes arrow keys
+      if (isStrength) inputEl.addEventListener("keydown", strengthKeyPressed);
     } else inputEl.addEventListener("click", inputClicked);
 
   if (!/^Win/.test(navigator.platform)) {
@@ -371,12 +373,14 @@ if (isPresentation) {
     } else inputEl.click();
     updateSteps(); // The option can also refuse to change
   }
-  function showValue(inputEl: HTMLInputElement, value = parseFloat(inputEl.value)) {
+  function showValue(
+    inputEl: HTMLInputElement, value = parseFloat(inputEl.value), isRounded = false
+  ) {
     const key = inputEl.getAttribute("key");
     // Setting the same value could move a slider that's being dragged
     if (parseFloat(inputEl.value) != value) inputEl.value = String(value);
     let text = value + "px";
-    if (key == "strength") text = `+${Math.round(getStrength(value) * 100)}%`;
+    if (key == "strength") text = `+${getPercent(value, isRounded)}%`;
     else if (key == "transition") text = Math.round(value) + "ms";
     else if (inputEl.max == "1") text = Math.round(value * 100) + "%";
     inputEl.parentElement!.dataset.value = text;
@@ -437,7 +441,7 @@ if (isPresentation) {
     } else if (this.type == "radio") {
       chrome.storage.sync.set({ activationKey: key });
     } else if (key == "strength") {
-      chrome.storage.sync.set({ strength: parseFloat(this.value) });
+      saveStrength(this, getPercent(parseFloat(this.value), true));
     } else if (key == "transition") {
       chrome.storage.sync.set({ transition: Math.round(parseFloat(this.value)) });
     } else {
@@ -449,6 +453,27 @@ if (isPresentation) {
       if (key == "playSounds" && this.checked)
         zoomSounds.preview(storage.sound, storage.soundVolume);
     }
+  }
+  /* The slider has more space for low values, so "step" can't make steps of 10%. Older
+  versions didn't have steps, and what they saved stays until the user changes it. */
+  function getPercent(value: number, isRounded = false) {
+    const percent = Math.round(getStrength(value) * 100);
+    if (!isRounded) return percent;
+    return percent < 8 ? 5 : Math.round(percent / 10) * 10; // 5% is the lowest one
+  }
+  function saveStrength(inputEl: HTMLInputElement, percent: number) {
+    const value = percent < 100 ? (percent - 25) / 150 : 0.5 + (percent - 100) / 600;
+    const strength = Math.round(value * 1e4) / 1e4;
+    showValue(inputEl, strength);
+    chrome.storage.sync.set({ strength });
+  }
+  function strengthKeyPressed(this: HTMLInputElement, e: KeyboardEvent) {
+    const isUp = /^Arrow(Up|Right)$/.test(e.key);
+    if (!isUp && !/^Arrow(Down|Left)$/.test(e.key)) return;
+    e.preventDefault();
+    const steps = getPercent(parseFloat(this.value)) / 10;
+    const next = 10 * (isUp ? Math.floor(steps) + 1 : Math.ceil(steps) - 1);
+    saveStrength(this, Math.max(5, Math.min(next, 400)));
   }
   /* Shared functions from content-script */
 

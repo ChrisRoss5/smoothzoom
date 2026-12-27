@@ -133,6 +133,53 @@ async function run({ evaluate, send, open }) {
   const saved = "chrome.storage.sync.get(null).then(JSON.stringify)";
   expect("resetting deletes everything", await evaluate(saved), "{}");
 }
+/* Values from older versions stay until the user changes them */
+async function checkSteps(evaluate, send) {
+  const getValue = (id) => evaluate(`find("#${id}").dataset.value`);
+  const get = async () => (await getValue("strength")) + " " + (await getValue("transition"));
+  const save = (values) =>
+    evaluate(`chrome.storage.sync.set(${JSON.stringify(values)}).then(() => new Promise((resolve) => setTimeout(resolve, 100)))`);
+  const getSaved = () =>
+    evaluate(`chrome.storage.sync.get(["strength", "transition"]).then(({ strength, transition }) => strength + " " + transition)`);
+  await save({ strength: 0.5213, transition: 133 });
+  expect("old values stay", (await get()) + ", " + (await getSaved()), "+113% 133ms, 0.5213 133");
+  const press = async (id, key) => {
+    await evaluate(`find("#${id} input").focus()`);
+    for (const type of ["keyDown", "keyUp"])
+      await send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: key == "ArrowRight" ? 39 : 37 });
+    await sleep(100);
+  };
+  await press("strength", "ArrowRight");
+  await press("transition", "ArrowRight");
+  expect("the arrow keys go to the next step", await get(), "+120% 140ms");
+  const values = { strength: new Set(), transition: new Set() };
+  for (const id of ["strength", "transition"]) {
+    const { left, y, width } = await evaluate(`(() => {
+      const { left, top, height, width } = find("#${id} input").getBoundingClientRect();
+      return { left, y: top + height / 2, width };
+    })()`);
+    const drag = (type, x) =>
+      send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: 1, clickCount: 1 });
+    await drag("mousePressed", left + width / 2);
+    for (let x = 0; x <= width; x++) {
+      await drag("mouseMoved", left + x);
+      values[id].add(parseInt(await getValue(id)));
+    }
+    await drag("mouseMoved", left + width * 0.3);
+    await drag("mouseReleased", left + width * 0.3);
+    await sleep(100);
+  }
+  const wrong = [...values.strength, ...values.transition].filter((x) => x % 10 && x != 5);
+  expect("sliders go in steps of 10", wrong.join(), "");
+  const range = ({ strength, transition }) =>
+    [strength, transition].map((all) => Math.min(...all) + "-" + Math.max(...all)).join();
+  expect("from the lowest to the highest value", range(values), "5-400,0-400");
+  const [strength, transition] = (await getSaved()).split(" ").map(Number);
+  expect("and that's what gets saved", (await get()),
+    `+${Math.round((strength < 0.5 ? 0.25 + 1.5 * strength : 6 * strength - 2) * 100)}% ${transition}ms`);
+  await press("strength", "ArrowLeft");
+  expect("also with the keys", parseInt(await getValue("strength")) % 10, 0);
+}
 async function checkScrolling(evaluate, send, open, prepare) {
   await evaluate(`find("#site").style.display = ""`);
   const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
@@ -198,6 +245,7 @@ async function checkScrolling(evaluate, send, open, prepare) {
   const getValue = `getComputedStyle(find("#transition"), "::after").content + list.scrollTop`;
   expect("the value changes while a slider is dragged", await evaluate(getValue), '"400ms"0');
   await drag("mouseReleased", middle.x + 200);
+  await checkSteps(evaluate, send);
   const isArrowClicked = `(() => {
     const { left, bottom } = find("#down").getBoundingClientRect();
     return !!document.elementFromPoint(left + 18, bottom - 8)?.closest(".arrow");
