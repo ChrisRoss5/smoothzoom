@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!-- Shows ways to open "More options", in the real popup from dist/. Open it in a browser
+  after "npm run build". -->
+  <head>
+    <meta charset="utf-8" />
+    <title>How "More options" could open</title>
+    <style>
+      body {
+        display: grid;
+        grid-template-columns: minmax(300px, 460px) 356px;
+        justify-content: center;
+        align-items: start;
+        gap: 20px 60px;
+        margin: 24px;
+        background: #dfe5ef;
+        color: #2a2f45;
+        font: 15px/1.4 "Segoe UI", system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+      }
+      p {
+        margin: 6px 0 14px;
+      }
+      #choices {
+        display: grid;
+        gap: 8px;
+      }
+      #choices label {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 10px;
+        padding: 9px 14px 10px;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        background: white;
+        cursor: pointer;
+        transition: border-color 150ms;
+      }
+      #choices label:has(:checked) {
+        border-color: #21a0ff;
+      }
+      #choices b {
+        font-size: 16px;
+      }
+      #choices i {
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 9px;
+        background: #d5ecff;
+        font-size: 12px;
+        font-style: normal;
+      }
+      #choices span {
+        grid-column: 2;
+        font-size: 14px;
+        color: #555b70;
+      }
+      #settings {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        margin-top: 14px;
+      }
+      iframe {
+        display: block;
+        width: 356px;
+        height: 455px;
+        border: none;
+        border-radius: 8px;
+        background: white;
+        box-shadow: 0 6px 24px #4a5a7a59;
+      }
+    </style>
+    <!-- Only for some of the versions. All rules of the popup are in a layer, so that the
+    ones of a version always win. -->
+    <style id="added-styles" media="not all">
+      #tabs {
+        display: none;
+        position: relative;
+        box-sizing: border-box;
+        height: 22px;
+        margin: -13px 35px 0 20px;
+        border-bottom: 1px solid #59595940;
+      }
+      #tabs button {
+        flex: 1;
+        padding: 0;
+        border: none;
+        background: none;
+        color: #707070;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition: color 200ms;
+      }
+      #tabs button:hover {
+        color: #21a0ff;
+      }
+      #content:not(.expanded) #tabs :first-child,
+      .expanded #tabs :last-child {
+        color: #0a62b4;
+      }
+      #tabs::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 50%;
+        height: 2px;
+        background: #21a0ff;
+        transition: translate 320ms cubic-bezier(0.3, 0, 0.1, 1);
+      }
+      .expanded #tabs::after {
+        translate: 100%;
+      }
+      /* A scrollbar that lies over the content, so it never moves it */
+      #thumb {
+        display: none;
+        position: absolute;
+        z-index: 2;
+        right: -14px;
+        width: 4px;
+        border-radius: 3px;
+        background: #97a6c4;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 200ms, visibility 200ms, background 150ms, width 150ms;
+      }
+      #thumb::before {
+        content: "";
+        position: absolute;
+        inset: 0 -1px 0 -4px;
+      }
+      #thumb:hover,
+      #thumb:active {
+        width: 6px;
+        background: #21a0ff;
+      }
+      .has-above #thumb,
+      .has-below #thumb {
+        opacity: 1;
+        visibility: visible;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>How "More options" could open</h1>
+      <p>
+        The popup on the right is the real one, so everything in it works. Nothing gets
+        saved. Choosing a version also opens it once.
+      </p>
+      <div id="choices"></div>
+      <div id="settings">
+        <label><input id="slow" type="checkbox" /> Slow motion</label>
+        <label>
+          Warnings
+          <select id="warnings">
+            <option>0</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+          </select>
+        </label>
+        <label><input id="full" type="checkbox" /> Turn everything on</label>
+      </div>
+    </div>
+    <iframe title="Popup"></iframe>
+    <!-- Pages can't read other files if they are opened without a server. So this is a copy
+    of the markup in src/popup/popup.html, and of the cat in src/img/cat.svg. All styles,
+    scripts and images are the ones from dist/. -->
+    <template id="popup-markup">
+      <div hidden>
+        <svg>
+          <g id="cat">
+            <path d="M-150 260C-196 120-150-20 0-20S196 120 150 260Z" fill="#968d88" />
+            <path d="M0-252C92-252 164-206 176-138C188-66 140 4 64 8C40 10-40 10-64 8C-140 4-188-66-176-138C-164-206-92-252 0-252Z" fill="#aaa19b" />
+            <path d="M-88-234C-60-247-30-252 0-252S60-247 88-234C72-206 58-186 30-184Q0-196-30-184C-58-186-72-206-88-234Z" fill="#8d8481" opacity="0.55" />
+            <path d="M0-168C-5-186-12-208-24-224C-40-216-42-194-37-172C-31-146-26-116-36-96C-52-74-104-88-150-52C-134-16-104 6-64 8C-40 10 40 10 64 8C104 6 134-16 150-52C104-88 52-74 36-96C26-116 31-146 37-172C42-194 40-216 24-224C12-208 5-186 0-168Z" fill="#dfd5c9" />
+            <path d="M0-88C46-92 76-66 72-36C66-8 32 0 0 0S-66-8-72-36C-76-66-46-92 0-88Z" fill="#ece4da" />
+            <path d="M0-244V-196M-56-236Q-54-214-60-194M56-236Q54-214 60-194" fill="none" stroke="#837a77" stroke-width="10" stroke-linecap="round" />
+            <path d="M-168-112Q-150-106-134-90M-168-82Q-154-80-142-70M168-112Q150-106 134-90M168-82Q154-80 142-70" fill="none" stroke="#837a77" stroke-width="9" stroke-linecap="round" opacity="0.75" />
+            <g transform="scale(-1 1)">
+              <path d="M92-226C112-246 138-258 162-258Q178-250 182-228C187-200 184-172 174-138Z" fill="#aaa19b" stroke="#aaa19b" stroke-width="6" stroke-linejoin="round" />
+              <path d="M114-222C128-234 142-240 156-243C168-218 173-192 168-164Z" fill="#6f6663" />
+              <path d="M130-251C148-260 174-258 184-226Q166-219 147-225Q136-236 130-251Z" fill="#aaa19b" stroke="#aaa19b" stroke-width="6" stroke-linejoin="round" />
+              <path d="M141-250C155-254 170-249 176-231Q163-227 152-231Q145-239 141-250Z" fill="#dfd5c9" />
+              <path d="M130-249Q136-235 147-224Q166-218 183-225" fill="none" stroke="#837a77" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g transform="scale(1 1)">
+              <path d="M92-226C112-246 138-258 162-258Q178-250 182-228C187-200 184-172 174-138Z" fill="#aaa19b" stroke="#aaa19b" stroke-width="6" stroke-linejoin="round" />
+              <path d="M114-222C128-234 142-240 156-243C168-218 173-192 168-164Z" fill="#6f6663" />
+              <path d="M130-251C148-260 174-258 184-226Q166-219 147-225Q136-236 130-251Z" fill="#aaa19b" stroke="#aaa19b" stroke-width="6" stroke-linejoin="round" />
+              <path d="M141-250C155-254 170-249 176-231Q163-227 152-231Q145-239 141-250Z" fill="#dfd5c9" />
+              <path d="M130-249Q136-235 147-224Q166-218 183-225" fill="none" stroke="#837a77" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g transform="translate(-78 -120)">
+              <g style="opacity: var(--open, 1); transition: opacity 150ms">
+                <ellipse rx="45" ry="43" fill="#94793c" stroke="#51484a" stroke-width="6" />
+                <ellipse cy="3" rx="41" ry="38" fill="#c3a55a" />
+                <g style="transform: translate(var(--look-x, 0px), var(--look-y, 0px)) scale(var(--pupil, 1)); transition: transform 150ms">
+                  <circle cy="2" r="33" fill="#15131a" />
+                  <circle cx="-11" cy="-10" r="10" fill="white" />
+                  <circle cx="12" cy="14" r="5" fill="white" opacity="0.8" />
+                </g>
+              </g>
+              <path d="M-36 12Q0-40 36 12" style="opacity: calc(1 - var(--open, 1)); transition: opacity 150ms" fill="none" stroke="#51484a" stroke-width="9" stroke-linecap="round" />
+            </g>
+            <g transform="translate(78 -120)">
+              <g style="opacity: var(--open, 1); transition: opacity 150ms">
+                <ellipse rx="45" ry="43" fill="#94793c" stroke="#51484a" stroke-width="6" />
+                <ellipse cy="3" rx="41" ry="38" fill="#c3a55a" />
+                <g style="transform: translate(var(--look-x, 0px), var(--look-y, 0px)) scale(var(--pupil, 1)); transition: transform 150ms">
+                  <circle cy="2" r="33" fill="#15131a" />
+                  <circle cx="-11" cy="-10" r="10" fill="white" />
+                  <circle cx="12" cy="14" r="5" fill="white" opacity="0.8" />
+                </g>
+              </g>
+              <path d="M-36 12Q0-40 36 12" style="opacity: calc(1 - var(--open, 1)); transition: opacity 150ms" fill="none" stroke="#51484a" stroke-width="9" stroke-linecap="round" />
+            </g>
+            <path d="M-20-80Q0-88 20-80Q15-66 3-58Q0-56-3-58Q-15-66-20-80Z" fill="#9c675f" />
+            <path d="M0-57V-45M-30-40Q-15-25 0-45Q15-25 30-40" fill="none" stroke="#7d6a69" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M-62-56Q-140-84-222-82M-62-47Q-142-58-228-42M-60-38Q-136-36-212-4M62-56Q140-84 222-82M62-47Q142-58 228-42M60-38Q136-36 212-4" fill="none" style="stroke: var(--whisker, #fffdf9)" stroke-width="3.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+      <div id="popup">
+        <a id="title" class="bright" target="_blank">
+          <img src="../img/smooth-zoom.png" />
+        </a>
+        <div id="warnings">
+          <div id="blocked" class="warning" hidden>
+            SmoothZoom can't run on this page. Try another one.
+          </div>
+          <div class="search-warning warning" hidden>
+            Opera blocks search pages, for example Google.
+            <button tabindex="-1">Allow access to search page results</button>
+          </div>
+          <div class="gestures-warning warning" hidden>
+            Opera's own mouse gestures use right click too.
+            <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank" tabindex="-1">Read about them</a>
+            <span>or <button tabindex="-1">turn them off</button></span>
+          </div>
+        </div>
+
+        <div id="content">
+          <div id="keys">
+            <label>
+              <input tabindex="-1" type="radio" name="key" key="rightClick" />
+              RClick
+            </label>
+            <label>
+              <input tabindex="-1" type="radio" name="key" key="altKey" />
+              <span class="alt-key">Alt</span>
+            </label>
+            <label>
+              <input tabindex="-1" type="radio" name="key" key="ctrlKey" />
+              Ctrl
+            </label>
+            <label>
+              <input tabindex="-1" type="radio" name="key" key="shiftKey" />
+              Shift
+            </label>
+            <div class="info">
+              <span>
+                Choose a key, hold it, and use mousewheel to zoom. Default:
+                <span id="default-key">Right Mouse Click (RClick)</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="line"></div>
+
+          <!-- Two pages of the same size. Only one of them can be used at a time. -->
+          <div id="pages">
+            <div id="main">
+              <div class="options">
+                <label>
+                  Hold to zoom:
+                  <input tabindex="-1" type="checkbox" key="holdToZoom" />
+                  <div class="info">
+                    When disabled, use the chosen key again to exit zoom.
+                  </div>
+                </label>
+                <label>
+                  Always follow cursor:
+                  <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
+                  <div class="info">
+                    <span>
+                      Allows a viewport to always follow the mouse cursor while in zoom.
+                      Shortcut: <span class="shortcut" data-unset="not set">Alt+Shift+F</span>.
+                    </span>
+                  </div>
+                </label>
+                <label>
+                  Scroll while zoomed:
+                  <input tabindex="-1" type="checkbox" key="scrollInZoom" />
+                  <div class="info">
+                    The wheel scrolls the page (horizontally with Shift), and zooms
+                    only while the chosen key is pressed.
+                  </div>
+                </label>
+                <label>
+                  Disable interactivity:
+                  <input tabindex="-1" type="checkbox" key="disableInteractivity" />
+                  <div class="info">
+                    Disables website interactivity (CSS pointer-events) while in
+                    zoom.
+                  </div>
+                </label>
+                <label>
+                  Use screenshot:
+                  <input tabindex="-1" type="checkbox" key="useScreenshot" />
+                  <div class="info">
+                    Takes a screenshot of a website, moment before it starts zooming
+                    into it.
+                  </div>
+                </label>
+              </div>
+
+              <div class="line"></div>
+
+              <label id="strength">
+                <div>Strength:</div>
+                <input
+                  tabindex="-1"
+                  type="range"
+                  min="-0.1333"
+                  max="1"
+                  value="0.5"
+                  step="any"
+                  key="strength"
+                />
+                <div class="info">
+                  Current multiplier:
+                  <div id="strength-value">1.00</div>
+                  Minimum: 1.05 Maximum: 5
+                </div>
+              </label>
+              <label id="transition">
+                <div>Smoothness:</div>
+                <input
+                  tabindex="-1"
+                  type="range"
+                  min="0"
+                  max="400"
+                  value="200"
+                  step="any"
+                  key="transition"
+                />
+                <div class="info">
+                  Current duration:
+                  <div id="transition-value">200ms</div>
+                  Minimum: 0 Maximum:&nbsp;400
+                </div>
+              </label>
+            </div>
+            <div id="more" inert>
+              <div id="scroller">
+                <div>
+                  <div class="options">
+                    <label>
+                      Don't zoom out below 100%:
+                      <input tabindex="-1" type="checkbox" key="noZoomOut" />
+                      <div class="info">
+                        Zooming out stops at the original size of the page.
+                      </div>
+                    </label>
+                    <div id="outside">
+                      <div class="options">
+                        <label>
+                          Outline:
+                          <input tabindex="-1" type="checkbox" key="showOutline" />
+                          <input tabindex="-1" type="color" key="outlineColor" />
+                          <div class="info">
+                            Outlines the original viewport when zooming out.
+                          </div>
+                        </label>
+                        <label>
+                          Custom background:
+                          <input tabindex="-1" type="checkbox" key="customBackground" />
+                          <input tabindex="-1" type="color" key="backgroundColor" />
+                          <div class="info">
+                            Fills everything outside the original viewport when zooming out.
+                          </div>
+                        </label>
+                        <div id="background" class="settings">
+                          <div>
+                            <label>
+                              <span>Opacity</span>
+                              <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
+                            </label>
+                            <label>
+                              <span>Blur</span>
+                              <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
+                            </label>
+                            <label>
+                              <span>Gray</span>
+                              <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
+                            </label>
+                            <label>
+                              <span>Corners</span>
+                              <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
+                            </label>
+                            <label>
+                              <span>Glow</span>
+                              <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
+                            </label>
+                            <div class="info">
+                              Blur and gray need opacity below 100%. Glow uses the outline
+                              color. If zooming out is slow, turn off blur.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <label>
+                      Animate the icon:
+                      <input tabindex="-1" type="checkbox" key="animateIcon" />
+                      <div class="info">
+                        The icon in the toolbar turns and changes its colors while
+                        zoomed, which uses some CPU.
+                      </div>
+                    </label>
+                  </div>
+                  <div class="line"></div>
+                  <div class="options">
+                    <label>
+                      Play sounds:
+                      <input tabindex="-1" type="checkbox" key="playSounds" />
+                      <div class="info">
+                        They play while you zoom. With Alt, Ctrl or Shift, a page is
+                        silent until you click it once.
+                      </div>
+                    </label>
+                    <div id="sound-settings" class="settings">
+                      <div>
+                        <select id="sound" tabindex="-1" aria-label="Sound"></select>
+                        <label>
+                          <span>Volume</span>
+                          <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="soundVolume" />
+                        </label>
+                        <div id="own-sound">
+                          <div id="own-sound-name"></div>
+                          <button id="choose-sound" tabindex="-1"></button>
+                          <button id="remove-sound" tabindex="-1">Remove</button>
+                          <input id="sound-file" type="file" accept="audio/*" hidden />
+                        </div>
+                        <div class="info">
+                          Your own sound can be up to 10 seconds long. It stays on this
+                          computer.
+                        </div>
+                      </div>
+                    </div>
+                    <div id="sound-error"><div role="alert"></div></div>
+                    <label id="site" style="display: none">
+                      Disable on this site:
+                      <input tabindex="-1" type="checkbox" key="disabledSites" />
+                      <div class="info">Turns SmoothZoom off for the current website.</div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="actions">
+            <button id="more-toggle" tabindex="-1">
+              <span id="toggle-label"><span>More options</span><span>Main options</span></span>
+              <span id="site-note">Off on this site</span>
+            </button>
+            <button id="reset" tabindex="-1">Reset all</button>
+          </div>
+        </div>
+
+        <div id="support">
+          <a id="review" target="_blank">
+            <img src="../img/cws-logo.png" />
+            <span>Write a review <span id="stars">★★★★★</span></span>
+          </a>
+          <a id="donate" href="../donate/donate.html" target="_blank">
+            <svg viewBox="-210 -310 420 310" aria-hidden="true">
+              <use href="../img/cat.svg#cat" />
+            </svg>
+            <span>Donate</span>
+          </a>
+        </div>
+      </div>
+
+      <script src="../browser.js"></script>
+      <script src="../donate/methods.js"></script>
+      <script src="../sounds/sounds.js"></script>
+      <script src="../sounds/own-sound.js"></script>
+      <script src="popup.js"></script>
+      <script src="../warnings.js"></script>
+    </template>
+    <script>
+      // The parts of chrome.* that the popup uses. Nothing gets saved.
+      function createChrome() {
+        const createStorage = (values = {}) => {
+          const listeners = [];
+          const change = (keys, pairs, callback) => {
+            const changes = {};
+            for (const key of keys) changes[key] = { newValue: (values[key] = pairs[key]) };
+            for (const listener of listeners) listener(changes);
+            callback?.();
+          };
+          return {
+            get: (_, callback) => callback(JSON.parse(JSON.stringify(values))),
+            set: (pairs, callback) => change(Object.keys(pairs), pairs, callback),
+            remove: (keys, callback) => change([keys].flat(), {}, callback),
+            onChanged: { addListener: (listener) => listeners.push(listener) },
+          };
+        };
+        const onEvent = { addListener() {} };
+        const shortcut = { name: "toggle-follow-cursor", shortcut: "Alt+Shift+F" };
+        const value = {
+          storage: { sync: createStorage(), local: createStorage(), onChanged: onEvent },
+          runtime: { id: "nlloamlgdioincflcopfgkbikjgaiihg" },
+          tabs: {
+            create() {},
+            getCurrent: async () => undefined,
+            query: async () => [{ id: 1, url: "https://example.com/" }],
+            connect: () => ({ postMessage() {}, onDisconnect: onEvent }),
+            onUpdated: onEvent,
+          },
+          scripting: { executeScript: async () => [{ result: "text/html" }] },
+          commands: { getAll: (callback) => callback([shortcut]) },
+        };
+        Object.defineProperty(window, "chrome", { value });
+        window.close = () => {};
+      }
+      const markupEl = document.querySelector("#popup-markup");
+      const popupPage = `<!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <base href="${new URL("../dist/popup/", location.href)}" />
+            <style>
+              @import url("popup.css") layer(popup);
+              @layer popup {${document.querySelector("#added-styles").textContent}}
+            </style>
+            <style id="version"></style>
+          </head>
+          <body>
+            <script>(${createChrome})();<\/script>
+            ${markupEl.innerHTML.replace("../img/cat.svg#cat", "#cat")}
+          </body>
+        </html>`;
+      const reset = `
+        #main, #more { scale: none; opacity: 1; transform-origin: 50% 50%; transition: none; }
+        #more::before { content: none; }
+        #more-toggle { padding-left: 16px; }
+        #more-toggle::before {
+          rotate: var(--closed); translate: none; opacity: 1;
+          transition: rotate 300ms;
+        }
+        .expanded #more-toggle::before { rotate: var(--open); }
+        #toggle-label > :last-child { translate: none; }
+        #content:not(.expanded) #more { pointer-events: none; }
+        #content { --closed: 225deg; --open: 45deg; }
+        #content:not(.ready) * { transition: none !important; }
+      `;
+      const versions = [
+        {
+          name: "Scroll",
+          text: "The other options open below the main ones, and it scrolls down to them. Nothing new to learn, and all options are on one page.",
+          closeText: "Fewer options",
+          hasScroll: true,
+          css:
+            reset +
+            `
+            #content { --closed: -45deg; --open: 135deg; }
+            /* As high as the main options, so there's nothing to scroll until more are open */
+            #pages {
+              --above: 0px; --below: 0px;
+              height: 241px; overflow: hidden auto; overscroll-behavior: contain;
+              scrollbar-width: none; clip-path: none;
+              mask: linear-gradient(transparent, black var(--above) calc(100% - var(--below)), transparent);
+              transition: --above 200ms, --below 200ms;
+            }
+            .has-above #pages { --above: 30px; }
+            .has-below #pages { --below: 30px; }
+            .expanded #main { visibility: visible; }
+            #more { display: none; position: relative; padding-right: 15px; }
+            .unfolded #more { display: flow-root; }
+            #more::after { content: none; }
+            #more::before {
+              content: ""; display: block; position: static; width: 30%; margin: 8px auto;
+              border-top: 1px solid #59595966; border-radius: 0; box-shadow: none; opacity: 1; transition: none;
+            }
+            #scroller { height: auto; padding: 0; overflow: visible; mask: none; }
+            /* Points to where there is more. The upper one takes the place of the line. */
+            #content > .line, #actions { position: relative; }
+            #content > .line { transition: border-color 200ms; }
+            #content.has-above > .line { border-color: transparent; }
+            #content > .line::after, #actions::after {
+              content: ""; position: absolute; z-index: 1; left: calc(50% - 4px); width: 7px; height: 7px;
+              border: solid #21a0ff; border-width: 0 2px 2px 0; opacity: 0; transition: opacity 200ms;
+            }
+            #content > .line::after { top: -2px; rotate: 225deg; }
+            #actions::after { left: calc(50% - 8px); top: 1px; rotate: 45deg; }
+            #content.has-above > .line::after, .has-below > #actions::after {
+              opacity: 1; animation: point-down 600ms ease-in-out 8 alternate;
+            }
+            #thumb { display: block; }
+          `,
+        },
+        {
+          name: "Zoom",
+          text: "The tiny page next to the button is the real one, and opening it zooms into it. It does what SmoothZoom does.",
+          isCurrent: true,
+          css: "",
+        },
+        {
+          name: "Sheet",
+          text: "A sheet rises from below and covers the main options. Known from phones, and it shows that they are still there behind it.",
+          css:
+            reset +
+            `
+            #content { --closed: 135deg; --open: -45deg; }
+            #pages { clip-path: inset(-9px 0 -25px); }
+            #actions { position: relative; }
+            #main { transition: scale 380ms, opacity 380ms, visibility 380ms; }
+            .expanded #main { scale: 0.92; opacity: 0.3; visibility: hidden; }
+            #more {
+              translate: 0 calc(100% + 36px); visibility: hidden;
+              transition: translate 380ms cubic-bezier(0.3, 0, 0.1, 1), visibility 380ms;
+            }
+            .expanded #more { translate: 0; visibility: visible; }
+            #more::before {
+              content: ""; inset: -8px 4px -30px; border-radius: 12px 12px 0 0;
+              background: linear-gradient(#b4c0d8 0 0) 50% 3px / 34px 3px no-repeat, #f6f8fd;
+              box-shadow: 0 0 7px #97a6c4; transition: none; opacity: 1;
+            }
+          `,
+        },
+        {
+          name: "Tabs",
+          text: "Two tabs under the keys, and the options slide sideways. The easiest to find and to understand, but nothing special.",
+          css:
+            reset +
+            `
+            #content > .line { display: none; }
+            #tabs { display: flex; }
+            #toggle-label { display: none; }
+            #more-toggle::before { content: none; }
+            #more-toggle { padding: 0; pointer-events: none; }
+            #site-note { margin: 0; }
+            #main, #more { clip-path: inset(0); transition: translate 320ms cubic-bezier(0.3, 0, 0.1, 1), visibility 320ms; }
+            #more { translate: 100%; visibility: hidden; }
+            .expanded #main { translate: -100%; visibility: hidden; }
+            .expanded #more { translate: 0; visibility: visible; }
+          `,
+        },
+        {
+          name: "Flipping rows",
+          text: "Each row flips to another option, one after the other, like the board with the departures at an airport.",
+          css:
+            reset +
+            `
+            #content { --closed: 135deg; --open: -45deg; }
+            #main, #more { transition: visibility 560ms; }
+            #more, .expanded #main { visibility: hidden; }
+            .expanded #more { visibility: visible; }
+            [data-row] {
+              transform: perspective(500px) rotateX(0deg);
+              transition: transform 170ms cubic-bezier(0.2, 0.6, 0.4, 1), opacity 170ms, grid-template-rows 200ms, visibility 200ms;
+              transition-delay: calc(var(--row) * 1ms + 170ms), calc(var(--row) * 1ms + 170ms), 0s, 0s;
+            }
+            #content:not(.expanded) #more [data-row], .expanded #main [data-row] {
+              transform: perspective(500px) rotateX(-90deg);
+              opacity: 0.3;
+              transition-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+              transition-delay: calc(var(--row) * 1ms), calc(var(--row) * 1ms), 0s, 0s;
+            }
+            [data-row]:has(.info:hover) { z-index: 3; }
+          `,
+        },
+        {
+          name: "Mouse wheel",
+          text: "The options turn like a mouse wheel. You can also turn your own wheel over them, down for more and up to go back.",
+          hasWheel: true,
+          css:
+            reset +
+            `
+            #content { --closed: -45deg; --open: 135deg; }
+            #pages { perspective: 700px; }
+            #main, #more {
+              --r: 120.5px;
+              backface-visibility: hidden;
+              transform: translateZ(calc(-1 * var(--r))) rotateX(0deg) translateZ(var(--r));
+              transition: transform 480ms cubic-bezier(0.35, 0, 0.15, 1.12), opacity 480ms, visibility 480ms;
+            }
+            #more, .expanded #main { opacity: 0.2; visibility: hidden; }
+            #more { transform: translateZ(calc(-1 * var(--r))) rotateX(-90deg) translateZ(var(--r)); }
+            .expanded #main { transform: translateZ(calc(-1 * var(--r))) rotateX(90deg) translateZ(var(--r)); }
+            .expanded #more {
+              opacity: 1; visibility: visible;
+              transform: translateZ(calc(-1 * var(--r))) rotateX(0deg) translateZ(var(--r));
+            }
+          `,
+        },
+        {
+          name: "Ring",
+          text: "A ring grows out of the button and uncovers the other options, like a drop in the water.",
+          css:
+            reset +
+            `
+            @property --ring { syntax: "<length>"; inherits: true; initial-value: -30px; }
+            #pages {
+              --ring: -30px; --at: 24px calc(100% + 10px);
+              transition: --ring 520ms cubic-bezier(0.45, 0, 0.4, 1);
+            }
+            .expanded #pages { --ring: 450px; }
+            #more {
+              clip-path: circle(max(0px, var(--ring)) at var(--at));
+              transition: visibility 520ms; visibility: hidden;
+            }
+            .expanded #more { visibility: visible; transition: none; }
+            #main {
+              transition: visibility 520ms;
+              mask: radial-gradient(circle at var(--at), transparent var(--ring), black calc(var(--ring) + 1px));
+            }
+            .expanded #main { visibility: hidden; }
+            #pages::after {
+              content: ""; position: absolute; inset: 0 0 -25px; pointer-events: none;
+              --at: 24px calc(100% - 15px);
+              background: radial-gradient(circle at var(--at), transparent calc(var(--ring) - 24px),
+                rgba(33, 160, 255, 0.35) var(--ring), #21a0ff calc(var(--ring) + 1px), transparent calc(var(--ring) + 4px));
+            }
+          `,
+        },
+      ];
+
+      const frame = document.querySelector("iframe");
+      const slowEl = document.querySelector("#slow");
+      const fullEl = document.querySelector("#full");
+      const warningsEl = document.querySelector("#warnings");
+      const choicesEl = document.querySelector("#choices");
+      let version = versions[0];
+      let openTimer;
+      let scroller;
+
+      for (const choice of versions) {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="version" /><div><b></b></div><span></span>`;
+        label.querySelector("b").textContent = choice.name;
+        label.querySelector("span").textContent = choice.text;
+        if (choice.isCurrent)
+          label
+            .querySelector("div")
+            .insertAdjacentHTML("beforeend", "<i>Already in the extension</i>");
+        const input = label.querySelector("input");
+        input.checked = choice == version;
+        input.onchange = () => choose(choice);
+        choicesEl.append(label);
+      }
+      frame.onload = start;
+      frame.srcdoc = popupPage;
+
+      function start() {
+        const { contentWindow: popup, contentDocument: page } = frame;
+        const find = (selector) => page.querySelector(selector);
+        const content = find("#content");
+        const toggle = find("#more-toggle");
+        const isOpen = () => content.classList.contains("expanded");
+
+        scroller = createScroller(popup);
+
+        // The real popup doesn't have tabs
+        const tabs = page.createElement("div");
+        tabs.id = "tabs";
+        for (const [i, name] of ["Main options", "More options"].entries()) {
+          const tab = page.createElement("button");
+          tab.textContent = name;
+          tab.onclick = () => isOpen() != !!i && toggle.click();
+          tabs.append(tab);
+        }
+        find("#keys").after(tabs);
+
+        for (const id of ["#main", "#more"]) {
+          const found = page.querySelectorAll(
+            `${id} label, ${id} .line, ${id} .settings, ${id} #sound-error`
+          );
+          const rows = [...found].filter((el) => !el.parentElement.closest(".settings"));
+          rows.forEach((row, i) => {
+            row.dataset.row = "";
+            row.style.setProperty("--row", i * (240 / rows.length));
+          });
+        }
+
+        // All moves are transitions
+        toggle.addEventListener("click", () =>
+          popup.requestAnimationFrame(() => {
+            if (slowEl.checked && !version.hasScroll)
+              for (const animation of page.getAnimations()) animation.playbackRate = 0.15;
+          })
+        );
+        let lastWheel = -1000;
+        find("#pages").addEventListener("wheel", ({ deltaY, timeStamp }) => {
+          if (!version.hasWheel || !deltaY) return;
+          // One turn per gesture, and it scrolls first
+          const isNew = timeStamp - lastWheel > 250;
+          lastWheel = timeStamp;
+          const isBack = isOpen() && deltaY < 0 && find("#scroller").scrollTop < 1;
+          if (isNew && (isBack || (!isOpen() && deltaY > 0))) toggle.click();
+        });
+        new popup.ResizeObserver(() => {
+          frame.style.height = find("#popup").offsetHeight + "px";
+        }).observe(find("#popup"));
+        applyVersion();
+        applyWarnings();
+      }
+      /* Everything that Scroll needs. The keys above and the buttons below stay in place,
+      and only the options between them scroll. */
+      function createScroller(popup) {
+        const { document: page } = popup;
+        const content = page.querySelector("#content");
+        const main = page.querySelector("#main");
+        const more = page.querySelector("#more");
+        const pages = page.querySelector("#pages");
+        const toggle = page.querySelector("#more-toggle");
+        const thumb = page.createElement("div");
+        thumb.id = "thumb";
+        content.append(thumb);
+        const isOpen = () => content.classList.contains("expanded");
+        let nextFrame;
+
+        toggle.addEventListener("click", () => {
+          if (!version.hasScroll) return;
+          const time = slowEl.checked ? 2700 : 400;
+          if (!isOpen()) return glide(() => 0, time, fold);
+          content.classList.add("unfolded");
+          // A bit of the main options stays, to show that they are still there
+          glide(() => more.offsetTop - 15, time);
+        });
+        // The user is faster. Closing always goes on, because the options are about to go.
+        pages.addEventListener("wheel", () => isOpen() && stop(), { passive: true });
+        pages.addEventListener("scroll", update);
+        new popup.ResizeObserver(update).observe(more);
+        // Settings that open below their option. The place they end at moves meanwhile.
+        more.addEventListener("transitionrun", ({ target, propertyName }) => {
+          if (!version.hasScroll || propertyName != "grid-template-rows") return;
+          const from = pages.scrollTop;
+          glide(() => {
+            const { bottom } = target.getBoundingClientRect();
+            const hidden = bottom - pages.getBoundingClientRect().bottom;
+            // Not where it fades out
+            return Math.max(from, pages.scrollTop + hidden + 30);
+          }, 300);
+        });
+        // The popup turns the main options off while the others are open
+        new popup.MutationObserver(() => {
+          if (version.hasScroll && main.inert) main.inert = false;
+        }).observe(main, { attributeFilter: ["inert"] });
+
+        thumb.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          stop();
+          thumb.setPointerCapture(e.pointerId);
+          const from = pages.scrollTop;
+          const move = ({ clientY }) => {
+            const { scrollHeight, clientHeight } = pages;
+            pages.scrollTop = from + ((clientY - e.clientY) * scrollHeight) / clientHeight;
+          };
+          thumb.addEventListener("pointermove", move);
+          thumb.addEventListener(
+            "lostpointercapture",
+            () => thumb.removeEventListener("pointermove", move),
+            { once: true }
+          );
+        });
+        return { fold };
+
+        function glide(getTarget, time, done) {
+          stop();
+          const from = pages.scrollTop;
+          const start = popup.performance.now();
+          const move = (now) => {
+            const part = Math.min(Math.max((now - start) / time, 0), 1);
+            const eased = part < 0.5 ? 4 * part ** 3 : 1 - 4 * (1 - part) ** 3;
+            pages.scrollTop = from + (getTarget() - from) * eased;
+            if (part < 1) nextFrame = popup.requestAnimationFrame(move);
+            else done?.();
+          };
+          nextFrame = popup.requestAnimationFrame(move);
+        }
+        function stop() {
+          popup.cancelAnimationFrame(nextFrame);
+        }
+        function fold() {
+          stop();
+          content.classList.remove("unfolded");
+          pages.scrollTop = 0;
+        }
+        function update() {
+          const { scrollTop, scrollHeight, clientHeight, offsetTop } = pages;
+          const isScrolling = version.hasScroll && scrollHeight > clientHeight;
+          content.classList.toggle("has-above", isScrolling && scrollTop > 1);
+          content.classList.toggle(
+            "has-below",
+            isScrolling && scrollHeight - clientHeight - scrollTop > 1
+          );
+          const scale = clientHeight / scrollHeight;
+          thumb.style.top = offsetTop + scrollTop * scale + "px";
+          thumb.style.height = clientHeight * scale + "px";
+        }
+      }
+      function applyVersion() {
+        const { contentDocument: page } = frame;
+        page.querySelector("#version").textContent = version.css;
+        page.querySelector("#toggle-label > :last-child").textContent =
+          version.closeText || "Main options";
+      }
+      function applyWarnings() {
+        const warnings = frame.contentDocument.querySelectorAll(".warning");
+        warnings.forEach((el, i) => (el.hidden = i >= warningsEl.value));
+      }
+      function choose(choice) {
+        clearTimeout(openTimer);
+        version = choice;
+        const { contentDocument: page } = frame;
+        const content = page.querySelector("#content");
+        const toggle = page.querySelector("#more-toggle");
+        content.classList.remove("ready"); // No transitions
+        applyVersion();
+        if (content.classList.contains("expanded")) toggle.click();
+        scroller.fold();
+        void content.offsetHeight;
+        content.classList.add("ready");
+        openTimer = setTimeout(() => toggle.click(), 500);
+      }
+      warningsEl.onchange = applyWarnings;
+      fullEl.onchange = () => {
+        for (const key of ["customBackground", "playSounds"]) {
+          const input = frame.contentDocument.querySelector(`[key=${key}]`);
+          if (input.checked != fullEl.checked) input.click();
+        }
+      };
+    </script>
+  </body>
+</html>
