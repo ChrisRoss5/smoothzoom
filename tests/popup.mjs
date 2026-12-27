@@ -5,10 +5,12 @@ import { openZoomer, sleep } from "./zoomer.mjs";
 
 const zoomer = await openZoomer();
 let failed = 0;
+let page;
 
 try {
   const size = { width: 356, height: 600 };
-  await run(await zoomer.openPage(`chrome-extension://${zoomer.id}/popup/popup.html`, size));
+  page = `chrome-extension://${zoomer.id}/popup/popup.html`;
+  await run(await zoomer.openPage(page, size));
 } finally {
   await zoomer.close();
 }
@@ -21,8 +23,8 @@ function expect(name, value, expected) {
   if (!isEqual) failed++;
   console.log(isEqual ? `ok      ${name}` : `FAILED  ${name}: ${value} instead of ${expected}`);
 }
-async function run({ evaluate, send }) {
-  await evaluate(`{
+async function run({ evaluate, send, open }) {
+  const prepare = () => evaluate(`{
     globalThis.find = (selector) => document.querySelector(selector);
     globalThis.list = find("#options");
     const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -62,10 +64,11 @@ async function run({ evaluate, send }) {
   }`);
   const getHeight = () => evaluate("find('#popup').getBoundingClientRect().height");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
+  await prepare();
   const controls = "input[key], select, #own-sound button, #reset, #review, #donate, .info";
 
   await evaluate("finish()");
-  await checkScrolling(evaluate, send);
+  await checkScrolling(evaluate, send, open, prepare);
 
   const warnings = await evaluate("document.querySelectorAll('.warning').length");
   let checked = 0;
@@ -82,9 +85,7 @@ async function run({ evaluate, send }) {
       await evaluate("finish().then(settle)");
       const name = JSON.stringify({ ...options, isSite, hasError });
       const height = await getHeight();
-      const isScrollable = await evaluate("list.scrollHeight > list.clientHeight + 1");
-      if (height > 600) problems.add("too high: " + name);
-      if (height < 599 && isScrollable) problems.add("could be higher: " + name);
+      if (height != 455) problems.add(`${height}px high: ${name}`);
       const missed = await getMissed(controls);
       if (missed) problems.add(`${missed}: ${name}`);
       const isHintRight = await evaluate(`(async () => {
@@ -109,14 +110,15 @@ async function run({ evaluate, send }) {
     await evaluate(`document.querySelectorAll(".warning")[${i - 1}].hidden = false`);
     await evaluate("finish()");
     expect(`with ${i} warnings, everything can be used`, await getMissed(controls), "");
-    expect("and no browser cuts it off", await getHeight(), 600);
+    const height = await getHeight();
+    expect("and no browser cuts it off", height <= 600 || height, true);
   }
   await evaluate("find('#reset').click(), find('#reset').click()");
   await sleep(300);
   const saved = "chrome.storage.sync.get(null).then(JSON.stringify)";
   expect("resetting deletes everything", await evaluate(saved), "{}");
 }
-async function checkScrolling(evaluate, send) {
+async function checkScrolling(evaluate, send, open, prepare) {
   const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
     const { left, right } = el.getBoundingClientRect();
     return Math.round((left + right) / 2);
@@ -148,9 +150,20 @@ async function checkScrolling(evaluate, send) {
   await wheel(100, 12);
   expect("many steps end at the end",
     await evaluate("Math.round(list.scrollTop) == list.scrollHeight - list.clientHeight"), true);
-  await evaluate("find('#up').click(), settle()");
-  await evaluate("find('#up').click(), settle()");
-  expect("the arrow goes back to the start", await evaluate("list.scrollTop"), 0);
+  await wheel(-100, 4);
+  const place = await evaluate("list.scrollTop");
+  await open(page);
+  await prepare();
+  await sleep(300);
+  expect("it's still there when the popup opens again", await evaluate("list.scrollTop"), place);
+  expect("and not at the start", place > 0, true);
+  await wheel(-100, 12);
+  expect("many steps go back to the start", await evaluate("list.scrollTop"), 0);
+  const isArrowClicked = `(() => {
+    const { left, bottom } = find("#down").getBoundingClientRect();
+    return !!document.elementFromPoint(left + 18, bottom - 8)?.closest(".arrow");
+  })()`;
+  expect("clicks go through the arrow", await evaluate(isArrowClicked), false);
   await evaluate("find('[key=playSounds]').click(), new Promise((resolve) => setTimeout(resolve, 100)).then(settle)");
   const isVisible = `find("#sound-settings").getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom`;
   expect("settings scroll into view when they open", await evaluate(isVisible), true);

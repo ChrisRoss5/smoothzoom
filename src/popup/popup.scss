@@ -162,8 +162,7 @@ label {
 
 /* specific */
 
-/* Browsers cut off popups above 600px. The list of options gets shorter until everything
-fits, e.g. with warnings. */
+/* Browsers cut off popups above 600px. Without warnings, it's 455px high. */
 #popup {
   display: flex;
   flex-direction: column;
@@ -226,6 +225,7 @@ fits, e.g. with warnings. */
   position: relative;
   display: flex;
   min-height: 0;
+  max-height: 262.5px;
   /* Up to the edge of the popup, for the info tabs */
   margin-right: -$tabs;
 }
@@ -241,17 +241,16 @@ fits, e.g. with warnings. */
     padding-right: $tabs;
   }
 }
+/* Show that there is more */
 .arrow {
   position: absolute;
   left: calc(50% - 18px);
   z-index: 2;
   width: 36px;
   height: 18px;
-  padding: 0;
-  border: none;
   /* Hides the letters behind it */
   background: radial-gradient(closest-side, white 40%, transparent);
-  cursor: pointer;
+  pointer-events: none;
   &::before {
     content: "";
     position: absolute;
@@ -261,10 +260,6 @@ fits, e.g. with warnings. */
     border: solid $blue;
     border-width: 0 2px 2px 0;
     rotate: 45deg;
-    transition: scale 200ms;
-  }
-  &:hover::before {
-    scale: 1.25;
   }
 }
 #up {
@@ -275,9 +270,9 @@ fits, e.g. with warnings. */
     rotate: 225deg;
   }
 }
-/* Moves when the popup opens, to show that there is more */
+/* Moves when the popup opens */
 #down {
-  bottom: 0;
+  bottom: 4px;
   opacity: var(--down);
   animation: nod 1.4s ease-in-out 700ms 2;
   &::before {

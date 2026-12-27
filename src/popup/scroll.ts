@@ -6,7 +6,7 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   const popupEl = document.querySelector("#popup") as HTMLElement;
   const contentEl = popupEl.querySelector("#content") as HTMLElement;
   const optionsEl = popupEl.querySelector("#options") as HTMLElement;
-  const arrows = { "-1": popupEl.querySelector("#up"), "1": popupEl.querySelector("#down") };
+  const arrows = popupEl.querySelectorAll<HTMLElement>(".arrow");
   // The welcome page has a copy of the popup, and scrolls on its own next to it
   const isRealPopup = !!document.querySelector("#blocked");
   const areaEl = isRealPopup ? document : popupEl;
@@ -21,11 +21,16 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   let lastTouch = -1000;
   /* Settings that are opening below their option */
   let openingEl: Element | undefined;
+  /* Where it was when the popup closed. Unlike the storage of the extension, this can be
+  read before the popup appears, and saved until the moment it closes. */
+  let lastGoal = 0;
+  try {
+    if (isRealPopup) lastGoal = goal = Number(localStorage.scrollTop) || 0;
+  } catch {} // It can be blocked together with cookies
+  let isRestoring = !!goal;
 
   areaEl.addEventListener("wheel", onWheel as EventListener, { passive: false });
   areaEl.addEventListener("keydown", onKeydown as EventListener);
-  for (const [direction, el] of Object.entries(arrows))
-    (el as HTMLElement).onclick = () => go(3 * +direction);
   optionsEl.addEventListener("focusin", ({ target }) => {
     // The browser jumps there, but that can't be seen before the next frame
     requestAnimationFrame(() => {
@@ -41,7 +46,7 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   optionsEl.addEventListener("touchstart", stop, { passive: true });
   // Only after fingers on the screen, because everything else stops at an option
   optionsEl.addEventListener("scrollend", () => {
-    if (nextFrame) return;
+    if (nextFrame || isRestoring) return;
     filters.fill(optionsEl.scrollTop);
     goal = getNearest(optionsEl.scrollTop);
     start();
@@ -137,6 +142,7 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
     start();
   }
   function start() {
+    isRestoring = false;
     if (nextFrame) return;
     lastTime = performance.now();
     speed = 0;
@@ -151,6 +157,7 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
     const isTouched = now - lastTouch < 120;
     if (openingEl) show(openingEl);
     else if (!isTouched) goal = getNearest(goal);
+    save();
     // It stays closer to fingers. The change is soft too.
     const time = Math.min(Math.max(now - lastTime, 0), 50) / 1000;
     lastTime = now;
@@ -165,15 +172,24 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
   }
   /* E.g. a warning appears, and the list gets shorter */
   function resized() {
+    // Some options only appear after the popup opened
+    if (isRestoring) filters.fill((optionsEl.scrollTop = goal = limit(lastGoal)));
     updateFade();
     if (goal > getEnd()) start();
   }
+  function save() {
+    if (!isRealPopup || goal == lastGoal) return;
+    lastGoal = goal;
+    try {
+      localStorage.scrollTop = goal;
+    } catch {}
+  }
   /* --up and --down go from 0 to 1, as far as there is more to scroll to */
   function updateFade() {
-    const rest = { "-1": optionsEl.scrollTop, "1": getEnd() - optionsEl.scrollTop };
-    for (const [direction, y] of Object.entries(rest)) {
-      const level = Math.sin((Math.min(Math.max(y, 0) / 48, 1) * Math.PI) / 2);
-      const el = arrows[direction as keyof typeof arrows] as HTMLElement;
+    const { scrollTop } = optionsEl;
+    for (const el of arrows) {
+      const rest = el.id == "up" ? scrollTop : getEnd() - scrollTop;
+      const level = Math.sin((Math.min(Math.max(rest, 0) / 48, 1) * Math.PI) / 2);
       contentEl.style.setProperty("--" + el.id, String(level));
       el.style.visibility = level ? "" : "hidden";
     }

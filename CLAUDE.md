@@ -6,7 +6,7 @@ Lessons that aren't obvious from the code. Setup, structure and releases are in 
 
 - The user's own Chrome loads `dist/` from this folder, and Firefox gets `dist-firefox/`, which the build makes out of it. What's different in Firefox belongs into `scripts/build-firefox.mjs` or `src-firefox/`. Rebuild after each change, and never leave it broken. Agents work in their own worktree.
 - `src/index.html` has a copy of the popup's markup: change both. It's also the demo at zoom.k1k1.dev, where most `chrome.*` APIs don't exist.
-- All browsers cut off popups above 600px. Ours never gets higher, because its list of options gets shorter and scrolls. Everything outside of the list (logo, warnings, keys, review) takes space away from it.
+- All browsers cut off popups above 600px. Ours has 455px, and 597px with all three warnings of Opera. The options scroll, so more of them don't make it higher, but another warning would make the list shorter.
 - No new permissions that users would notice: no warning or question when they install, update or use it, in any of the browsers. Prove it before you add one. No network requests or remote files. If the handling of data changes, update `store/privacy.md` and the privacy part of `store/listing.md`.
 - After a visible change in the popup, the store images need `npm run store`.
 - A new version gets its own folder in `src/updated/` and a link in `src/index.html`.
