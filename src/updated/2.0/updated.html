@@ -124,8 +124,13 @@
         <section class="caption light">
           <h2>Works on many more sites</h2>
           <p>
-            Fixed headers stay in place. Embedded frames, web components and
-            right-to-left pages work. Large pages start faster.
+            Large pages start faster, fixed headers stay in place, and embedded
+            frames, web components and right-to-left pages work.
+          </p>
+          <p>
+            The zoom also ends if you let go in another window<span
+              class="windows-only">, and the right-click menu no longer opens after
+              it</span>.
           </p>
           <p>
             Don't want it somewhere? Check <b>Disable on this site</b> in the
@@ -135,16 +140,24 @@
         </section>
 
         <section class="caption">
-          <h2>Gentler steps</h2>
+          <h2>Hear every step</h2>
           <p>
-            The lowest strength is now +5% instead of +25%. Zooming out no longer
-            jumps all the way out.
+            Each step of the wheel can now play a sound. The deeper you zoom, the
+            higher it gets. Click one to hear it.
           </p>
-          <label class="range">
-            <span>Strength <output id="strength"></output></span>
-            <input type="range" min="-0.1333" max="1" step="any" data-key="strength" />
+          <div id="sounds" role="radiogroup" aria-label="Sound"></div>
+          <label class="option">
+            <input type="checkbox" data-key="playSounds" />
+            Play sounds
           </label>
-          <p class="try">Every blue ring is one step of your wheel.</p>
+          <p>
+            The new <b>icon in the toolbar</b> joins in. It turns with the wheel and
+            changes its colors while you are zoomed.
+          </p>
+          <p class="try">
+            <span class="gesture">Hold right click and spin the wheel</span> to see
+            it.
+          </p>
         </section>
 
         <section class="caption sentence">
@@ -216,8 +229,28 @@
               and zooming out no longer jumps all the way out.
             </li>
             <li>
-              <b>Touchpads</b> zoom gradually, and the page doesn't scroll away when
-              you let go.
+              <b>Every step counts</b>, however fast you turn the wheel.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Look and sound</h3>
+          <ul>
+            <li>
+              <b>Play sounds</b> while you zoom. Pick one of 6, or your own file
+              with up to 10 seconds.
+            </li>
+            <li>
+              <b>The icon in the toolbar</b> is new. It turns with the wheel and
+              changes its colors while you are zoomed. You can keep it still.
+            </li>
+            <li>
+              <b>Outline and background color</b> can be chosen. Changes show live
+              on the page.
+            </li>
+            <li>
+              <b>Custom background</b> has new effects: opacity, blur, gray, round
+              corners and glow.
             </li>
           </ul>
         </div>
@@ -225,12 +258,8 @@
           <h3>Popup</h3>
           <ul>
             <li>
-              <b>Outline and background color</b> can be chosen. Changes show live
-              on the page.
-            </li>
-            <li>
-              <b>Custom background</b> also has new effects: opacity, blur, gray,
-              round corners and glow.
+              <b>All options</b> are in one list that scrolls. Strength and
+              Smoothness show their values.
             </li>
             <li>
               <b>Don't zoom out below 100%</b> stops at the original size.
@@ -241,21 +270,31 @@
           </ul>
         </div>
         <div>
-          <h3>Websites</h3>
+          <h3>Fixes</h3>
           <ul>
-            <li>Fixed headers stay in place on many more sites.</li>
+            <li>
+              Large pages start zooming faster, and it works while a page is still
+              loading.
+            </li>
+            <li>
+              Pages don't stay zoomed anymore if you let go in another window, or
+              when you go back to them.
+            </li>
+            <li class="windows-only">
+              The right-click menu doesn't open after a zoom without Smoothness, and
+              neither does the one of Google Maps.
+            </li>
+            <li>
+              Touchpads zoom gradually instead of far too fast, and the page doesn't
+              scroll away when you let go.
+            </li>
+            <li>
+              Fixed headers stay in place on many more sites, and so do the
+              previews on YouTube.
+            </li>
             <li>Embedded frames, web components and right-to-left pages work.</li>
-            <li>Large pages start zooming faster.</li>
-            <li>No refresh is needed after installing.</li>
-            <li>Zooming works while a page is still loading.</li>
-            <li>
-              Google Maps doesn't open its own menu anymore, and YouTube previews
-              stay in place.
-            </li>
-            <li>
-              Each step has its full size on pages that you enlarged with the
-              browser's own zoom.
-            </li>
+            <li class="mac-only" hidden>Zooming with <kbd>Shift</kbd> works on Macs.</li>
+            <li>Firefox has the same version as Chrome again.</li>
           </ul>
         </div>
       </div>
@@ -332,11 +371,12 @@
     </dialog>
 
     <script src="../../browser.js"></script>
+    <script src="../../background/icon.js"></script>
+    <script src="../../sounds/sounds.js"></script>
     <script src="scenes.js"></script>
     <script src="updated.js"></script>
     <script src="../../warnings.js"></script>
     <script src="share.js"></script>
-    <script src="../../sounds/sounds.js"></script>
     <script src="../../inject/content-script.js"></script>
   </body>
 </html>

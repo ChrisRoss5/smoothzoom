@@ -207,7 +207,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       helpers.updateStorage(key as keyof ChromeStorage, changes[key].newValue);
     control.updateOutline();
     control.updateIcon();
-    if (!storage.playSounds) zoomSounds.close();
+    // Not after other changes, the page about 2.0 could be playing a sample
+    if (changes.playSounds && !storage.playSounds) zoomSounds.close();
     if (state.inZoom || state.isPreparingZoom) helpers.applyInteractivity();
     // No key is held, so there is no release that would exit the zoom
     if (state.inZoom && !wasHoldMode && helpers.isHoldMode())

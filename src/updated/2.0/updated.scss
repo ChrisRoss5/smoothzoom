@@ -4,7 +4,7 @@ $blue: #21a0ff;
 $ink: #1f2d3d;
 $text: #4a5a70;
 
-/* --unit, --focus-x and --caption are set in updated.ts */
+/* --unit, --focus-x, --focus-y and --caption are set in updated.ts */
 
 html {
   color-scheme: only light;
@@ -101,7 +101,7 @@ canvas {
   box-sizing: border-box;
   padding-left: max(28px, 5vw);
   font-size: clamp(16px, calc(21 * var(--unit)), 27px);
-  transform-origin: var(--focus-x) 50%;
+  transform-origin: var(--focus-x) var(--focus-y);
   pointer-events: none;
   > * {
     max-width: var(--caption);
@@ -148,7 +148,7 @@ canvas {
   h2 {
     position: absolute;
     right: calc(100% - var(--focus-x) + 16 * var(--unit));
-    bottom: calc(50% - 25 * var(--unit));
+    bottom: calc(100% - var(--focus-y) - 25 * var(--unit));
     max-width: none;
     margin: 0;
     font-size: calc(104 * var(--unit));
@@ -160,7 +160,7 @@ canvas {
   }
   .note {
     position: absolute;
-    top: calc(50% + 70 * var(--unit));
+    top: calc(var(--focus-y) + 70 * var(--unit));
     right: calc(100% - var(--focus-x) + 16 * var(--unit));
     max-width: none;
     text-align: right;
@@ -221,6 +221,22 @@ sees where the picture is cut. It ends together with the text above it,
   margin-left: calc(-1 * var(--left));
   transition: transform 850ms 350ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
+/* Below the picture. It's higher up there, see layout() in updated.ts. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .caption {
+    justify-content: flex-end;
+    padding-bottom: 40px;
+    // White text on the snow of the film
+    &:has(dl) {
+      background: linear-gradient(transparent 40%, rgba(#0a1836, 0.85) 60%);
+    }
+  }
+  .reminder {
+    top: auto;
+    bottom: 60px;
+    max-width: 60%;
+  }
+}
 #stage:not(.intro) .current .icon {
   @include toolbar.highlight-icon(1.2s);
 }
@@ -264,20 +280,40 @@ input[type="color"] {
   border: none;
   background: none;
 }
-.range {
-  display: block;
-  width: 100%;
+/* The buttons to pick a sound */
+#sounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
   margin-bottom: 0.9em;
-  font-weight: 600;
-  cursor: pointer;
-  input {
-    display: block;
-    width: 100%;
-    margin: 0.5em 0 0;
+  label {
+    padding: 0.25em 0.75em;
+    border-radius: 4px;
+    background: #dcebf8;
+    color: $ink;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms, scale 150ms;
+    &:hover {
+      background: #c3dffa;
+    }
+    &:active {
+      scale: 0.94;
+    }
+    &:has(:checked) {
+      background: $blue;
+    }
+    &:has(:focus-visible) {
+      outline: 3px solid $blue;
+      outline-offset: 3px;
+    }
   }
-}
-output {
-  color: #0a6fc9;
+  /* The label shows its state */
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 /* Like the credits of a film */
 dl {
@@ -342,6 +378,14 @@ header {
   }
   span {
     margin-right: auto;
+  }
+  @media (max-width: 700px) {
+    img {
+      margin-right: auto;
+    }
+    span {
+      display: none;
+    }
   }
   a,
   button {
@@ -473,8 +517,14 @@ nav,
 }
 .groups {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1.15fr 1fr 0.9fr 1.25fr;
   gap: 3vw;
+  @media (max-width: 1150px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Share. The same dial as on the stage turns behind the browsers. */

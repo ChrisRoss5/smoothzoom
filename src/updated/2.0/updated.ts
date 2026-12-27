@@ -13,7 +13,7 @@ interface Stop {
   const { min, max, abs, exp, log, round, hypot } = Math;
   const { scenes, state, smooth } = world;
   const lastStop = scenes.length; // Shows the first scene again
-  const [colorStop, filmStop, siteStop] = [2, 3, 4];
+  const [colorStop, filmStop, siteStop, iconStop] = [2, 3, 4, 5];
   const degreesPerPixel = 0.0011;
 
   const find = <T extends HTMLElement>(selector: string) =>
@@ -71,7 +71,9 @@ interface Stop {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
-    strength: 0.5,
+    playSounds: false,
+    sound: "bubble",
+    soundVolume: 0.5,
     transition: 200,
   };
   const defaultStorage = { ...storage };
@@ -85,7 +87,9 @@ interface Stop {
     const listTop = listEl.getBoundingClientRect().top;
     width = stageEl.clientWidth;
     height = stageEl.clientHeight;
-    focus = { x: round(width * 0.66), y: round(height * 0.5) };
+    // The captions are below the picture there, see updated.scss
+    const isNarrow = matchMedia("(max-width: 700px) and (orientation: portrait)").matches;
+    focus = { x: round(width * 0.66), y: round(height * (isNarrow ? 0.28 : 0.5)) };
     unit = min(width / 1600, height / 900);
     state.area = {
       left: -focus.x / unit,
@@ -102,7 +106,7 @@ interface Stop {
     stops = [];
     depths = [0];
     // How long the page stays at each scene
-    const pauses = [0, 440, 120, 260, 220, 120, 0];
+    const pauses = [0, 440, 120, 260, 220, 180, 0];
     let start = 0;
     for (let i = 0; i <= lastStop; i++) {
       stops.push({ start, end: start + pauses[i] });
@@ -110,9 +114,12 @@ interface Stop {
       depths.push(depths[i] + depth);
       start += pauses[i] + round(140 + depth * 60);
     }
-    const captionWidth = focus.x - 345 * unit - max(28, width * 0.05) - 24;
+    const captionWidth = isNarrow
+      ? width - 80
+      : focus.x - 345 * unit - max(28, width * 0.05) - 24;
     stageEl.style.setProperty("--unit", unit + "px");
     stageEl.style.setProperty("--focus-x", focus.x + "px");
+    stageEl.style.setProperty("--focus-y", focus.y + "px");
     stageEl.style.setProperty("--caption", min(captionWidth, 780) + "px");
     stageEl.style.setProperty("--text-width", getTextWidth(find(".reminder p")) + "px");
     trackEl.style.height = stops[lastStop].end + height + "px";
@@ -177,6 +184,7 @@ interface Stop {
     if (abs(getDepth() - filmStop) < 1 && world.moveFilm(seconds)) isMoving = true;
     if (current == siteStop && world.moveBulge(seconds, isPointerInside))
       isMoving = true;
+    if (abs(getDepth() - iconStop) < 1 && world.moveIcon(seconds)) isMoving = true;
     if (moveLens()) isMoving = true;
     if (now < busyUntil) isMoving = true;
     draw();
@@ -426,7 +434,12 @@ interface Stop {
       else el.removeAttribute("aria-current");
     });
     stageEl.classList.toggle("light", captionEls[index].matches(".light"));
-    if (index == filmStop) world.playFilm();
+    playScene();
+  }
+  /* They move on for a few seconds */
+  function playScene() {
+    if (current == filmStop) world.playFilm();
+    if (current == iconStop) world.playIcon();
   }
 
   /* Listeners */
@@ -436,13 +449,15 @@ interface Stop {
     direction = Math.sign(scrollY - lastScroll.y) || direction;
     lastScroll = { time: performance.now(), y: scrollY };
     if (scrollY) endIntro();
-    if (current == filmStop) world.playFilm();
+    playScene();
     requestFrame();
   }
-  function onWheel() {
+  function onWheel(e: WheelEvent) {
     stiffness = 12;
     endIntro();
     if (!html.hasAttribute("in-zoom")) return;
+    // The same as the real one in the toolbar
+    if (current == iconStop) world.turnIcon(max(-1, min(-e.deltaY / 100, 1)));
     busyUntil = performance.now() + storage.transition + 100;
     requestFrame();
   }
@@ -490,8 +505,8 @@ interface Stop {
     state.pointer = { x: (x - focus.x) / unit, y: (y - focus.y) / unit };
     isPointerInside = true;
     if (isPicking) pickColor(false);
-    if (current == filmStop) world.playFilm();
-    const isInteractive = current == filmStop || current == siteStop;
+    playScene();
+    const isInteractive = [filmStop, siteStop, iconStop].includes(current);
     const isZoomed = html.hasAttribute("in-zoom") || isFullscreenZoomed();
     if (isInteractive || isPicking || isZoomed) requestFrame();
     else if (e.target != canvas) return;
@@ -511,6 +526,7 @@ interface Stop {
     if (part) return part == "dialog" ? openDialog : toggleFreeze;
     const site = current == siteStop && world.getSiteAt(pointer);
     if (site) return () => world.toggleSite(site);
+    if (current == iconStop && world.isOnIcon(pointer)) return () => playSound();
   }
   function onPointerdown(e: PointerEvent) {
     endIntro();
@@ -541,6 +557,17 @@ interface Stop {
     requestFrame();
   }
 
+  /* Three steps of it, the same as in the popup */
+  function playSound(sound = storage.sound) {
+    zoomSounds.preview(sound, storage.soundVolume);
+    world.turnIcon(3, true);
+    requestFrame();
+  }
+  function pickSound(sound: string) {
+    chrome.storage.sync.set({ sound });
+    playSound(sound);
+  }
+
   /* Intro */
 
   function endIntro() {
@@ -560,24 +587,22 @@ interface Stop {
   /* Settings. They are the real ones, the same as in the popup. */
 
   function updateSettings() {
-    const { strength } = storage;
     state.isFollowing = storage.alwaysFollowCursor;
     state.showOutline = storage.showOutline;
     state.outlineColor = storage.outlineColor;
     state.customBackground = storage.customBackground;
     state.backgroundColor = storage.backgroundColor;
-    state.strength = getStrength(strength);
     for (const inputEl of findAll<HTMLInputElement>("input")) {
       const value = storage[inputEl.dataset.key as keyof typeof storage];
       if (inputEl.type == "checkbox") inputEl.checked = value as boolean;
+      else if (inputEl.type == "radio") inputEl.checked = inputEl.value == value;
       else inputEl.value = String(value);
     }
-    find("#strength").textContent = `+${Math.round(state.strength * 100)}%`;
     find("#freeze").setAttribute("aria-pressed", String(!state.isFollowing));
     find("#freeze-state").textContent = state.isFollowing
       ? "holds the view still while the cursor moves."
       : "Frozen. Press again to release it.";
-    if (current == filmStop) world.playFilm();
+    playScene();
     const keys = { altKey, ctrlKey: "Ctrl", shiftKey: "Shift" } as any;
     const key = keys[storage.activationKey] || "right click";
     for (const el of findAll(".gesture")) {
@@ -597,26 +622,16 @@ interface Stop {
     isKeySwitched = true;
     chrome.storage.sync.set({ activationKey: "altKey" });
   }
-  /* The same as in content-script.ts */
-  function getStrength(percentage: number) {
-    if (percentage < 0.5) return 0.25 + 1.5 * percentage;
-    return 1 + 6 * (percentage - 0.5);
-  }
   function onInput(this: HTMLInputElement) {
-    const key = this.dataset.key!;
-    if (this.type == "color") previewColor({ [key]: this.value });
-    else if (this.type == "range") {
-      state.strength = getStrength(parseFloat(this.value));
-      find("#strength").textContent = `+${Math.round(state.strength * 100)}%`;
-      requestFrame();
-    }
+    if (this.type == "color") previewColor({ [this.dataset.key!]: this.value });
   }
   function onChange(this: HTMLInputElement) {
     const { type, checked, value } = this;
     const key = this.dataset.key!;
-    if (type == "checkbox") chrome.storage.sync.set({ [key]: checked });
-    else if (type == "range") chrome.storage.sync.set({ [key]: parseFloat(value) });
-    else {
+    if (type == "checkbox") {
+      chrome.storage.sync.set({ [key]: checked });
+      if (key == "playSounds" && checked) playSound();
+    } else {
       // A color is only visible if it's turned on
       const option = key == "outlineColor" ? "showOutline" : "customBackground";
       chrome.storage.sync.set({ [key]: value, [option]: true });
@@ -669,7 +684,7 @@ interface Stop {
 
   /* Start */
 
-  const names = "Start,Scroll,Colors,Film,Websites,Steps,End";
+  const names = "Start,Scroll,Colors,Film,Websites,Sounds,End";
   names.split(",").forEach((name, i) => {
     const el = document.createElement("button");
     el.innerHTML = `<span>${name}</span>`;
@@ -683,10 +698,19 @@ interface Stop {
     el.addEventListener("input", onInput);
     el.addEventListener("change", onChange);
   }
+  for (const [id, { name }] of Object.entries(zoomSounds.sounds)) {
+    const el = document.createElement("label");
+    el.innerHTML = `<input type="radio" name="sound" data-key="sound" value="${id}" />${name}`;
+    // Includes the arrow keys, and clicking the same one again
+    (el.firstChild as HTMLElement).onclick = () => pickSound(id);
+    find("#sounds").append(el);
+  }
   for (const el of findAll("[data-close]")) el.onclick = close;
   for (const el of findAll(".alt-key")) el.textContent = altKey;
   if (thisBrowser.name)
     for (const el of findAll(".browser-name")) el.textContent = thisBrowser.name + "'s";
+  find(".mac-only").hidden = altKey != "Option";
+  for (const el of findAll(".windows-only")) el.hidden = !isWindows;
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
   // Some Linux desktops do, e.g. Xfce
   for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";

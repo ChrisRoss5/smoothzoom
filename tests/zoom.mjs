@@ -213,7 +213,7 @@ async function checkOwnPages() {
   const root = await zoomer.worker.evaluate("chrome.runtime.getURL('')");
   await zoomer.setOptions({ holdToZoom: true });
   for (const path of ["index.html", "updated/2.0/updated.html", "donate/donate.html"]) {
-    const { press, wheel, release, getState } = await zoomer.openPage(root + path);
+    const { press, wheel, release, getState, evaluate } = await zoomer.openPage(root + path);
     await zoomer.setOptions({ scrollInZoom: true });
     await press(cursor);
     await wheel(cursor, -100);
@@ -222,6 +222,16 @@ async function checkOwnPages() {
     await zoomer.setOptions({ scrollInZoom: false });
     await sleep(600);
     expect("and follows the options", (await getState()).isZoomed, false);
+    if (!path.startsWith("updated")) continue;
+    // It has its own copy of some options, and makes these buttons on its own
+    await evaluate("document.querySelector('#sounds [value=wood]').click()");
+    await sleep(300);
+    const getSound = "chrome.storage.sync.get('sound').then(({ sound }) => sound)";
+    expect("it saves the sound that gets picked", await evaluate(getSound), "wood");
+    await zoomer.setOptions({ sound: "cork" });
+    const shown = await evaluate("document.querySelector('#sounds :checked').value");
+    expect("and shows the one from the popup", shown, "cork");
+    await zoomer.setOptions({ sound: "bubble" });
   }
 }
 /* The one in the toolbar. It should only change while the zoom is active. */

@@ -54,8 +54,6 @@ const world = (() => {
     outlineColor: "#ff0000",
     customBackground: false,
     backgroundColor: "#000000",
-    /* How much each step of the wheel zooms in */
-    strength: 1,
   };
 
   /* Drawing */
@@ -1311,50 +1309,127 @@ const world = (() => {
     ctx.fill();
   }
 
-  /* 5. Every step of the wheel, as a ring */
+  /* 5. The icon in the toolbar, which turns with the wheel. Sounds spread from it. */
 
-  const steps: Scene = {
+  const { shapes, angles, tilt, cycle, getColor } = toolbarIcon.design;
+  const shape = shapes[shapes.length - 1]; // The biggest one
+  const iconSize = 5.9;
+  const gear = {
+    /* It moves for this many seconds after the last event */
+    left: 0,
+    speed: 0,
+    /* Seconds, for the colors */
+    time: 0,
+    /* In degrees. It follows the steps of the wheel. */
+    turn: 0,
+    target: 0,
+    /* How long ago each sound was, in seconds. It's negative before it plays. */
+    sounds: [] as number[],
+  };
+
+  const icon: Scene = {
     cover: () => "white",
     ...roundHole(8),
     draw(view) {
       const { ctx, zoom } = view;
       fill(view, "white");
       if (zoom < 0.02) return;
-      drawSteps(view, 0.05, "#bcdcf9", 1.4);
-      drawSteps(view, state.strength, blue, 4);
-      drawRings(view, 330, ringColor, { alpha: 0.9, turn: state.turn * 0.4 });
-      ctx.fillStyle = "white";
-      circle(ctx, 0, 0, 30);
-      ctx.fill();
+      const time = gear.time + state.turn;
+      const look = { time, tint: { value: 1, speed: 0, target: 1 } } as Look;
+      const [inner, outer] = [getColor(look), getColor(look, cycle / 8)];
+      const size = shape.arcs[1] * iconSize;
+      if (zoom < 4) {
+        const glow = ctx.createRadialGradient(0, 0, size * 0.3, 0, 0, size * 1.5);
+        ctx.fillStyle = fade(glow, String(outer.map(round)), [[0, 0.14], [1, 0]]);
+        ctx.fillRect(-size * 1.5, -size * 1.5, size * 3, size * 3);
+        for (const age of gear.sounds) drawSound(ctx, age, size, inner);
+      }
+      drawIcon(view, `rgb(${inner.map(round)})`, `rgb(${outer.map(round)})`);
+      // The way to the dot
+      const start = shape.ring[0] * iconSize;
+      for (let i = 1; i < 8; i++) {
+        const radius = start / (1 + i * 0.5);
+        if (!isRingVisible(view, radius, 1)) continue;
+        ctx.lineWidth = radius / 45;
+        ctx.strokeStyle = `rgba(${inner.map(round)}, ${0.5 - i * 0.045})`;
+        circle(ctx, 0, 0, radius);
+        ctx.stroke();
+      }
       ctx.fillStyle = blue;
       circle(ctx, 0, 0, 14);
       ctx.fill();
     },
   };
-  /* Each ring shows how much of the page is left in view after another step */
-  function drawSteps(
-    view: SceneView,
-    strength: number,
-    color: string,
-    width: number
-  ) {
+  /* The same parts as in background/icon.ts, which calculates each pixel */
+  function drawIcon(view: SceneView, inner: string, outer: string) {
     const { ctx } = view;
-    ctx.strokeStyle = color;
-    let previous = 314;
-    for (let i = 1; i < 200; i++) {
-      const radius = 314 / (1 + i * strength);
-      if (radius < 34) break;
-      // Thinner where they get closer together
-      ctx.lineWidth = max(0.8, min(width, (previous - radius) * 0.36));
-      previous = radius;
-      if (!isRingVisible(view, radius, width)) continue;
-      circle(ctx, 0, 0, radius);
-      ctx.stroke();
-    }
+    const { tooth, short, long } = angles;
+    const drawParts = (edges: number[], parts: number[][]) => {
+      const [from, to] = edges.map((edge) => edge * iconSize);
+      if (!isRingVisible(view, from, 0)) return;
+      ctx.lineWidth = to - from;
+      for (const [start, end] of parts) {
+        ctx.beginPath();
+        ctx.arc(0, 0, (from + to) / 2, start * degree, end * degree);
+        ctx.stroke();
+      }
+    };
+    const teeth = [0, 90, 180, 270].map((middle) => [middle - tooth, middle + tooth]);
+    const longArcs = [90, 270].map((middle) => [middle + long - 90, middle + 90 - long]);
+    const shortArcs = [0, 180].map((middle) => [middle + short[0], middle + short[1]]);
+    shortArcs.push(...[0, 180].map((middle) => [middle - short[1], middle - short[0]]));
+    ctx.save();
+    ctx.rotate((gear.turn + tilt) * degree + state.turn);
+    ctx.strokeStyle = inner;
+    drawParts(shape.ring, [[0, 360]]);
+    drawParts(shape.teeth!, teeth);
+    drawParts(shape.ringLines!, teeth);
+    ctx.strokeStyle = outer;
+    drawParts(shape.arcLines!, longArcs);
+    drawParts(shape.arcs, [...longArcs, ...shortArcs]);
+    ctx.restore();
+  }
+  /* A ring that gets bigger and fades */
+  function drawSound(ctx: Context, age: number, size: number, color: number[]) {
+    if (age <= 0) return;
+    const left = 1 - age / soundLength;
+    ctx.strokeStyle = `rgba(${color.map(round)}, ${0.65 * left ** 1.5})`;
+    ctx.lineWidth = 3 + 9 * left;
+    circle(ctx, 0, 0, size * (1 + 1.1 * (1 - left ** 2)));
+    ctx.stroke();
+  }
+  const soundLength = 1.1;
+  function playIcon() {
+    gear.left = 4;
+  }
+  /* Steps of the wheel, one after the other. Zooming out is negative. */
+  function turnIcon(steps: number, hasSound = false) {
+    playIcon();
+    gear.target += steps * 30;
+    // The same pauses as in zoomSounds.preview()
+    if (hasSound) for (let i = 0; i < steps; i++) gear.sounds.push(-0.15 * i);
+  }
+  /* Returns if something is still moving */
+  function moveIcon(seconds: number) {
+    gear.left = max(0, gear.left - seconds);
+    const speed = gear.left ? 1 : 0;
+    gear.speed += (speed - gear.speed) * (1 - exp(-seconds * 2.5));
+    if (!speed && gear.speed < 0.02) gear.speed = 0;
+    gear.time += seconds * gear.speed;
+    gear.turn += (gear.target - gear.turn) * (1 - exp(-seconds * 8));
+    gear.sounds = gear.sounds
+      .map((age) => age + seconds)
+      .filter((age) => age < soundLength);
+    const isTurning = abs(gear.target - gear.turn) > 0.1;
+    return gear.speed > 0 || isTurning || gear.sounds.length > 0;
+  }
+  /* If a click there hits the icon */
+  function isOnIcon({ x, y }: Point) {
+    return hypot(x, y) < shape.arcs[1] * iconSize;
   }
 
   /* The last one is the first one again */
-  const scenes = [dot, scroll, colors, movie, sites, steps];
+  const scenes = [dot, scroll, colors, movie, sites, icon];
 
   return {
     state,
@@ -1369,5 +1444,9 @@ const world = (() => {
     playFilm,
     moveFilm,
     moveBulge,
+    playIcon,
+    turnIcon,
+    moveIcon,
+    isOnIcon,
   };
 })();

@@ -286,9 +286,9 @@ const toolbarIcon = (() => {
       if (!icons.has(tabId)) resetIcon(tabId).catch(() => {}); // It was closed
   }
 
-  /* For the image files (scripts/icons.mjs) and the tests */
+  /* For the image files (scripts/icons.mjs), the page about 2.0 and the tests */
   const drawStill = (look: Partial<Look> = {}) =>
     draw({ ...getNormal(), ...look }, 128);
-  const design = { shapes, angles, tilt, color: blue, palette, cycle };
+  const design = { shapes, angles, tilt, color: blue, palette, cycle, getColor };
   return { onConnect, resetForgotten, drawStill, design };
 })();
