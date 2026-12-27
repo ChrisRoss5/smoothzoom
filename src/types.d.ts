@@ -60,7 +60,7 @@ interface LocalStorage {
   ownSound: string; // see own-sound.ts
 }
 
-/* From a page to the background. The answer is true if it plays there. */
+/* From a page to the one that plays the sounds, which answers with true */
 interface SoundRequest {
   message: "PREPARE_SOUND" | "PLAY_SOUND";
   sound: string;

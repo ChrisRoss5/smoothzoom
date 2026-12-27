@@ -54,7 +54,13 @@ const listeners = {
         break;
       case "PREPARE_SOUND":
       case "PLAY_SOUND":
-        soundPlayer.run(request as any, sender.tab).then(sendResponse);
+        // Otherwise, the hidden page gets it too, and answers
+        if (!soundPlayer.isPage()) return;
+        zoomSounds.playForPage(request as any, sender.tab);
+        sendResponse(true);
+        break;
+      case "OPEN_PLAYER":
+        soundPlayer.open().then(sendResponse);
         break;
       case "GET_OWN_SOUND":
         chrome.storage.local.get("ownSound", sendResponse);

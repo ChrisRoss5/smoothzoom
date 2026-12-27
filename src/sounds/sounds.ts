@@ -533,7 +533,10 @@ const zoomSounds = (() => {
     return isBackground || ((navigator as any).userActivation?.hasBeenActive ?? true);
   }
   /* Only runs in the background, see background/sounds.ts */
-  function playForPage({ message, sound, steps = 0, volume = 0 }: SoundRequest) {
+  function playForPage(request: SoundRequest, tab?: chrome.tabs.Tab) {
+    // This isn't a part of the tab, so its sound would still be on
+    if (tab?.mutedInfo?.muted) return;
+    const { message, sound, steps = 0, volume = 0 } = request;
     isBackground = true;
     if (message == "PREPARE_SOUND") prepare(sound);
     else play(steps, sound, volume);

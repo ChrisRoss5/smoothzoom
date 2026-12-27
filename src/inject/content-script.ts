@@ -248,11 +248,14 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (isReady && !isPressed) return;
       const zoomDelta = helpers.getZoomDelta(e);
       if (!zoomDelta) return; // Sideways
-      if (!state.inZoom) {
+      const isStart = !state.inZoom;
+      if (isStart) {
         if (storage.noZoomOut && zoomDelta > 0) {
           isWheelIgnored = true;
           return;
         }
+        // Before the page is measured, which can take a while
+        control.playSound(e);
         try {
           await control.prepareZoom();
         } catch (error) {
@@ -265,7 +268,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
         if (isDoubleClick && helpers.isHoldMode())
           return control.exitZoom(true);
       }
-      control.scale(e);
+      control.scale(e, isStart);
     },
     onMousemove(e: MouseEvent) {
       if ((e as PointerEvent).pointerType == "touch") return;
@@ -1209,7 +1212,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       state.inFullscreenZoom = false;
       isDoubleClick = false;
     },
-    scale(e: WheelEvent) {
+    scale(e: WheelEvent, isStart: boolean) {
       control.stopGlide();
       const started = !zoomLevel;
       const zoomType = -Math.sign(helpers.getZoomDelta(e)) as -1 | 1;
@@ -1226,7 +1229,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       const lowest = storage.noZoomOut ? Math.min(0, zoomLevel) : -0.9;
       newLevel = Math.max(lowest, newLevel);
       const isChanged = newLevel != zoomLevel;
-      const step = zoomType * helpers.getStepSize(e);
+      if (isChanged && !isStart) control.playSound(e);
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
       const isFullscreen = state.inFullscreenZoom;
@@ -1236,10 +1239,7 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       // The page could have replaced its stylesheets, including ours
       if (targetEl == html) control.moveOutline();
       control.colorScrollbars();
-      if (isChanged) {
-        control.turnIcon(step);
-        control.playSound(step);
-      }
+      if (isChanged) control.turnIcon(zoomType * helpers.getStepSize(e));
     },
     changeZoomLevel(level: number) {
       const lastLevel = zoomLevel;
@@ -1366,20 +1366,26 @@ if (window?.chrome?.runtime?.id && location.hostname == "zoom.k1k1.dev") {
       if (!(await control.playInBackground({ message: "PREPARE_SOUND", sound })))
         zoomSounds.prepare(sound);
     },
-    async playSound(steps: number) {
+    async playSound(e: WheelEvent) {
       const { playSounds, sound, soundVolume: volume } = storage;
       if (!playSounds) return;
+      const steps = -Math.sign(helpers.getZoomDelta(e)) * helpers.getStepSize(e);
       if (!(await control.playInBackground({ message: "PLAY_SOUND", sound, steps, volume })))
         zoomSounds.play(steps, sound, volume);
     },
     /* It can always play, but pages need a click first. Returns false if it can't: in old
     browsers, on the demo page, or after an update of the extension. */
     async playInBackground(request: SoundRequest): Promise<boolean> {
-      try {
-        return !!(await (chrome.runtime as any).sendMessage(request));
-      } catch {
-        return false;
-      }
+      const send = async (request: { message: string }) => {
+        try {
+          return !!(await (chrome.runtime as any).sendMessage(request));
+        } catch {
+          return false;
+        }
+      };
+      // The hidden page gets it directly. If nobody answers, it isn't open.
+      if (await send(request)) return true;
+      return (await send({ message: "OPEN_PLAYER" })) && send(request);
     },
     turnIcon(steps: number) {
       iconTurn += steps;
