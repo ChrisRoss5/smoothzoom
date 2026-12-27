@@ -230,8 +230,10 @@ async function watchPlayer() {
   await zoomer.worker.evaluate(`{
     globalThis.create = chrome.offscreen.createDocument;
     chrome.offscreen.createDocument = async (options) => {
+      // Before that, because the page can be found while it's still being created
+      const watched = new Promise((resolve) => (globalThis.goOn = resolve));
       await create(options);
-      await new Promise((resolve) => (globalThis.goOn = resolve));
+      await watched;
     };
   }`);
   const goOn = () => zoomer.worker.evaluate("goOn()");
