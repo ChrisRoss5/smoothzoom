@@ -28,7 +28,12 @@ if (thisBrowser.isOpera)
     for (const el of find(".gestures-warning button"))
       // Pages can't link to it, and at zoom.k1k1.dev there's no other way
       if (!chrome.tabs) el.parentElement!.remove();
-      else el.onclick = () => chrome.tabs.create({ url: "opera://settings/features" });
+      else
+        el.onclick = () => {
+          // Nothing tells if the user does it. If not, the next gesture shows it again.
+          chrome.storage.local.set({ hasMouseGestures: false });
+          chrome.tabs.create({ url: "opera://settings/features" });
+        };
     for (const el of find(".search-warning button"))
       el.onclick = () =>
         chrome.tabs.create({ url: "chrome://extensions/?id=" + chrome.runtime.id });
