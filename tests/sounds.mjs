@@ -401,6 +401,7 @@ async function checkHiddenPage({ takePlays, isOpen, hold, goOn }) {
   expect("also the end", await getPlays(), 2);
   await zoomer.worker.evaluate("chrome.offscreen.createDocument = watched, 1");
   await page.press(cursor);
+  await sleep(600); // Until it's open
   await page.wheel(cursor, -100);
   expect("and as soon as it can, only the hidden page", (await getPlays()) + "" + (await takePlays()), "21");
   await page.release(cursor);

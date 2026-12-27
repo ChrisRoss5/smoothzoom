@@ -4,6 +4,8 @@ interface Sound {
   loudness: number;
   /* Seconds until it's silent */
   length: number;
+  /* Semitones that each step of the zoom raises it, see getRate() */
+  rise: number;
   /* Adds all parts of one hit */
   draw(hit: Hit): void;
 }
@@ -78,12 +80,15 @@ const zoomSounds = (() => {
   hear two. The more of them wait, the closer they get, so none is later than maxLag. */
   const spacing = 0.015;
   const maxLag = 0.06;
+  /* It never rises more than this many steps, or a deep zoom would squeak */
+  const maxRise = 8;
 
   const sounds: { [id: string]: Sound } = {
     clock: {
       name: "Clock",
       loudness: 0.41,
       length: 0.08,
+      rise: 0.5,
       draw({ isIn, vary, tap, room }) {
         const pitch = isIn ? 1 : 0.8;
         // A wristwatch. Each tick is three touches: a pin unlocks a wheel, gets pushed by it,
@@ -108,6 +113,7 @@ const zoomSounds = (() => {
       name: "Dial",
       loudness: 0.39,
       length: 0.09,
+      rise: 0.5,
       draw({ isIn, vary, tap, room }) {
         const pitch = isIn ? 1 : 0.8;
         // A spring slides up a tooth, and snaps into the next gap
@@ -139,6 +145,7 @@ const zoomSounds = (() => {
       name: "Wood",
       loudness: 0.48,
       length: 0.15,
+      rise: 0.5,
       draw({ isIn, vary, tap, room }) {
         // Bars ring at 1, 2.76 and 5.4 times their lowest note
         tap({
@@ -156,6 +163,7 @@ const zoomSounds = (() => {
       name: "Bubble",
       loudness: 0.57,
       length: 0.16,
+      rise: 1,
       draw({ isIn, vary, tone, air, room }) {
         const pitch = vary(0.09);
         const [from, to] = isIn ? [400, 1080] : [960, 360];
@@ -182,6 +190,7 @@ const zoomSounds = (() => {
       name: "Cork",
       loudness: 0.87,
       length: 0.12,
+      rise: 1,
       draw({ isIn, vary, tap, tone, air, room }) {
         const pitch = vary(0.07);
         const [from, to] = isIn ? [270, 980] : [760, 230];
@@ -202,6 +211,7 @@ const zoomSounds = (() => {
       name: "Hologram",
       loudness: 1,
       length: 0.17,
+      rise: 1,
       draw({ isIn, vary, tone, air, room }) {
         // Five tiny grains that run up or down, from left to right
         const notes = [990, 1485, 1980, 2640, 3520];
@@ -404,8 +414,9 @@ const zoomSounds = (() => {
     let rest = 0;
 
     /* The amount is 1 for a full step, and negative while zooming out. It's more if the
-    browser put several steps into one event, and each of them is heard. */
-    function step(sound: Sound | OwnSound, amount: number, time: number) {
+    browser put several steps into one event, and each of them is heard. The depth is how
+    many steps the zoom is away from the original size after that. */
+    function step(sound: Sound | OwnSound, amount: number, time: number, depth = 0) {
       const isIn = amount > 0;
       const passed = time - lastTime;
       if (passed > 1.5) energy = rest = 0;
@@ -420,10 +431,13 @@ const zoomSounds = (() => {
         const start = max(time, nextTime);
         const gap = spacing * max(0, 1 - (start - time) / maxLag);
         nextTime = start + gap;
-        playHit(sound, isIn, start, gap);
+        const waiting = rest - sign(rest);
+        playHit(sound, isIn, start, gap, getRate(sound, depth && depth - waiting));
       }
     }
-    function playHit(sound: Sound | OwnSound, isIn: boolean, time: number, gap: number) {
+    function playHit(
+      sound: Sound | OwnSound, isIn: boolean, time: number, gap: number, rate: number
+    ) {
       /* How fast the wheel turns, from 0 to 1 */
       const speed = energy / (energy + 2);
       // Many fast ones would be louder than a few, and as even as a machine
@@ -431,7 +445,7 @@ const zoomSounds = (() => {
       const level = (1 - 0.7 * speed) * quieter * vary(0.1 + 0.2 * speed);
       if ("buffer" in sound) {
         voice?.level.setTargetAtTime(0, time, 0.04);
-        voice = createVoice(sound.buffer, isIn, level, time);
+        voice = createVoice(sound.buffer, isIn, level, time, rate);
         return;
       }
       softer.gain.setTargetAtTime(-20 * max(0, speed - 0.5), time, 0.03);
@@ -440,6 +454,7 @@ const zoomSounds = (() => {
       const source = context.createBufferSource();
       const output = context.createGain();
       source.buffer = getHit(sound, getIndex(isIn));
+      source.playbackRate.value = rate;
       turn = (turn + 1) % variants;
       output.gain.value = level * sound.loudness;
       source.connect(output).connect(softer);
@@ -450,6 +465,11 @@ const zoomSounds = (() => {
         playing--;
         prepareNext();
       };
+    }
+    /* The deeper the zoom, the higher the sound. Each step adds a bit less. */
+    function getRate(sound: Sound | OwnSound, depth: number) {
+      const rise = "buffer" in sound ? 1 : sound.rise;
+      return 2 ** ((rise * maxRise * tanh(depth / maxRise)) / 12);
     }
     /* Each is calculated once, which takes a few milliseconds */
     function getHit(sound: Sound, index: number) {
@@ -511,11 +531,13 @@ const zoomSounds = (() => {
       voice.end = min(end + 0.84, start + buffer.duration / source.playbackRate.value);
       source.stop(voice.end);
     }
-    function createVoice(buffer: AudioBuffer, isIn: boolean, level: number, start: number): Voice {
+    function createVoice(
+      buffer: AudioBuffer, isIn: boolean, level: number, start: number, rate = 1
+    ): Voice {
       const source = context.createBufferSource();
       const output = context.createGain();
       source.buffer = buffer;
-      source.playbackRate.value = isIn ? 1 : 0.9;
+      source.playbackRate.value = isIn ? rate : 0.9 * rate;
       output.gain.value = level;
       source.connect(output).connect(volume);
       source.start(start);
