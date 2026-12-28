@@ -21,7 +21,7 @@ A browser extension that zooms into any page, right where your cursor is.<br>
 
 ### ▶ [Try it without installing](https://zoom.k1k1.dev)
 
-[Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/donate.html)
+[Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/)
 
 </div>
 
@@ -179,6 +179,6 @@ Unused code that was deleted in `1254243` ("Remove unused debugger and JavaScrip
 
 Something doesn't work, or you have an idea? Tell me.
 
-[Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/donate.html)
+[Report a bug](https://github.com/ChrisRoss5/smoothzoom/issues) &nbsp;·&nbsp; [Write a review](https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews) &nbsp;·&nbsp; [Donate](https://zoom.k1k1.dev/donate/)
 
 </div>

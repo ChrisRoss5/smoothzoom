@@ -243,7 +243,7 @@ async function run(page) {
 async function checkOwnPages() {
   const root = await zoomer.worker.evaluate("chrome.runtime.getURL('')");
   await zoomer.setOptions({ holdToZoom: true });
-  for (const path of ["index.html", "updated/2.0/updated.html", "donate/donate.html"]) {
+  for (const path of ["index.html", "updated/2.0/updated.html", "donate/index.html"]) {
     const { press, wheel, release, getState, evaluate } = await zoomer.openPage(root + path);
     await zoomer.setOptions({ scrollInZoom: true });
     await press(cursor);
