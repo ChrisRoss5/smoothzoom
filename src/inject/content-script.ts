@@ -37,13 +37,14 @@ interface ChangedStyle {
   history: Set<string>;
 }
 
-// Firefox doesn't have window.chrome here
+// The website is a copy of our own pages, which have the user's real options.
+// Firefox doesn't have window.chrome here.
 if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "zoom.k1k1.dev") {
-  const openWelcome = () => chrome.runtime.sendMessage({ message: "OPEN_WELCOME" });
+  const openOwnPage = () => chrome.runtime.sendMessage({ message: "OPEN_OWN_PAGE" });
   // Chrome can load it before the user goes there, while another page is still open
   if ((document as any).prerendering)
-    document.addEventListener("prerenderingchange", openWelcome, { once: true });
-  else openWelcome();
+    document.addEventListener("prerenderingchange", openOwnPage, { once: true });
+  else openOwnPage();
   window.stop();
 }
 

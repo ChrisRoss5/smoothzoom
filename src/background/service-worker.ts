@@ -49,8 +49,8 @@ const listeners = {
             sendResponse
           );
         break;
-      case "OPEN_WELCOME":
-        chrome.tabs.update(sender.tab!.id!, { url: "../index.html" });
+      case "OPEN_OWN_PAGE":
+        control.openOwnPage(sender);
         break;
       case "PREPARE_SOUND":
       case "PLAY_SOUND":
@@ -101,6 +101,15 @@ const control = {
     const system = utils.getSystem(userAgentData.platform, platformVersion);
     const browser = utils.getBrowser();
     return `SmoothZoom ${version} | ${system} | ${browser}`;
+  },
+  /* Opens the same page as on the website, e.g. "/donate/" or "/updated/2.0/updated",
+  because it leaves out "index.html" and ".html" */
+  async openOwnPage({ tab, url }: chrome.runtime.MessageSender) {
+    const path = new URL(url!).pathname.replace(/\/$/, "/index").replace(/(\.html)?$/, ".html");
+    const ownURL = chrome.runtime.getURL(path);
+    // The website can have newer pages, which aren't in this version
+    const isFound = await fetch(ownURL).then(({ ok }) => ok, () => false);
+    chrome.tabs.update(tab!.id!, { url: isFound ? ownURL : "../index.html" });
   },
   /* Before 2.0, right click was the default on all systems */
   async keepActivationKey() {

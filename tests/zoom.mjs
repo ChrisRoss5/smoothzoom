@@ -30,6 +30,7 @@ try {
   await run(page);
   await checkIcon(page, url);
   await checkOwnPages();
+  if (!zoomer.isFirefox) await checkWebsite(); // It can't answer for the website there
   if (!zoomer.isFirefox) await checkOpenTabs(url); // Firefox does it by itself
 } finally {
   await zoomer.close();
@@ -280,6 +281,40 @@ async function checkOwnPages() {
       expect(`${name} goes to a step`, await evaluate(getStrength), expected);
     }
     await zoomer.setOptions({ strength: 0.5 });
+  }
+}
+/* It opens the same page of the extension instead. The answers don't come from the real
+website, so that this works offline and before a new page is online. */
+async function checkWebsite() {
+  const website = "https://zoom.k1k1.dev";
+  const root = await zoomer.worker.evaluate("chrome.runtime.getURL('')");
+  const page = await zoomer.createPage({ width: 1200, height: 750 });
+  await page.activate();
+  for (const [path, expected] of [
+    ["/", "index.html"],
+    ["/donate/", "donate/index.html"],
+    ["/updated/2.0/updated", "updated/2.0/updated.html"],
+    ["/updated/99.0/updated", "index.html"],
+  ]) {
+    await page.send("Fetch.enable", { patterns: [{ urlPattern: website + "/*" }] });
+    const paused = page.waitFor(({ method }) => method == "Fetch.requestPaused");
+    const opened = page.waitFor(
+      ({ method, params }) =>
+        method == "Page.frameNavigated" && params.frame.url.startsWith(root)
+    );
+    page.send("Page.navigate", { url: website + path }).catch(() => {});
+    const { requestId } = (await paused).params;
+    await page.send("Fetch.fulfillRequest", {
+      requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: "Content-Type", value: "text/html" }],
+      body: Buffer.from("<p>Website</p>").toString("base64"),
+    });
+    const isTimeout = Symbol();
+    const result = await Promise.race([opened, sleep(3000).then(() => isTimeout)]);
+    const url = result == isTimeout ? "the website" : result.params.frame.url.replace(root, "");
+    expect(`zoom.k1k1.dev${path} opens our own page`, url, expected);
+    await sleep(300);
   }
 }
 /* Tabs that aren't reloaded after the extension was updated, or removed and installed
