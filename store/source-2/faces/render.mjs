@@ -1,17 +1,16 @@
 // Renders the tiles for the store into store/images/. The page gets zoomed by the real
 // extension from dist/, like in store/render-2.mjs. With other colors and a font, it's a
-// folder with their names.
+// folder with their names in store/preview/.
 // Usage: node store/source-2/faces/render.mjs [theme font]
 import { mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { openChrome } from "../../../scripts/chrome.mjs";
 import { createStage, startServer } from "../../stage.mjs";
 
 const size = { width: 1280, height: 720 };
 const zoom = 8.8;
-const images = "store/images/";
 const [theme = "navy", font = "rubik"] = process.argv.slice(2);
-const isOther = process.argv.length > 2;
+const folder = process.argv.length > 2 ? `store/preview/${theme}-${font}/` : "store/images/";
 
 const chrome = await openChrome();
 const captures = join(chrome.temporary, "captures");
@@ -52,9 +51,8 @@ try {
     `composeFaces(${JSON.stringify(views)}, "${theme}", "${font}")`
   );
   for (const [name, area] of Object.entries(areas)) {
-    const file = `${images}${isOther ? `${theme}-${font}/` : ""}${name}.png`;
-    mkdirSync(dirname(file), { recursive: true });
-    await page.capture(file, area);
+    mkdirSync(folder, { recursive: true });
+    await page.capture(`${folder}${name}.png`, area);
   }
 } finally {
   await chrome.close();

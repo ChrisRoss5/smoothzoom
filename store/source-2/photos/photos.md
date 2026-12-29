@@ -1,6 +1,6 @@
 # Photos of people
 
-`angler.png`, the fisherman in the tiles, doesn't exist: he was made with GPT Image 2.5 through ElevenLabs on 2026-12-29. All others are from Unsplash, downloaded on 2026-12-29 with the download link of their own pages. Each page said "Free to use under the Unsplash License", and none is from Unsplash+. `photos.js` has the same list for the images and for `preview.html`: change both.
+`angler.png`, the fisherman in the tiles, doesn't exist: he was made with GPT Image 2.5 through ElevenLabs on 2026-12-29. All others are from Unsplash, downloaded on 2026-12-29 with the download link of their own pages. Each page said "Free to use under the Unsplash License", and none is from Unsplash+. `photos.js` has the same list for the images and for `preview/index.html`: change both.
 
 | File | Used | Photographer | Page | License | Published |
 | --- | --- | --- | --- | --- | --- |

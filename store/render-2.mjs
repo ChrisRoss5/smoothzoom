@@ -3,7 +3,7 @@
 // after the real extension from dist/ zooms into its element with data-zoom.
 // The tiles have their own script, store/source-2/faces/render.mjs.
 // Other colors and fonts from store/source-2/images.css go into a folder with their
-// names. The fonts have to be installed.
+// names in store/preview/. The fonts have to be installed.
 // Usage: node store/render-2.mjs [theme font], e.g. node store/render-2.mjs peach sitka
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ import { createStage, openPopup, startServer } from "./stage.mjs";
 const size = { width: 1280, height: 720 };
 const names = process.argv.slice(2);
 const [theme, font] = names.length ? names : ["navy", "rubik"];
-const folder = `store/images/${names.length ? `${theme}-${font}/` : ""}`;
+const folder = names.length ? `store/preview/${theme}-${font}/` : "store/images/";
 
 const chrome = await openChrome();
 const captures = join(chrome.temporary, "captures");
