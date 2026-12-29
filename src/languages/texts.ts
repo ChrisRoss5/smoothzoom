@@ -55,9 +55,10 @@ const pageLanguage = (() => {
     const text = texts[key] || english;
     return text.replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
   }
-  /* E.g. "100%", which is "100 %" in German and "%100" in Turkish */
+  /* E.g. "100%", which is "100 %" in German and "%100" in Turkish. Browsers would write Croatian
+     with a space too, as its grammar books do, but people there don't. */
   function getPercent(percent: number, hasPlus = false) {
-    if (current == "en") return `${hasPlus ? "+" : ""}${percent}%`;
+    if (current == "en" || current == "hr") return `${hasPlus ? "+" : ""}${percent}%`;
     const options = { style: "percent", signDisplay: hasPlus ? "always" : "auto" };
     return (percent / 100).toLocaleString(current, options as Intl.NumberFormatOptions);
   }
