@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>People - Varden Insurance</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: white;
+        color: #26272b;
+        font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        height: 58px;
+        padding: 0 40px;
+        background: #3b2a4a;
+        color: #d9d0e2;
+      }
+      header b {
+        margin-right: 20px;
+        color: white;
+        font: 600 20px Georgia, serif;
+      }
+      header .current {
+        color: white;
+        font-weight: 600;
+      }
+      main {
+        padding: 26px 40px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font: 600 30px Georgia, serif;
+      }
+      p {
+        margin: 0 0 22px;
+        color: #6b6872;
+      }
+      .filters {
+        float: right;
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .filters span {
+        padding: 6px 14px;
+        border: 1px solid #d5d1da;
+        border-radius: 6px;
+        background: white;
+      }
+      .filters .current {
+        border-color: #3b2a4a;
+        background: #3b2a4a;
+        color: white;
+      }
+      #people {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 14px;
+      }
+      #people div {
+        padding: 16px 6px 14px;
+        border-radius: 8px;
+        background: #ebe7ef;
+        text-align: center;
+        font-size: 10.5px;
+        line-height: 14px;
+        color: #6b6872;
+      }
+      #people svg {
+        display: block;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 9px;
+        border-radius: 50%;
+      }
+      #people b {
+        display: block;
+        color: #26272b;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Varden Insurance</b>
+      <span>News</span><span>Policies</span><span class="current">People</span><span>Canteen</span><span>Lost and found</span>
+    </header>
+    <main>
+      <div class="filters">
+        <span class="current">Head office</span><span>North</span><span>South</span><span>Remote</span>
+      </div>
+      <h1>People</h1>
+      <p><span id="count"></span> colleagues at the head office. Please use a recent, professional photo.</p>
+      <section id="people"></section>
+    </main>
+    <script src="people.js"></script>
+    <script>
+      const looks = [
+        ["Ivana Perl", "Claims", "tan", "long", "#3a2a22", "#d8dfe8", "#2f4858"],
+        ["Tom Ridder", "Underwriting", "light", "side", "#7a5233", "#dfe5da", "#34495e", { collar: "#f3f5f7" }],
+        ["Grace Adu", "Legal", "dark", "curly", "#1e1717", "#eadfce", "#8a3b3b"],
+        ["Per Lind", "Actuary", "rosy", "fringe", "#9b9ba0", "#d9dee3", "#50585f", { glasses: "#33383d", collar: "#ffffff" }],
+        ["Mei Tanaka", "IT", "light", "bob", "#1f1b20", "#e6dbe3", "#4a6b5d"],
+        ["Rafael Costa", "Sales", "tan", "short", "#2b1f1a", "#dbe4e6", "#2d3a55", { beard: "#2b1f1a" }],
+        ["Lena Vogt", "Accounting", "rosy", "bun", "#b5733a", "#e4e0d2", "#6b4a6e", { glasses: "#5a3528" }],
+        ["Samir Nasser", "Fraud", "brown", "short", "#1b1615", "#dfdcd3", "#3d4f43", { collar: "#eef1ee" }],
+        ["Olive Marsh", "HR", "light", "long", "#a2542c", "#d7e2dc", "#26466b"],
+        ["Henrik Dahl", "Facilities", "rosy", "bald", "#d0a080", "#dcdfe8", "#7a4b32", { beard: "#a9a19a" }],
+        ["Noor Rahman", "Claims", "brown", "bun", "#1c1517", "#ecdfd6", "#1f5c5c"],
+        ["Anders Holm", "Head of Compliance"],
+        ["Kofi Mensah", "Pricing", "dark", "short", "#15100f", "#d9e3ea", "#5e6b7a", { collar: "#ffffff", glasses: "#1c1c1c" }],
+        ["Dora Klein", "Archive", "light", "bob", "#c9c5c0", "#dcd6e0", "#4b3b54", { glasses: "#7d2f3a" }],
+        ["Jakub Nowak", "IT", "light", "side", "#c79a5b", "#dbe2d8", "#333b46"],
+        ["Sara Blum", "Marketing", "rosy", "curly", "#7b3d22", "#dfe6ec", "#c06a3a"],
+        ["Viktor Hale", "Legal", "light", "fringe", "#5a5350", "#e6e1d6", "#2a2f3a", { collar: "#ffffff" }],
+        ["Aisha Bello", "Reinsurance", "dark", "bun", "#171112", "#e2e4d8", "#a4553f"],
+        ["Pablo Ruiz", "Claims", "tan", "curly", "#241a16", "#d8dee6", "#4d5e3a"],
+        ["Eva Novak", "Board office", "light", "long", "#d3ab66", "#e5dade", "#34344a"],
+        ["Emil Brandt", "Intern", "rosy", "side", "#54361f", "#d6e2e6", "#7c8a99"],
+      ];
+      document.querySelector("#count").textContent = looks.length;
+      document.querySelector("#people").innerHTML = looks
+        .map(([name, role, skin, hair, hairColor, background, shirt, more]) => {
+          const picture = skin
+            ? people.portrait({ skin, hair, hairColor, background, shirt, ...more })
+            : people.angler();
+          const zoom = skin ? "" : ` data-zoom="6.9"`;
+          const closer = skin ? "" : ` data-zoom="8.8" data-view="closer"`;
+          return `<div${zoom}>${picture.replace("<svg", `<svg${closer}`)}<b>${name}</b>${role}</div>`;
+        })
+        .join("");
+    </script>
+  </body>
+</html>

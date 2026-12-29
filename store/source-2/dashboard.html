@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Overview - Patchwork</title>
+    <style>
+      body {
+        display: flex;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #f4f6f5;
+        color: #1d2826;
+        font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      nav {
+        flex: none;
+        width: 176px;
+        padding: 24px 0;
+        background: #14312c;
+        color: #b9cbc6;
+      }
+      nav b {
+        display: block;
+        margin: 0 24px 26px;
+        color: white;
+        font-size: 19px;
+      }
+      nav span {
+        display: block;
+        padding: 9px 24px;
+      }
+      nav .current {
+        background: #21473f;
+        color: white;
+        font-weight: 600;
+      }
+      main {
+        flex: 1;
+        padding: 24px 28px;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.2;
+      }
+      header span,
+      .card small {
+        color: #5f6f6b;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin: 18px 0 16px;
+      }
+      .card {
+        padding: 14px 20px;
+        border: 1px solid #dfe5e3;
+        border-radius: 8px;
+        background: white;
+      }
+      .card strong {
+        display: block;
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+      .card small {
+        font-size: 12px;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+      .charts {
+        display: grid;
+        grid-template-columns: 1fr 246px;
+        gap: 16px;
+      }
+      .charts .card {
+        height: 416px;
+      }
+      #days text {
+        fill: #5f6f6b;
+        font-size: 11px;
+      }
+      #days .event {
+        fill: #1d2826;
+        font-size: 9.5px;
+        font-weight: 600;
+      }
+      dl {
+        margin: 18px 0 0;
+      }
+      dt {
+        display: flex;
+        justify-content: space-between;
+      }
+      dd {
+        height: 10px;
+        margin: 5px 0 21px;
+        border-radius: 0 4px 4px 0;
+        background: #148a76;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <b>Patchwork</b>
+      <span class="current">Overview</span><span>Tickets</span><span>Teams</span><span>Customers</span><span>Reports</span><span>Settings</span>
+    </nav>
+    <main>
+      <header>
+        <h1>Support overview</h1>
+        <span>1 October - 18 December</span>
+      </header>
+      <section class="cards">
+        <div class="card"><small>Solved</small><strong id="total"></strong><small id="average"></small></div>
+        <div class="card"><small>First reply</small><strong>42 min</strong><small>half of them are faster</small></div>
+        <div class="card"><small>Open right now</small><strong>186</strong><small>31 older than a week</small></div>
+        <div class="card"><small>Solved with one reply</small><strong>64%</strong><small>61% in the quarter before</small></div>
+      </section>
+      <section class="charts">
+        <div class="card">
+          <h2>Tickets solved per working day</h2>
+          <svg id="days" width="706" height="372" fill="none"></svg>
+        </div>
+        <div class="card">
+          <h2>By team</h2>
+          <dl id="teams"></dl>
+        </div>
+      </section>
+    </main>
+    <script src="../source/art.js"></script>
+    <script>
+      const { many, random } = art;
+      const format = (number) => number.toLocaleString("en-US");
+
+      const days = [];
+      for (const date = new Date(2026, 9, 1); date <= new Date(2026, 11, 18); date.setDate(date.getDate() + 1))
+        if (date.getDay() % 6) days.push(new Date(date));
+      const values = days.map((day, i) =>
+        Math.round(136 + i * 0.35 + random(i + 3) * 26 - (day.getDay() == 5 ? 22 : 0))
+      );
+      const start = days.findIndex((day) => day.getMonth() == 10 && day.getDate() == 23);
+      values.splice(start, 5, 151, 58, 41, 63, 172);
+
+      const [left, bottom, width, height] = [36, 340, 662, 318];
+      const getX = (i) => left + 6 + (i / (days.length - 1)) * (width - 12);
+      const getY = (value) => bottom - (value / 200) * height;
+      const line = values.map((value, i) => `${getX(i).toFixed(1)} ${getY(value).toFixed(1)}`).join("L");
+      const middle = getX(start + 2);
+      document.querySelector("#days").innerHTML = `
+        ${many(5, (i) => `
+          <path d="M${left} ${getY(i * 50)}H${left + width}" stroke="${i ? "#e7ecea" : "#aebab7"}" />
+          <text x="${left - 8}" y="${getY(i * 50) + 4}" text-anchor="end">${i * 50}</text>`)}
+        ${days.map((day, i) =>
+          day.getDay() == 1 && i % 10 == 2
+            ? `<text x="${getX(i)}" y="${bottom + 20}" text-anchor="middle">${day.getDate()} ${["Oct", "Nov", "Dec"][day.getMonth() - 9]}</text>`
+            : ""
+        ).join("")}
+        <path d="M${getX(0)} ${bottom}L${line}L${getX(days.length - 1)} ${bottom}Z" fill="#148a76" opacity="0.1" />
+        <path d="M${line}" stroke="#148a76" stroke-width="2" stroke-linejoin="round" />
+        ${many(3, (i) => `<circle cx="${getX(start + 1 + i)}" cy="${getY(values[start + 1 + i])}" r="3" fill="#148a76" stroke="white" stroke-width="1.5" />`)}
+        <text class="event" x="${middle}" y="${bottom - 42}" text-anchor="middle">Coffee machine broken</text>
+        <rect data-zoom="8.8" x="${middle - 1}" y="${bottom - 56}" width="2" height="2" />`;
+
+      const total = values.reduce((sum, value) => sum + value);
+      document.querySelector("#total").textContent = format(total);
+      document.querySelector("#average").textContent = `${Math.round(total / days.length)} per working day`;
+      const teams = { Shipping: 0.34, Billing: 0.27, Returns: 0.18, Accounts: 0.13 };
+      const counts = Object.entries(teams).map(([name, share]) => [name, Math.round(share * total)]);
+      counts.push(["Other", total - counts.reduce((sum, [, count]) => sum + count, 0)]);
+      document.querySelector("#teams").innerHTML = counts
+        .map(([name, count]) => `<dt>${name}<b>${format(count)}</b></dt><dd style="width: ${(count / counts[0][1]) * 100}%"></dd>`)
+        .join("");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,302 @@
+/* Colors */
+
+:root {
+  --cone: #21a0ff;
+  --text: #101b29;
+  /* The logo, as in its file */
+  --letters: #748196;
+  --circles: #21a0ff;
+  --lines: 3;
+  --logo: 1; /* How many times bigger */
+  --edge: transparent; /* Around white things on a light background */
+  --call: #1b2027;
+  --call-text: white;
+  --call-button: #363e4a;
+}
+[data-theme="navy"] {
+  --field: #0d1b3a;
+  --text: white;
+  --letters: #c3cedd;
+  /* The o's were hard to see in the small tile */
+  --circles: #4db3ff;
+  --lines: 3.6;
+  --logo: 1.06;
+  --call: #2c3b5c;
+  --call-button: #44557b;
+}
+[data-theme="frost"] {
+  --field: #edf2f7;
+  --edge: #b4c4d5;
+}
+[data-theme="peach"] {
+  --field: #ffe2d3;
+}
+[data-theme="wine"] {
+  --field: #521036;
+  --text: #ffeef2;
+  --letters: #dccad3;
+}
+[data-theme="yellow"] {
+  --field: #ffcb33;
+  --letters: var(--text);
+}
+
+/* Fonts of the headlines */
+
+[data-font="bahnschrift"] {
+  --headline: 700 100px/1 Bahnschrift;
+  --spacing: -0.02em;
+}
+[data-font="rubik"] {
+  --headline: 700 100px/1 Rubik;
+  --spacing: -0.03em;
+}
+[data-font="sitka"] {
+  --headline: 600 100px/1 "Sitka Display";
+  --spacing: -0.03em;
+}
+[data-font="reem"] {
+  --headline: 700 100px/1 "Reem Kufi";
+  --spacing: -0.01em;
+  --words: 0.12em;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 30px/1.35 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+section {
+  position: relative;
+  overflow: hidden;
+  background: var(--field);
+  > * {
+    position: absolute;
+    margin: 0;
+  }
+}
+.screenshot {
+  width: 1280px;
+  height: 800px;
+}
+#tile-small {
+  width: 440px;
+  height: 280px;
+}
+#tile-marquee {
+  width: 1400px;
+  height: 560px;
+}
+.cone {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+h2,
+p {
+  will-change: transform; /* Without it, Windows draws the text with colored edges */
+}
+h2 {
+  left: 40px;
+  font: var(--headline);
+  letter-spacing: var(--spacing);
+  word-spacing: var(--words, 0);
+  white-space: nowrap;
+}
+h2 span {
+  margin-left: 0.07em; /* Rubik puts a period into the m before it */
+}
+:is(#tile-small, #tile-marquee) h2 {
+  text-indent: 0.07em; /* The T would start further left than the Z below it */
+}
+p {
+  left: 44px;
+  top: 262px;
+  width: 360px;
+}
+.gesture {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-weight: 600;
+  svg {
+    flex: none;
+    width: 82px;
+    overflow: visible;
+  }
+  path:first-child {
+    stroke: var(--edge);
+    stroke-width: 5;
+  }
+}
+svg-logo {
+  --ink: var(--letters);
+  #logo {
+    stroke-width: var(--lines);
+  }
+  [stroke="#21a0ff"] {
+    stroke: var(--circles);
+  }
+}
+svg-logo svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+#screenshot-5 {
+  > h2 {
+    top: 68px;
+  }
+  > p {
+    width: 370px;
+  }
+  > .popup {
+    left: 604px;
+    top: 60px;
+    width: 636px;
+    border-radius: 10px;
+  }
+}
+#tile-small {
+  > h2 {
+    left: 18px;
+    top: 70px;
+  }
+  > svg-logo {
+    left: 18px;
+    top: 18px;
+    height: calc(31px * var(--logo));
+  }
+  .cursor {
+    display: none; /* It would cover the picture */
+  }
+}
+#tile-marquee {
+  > h2 {
+    left: 56px;
+    top: 140px;
+  }
+  > svg-logo {
+    left: 56px;
+    top: 52px;
+    height: calc(54px * var(--logo));
+  }
+  > p {
+    left: 60px;
+    top: 400px;
+  }
+}
+
+/* A browser window, drawn in its real size and scaled down. The call has the same size. */
+.window {
+  width: 1280px;
+  height: 776px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 0 0 3px var(--edge);
+  transform-origin: 0 0;
+  > img {
+    display: block;
+    width: 1280px;
+  }
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 0 20px;
+  background: #cfd8e2;
+  color: #3b4a5b;
+  font: 18px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  span {
+    flex: 1;
+    padding: 5px 20px 7px;
+    border-radius: 18px;
+    background: white;
+  }
+  img {
+    height: 30px;
+  }
+  svg {
+    height: 18px;
+  }
+}
+/* Only the middle of the zoomed page */
+.panel {
+  overflow: hidden;
+  background: white;
+  img {
+    position: absolute;
+    left: 50%;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+}
+.cursor {
+  position: absolute;
+  overflow: visible;
+}
+
+.call {
+  background: var(--call);
+  color: var(--call-text);
+  font: 600 20px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  > * {
+    position: absolute;
+  }
+  > header {
+    left: 24px;
+    top: 15px;
+  }
+  .stage {
+    left: 20px;
+    top: 58px;
+    width: 980px;
+    height: 551px;
+    border-radius: 8px;
+    overflow: hidden;
+    img {
+      display: block;
+      width: 100%;
+    }
+  }
+  .tile {
+    left: 1016px;
+    width: 244px;
+    height: 168px;
+    border-radius: 8px;
+    overflow: hidden;
+    > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    span {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      padding: 1px 9px 3px;
+      border-radius: 4px;
+      background: rgba(10, 14, 20, 0.7);
+      color: white;
+      font-size: 16px;
+    }
+  }
+  .buttons {
+    left: 20px;
+    top: 640px;
+    width: 980px;
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    svg {
+      width: 88px;
+    }
+  }
+}

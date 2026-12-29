@@ -3,33 +3,20 @@
 // src/img/share.jpg, the preview of zoom.k1k1.dev in messengers.
 // Usage: node store/render.mjs [--skip-animation]
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { openChrome } from "../scripts/chrome.mjs";
+import { createStage, openPopup, startServer } from "./stage.mjs";
 
-process.chdir(fileURLToPath(new URL("..", import.meta.url)));
-const { max, ceil, exp, log, round } = Math;
+const { exp, log, round } = Math;
 const size = { width: 1280, height: 800 };
 const images = "store/images/";
 
-/* Server. Extensions don't run in local files by default. */
+const server = await startServer();
+const source = server.url + "store/source/";
 
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml" };
-const server = createServer(({ url }, response) => {
-  const path = normalize("." + new URL(url, "http://localhost").pathname);
-  if (path.startsWith("..") || !existsSync(path) || !types[extname(path)])
-    return response.writeHead(404).end();
-  response.writeHead(200, { "Content-Type": types[extname(path)] });
-  response.end(readFileSync(path));
-});
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const source = `http://127.0.0.1:${server.address().port}/store/source/`;
-
-/* The real popup, with some of its options changed. It gets opened next to the
-page, so that it shows the option for the current site. */
-async function capturePopup(worker) {
+/* The popup, with some of its options changed */
+async function capturePopup() {
   const options = {
     outlineColor: "#21a0ff",
     customBackground: true,
@@ -38,31 +25,8 @@ async function capturePopup(worker) {
     backgroundGlow: 40,
     playSounds: true, // Shows its settings
   };
-  const created = chrome.waitFor(
-    ({ method, params }) =>
-      method == "Target.targetInfoChanged" && params.targetInfo.url.endsWith("popup.html")
-  );
-  const tabId = await worker.evaluate(`(async () => {
-    await chrome.storage.sync.set(${JSON.stringify(options)});
-    const [{ windowId }] = await chrome.tabs.query({ url: "${source.replace(/:\d+/, "")}*" });
-    const tab = { url: "popup/popup.html", active: false, windowId };
-    return (await chrome.tabs.create(tab)).id;
-  })()`);
-  const { targetInfo } = (await created).params;
-  const popup = await attach(targetInfo.targetId, { width: 356, height: 600, deviceScaleFactor: 4 });
-  await popup.evaluate(`new Promise((resolve) => {
-    const check = () => {
-      const isReady = document.querySelector("#content")?.classList.contains("ready");
-      if (isReady && !document.querySelector("#site").style.display) resolve();
-    };
-    new MutationObserver(check).observe(document, { subtree: true, childList: true, attributes: true });
-    check();
-  })`);
-  await worker.evaluate(`chrome.tabs.update(${tabId}, { active: true }).then(() => 1)`);
-  const area = await popup.evaluate(
-    `document.querySelector("#popup").getBoundingClientRect().toJSON()`
-  );
-  await popup.capture("store/source/popup.png", area);
+  const popup = await openPopup(chrome, source, options, 4);
+  await popup.capture("store/source/popup.png", popup.area);
   // For the readme: high enough for the whole list, with a warning as an example
   await popup.send("Emulation.setDeviceMetricsOverride",
     { width: 356, height: 1000, deviceScaleFactor: 2, mobile: false });
@@ -75,67 +39,10 @@ async function capturePopup(worker) {
     return find("#popup").getBoundingClientRect().toJSON();
   })()`);
   await popup.capture(images + "popup.png", fullArea);
-  await worker.evaluate("chrome.storage.sync.set({ playSounds: false })");
-  await worker.evaluate(`chrome.tabs.remove(${tabId}).then(() => 1)`);
+  await chrome.worker.evaluate("chrome.storage.sync.set({ playSounds: false })");
+  await popup.close();
 }
 
-/* Zooming. Everything goes through the real extension: the right button is held
-and the wheel turns, and the option "Strength" decides how far each step goes. */
-
-let contentScript = 0;
-let zoom = 1;
-let strength = 0;
-/* Opens the page again, which also ends the zoom */
-async function openPage() {
-  const created = page.waitFor(
-    ({ method, params }) =>
-      method == "Runtime.executionContextCreated" && params.context.origin.endsWith(id)
-  );
-  await page.open(source + "page.html");
-  contentScript = (await created).params.context.id;
-  zoom = 1;
-}
-async function setOptions(options) {
-  // The extension added its listener first, so it already knows them
-  await page.evaluate(
-    `new Promise((resolve, reject) => {
-      chrome.storage.onChanged.addListener(function listener() {
-        chrome.storage.onChanged.removeListener(listener);
-        resolve();
-      });
-      chrome.storage.sync.set(${JSON.stringify(options)}).catch(reject);
-    })`,
-    contentScript
-  );
-}
-function sendMouse(type, { x, y }, options = {}) {
-  const event = { type, x, y, button: "right", buttons: 2, ...options };
-  return page.send("Input.dispatchMouseEvent", event);
-}
-/* Each step can be this many times bigger or smaller than needed, because Chrome
-allows only 120 changes of the options per minute */
-async function zoomTo(target, getView, tolerance = 1) {
-  const steps = ceil((target - zoom) / 4 - 1e-6);
-  const step = max(0.05, (target - zoom) / steps);
-  if (max(step / strength, strength / step) > tolerance) {
-    strength = step;
-    // The opposite of getStrength() in popup.ts
-    const value = step < 1 ? (step - 0.25) / 1.5 : 0.5 + (step - 1) / 6;
-    await setOptions({ strength: value });
-  }
-  for (let i = 0; i < steps; i++)
-    await sendMouse("mouseWheel", getCursor(getView(target), target), { deltaX: 0, deltaY: -100 });
-  const transform = "getComputedStyle(document.documentElement).transform";
-  zoom = await page.evaluate(`new DOMMatrix(${transform}).a`);
-  // What is in view follows the cursor, which can be between two pixels here
-  const cursor = getCursor(getView(zoom), zoom);
-  await sendMouse("mouseMoved", cursor);
-  return cursor;
-}
-/* Where the cursor has to be, so that the view starts at this point of the page */
-function getCursor({ x, y }, zoom) {
-  return { x: (x * zoom) / (zoom - 1), y: (y * zoom) / (zoom - 1) };
-}
 /* Where the scenes start on the page, and how much they have to be zoomed */
 async function getStops() {
   const holes = await page.evaluate(
@@ -226,15 +133,16 @@ async function captureAnimation(stops) {
 /* Start */
 
 const chrome = await openChrome();
-const { id, worker, attach, createPage, temporary } = chrome;
-const page = await createPage(size);
-await page.send("Runtime.enable");
+const { createPage, temporary } = chrome;
+const page = await createStage(chrome, size);
+const { setOptions, sendMouse, zoomTo } = page;
+const openPage = () => page.open(source + "page.html");
 mkdirSync(images, { recursive: true });
 
 try {
   await openPage();
   await page.activate();
-  await capturePopup(worker);
+  await capturePopup();
   await page.activate();
   await openPage();
   await setOptions({ transition: 0 });

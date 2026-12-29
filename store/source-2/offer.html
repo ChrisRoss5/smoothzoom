@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Join for €0 - Kessel Gym</title>
+    <style>
+      body {
+        position: relative;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #f2502b;
+        color: white;
+        font: 16px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+        padding: 26px 56px;
+        font-weight: 600;
+      }
+      header b {
+        margin-right: auto;
+        font: 700 30px Bahnschrift, sans-serif;
+      }
+      h1 {
+        position: absolute;
+        left: 52px;
+        top: 86px;
+        margin: 0;
+        font: 700 112px/0.95 Bahnschrift, sans-serif;
+        letter-spacing: -2px;
+      }
+      h1 strong {
+        display: block;
+        color: #1c1512;
+        font-size: 340px;
+        line-height: 0.9;
+        letter-spacing: -14px;
+      }
+      .join {
+        position: absolute;
+        left: 56px;
+        top: 592px;
+        padding: 14px 40px;
+        border-radius: 4px;
+        background: #1c1512;
+        font-size: 24px;
+        font-weight: 600;
+      }
+      svg {
+        position: absolute;
+        right: 0;
+        top: 118px;
+      }
+      small {
+        position: absolute;
+        right: 224px;
+        top: 584px;
+        width: 146px;
+        font-size: 9px;
+        line-height: 13px;
+        color: #ffe3da;
+      }
+    </style>
+  </head>
+  <body>
+    <header><b>KESSEL GYM</b><span>Classes</span><span>Opening hours</span><span>Prices</span><span>Join</span></header>
+    <svg width="560" height="440" viewBox="0 0 560 440">
+      <path d="M0 206H70V234H0ZM90 212H560V228H90Z" fill="#ffd9cc" />
+      <rect x="66" y="188" width="26" height="64" rx="5" fill="#1c1512" />
+      <rect x="96" y="120" width="34" height="200" rx="10" fill="#1c1512" />
+      <rect x="136" y="60" width="46" height="320" rx="14" fill="#1c1512" />
+      <rect x="188" y="0" width="58" height="440" rx="16" fill="#1c1512" />
+      <path d="M150 84V356M204 26V414" stroke="#4a3a33" stroke-width="6" stroke-linecap="round" />
+    </svg>
+    <h1>Get fit for <strong>€0*</strong></h1>
+    <span class="join">Join now</span>
+    <small data-zoom="8">* For the first 3 days. Then €49.90 a month for 24 months. You can cancel in person, on Tuesdays from 10:00 to 10:15.</small>
+  </body>
+</html>

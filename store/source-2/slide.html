@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- A frame of the video in lesson.html -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Inside the cell</title>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #fbfaf5;
+      }
+      svg {
+        display: block;
+      }
+      text {
+        fill: #23303a;
+        font: 18px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      .title {
+        font: 600 46px Georgia, serif;
+      }
+      .name {
+        font-weight: 600;
+        font-size: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="1280" height="720" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg>
+    <script src="../source/art.js"></script>
+    <script src="people.js"></script>
+    <script>
+      const { many, random } = art;
+      /* The folds inside go from one side to the other */
+      const mitochondrion = (x, y, size, turn) => `
+        <g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">
+          <path d="M-62 0C-62 -30 -36 -36 0 -34C38 -36 62 -28 62 2C62 30 36 34 2 32C-34 36 -62 30 -62 0Z" fill="#e8743b" stroke="#b94f1e" stroke-width="4" />
+          <path d="M-52 0C-52 -22 -32 -27 0 -25C34 -27 52 -20 52 2C52 22 32 25 2 23C-30 27 -52 22 -52 0Z" fill="#ffc98f" />
+          <path d="M-38 -22V8M-24 24V-6M-10 -24V8M4 23V-8M18 -25V8M32 22V-6" stroke="#e8743b" stroke-width="7" />
+        </g>`;
+      const label = (x, y, name, note, line, anchor = "start") => `
+        <path d="${line}" stroke="#23303a" stroke-width="1.5" />
+        <text class="name" x="${x}" y="${y}" text-anchor="${anchor}">${name}</text>
+        <text x="${x}" y="${y + 24}" text-anchor="${anchor}">${note}</text>`;
+      document.querySelector("svg").innerHTML = `
+        <text class="title" x="56" y="82">Inside the cell</text>
+        <path d="M330 402C318 262 450 160 640 158C850 154 984 250 978 398C974 560 830 654 646 652C452 654 340 556 330 402Z" fill="#cfe6df" stroke="#6fae9b" stroke-width="9" />
+        ${many(46, (i) => {
+          const [angle, distance] = [random(i) * 6.28, 0.35 + random(i + 60) * 0.55];
+          return `<circle cx="${654 + Math.cos(angle) * distance * 300}" cy="${405 + Math.sin(angle) * distance * 225}" r="3" fill="#8fc3b3" />`;
+        })}
+        <path d="M420 330C400 420 420 500 480 550M392 350C376 430 396 510 452 566M448 322C430 410 448 480 504 532" stroke="#7a8fc9" stroke-width="13" />
+        <circle cx="590" cy="410" r="112" fill="#a9b7e4" stroke="#6478bd" stroke-width="7" />
+        <circle cx="612" cy="388" r="42" fill="#6478bd" />
+        <path d="M526 440q22 26 50 20t54 24M530 372q20 -22 34 -10" stroke="#6478bd" stroke-width="6" />
+        <path d="M704 540q60 -44 128 -8M714 562q56 -38 112 -8M728 583q42 -26 84 -6" stroke="#c75b86" stroke-width="13" />
+        <circle cx="858" cy="548" r="10" fill="#e39ab8" /><circle cx="846" cy="586" r="8" fill="#e39ab8" /><circle cx="690" cy="580" r="8" fill="#e39ab8" />
+        <circle cx="560" cy="226" r="20" fill="#b9a1d6" stroke="#8566b0" stroke-width="5" />
+        <circle cx="690" cy="606" r="0" />
+        ${mitochondrion(872, 330, 1, -14)}
+        ${mitochondrion(726, 226, 0.62, 18)}
+        ${mitochondrion(560, 592, 0.62, 8)}
+        ${label(1000, 322, "Mitochondrion", "The powerhouse of the cell", "M990 315L934 319")}
+        ${label(1000, 474, "Golgi apparatus", "Packs and ships proteins", "M990 467L838 538")}
+        ${label(300, 262, "Lysosome", "Takes out the trash", "M310 257L538 228", "end")}
+        ${label(280, 396, "Nucleus", "Keeps the instructions", "M290 391L476 404", "end")}
+        ${label(300, 560, "Endoplasmic reticulum", "Folds proteins", "M310 555L440 536", "end")}
+        <svg x="1066" y="536" width="190" height="160" viewBox="0 8 100 84" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 0H100V100H0Z" fill="#39525c" />
+          ${people.person({ skin: "brown", hair: "bun", hairColor: "#231a1b", shirt: "#c9583c", glasses: "#f0e6d8", smile: 5 })}
+        </svg>`;
+    </script>
+  </body>
+</html>

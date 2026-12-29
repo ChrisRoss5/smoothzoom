@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- The images of version 2. render-2.mjs captures the pages in data-page, and
+images.js puts them in, small and zoomed, with a cone in between. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="images.css" />
+    <title>Store images, version 2</title>
+  </head>
+  <body>
+    <section id="screenshot-1" class="screenshot" data-page="dashboard">
+      <h2>“Can you zoom in on that?”</h2>
+      <p class="gesture"><svg-mouse></svg-mouse>Hold right click, spin the wheel.</p>
+    </section>
+    <section id="screenshot-2" class="screenshot" data-page="people">
+      <h2>Wait, is that a fish?</h2>
+      <p>Profile pictures are always too small.</p>
+    </section>
+    <section id="screenshot-3" class="screenshot" data-page="offer">
+      <h2>Read the small print.</h2>
+      <p>Preferably before you join.</p>
+    </section>
+    <section id="screenshot-4" class="screenshot" data-page="lesson">
+      <h2>“This will be on the exam<span>.</span>”</h2>
+      <p>The video keeps playing while you look.</p>
+    </section>
+    <section id="screenshot-5" class="screenshot" data-page="dashboard">
+      <h2>Prefer<br />another key?</h2>
+      <p>Alt, Ctrl and Shift work too. Or stay zoomed after you let go, and scroll on.</p>
+    </section>
+    <section id="tile-small" data-page="people" data-view="closer">
+      <svg-logo></svg-logo>
+      <h2>Too small?<br />Zoom in.</h2>
+    </section>
+    <section id="tile-marquee" data-page="people" data-view="closer">
+      <svg-logo></svg-logo>
+      <h2>Too small?<br />Zoom in.</h2>
+      <p class="gesture"><svg-mouse></svg-mouse>Hold right click, spin the wheel.</p>
+    </section>
+
+    <script src="../source/art.js"></script>
+    <script src="people.js"></script>
+    <script src="images.js"></script>
+  </body>
+</html>

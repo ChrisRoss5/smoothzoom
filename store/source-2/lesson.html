@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>4. Inside the cell - Openhall</title>
+    <style>
+      body {
+        display: grid;
+        grid-template-columns: 908px 1fr;
+        grid-template-rows: 58px 1fr;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #17191f;
+        color: #eceef2;
+        font: 15px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      header {
+        grid-column: span 2;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 0 32px;
+        border-bottom: 1px solid #2c3039;
+        color: #a9afbb;
+      }
+      header b {
+        color: #f5c451;
+        font-size: 20px;
+      }
+      header span:last-child {
+        margin-left: auto;
+      }
+      main {
+        padding: 24px 0 0 32px;
+      }
+      .player {
+        position: relative;
+        width: 876px;
+        height: 493px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .player img {
+        display: block;
+        width: 100%;
+      }
+      /* On the mitochondrion */
+      .target {
+        position: absolute;
+        left: 697px;
+        top: 209px;
+      }
+      .controls {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 22px 18px 12px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+        font-size: 13px;
+        svg {
+          height: 16px;
+        }
+      }
+      .bar {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #f5c451 38%, rgba(255, 255, 255, 0.4) 0);
+      }
+      .caption {
+        position: absolute;
+        left: 50%;
+        bottom: 50px;
+        padding: 3px 12px 5px;
+        background: rgba(0, 0, 0, 0.8);
+        font-size: 18px;
+        transform: translateX(-50%);
+      }
+      h1 {
+        margin: 18px 0 2px;
+        font-size: 24px;
+      }
+      p {
+        margin: 0;
+        color: #a9afbb;
+      }
+      ol {
+        margin: 24px 32px 0 24px;
+        padding: 0;
+        list-style: none;
+      }
+      ol b {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 17px;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        padding: 13px 16px;
+        border-radius: 6px;
+        color: #a9afbb;
+      }
+      li.current {
+        background: #2b2f39;
+        color: white;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header><b>Openhall</b><span>Biology 1</span><span>Notes</span><span>Questions</span><span>4 of 11 lessons</span></header>
+    <main>
+      <div class="player">
+        <!-- render-2.mjs puts slide.html there, with the 1920 x 1080 pixels of a usual video -->
+        <img src="/captures/slide.png" alt="" />
+        <span class="target" data-zoom="4.2"></span>
+        <span class="caption">This one will be on the exam.</span>
+        <div class="controls">
+          <svg viewBox="0 0 14 16"><path d="M0 0H4.5V16H0ZM9 0H13.5V16H9Z" fill="white" /></svg>
+          18:04<span class="bar"></span>47:30
+        </div>
+      </div>
+      <h1>4. Inside the cell</h1>
+      <p>Dr. Amara Singh. Recorded on 6 October.</p>
+    </main>
+    <ol>
+      <b>Lessons</b>
+      <li>1. What is alive?<span>38:12</span></li>
+      <li>2. Water<span>41:55</span></li>
+      <li>3. Membranes<span>44:07</span></li>
+      <li class="current">4. Inside the cell<span>47:30</span></li>
+      <li>5. Energy<span>46:18</span></li>
+      <li>6. Enzymes<span>39:40</span></li>
+      <li>7. DNA<span>51:03</span></li>
+      <li>8. Copying mistakes<span>42:26</span></li>
+      <li>9. Inheritance<span>45:51</span></li>
+      <li>10. Evolution<span>49:34</span></li>
+      <li>11. Questions<span>55:00</span></li>
+    </ol>
+  </body>
+</html>
