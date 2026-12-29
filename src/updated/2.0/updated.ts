@@ -683,7 +683,6 @@ interface Stop {
     for (const el of findAll<HTMLButtonElement>(".shortcuts")) el.disabled = true;
   }
   function nameWebsite() {
-    find("header span").textContent = getText("newIn", "New in 2.0");
     find(".reminder p").textContent = getText(
       "websiteReminder",
       "The browser extension that zooms into any page."

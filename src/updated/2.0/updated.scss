@@ -421,12 +421,25 @@ header {
   span {
     margin-right: auto;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 850px) {
     img {
       margin-right: auto;
     }
     span {
       display: none;
+    }
+  }
+  /* Two lines there, and the links are in the second one */
+  @media (max-width: 700px) {
+    flex-wrap: wrap;
+    gap: 0.6em 0.9em;
+    &::before {
+      content: "";
+      flex-basis: 100%;
+      order: 1;
+    }
+    a {
+      order: 1;
     }
   }
   a,
@@ -439,6 +452,16 @@ header {
     &:hover {
       text-decoration: underline;
       text-underline-offset: 0.25em;
+    }
+  }
+  #current {
+    padding: 0.25em 0.8em;
+    border-radius: 4px;
+    background: $blue;
+    color: #04223c;
+    font-weight: 600;
+    .light & {
+      background: white;
     }
   }
 }
