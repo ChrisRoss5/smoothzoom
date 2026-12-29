@@ -1,10 +1,10 @@
 // Renders the screenshots for the store into store/images/: situations in which people use
-// the extension. Each one is a page in store/source-2/, before and
+// the extension. Each one is a page in store/source-images/, before and
 // after the real extension from dist/ zooms into its element with data-zoom.
-// The tiles have their own script, store/source-2/faces/render.mjs.
-// Other colors and fonts from store/source-2/images.css go into a folder with their
+// The tiles have their own script, store/source-images/faces/render.mjs.
+// Other colors and fonts from store/source-images/images.css go into a folder with their
 // names in store/preview/. The fonts have to be installed.
-// Usage: node store/render-2.mjs [theme font], e.g. node store/render-2.mjs peach sitka
+// Usage: node store/render-images.mjs [theme font], e.g. node store/render-images.mjs peach sitka
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { openChrome } from "../scripts/chrome.mjs";
@@ -18,7 +18,7 @@ const folder = names.length ? `store/preview/${theme}-${font}/` : "store/images/
 const chrome = await openChrome();
 const captures = join(chrome.temporary, "captures");
 const server = await startServer({ captures });
-const source = server.url + "store/source-2/";
+const source = server.url + "store/source-images/";
 const getUrl = (name) => `${source}${name}.html`;
 mkdirSync(captures);
 

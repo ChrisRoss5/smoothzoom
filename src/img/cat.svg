@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-400 -430 800 860" color="#c3d5f0">
-  <!-- The cat from the store images (store/source/art.js), in parts for <use>.
+  <!-- The cat from the animation in the readme (store/source-readme/art.js), in parts for <use>.
   0, 0 is between its paws, on the top edge of the thing that it holds. The CSS
   variables below move its eyes, and with "open" at 0 it closes them. The arcs of the
   rings are separate paths, because graphics cards draw them much faster. -->

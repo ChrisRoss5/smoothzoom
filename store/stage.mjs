@@ -1,4 +1,4 @@
-// Pages that get zoomed by the real extension. Shared by render.mjs and render-2.mjs.
+// Pages that get zoomed by the real extension. Shared by render-readme.mjs and render-images.mjs.
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, normalize } from "node:path";

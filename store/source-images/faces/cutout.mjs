@@ -3,7 +3,7 @@
 // between are a mix of the background and of what is next to them. Skin is found by its
 // color, and hair by how dark it is, because colors are too blurry in photos for single
 // hairs. Her face stays as it is.
-// Usage: node store/source-2/faces/cutout.mjs
+// Usage: node store/source-images/faces/cutout.mjs
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";

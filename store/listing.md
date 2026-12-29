@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render-2.mjs` (screenshots) and `node store/source-2/faces/render.mjs` (tiles) render them again.
+The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render-images.mjs` (screenshots) and `node store/source-images/faces/render.mjs` (tiles) render them again.
 
 ## Title
 

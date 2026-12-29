@@ -1,5 +1,5 @@
 // Starts the installed Chrome (or the one in CHROME) in the background, with the
-// extension and a temporary profile. Used by the tests and by store/render.mjs.
+// extension and a temporary profile. Used by the tests and by store/render-readme.mjs.
 import { spawn } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

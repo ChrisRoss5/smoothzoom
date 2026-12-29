@@ -1,7 +1,7 @@
 // Renders the tiles for the store into store/images/. The page gets zoomed by the real
-// extension from dist/, like in store/render-2.mjs. With other colors and a font, it's a
+// extension from dist/, like in store/render-images.mjs. With other colors and a font, it's a
 // folder with their names in store/preview/.
-// Usage: node store/source-2/faces/render.mjs [theme font]
+// Usage: node store/source-images/faces/render.mjs [theme font]
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { openChrome } from "../../../scripts/chrome.mjs";
@@ -15,7 +15,7 @@ const folder = process.argv.length > 2 ? `store/preview/${theme}-${font}/` : "st
 const chrome = await openChrome();
 const captures = join(chrome.temporary, "captures");
 const server = await startServer({ captures });
-const source = server.url + "store/source-2/";
+const source = server.url + "store/source-images/";
 mkdirSync(captures);
 
 try {

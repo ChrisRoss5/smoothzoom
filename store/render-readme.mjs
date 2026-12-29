@@ -1,7 +1,7 @@
 // Renders the images for the readme into store/readme/, with the real extension from dist/
 // in the installed Chrome (or the one in CHROME). Also src/img/share.jpg, the preview of
-// zoom.k1k1.dev in messengers. render-2.mjs renders the images for the store.
-// Usage: node store/render.mjs [--skip-animation]
+// zoom.k1k1.dev in messengers. render-images.mjs renders the images for the store.
+// Usage: node store/render-readme.mjs [--skip-animation]
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ const size = { width: 1280, height: 800 };
 const readme = "store/readme/";
 
 const server = await startServer();
-const source = server.url + "store/source/";
+const source = server.url + "store/source-readme/";
 
 /* The popup, with some of its options changed */
 async function capturePopup() {
@@ -26,7 +26,7 @@ async function capturePopup() {
     playSounds: true, // Shows its settings
   };
   const popup = await openPopup(chrome, source, options, 4);
-  await popup.capture("store/source/popup.png", popup.area);
+  await popup.capture("store/source-readme/popup.png", popup.area);
   // For the readme: high enough for the whole list, with a warning as an example
   await popup.send("Emulation.setDeviceMetricsOverride",
     { width: 356, height: 1000, deviceScaleFactor: 2, mobile: false });

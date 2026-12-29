@@ -1035,14 +1035,14 @@ window of 1440 x 900 pixels. Everything that isn't ours is a gray placeholder. -
     </div>
 
     <dialog><img src="../images/screenshot-1.png" alt="" /><button aria-label="Close"></button></dialog>
-    <script src="../source-2/photos/photos.js"></script>
+    <script src="../source-images/photos/photos.js"></script>
     <script>
       const getSource = (id) =>
         photos[id].isGenerated
           ? `Made with ${photos[id].by}`
           : `<a href="https://unsplash.com/photos/${id}" target="_blank" rel="noopener">${photos[id].by} on Unsplash</a>`;
       document.querySelector("#photos").innerHTML = Object.keys(photos)
-        .map((id) => `<li><img src="../source-2/photos/${photos[id].folder || ""}${photos[id].file || `${id}.jpg`}" alt="" loading="lazy" />${getSource(id)}</li>`)
+        .map((id) => `<li><img src="../source-images/photos/${photos[id].folder || ""}${photos[id].file || `${id}.jpg`}" alt="" loading="lazy" />${getSource(id)}</li>`)
         .join("");
       const setImage = (image, name) => {
         image.dataset.name = name;
