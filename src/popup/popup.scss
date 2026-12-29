@@ -76,14 +76,17 @@ label {
   }
   &:has(input:disabled) {
     color: rgb(var(--text) / 0.5);
-    cursor: default;
+    cursor: not-allowed;
+    .info {
+      cursor: default; // It says why
+    }
   }
   input {
     width: 18px;
     height: 18px;
     cursor: pointer;
     &:disabled {
-      cursor: default;
+      cursor: not-allowed;
     }
     &[type="color"] {
       width: 30px;
