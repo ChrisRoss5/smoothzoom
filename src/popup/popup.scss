@@ -71,8 +71,11 @@ label {
   &:hover {
     cursor: pointer;
   }
-  &:hover:not(:has([type="color"]:hover, .info:hover, :disabled)) input::after {
-    box-shadow: 0 0 13px 0 rgb(var(--glow));
+  &:hover:not(:has([type="color"]:hover, .info:hover, :disabled)) input {
+    --ring: #{$blue}; // For Firefox
+    &::after {
+      border-color: $blue;
+    }
   }
   &:has(input:disabled) {
     color: rgb(var(--text) / 0.5);
@@ -94,18 +97,36 @@ label {
       padding: 0;
       border: none;
       background: none;
-      transition: filter 150ms;
-      &:hover {
-        filter: drop-shadow(0 0 6px rgb(var(--glow)));
+      &::-webkit-color-swatch {
+        transition: border-color 150ms;
+      }
+      &:hover::-webkit-color-swatch {
+        border-color: $blue;
+      }
+      &:hover::-moz-color-swatch {
+        border-color: $blue;
       }
     }
+    /* Over the border that the browser draws */
     &:not([type="range"], [type="color"])::after {
       content: "";
       position: absolute;
+      box-sizing: border-box;
       width: 18px;
       height: 18px;
-      border-radius: 9px;
-      transition: box-shadow 150ms;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      transition: border-color 150ms;
+    }
+    &[type="radio"]::after {
+      border-radius: 50%;
+    }
+    /* Firefox has no ::after there */
+    @supports (-moz-appearance: none) {
+      &:is([type="radio"], [type="checkbox"]) {
+        box-shadow: 0 0 0 1px var(--ring, transparent);
+        transition: box-shadow 150ms;
+      }
     }
   }
 }
