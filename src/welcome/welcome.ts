@@ -1,3 +1,4 @@
+pageLanguage.start();
 const box = document.querySelector("#box") as HTMLElement;
 const moreInfo = box.querySelector("#more-info") as HTMLElement;
 const shortcutEl = document.querySelector("#shortcut") as HTMLButtonElement;
@@ -11,6 +12,8 @@ const versionEl = authorEl.querySelector("#version") as HTMLSelectElement;
 
 closeAuthorEl.onclick = hideOverlay;
 versionEl.onchange = showVersion;
+showDates();
+pageLanguage.onChange(showDates);
 moreInfo.onclick = showMoreInfo;
 // Not at zoom.k1k1.dev
 if (window.chrome?.tabs) {
@@ -66,12 +69,14 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
   const find = (selector: string) => installedEl.querySelector(selector) as HTMLElement;
   const [tryEl, taskEl, tipEl] = ["#try", "#try h1", "#tip"].map(find);
   const keyEls = installedEl.querySelectorAll<HTMLElement>("[data-activation-key]");
-  const keyNames = {
-    rightClick: "right click",
-    altKey: /^Mac/.test(navigator.platform) ? "Option" : "Alt",
-    ctrlKey: "Ctrl",
-    shiftKey: "Shift",
-  };
+  /* Right click has its own texts, because its words change from sentence to sentence */
+  const getKey = () =>
+    ({
+      rightClick: "",
+      altKey: /^Mac/.test(navigator.platform) ? "Option" : "Alt",
+      ctrlKey: getText("ctrl", "Ctrl"),
+      shiftKey: getText("shift", "Shift"),
+    }[options.activationKey]);
   const isWindows = /^Win/.test(navigator.platform);
   // The options can already be different if they were synced
   const defaults = {
@@ -82,7 +87,11 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
   const options = { ...defaults };
   const listeners = new AbortController();
   const observer = new MutationObserver(onZoomChange);
-  if (thisBrowser.name) find(".browser-name").textContent = thisBrowser.name + "'s";
+  if (thisBrowser.name) {
+    find(".browser-name").textContent = thisBrowser.name;
+    find(".for-known-browser").hidden = false;
+    find(".for-any-browser").hidden = true;
+  }
   let hasZoomed = false;
 
   observer.observe(html, { attributeFilter: ["in-zoom"] });
@@ -108,6 +117,7 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
       onEnd();
     };
   updateText();
+  pageLanguage.onChange(updateText);
   // At zoom.k1k1.dev, storage.js creates the storage after this script
   window.addEventListener("DOMContentLoaded", () => {
     chrome.storage.sync.get(options, (saved) => {
@@ -138,28 +148,37 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
     if (options.activationKey == "rightClick" && !hasZoomed) showTip();
   }
   function showTip() {
-    tipEl.textContent = `Keep ${keyNames[options.activationKey]} pressed while you spin the wheel.`;
+    const key = getKey();
+    tipEl.textContent = key
+      ? getText("keepKey", "Keep {key} pressed while you spin the wheel.", { key })
+      : getText("keepRightClick", "Keep right click pressed while you spin the wheel.");
     tipEl.classList.add("important");
   }
   function updateText() {
     const { activationKey, holdToZoom, scrollInZoom } = options;
-    const key = keyNames[activationKey];
+    const key = getKey();
     const isHold = holdToZoom && !scrollInZoom;
-    taskEl.textContent = hasZoomed
-      ? isHold
-        ? "Now let go"
-        : `Now press ${key} again`
-      : `Hold ${key} and spin the wheel up`;
+    taskEl.textContent = !hasZoomed
+      ? key
+        ? getText("holdKey", "Hold {key} and spin the wheel up", { key })
+        : getText("holdRightClick", "Hold right click and spin the wheel up")
+      : isHold
+      ? getText("letGoNow", "Now let go")
+      : key
+      ? getText("pressKey", "Now press {key} again", { key })
+      : getText("pressRightClick", "Now press right click again");
     const isRisky = !find(".gestures-warning").hidden;
     tipEl.textContent = hasZoomed
       ? isRisky
-        ? "The page goes back to normal."
-        : "Or move the mouse to look around first."
-      : "Try it right here. It zooms toward the cursor.";
+        ? getText("goesBack", "The page goes back to normal.")
+        : getText("lookAround", "Or move the mouse to look around first.")
+      : getText("tryHere", "Try it right here. It zooms toward the cursor.");
     tipEl.classList.remove("important");
     tryEl.classList.toggle("zoomed", hasZoomed);
     tryEl.classList.toggle("with-right-click", activationKey == "rightClick");
-    find(".how-to-exit").textContent = `Press ${key} again`;
+    find(".for-right-click").hidden = !!key;
+    find(".for-key").hidden = !key;
+    find(".key-name").textContent = key;
     for (const el of keyEls)
       el.classList.toggle("selected", el.dataset.activationKey == activationKey);
   }
@@ -184,13 +203,17 @@ function showPhonePage() {
   const url = location.origin;
   const canShare = "share" in navigator;
   document.body.classList.add("phone");
-  if (!canShare) sendEl.textContent = "Copy the link";
+  const nameButton = () => {
+    if (!canShare) sendEl.textContent = getText("copyLink", "Copy the link");
+  };
+  nameButton();
+  pageLanguage.onChange(nameButton);
   sendEl.onclick = async () => {
     // It also fails if it gets closed without sending
     if (canShare) return navigator.share({ title: "SmoothZoom", url }).catch(() => {});
     try {
       await navigator.clipboard.writeText(url);
-      sendEl.textContent = "Link copied";
+      sendEl.textContent = getText("linkCopied", "Link copied");
     } catch {
       sendEl.textContent = location.host;
     }
@@ -224,6 +247,15 @@ function showAuthor() {
     authorEl.style.opacity = "1";
     authorEl.style.transform = "none";
   });
+}
+function showDates() {
+  const { lang } = document.documentElement;
+  for (const el of versionEl.options)
+    el.text = new Date(el.value + "T00:00").toLocaleDateString(lang, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
 }
 /* Shows the notes as they were on the selected date */
 function showVersion() {

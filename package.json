@@ -4,7 +4,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "watch": "node scripts/build.mjs --watch",
-    "test": "node tests/zoom.mjs && node tests/sounds.mjs && node tests/popup.mjs",
+    "test": "node tests/languages.mjs && node tests/zoom.mjs && node tests/sounds.mjs && node tests/popup.mjs",
     "test:firefox": "node tests/zoom.mjs --firefox && node tests/sounds.mjs --firefox && node tests/popup.mjs --firefox",
     "check": "node tests/site.mjs",
     "check:firefox": "node tests/site.mjs --firefox",

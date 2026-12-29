@@ -1,6 +1,6 @@
 # Privacy policy of SmoothZoom
 
-Last updated: December 28, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
+Last updated: December 29, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
 **In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in. In Firefox, nothing is filled in.**
 
@@ -18,7 +18,7 @@ Your own sound stays on your computer (`chrome.storage.local`). It isn't synced 
 
 In Opera, it also remembers two things for its warnings: whether Opera blocks extensions on search pages, and whether you hid the warning about its mouse gestures. They stay on this device.
 
-If you pick the light or the dark theme, that also stays on this device.
+If you pick the light or the dark theme, or a language, that also stays on this device. After installing, SmoothZoom starts in the language of your browser. "Reset all" keeps the language.
 
 While you zoom, it also keeps the numbers that the browser gave to the zoomed tabs, to bring back their normal icon. They don't say which pages are open, and they are gone when the browser closes.
 

@@ -6,15 +6,17 @@ interface Request {
 // In Firefox, this isn't a worker, and the manifest has these scripts
 if (typeof importScripts == "function") {
   importScripts("../browser.js");
+  importScripts("../languages/list.js");
   importScripts("icon.js");
   importScripts("sounds.js");
 }
 
 const listeners = {
   /* Also runs after updates of the browser */
-  onInstalled(details: chrome.runtime.InstalledDetails) {
+  async onInstalled(details: chrome.runtime.InstalledDetails) {
     control.updateUninstallURL();
     if (details.reason == chrome.runtime.OnInstalledReason.INSTALL) {
+      await control.setLanguage(); // The page needs it
       chrome.tabs.create({ url: "../index.html#installed" });
       control.injectIntoOpenTabs();
     } else if (details.reason == chrome.runtime.OnInstalledReason.UPDATE) {
@@ -101,6 +103,11 @@ const control = {
     const system = utils.getSystem(userAgentData.platform, platformVersion);
     const browser = utils.getBrowser();
     return `SmoothZoom ${version} | ${system} | ${browser}`;
+  },
+  /* Only after installing. Everyone else keeps English until they pick a language. */
+  async setLanguage() {
+    const language = findLanguage([chrome.i18n.getUILanguage()]);
+    if (language != "en") await chrome.storage.local.set({ language });
   },
   /* Opens the same page as on the website, e.g. "/donate/" or "/updated/2.0/updated",
   because it leaves out "index.html" and ".html" */

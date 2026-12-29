@@ -317,16 +317,8 @@ const world = (() => {
     pictureY: 1130,
     pictureWidth: 300,
     pictureHeight: 200,
-    lines: [
-      [250, "A wheel is a round thing that turns."],
-      [298, "People have used it for thousands of"],
-      [346, "years, mostly to move things that are"],
-      [394, "too heavy to carry."],
-      [780, "Later it found its way onto the mouse,"],
-      [828, "where it moves pages."],
-      [906, "It now keeps doing that while you are"],
-      [954, "zoomed in."],
-    ] as const,
+    /* Where each line of the text is, once it's known how many there are */
+    lines: undefined as [number, string][] | undefined,
   };
   const frame = { left: -320, top: -262, width: 640, height: 524, bar: 44 };
 
@@ -392,17 +384,64 @@ const world = (() => {
       drawMouse(ctx, 404, 0, progress * article.pictureY);
     },
   };
+  const articleFont = "31px Georgia, serif";
+  /* The wheel is between the first two parts */
+  function getLines(ctx: Context) {
+    const parts: [number | undefined, string][] = [
+      [
+        250,
+        getText(
+          "articleStart",
+          "A wheel is a round thing that turns. People have used it for thousands of years, mostly to move things that are too heavy to carry."
+        ),
+      ],
+      [
+        780,
+        getText(
+          "articleMouse",
+          "Later it found its way onto the mouse, where it moves pages."
+        ),
+      ],
+      [undefined, getText("articleEnd", "It now keeps doing that while you are zoomed in.")],
+    ];
+    const lines: [number, string][] = [];
+    let y = 0;
+    ctx.save();
+    ctx.font = articleFont;
+    for (const [start = y + 30, text] of parts) {
+      y = start;
+      let line = "";
+      // After spaces, and between the characters of Japanese and Chinese
+      for (const word of text.split(/(?<=\s)|(?<=[\u3040-\u30ff\u4e00-\u9fff、。，])(?![、。，])/)) {
+        if (line && ctx.measureText((line + word).trim()).width > 552) {
+          lines.push([y, line.trim()]);
+          y += 48;
+          line = "";
+        }
+        line += word;
+      }
+      lines.push([y, line]);
+      y += 48;
+    }
+    ctx.restore();
+    return lines;
+  }
   function drawArticle(ctx: Context, progress: number, zoom: number) {
-    const { pictureY, pictureWidth, pictureHeight, lines } = article;
+    const { pictureY, pictureWidth, pictureHeight } = article;
+    const lines = (article.lines ||= getLines(ctx));
     ctx.save();
     ctx.translate(0, pictureY * (1 - progress) - pictureY);
     const left = -276;
     // Only in view at the start
     if (progress < 0.9 && zoom > 0.1) {
-      write(ctx, "Wheel", left - 6, 40, "600 150px Georgia, serif", colors.ink);
+      const title = getText("articleTitle", "Wheel");
+      const getFont = (size: number) => `600 ${size}px Georgia, serif`;
+      ctx.font = getFont(150);
+      const size = 150 * min(1, 560 / ctx.measureText(title).width);
+      write(ctx, title, left - 6, 40, getFont(size), colors.ink);
       write(
         ctx,
-        "From the encyclopedia of round things",
+        getText("articleSource", "From the encyclopedia of round things"),
         left,
         104,
         "italic 25px Georgia, serif",
@@ -415,7 +454,7 @@ const world = (() => {
     for (const [y, text] of lines)
       // Too small to read, and text is slow while its size changes
       if (zoom < 0.3) ctx.fillRect(left, y - 17, text.length * 15, 12);
-      else write(ctx, text, left, y, "31px Georgia, serif", colors.text);
+      else write(ctx, text, left, y, articleFont, colors.text);
     drawWoodenWheel(ctx, 0, 580, 125, progress * 7);
     ctx.fillStyle = colors.bar;
     ctx.fillRect(
@@ -426,7 +465,7 @@ const world = (() => {
     );
     write(
       ctx,
-      "Fig. 2. There is more in this picture.",
+      getText("articlePicture", "Fig. 2. There is more in this picture."),
       -pictureWidth / 2 - 10,
       pictureY + pictureHeight / 2 + 44,
       "italic 21px Georgia, serif",
@@ -1459,6 +1498,9 @@ const world = (() => {
     smooth,
     setTheme(isDark: boolean) {
       colors = isDark ? themes.dark : themes.light;
+    },
+    updateTexts() {
+      article.lines = undefined;
     },
     getSiteAt,
     toggleSite(key: string) {

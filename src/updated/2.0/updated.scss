@@ -1,5 +1,6 @@
 @use "../../theme";
 @use "../../toolbar";
+@use "../../language";
 
 $blue: #21a0ff;
 $ink: var(--heading, #1f2d3d);
@@ -66,6 +67,12 @@ header a {
   text-underline-offset: 0.2em;
   &:hover {
     text-decoration-thickness: 2px;
+  }
+  /* Only text, at zoom.k1k1.dev */
+  &:disabled {
+    color: inherit;
+    text-decoration: none;
+    cursor: inherit;
   }
 }
 
@@ -153,6 +160,11 @@ canvas {
     font-size: calc(104 * var(--unit));
     text-align: right;
     white-space: nowrap;
+    /* Wider, and the picture of the toolbar is next to it */
+    &:lang(ja),
+    &:lang(ko) {
+      font-size: calc(92 * var(--unit));
+    }
     span {
       display: block;
     }
@@ -551,10 +563,10 @@ nav,
 }
 .groups {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3vw;
   @media (max-width: 1150px) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   @media (max-width: 600px) {
     grid-template-columns: 1fr;

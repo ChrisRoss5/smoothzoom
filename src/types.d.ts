@@ -59,6 +59,7 @@ interface LocalStorage {
   ownSoundName: string;
   ownSound: string; // see own-sound.ts
   theme: "light" | "dark"; // of all pages, and missing until the user picks one
+  language: string; // of all pages, see list.ts. English if it's missing.
 }
 
 /* From a page to the one that plays the sounds, which answers with true */

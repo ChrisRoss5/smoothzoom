@@ -7,7 +7,7 @@ import { openZoomer, sleep } from "./zoomer.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replaceAll("\r\n", "\n");
 const copy = read("more-options.html");
-const [, body] = read("../src/popup/popup.html").split(/<body>\n|  <\/body>/);
+const [, body] = read("../src/popup/popup.html").split(/<body[^>]*>\n|  <\/body>/);
 const updated = copy.replace(
   /(<template id="popup-markup">\n)[^]*?(\n    <\/template>)/,
   (_, start, end) => start + body.trimEnd().replace(/^(?=.)/gm, "  ") + end
@@ -158,13 +158,50 @@ async function run(actions) {
     const height = await getHeight();
     expect("and no browser cuts it off", height <= 600 || height, true);
   }
+  // With all warnings, because these are the highest
+  for (const language of await evaluate("Object.keys(languages)")) {
+    await evaluate(`chrome.storage.local.set({ language: "${language}" })`);
+    await evaluate(`new Promise((resolve) => {
+      const wait = () => document.documentElement.lang == "${language}" ? resolve(1) : requestAnimationFrame(wait);
+      wait();
+    })`);
+    await evaluate("finish()");
+    expect("texts that don't fit in " + language, await evaluate(`(${getCutTexts})()`), "");
+    expect("and the height is right", (await getHeight()) <= 600, true);
+  }
   await evaluate("chrome.storage.local.set({ isGesturesWarningHidden: true })");
   await evaluate("find('#reset').click(), find('#reset').click()");
   await sleep(300);
   const saved = `Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(null)])
     .then(JSON.stringify)`;
-  expect("resetting deletes everything", await evaluate(saved), "[{},{}]");
+  const kept = '[{},{"language":"zh-CN"}]';
+  expect("resetting deletes everything except the language", await evaluate(saved), kept);
+  await evaluate("chrome.storage.local.remove('language')");
   await checkReadme(evaluate);
+}
+/* Runs in the popup. The infos have to fit into their tabs, and everything else has to stay next
+to what's on its right. */
+function getCutTexts() {
+  const range = document.createRange();
+  const getBox = (el) => {
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect();
+  };
+  const isCut = (el) => {
+    const { left, right, height } = getBox(el);
+    const infoEl = el.closest(".info");
+    if (infoEl) return height > infoEl.offsetHeight;
+    const nextEl = el.nextElementSibling || el.parentElement.nextElementSibling;
+    const next = nextEl?.getBoundingClientRect();
+    const own = el.getBoundingClientRect();
+    const isInRow = next?.width && next.left > own.left && next.top < own.bottom && next.bottom > own.top;
+    return left < 0 || right > (isInRow ? next.left : 341) || (el.closest("label, #end, #support") && height > (el.closest("#support") ? 36 : 30));
+  };
+  const isShown = (el) => el.checkVisibility() || el.closest(".info");
+  return [...document.querySelectorAll("#popup [data-text]")]
+    .filter((el) => isShown(el) && isCut(el))
+    .map((el) => el.dataset.text)
+    .join();
 }
 /* The readme has the same texts, so that they can be found there */
 async function checkReadme(evaluate) {

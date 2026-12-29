@@ -180,7 +180,7 @@ Permissions:
 - scripting: when the popup opens, it checks if the add-on can run on the current page, to show a message if it can't.
 - <all_urls>: users can zoom into any page. It also allows the optional setting "Use screenshot", which zooms a picture of the tab, and "Disable on this site", which needs the address of the tab.
 
-The linter shows two warnings about innerHTML, in donate/qr.js and updated/2.0/updated.js. Only our own drawings and texts go in there.
+The linter shows one warning about innerHTML, in donate/qr.js. Only our own QR codes go in there.
 
 To try it: hold right click on any page and spin the mouse wheel. On Mac and Linux, hold Option or Alt instead.
 ```

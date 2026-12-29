@@ -13,6 +13,7 @@ if (isPresentation) {
 }
 
 (() => {
+  pageLanguage.start();
   // In tablet mode, Chrome reports this even if a mouse is connected
   if (window.matchMedia("(any-hover: none)").matches) {
     document.body.classList.add("no-mouse");
@@ -44,7 +45,9 @@ if (isPresentation) {
   if (!/^Win/.test(navigator.platform)) {
     const altKey = /^Mac/.test(navigator.platform) ? "Option" : "Alt";
     for (const el of document.querySelectorAll(".alt-key")) el.textContent = altKey;
-    document.querySelector("#default-key")!.textContent = altKey;
+    const defaultEl = document.querySelector("#default-key")!;
+    defaultEl.textContent = altKey;
+    defaultEl.removeAttribute("data-text"); // It's the same in all languages
   }
 
   /* Suggested changes on the welcome page. They work through the inputs above,
@@ -94,8 +97,8 @@ if (isPresentation) {
   const fileEl = document.querySelector("#sound-file") as HTMLInputElement;
   const soundErrorEl = document.querySelector("#sound-error") as HTMLElement;
   const ownOption = new Option("", "own");
-  for (const [id, { name }] of Object.entries(zoomSounds.sounds))
-    soundEl.add(new Option(name, id));
+  for (const id of Object.keys(zoomSounds.sounds)) soundEl.add(new Option("", id));
+  nameSounds();
   soundEl.onchange = () => pickSound(soundEl.value);
   removeEl.onclick = removeOwnSound;
   chooseEl.addEventListener("click", () => fileEl.click());
@@ -186,12 +189,23 @@ if (isPresentation) {
     setInputValues();
   });
 
+  pageLanguage.onChange(() => {
+    confirmReset(false);
+    nameSounds();
+    updateOwnSound();
+    showSoundError("");
+    if (!isPresentation) updateShortcut();
+  });
+
   /* Functions */
 
   function openInTab(el: HTMLElement) {
     if (!document.querySelector("#blocked")) return; // Only in the real popup
     const name = isFirefox ? "Firefox" : thisBrowser.name;
-    el.title = `Opens in a tab, because ${name} would close this popup`;
+    const setTitle = () =>
+      (el.title = getText("opensInTab", "Opens in a tab, because {browser} would close this popup", { browser: name }));
+    setTitle();
+    pageLanguage.onChange(setTitle);
     el.addEventListener(
       "click",
       (e) => {
@@ -284,6 +298,10 @@ if (isPresentation) {
     contentEl.classList.toggle("disabled", disabledSites.includes(hostname));
     updateSteps();
   }
+  function nameSounds() {
+    for (const [id, { name }] of Object.entries(zoomSounds.sounds))
+      soundEl.querySelector<HTMLOptionElement>(`[value=${id}]`)!.text = getText("sound-" + id, name);
+  }
   function pickSound(id: string) {
     // Each choice of the own one gets a new name, see types.d.ts
     const sound = id == "own" ? "own-" + Date.now() : id;
@@ -297,8 +315,10 @@ if (isPresentation) {
       if (ownSoundName) soundEl.add(ownOption);
       else ownOption.remove();
       ownSoundEl.classList.toggle("has-file", !!ownSoundName);
-      ownNameEl.textContent = ownNameEl.title = ownSoundName || "Your own sound";
-      chooseEl.textContent = ownSoundName ? "Replace" : "Choose a file";
+      ownNameEl.textContent = ownNameEl.title = ownSoundName || getText("ownSound", "Your own sound");
+      chooseEl.textContent = ownSoundName
+        ? getText("replaceSound", "Replace")
+        : getText("chooseSound", "Choose a file");
       setInputValues();
       onUpdated?.();
     });
@@ -313,7 +333,8 @@ if (isPresentation) {
       await new Promise<void>((resolve, reject) =>
         chrome.storage.local.set({ ownSound, ownSoundName }, () => {
           const { lastError } = chrome.runtime || {};
-          if (lastError) reject(new Error("There isn't enough space to save this sound."));
+          if (lastError)
+            reject(new Error(getText("noSpace", "There isn't enough space to save this sound.")));
           else resolve();
         })
       );
@@ -341,7 +362,9 @@ if (isPresentation) {
   }
   function confirmReset(isConfirmed: boolean) {
     isResetConfirmed = isConfirmed;
-    resetEl.textContent = isConfirmed ? "Click again to reset" : "Reset all";
+    resetEl.textContent = isConfirmed
+      ? getText("confirmReset", "Click again to reset")
+      : getText("reset", "Reset all");
   }
   function getStepInput(stepEl: HTMLInputElement) {
     const selector = `[key="${stepEl.dataset.key}"]`;
@@ -370,9 +393,9 @@ if (isPresentation) {
     // Setting the same value could move a slider that's being dragged
     if (parseFloat(inputEl.value) != value) inputEl.value = String(value);
     let text = value + "px";
-    if (key == "strength") text = `+${getPercent(value, isRounded)}%`;
+    if (key == "strength") text = pageLanguage.getPercent(getPercent(value, isRounded), true);
     else if (key == "transition") text = Math.round(value) + "ms";
-    else if (inputEl.max == "1") text = Math.round(value * 100) + "%";
+    else if (inputEl.max == "1") text = pageLanguage.getPercent(Math.round(value * 100));
     inputEl.parentElement!.dataset.value = text;
   }
   /* Blur and grayscale can't be seen through an opaque color, so it becomes
@@ -437,7 +460,7 @@ if (isPresentation) {
     } else {
       if (key == "useScreenshot" && isPresentation) {
         this.checked = false;
-        return alert("Install the extension to use this feature.");
+        return alert(getText("onlyInstalled", "Install the extension to use this feature."));
       }
       chrome.storage.sync.set({ [key]: this.checked });
       if (key == "playSounds" && this.checked)

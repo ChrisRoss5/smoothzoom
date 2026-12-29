@@ -64,9 +64,9 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Play sounds** | A sound for each step of the wheel, and one when the zoom ends.<br>*There are 6 to pick from. The deeper you zoom, the higher they get.* |
 | **Volume, Your own sound** | Your own sound can be up to 10 seconds long. It stays on this computer.<br>*It replaces the 6 sounds until you remove it.* |
 | **Disable on this site** | Turns SmoothZoom off for the current website.<br>*The popup then says "Off on this site".* |
-| **Reset all** | Click again to reset<br>*Brings back the default settings. It asks because it also clears the list of disabled sites and your own sound.* |
+| **Reset all** | Click again to reset<br>*Brings back the default settings. It asks because it also clears the list of disabled sites and your own sound. The language stays.* |
 
-The popup and all other pages of SmoothZoom are light or dark like your system, until you click the moon or the sun next to "Reset all".
+The popup and all other pages of SmoothZoom are light or dark like your system, until you click the moon or the sun next to "Reset all". They speak 13 languages: English, German, Spanish, French, Croatian, Italian, Polish, Portuguese (Brazil), Turkish, Russian, Japanese, Korean and Chinese. After installing, it's the one of your browser. The button with the flag changes it.
 
 ## Warnings and limits
 
@@ -117,6 +117,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup, and this readme has its texts, which `npm test` checks. |
 | `src/theme.ts`, `src/_theme.scss` | The light and the dark theme of all pages |
+| `src/languages/` | The texts of all pages, and the menu that changes the language. English is in the pages themselves, and the build collects it into `en/`. How to translate is in its `README.md`. |
 | `src/storage.ts` | Replaces `chrome.storage` at zoom.k1k1.dev, where there's no extension |
 | `src/browser.ts` | Finds out which browser it is, for everything else |
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
@@ -128,9 +129,10 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `dist/`, `dist-firefox/` | Build output for Chrome and Firefox, not in git |
 | `scripts/build.mjs` | Build used by `npm run build` and `npm run watch`. It joins the scripts of the popup and puts the cat and the logo into its page, so that it opens faster. |
 | `scripts/build-firefox.mjs` | Makes `dist-firefox/` out of `dist/`: another manifest, and a few texts. It fails if one of these texts was changed in `src/`. |
+| `scripts/languages.mjs` | Collects the English texts and puts all languages into `dist/`, used by the build |
 | `scripts/icons.mjs` | Renders the icon files in `src/img/` with the code in `src/background/icon.ts`. Only needed after changing its design. |
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
-| `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. `logos/index.html` compares the current logo with the next one and all other designs, in a copy of the popup. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
+| `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. It also checks that no language has a missing text, or one that doesn't fit into the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. `logos/index.html` compares the current logo with the next one and all other designs, in a copy of the popup. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store and for Firefox's store |
 | `store/images/` | Images for both stores. The marquee is also at the top of this readme. All of them are rendered. |
 | `store/images-2/` | Version 2 of these images, not in the stores yet. `preview.html` shows them in every place of the Chrome Web Store, in light and dark, and next to other colors and fonts. `node store/render-2.mjs` renders them from `store/source-2/`. |
@@ -155,7 +157,7 @@ The five screenshots are one page, `store/source/page.html`. Each one is inside 
 
 It's the same code, which checks for features where Firefox differs. The oldest supported version is 148, because of `location.ancestorOrigins`. The ID in the manifest has to stay the same, or it wouldn't be an update of the [add-on](https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/) anymore.
 
-`npm run lint:firefox` runs [Mozilla's checker](https://github.com/mozilla/web-ext) on `dist-firefox/`. Its two warnings about `innerHTML` are fine, because only our own drawings and texts go in there.
+`npm run lint:firefox` runs [Mozilla's checker](https://github.com/mozilla/web-ext) on `dist-firefox/`. Its warning about `innerHTML` is fine, because only our own QR codes go in there.
 
 On Windows, the tests use a copy of the installed Firefox in the temporary folder, since starting the real one could install an update. Set `FIREFOX` to its path if it isn't found.
 

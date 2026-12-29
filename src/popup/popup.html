@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="system" data-texts="popup">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -9,7 +9,10 @@
     <link rel="preload" href="../img/circles.png" as="image" />
     <title>SmoothZoom</title>
   </head>
-  <body>
+  <body
+    data-no-mouse="The extension requires a mouse (pointing device)."
+    data-text-data-no-mouse="noMouse"
+  >
     <div id="popup">
       <a id="title" class="bright" target="_blank">
         <svg viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
@@ -17,14 +20,14 @@
         </svg>
       </a>
       <div id="warnings">
-        <div id="blocked" class="warning" hidden>
+        <div id="blocked" class="warning" data-text="blocked" hidden>
           SmoothZoom can't run on this page. Try another one.
         </div>
-        <div class="search-warning warning" hidden>
+        <div class="search-warning warning" data-text="searchWarning" hidden>
           Opera blocks search pages, for example Google.
           <button tabindex="-1">Allow access to search page results</button>
         </div>
-        <div class="gestures-warning warning" hidden>
+        <div class="gestures-warning warning" data-text="gesturesWarning" hidden>
           Opera's own mouse gestures use right click too.
           <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank" tabindex="-1">Read about them</a>
           <span>or <button tabindex="-1">turn them off</button></span>
@@ -36,80 +39,80 @@
         <div id="keys">
           <label>
             <input tabindex="-1" type="radio" name="key" key="rightClick" />
-            RClick
+            <span data-text="rightClickShort">RClick</span>
           </label>
           <label>
             <input tabindex="-1" type="radio" name="key" key="altKey" />
-            <span class="alt-key">Alt</span>
+            <span class="alt-key" translate="no">Alt</span>
           </label>
           <label>
             <input tabindex="-1" type="radio" name="key" key="ctrlKey" />
-            Ctrl
+            <span data-text="ctrl">Ctrl</span>
           </label>
           <label>
             <input tabindex="-1" type="radio" name="key" key="shiftKey" />
-            Shift
+            <span data-text="shift">Shift</span>
           </label>
           <div class="info">
-            <span>
+            <span data-text="chooseKeyInfo">
               Choose a key, hold it, and use mousewheel to zoom. Default:
-              <span id="default-key">Right Mouse Click (RClick)</span>
+              <span id="default-key" data-text="defaultKey">Right Mouse Click (RClick)</span>
             </span>
           </div>
         </div>
 
         <div class="line"></div>
-        <div id="site-note">Off on this site</div>
+        <div id="site-note" data-text="siteNote">Off on this site</div>
 
         <div id="list">
           <div id="options">
             <div>
               <div class="options">
                 <label>
-                  Hold to zoom:
+                  <span data-text="holdToZoom">Hold to zoom:</span>
                   <input tabindex="-1" type="checkbox" key="holdToZoom" />
-                  <div class="info">
+                  <div class="info" data-text="holdToZoomInfo">
                     When disabled, use the chosen key again to exit zoom. It
                     can't work with "Scroll while zoomed".
                   </div>
                 </label>
                 <label>
-                  Always follow cursor:
+                  <span data-text="alwaysFollowCursor">Always follow cursor:</span>
                   <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
                   <div class="info">
-                    <span>
+                    <span data-text="alwaysFollowCursorInfo">
                       Allows a viewport to always follow the mouse cursor while in zoom.
-                      Shortcut: <span class="shortcut" data-unset="not set">Alt+Q</span>.
+                      Shortcut: <span class="shortcut" data-unset="not set" data-text-data-unset="shortcutUnset" translate="no">Alt+Q</span>.
                     </span>
                   </div>
                 </label>
                 <label>
-                  Scroll while zoomed:
+                  <span data-text="scrollInZoom">Scroll while zoomed:</span>
                   <input tabindex="-1" type="checkbox" key="scrollInZoom" />
-                  <div class="info">
+                  <div class="info" data-text="scrollInZoomInfo">
                     The wheel scrolls the page (horizontally with Shift), and zooms
                     only while the chosen key is pressed.
                   </div>
                 </label>
                 <label>
-                  Disable interactivity:
+                  <span data-text="disableInteractivity">Disable interactivity:</span>
                   <input tabindex="-1" type="checkbox" key="disableInteractivity" />
-                  <div class="info">
+                  <div class="info" data-text="disableInteractivityInfo">
                     Disables website interactivity (CSS pointer-events) while in
                     zoom.
                   </div>
                 </label>
                 <label>
-                  Use screenshot:
+                  <span data-text="useScreenshot">Use screenshot:</span>
                   <input tabindex="-1" type="checkbox" key="useScreenshot" />
-                  <div class="info">
+                  <div class="info" data-text="useScreenshotInfo">
                     Takes a screenshot of the page right before zooming, and zooms
                     into that.
                   </div>
                 </label>
               </div>
               <label id="strength">
-                <div>Strength:</div>
+                <div data-text="strength">Strength:</div>
                 <input
                   tabindex="-1"
                   type="range"
@@ -119,13 +122,13 @@
                   step="any"
                   key="strength"
                 />
-                <div class="info">
+                <div class="info" data-text="strengthInfo">
                   How much each step of the wheel zooms in. Below 100%, the steps
                   are 10 times smaller.
                 </div>
               </label>
               <label id="transition">
-                <div>Smoothness:</div>
+                <div data-text="transition">Smoothness:</div>
                 <input
                   tabindex="-1"
                   type="range"
@@ -135,7 +138,7 @@
                   step="10"
                   key="transition"
                 />
-                <div class="info">
+                <div class="info" data-text="transitionInfo">
                   How long each step takes. At 0ms, it jumps right away, which helps
                   if a website is slow.
                 </div>
@@ -143,53 +146,53 @@
               <div class="line"></div>
               <div class="options">
                 <label>
-                  Don't zoom out below 100%:
+                  <span data-text="noZoomOut">Don't zoom out below 100%:</span>
                   <input tabindex="-1" type="checkbox" key="noZoomOut" />
-                  <div class="info">
+                  <div class="info" data-text="noZoomOutInfo">
                     Zooming out stops at the original size of the page.
                   </div>
                 </label>
                 <div id="outside">
                   <div class="options">
                     <label>
-                      Outline:
+                      <span data-text="showOutline">Outline:</span>
                       <input tabindex="-1" type="checkbox" key="showOutline" />
                       <input tabindex="-1" type="color" key="outlineColor" />
-                      <div class="info">
+                      <div class="info" data-text="showOutlineInfo">
                         Outlines the original viewport when zooming out.
                       </div>
                     </label>
                     <label>
-                      Custom background:
+                      <span data-text="customBackground">Custom background:</span>
                       <input tabindex="-1" type="checkbox" key="customBackground" />
                       <input tabindex="-1" type="color" key="backgroundColor" />
-                      <div class="info">
+                      <div class="info" data-text="customBackgroundInfo">
                         Fills everything outside the original viewport when zooming out.
                       </div>
                     </label>
                     <div id="background" class="settings">
                       <div>
                         <label>
-                          <span>Opacity</span>
+                          <span data-text="opacity">Opacity</span>
                           <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
                         </label>
                         <label>
-                          <span>Blur</span>
+                          <span data-text="blur">Blur</span>
                           <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
                         </label>
                         <label>
-                          <span>Gray</span>
+                          <span data-text="gray">Gray</span>
                           <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
                         </label>
                         <label>
-                          <span>Corners</span>
+                          <span data-text="corners">Corners</span>
                           <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
                         </label>
                         <label>
-                          <span>Glow</span>
+                          <span data-text="glow">Glow</span>
                           <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
                         </label>
-                        <div class="info">
+                        <div class="info" data-text="backgroundInfo">
                           Blur and gray need opacity below 100%. Glow uses the outline
                           color. If zooming out is slow, turn off blur.
                         </div>
@@ -198,34 +201,34 @@
                   </div>
                 </div>
                 <label>
-                  Animate the icon:
+                  <span data-text="animateIcon">Animate the icon:</span>
                   <input tabindex="-1" type="checkbox" key="animateIcon" />
-                  <div class="info">
+                  <div class="info" data-text="animateIconInfo">
                     The icon in the toolbar turns and changes its colors while
                     zoomed, which uses some CPU.
                   </div>
                 </label>
                 <label>
-                  Play sounds:
+                  <span data-text="playSounds">Play sounds:</span>
                   <input tabindex="-1" type="checkbox" key="playSounds" />
-                  <div class="info">
+                  <div class="info" data-text="playSoundsInfo">
                     A sound for each step of the wheel, and one when the zoom ends.
                   </div>
                 </label>
                 <div id="sound-settings" class="settings">
                   <div>
-                    <select id="sound" tabindex="-1" aria-label="Sound"></select>
+                    <select id="sound" tabindex="-1" aria-label="Sound" data-text-aria-label="sound"></select>
                     <label>
-                      <span>Volume</span>
+                      <span data-text="volume">Volume</span>
                       <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="soundVolume" />
                     </label>
                     <div id="own-sound">
                       <div id="own-sound-name"></div>
                       <button id="choose-sound" tabindex="-1"></button>
-                      <button id="remove-sound" tabindex="-1">Remove</button>
+                      <button id="remove-sound" tabindex="-1" data-text="removeSound">Remove</button>
                       <input id="sound-file" type="file" accept="audio/*" hidden />
                     </div>
-                    <div class="info">
+                    <div class="info" data-text="ownSoundInfo">
                       Your own sound can be up to 10 seconds long. It stays on this
                       computer.
                     </div>
@@ -235,20 +238,21 @@
                 <div id="site" style="display: none">
                   <div class="line"></div>
                   <label>
-                    Disable on this site:
+                    <span data-text="disabledSites">Disable on this site:</span>
                     <input tabindex="-1" type="checkbox" key="disabledSites" />
-                    <div class="info">Turns SmoothZoom off for the current website.</div>
+                    <div class="info" data-text="disabledSitesInfo">Turns SmoothZoom off for the current website.</div>
                   </label>
                 </div>
               </div>
               <div id="end">
-                <button id="theme" tabindex="-1" aria-label="Switch between light and dark">
+                <button id="theme" tabindex="-1" aria-label="Switch between light and dark" data-text-aria-label="theme">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path id="moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.5A9 9 0 1 0 20.5 14.5Z" />
                     <path id="sun" d="M12 7.5A4.5 4.5 0 0 1 12 16.5A4.5 4.5 0 0 1 12 7.5ZM12 1.5V3.5M12 20.5V22.5M1.5 12H3.5M20.5 12H22.5M4.6 4.6L6 6M18 18L19.4 19.4M4.6 19.4L6 18M18 6L19.4 4.6" />
                   </svg>
                 </button>
-                <button id="reset" tabindex="-1">Reset all</button>
+                <button id="reset" tabindex="-1" data-text="reset">Reset all</button>
+                <button class="language" tabindex="-1" aria-label="Language" data-text-aria-label="language"></button>
               </div>
             </div>
           </div>
@@ -260,18 +264,21 @@
       <div id="support">
         <a id="review" target="_blank">
           <img src="../img/cws-logo.png" />
-          <span>Write a review <span id="stars">★★★★★</span></span>
+          <span data-text="review">Write a review <span id="stars" translate="no">★★★★★</span></span>
         </a>
         <a id="donate" href="../donate/index.html" target="_blank">
           <svg viewBox="-210 -310 420 310" aria-hidden="true">
             <use href="../img/cat.svg#cat" />
           </svg>
-          <span>Donate</span>
+          <span data-text="donate">Donate</span>
         </a>
       </div>
     </div>
 
     <script src="../theme.js"></script>
+    <script src="../languages/list.js"></script>
+    <script src="../languages/texts.js"></script>
+    <script src="../languages/menu.js"></script>
     <script src="../browser.js"></script>
     <script src="../donate/methods.js"></script>
     <script src="../sounds/sounds.js"></script>

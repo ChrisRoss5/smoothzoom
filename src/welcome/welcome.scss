@@ -332,6 +332,28 @@ svg#paws {
     0 6px 24px var(--shade, rgba(#1f2d3d, 0.22));
   z-index: 1;
 }
+/* In the corner, also above the windows that cover the page */
+#language {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 100;
+  padding: 3px 11px 4px 9px;
+  border: 1px solid rgb(var(--text) / 0.35);
+  border-radius: 13px;
+  background: rgb(var(--background));
+  color: rgb(var(--text));
+  font: 13px/17px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+  &:hover {
+    border-color: $blue;
+    color: var(--blue-text);
+  }
+  &:focus-visible {
+    outline: 3px solid $blue;
+  }
+}
 #overlay {
   position: fixed;
   top: 0;
@@ -371,6 +393,10 @@ svg#paws {
     align-items: center;
     gap: 0.4em;
     font-size: 16px;
+    /* Has no spaces */
+    &:lang(ja) {
+      gap: 0;
+    }
     img {
       height: 28px;
     }
@@ -411,6 +437,7 @@ svg#paws {
     }
   }
   .skip {
+    white-space: nowrap;
     margin-left: auto;
     opacity: 0.75;
     &:hover {
@@ -718,7 +745,7 @@ body.phone {
   &::before {
     content: none;
   }
-  > :not(#phone) {
+  > :not(#phone, .language, #languages) {
     display: none !important;
   }
   > #phone {

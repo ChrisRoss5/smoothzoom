@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="system" data-texts="popup welcome">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="theme.js"></script>
+    <script src="languages/list.js"></script>
+    <script src="languages/texts.js"></script>
     <link rel="stylesheet" href="popup/popup.css" />
     <link rel="stylesheet" href="inject/style.css" />
     <link rel="stylesheet" href="welcome/welcome.css" />
@@ -31,13 +33,16 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
+  <body
+    data-no-mouse="The extension requires a mouse (pointing device)."
+    data-text-data-no-mouse="noMouse"
+  >
     <div id="overlay">
       <div id="installed">
         <header>
           <img src="img/smooth-zoom.svg" alt="SmoothZoom" />
-          <span>is installed</span>
-          <button class="skip">Skip</button>
+          <span data-text="installed">is installed</span>
+          <button class="skip" data-text="skip">Skip</button>
         </header>
         <section id="try">
           <svg viewBox="0 0 120 150" aria-hidden="true">
@@ -52,13 +57,13 @@
             <p id="tip"></p>
           </div>
           <p id="other-keys">
-            Nothing happens? Use another key:
-            <button data-activation-key="rightClick">Right click</button>
-            <button data-activation-key="altKey" class="alt-key">Alt</button>
-            <button data-activation-key="ctrlKey">Ctrl</button>
-            <button data-activation-key="shiftKey">Shift</button>
+            <span data-text="otherKeys">Nothing happens? Use another key:</span>
+            <button data-activation-key="rightClick" data-text="rightClickButton">Right click</button>
+            <button data-activation-key="altKey" class="alt-key" translate="no">Alt</button>
+            <button data-activation-key="ctrlKey" data-text="ctrl">Ctrl</button>
+            <button data-activation-key="shiftKey" data-text="shift">Shift</button>
           </p>
-          <div class="gestures-warning warning" hidden>
+          <div class="gestures-warning warning" data-text="tourGesturesWarning" hidden>
             Opera's own mouse gestures use right click too. While you look around,
             they can go back or close the tab.
             <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank">Read about them</a>
@@ -67,93 +72,108 @@
           </div>
         </section>
         <section id="choose" hidden>
-          <h1>What should happen when you let go?</h1>
+          <h1 data-text="choose">What should happen when you let go?</h1>
           <div>
             <button class="choice" data-mode="hold">
               <span class="picture"><span></span></span>
-              <b>Zoom back out</b>
-              <span>For a quick look at something small.</span>
+              <b data-text="zoomBackOut">Zoom back out</b>
+              <span data-text="zoomBackOutInfo">For a quick look at something small.</span>
             </button>
             <button class="choice" data-mode="stay">
               <span class="picture"><span></span></span>
-              <b>Stay zoomed in</b>
-              <span>
-                The wheel scrolls the page. <span class="how-to-exit"></span> to
-                zoom out.
+              <b data-text="stayZoomedIn">Stay zoomed in</b>
+              <span class="for-right-click" data-text="stayZoomedInInfo">
+                The wheel scrolls the page. Press right click again to zoom out.
+              </span>
+              <span class="for-key" data-text="stayZoomedInInfoKey" hidden>
+                The wheel scrolls the page. Press
+                <span class="key-name" translate="no">Alt</span> again to zoom out.
               </span>
             </button>
           </div>
         </section>
         <section id="find" hidden>
-          <h1>Everything else is behind this icon</h1>
+          <h1 data-text="find">Everything else is behind this icon</h1>
           <div class="toolbar">
-            <img src="img/toolbar.png" alt="The icon in the toolbar of Chrome" />
+            <img src="img/toolbar.png" alt="The icon in the toolbar of Chrome" data-text-alt="toolbarAlt" />
             <span class="icon"><img src="img/icon.svg" alt="" /></span>
           </div>
-          <p id="pin">
+          <p id="pin" data-text="pin">
             Can't see it? Click the puzzle piece next to it, and then the pin next
             to SmoothZoom.
           </p>
-          <p>
+          <p class="for-any-browser" data-text="limits">
+            It already works in your open tabs. It can't run in PDFs, on the
+            Chrome Web Store, or on the browser's own pages.
+          </p>
+          <p class="for-known-browser" data-text="limitsNamed" hidden>
             It already works in your open tabs. It can't run in PDFs, on the
             Chrome Web Store, or on
-            <span class="browser-name">the browser's</span> own pages.
+            <span class="browser-name" translate="no">Chrome</span>'s own pages.
           </p>
-          <div class="search-warning warning" hidden>
+          <div class="search-warning warning" data-text="searchWarning" hidden>
             Opera blocks search pages, for example Google.
             <button>Allow access to search page results</button>
           </div>
-          <button class="done">Start zooming</button>
+          <button class="done" data-text="startZooming">Start zooming</button>
         </section>
       </div>
       <div id="author">
         <!-- Newest first, in the same order as the options of #version -->
         <div class="notes">
-          Here's a list of known issues caused by the limits of current browser
-          technology:
+          <div data-text="intro">
+            Here's a list of known issues caused by the limits of current browser
+            technology:
+          </div>
           <details>
-            <summary>
+            <summary data-text="fixedBackgrounds">
               Fixed backgrounds
               <strong class="low">Low</strong>
             </summary>
-            When zooming, the root element gets the transform style and
-            consequently creates a containing block for absolute and fixed
-            positioned descendants. To preserve their position in the viewport,
-            the scroll distances have to be added to their coordinates. Since
-            version 2.0, this also works for elements styled by cross-origin
-            stylesheets, which extensions can't read. What remains are elements
-            with <em>background-attachment: fixed</em>. Inside a transformed
-            element, the browser treats their background as a regular one, so on a
-            scrolled page it can move or disappear while zoomed.
+            <div data-text="fixedBackgroundsText">
+              When zooming, the root element gets the transform style and
+              consequently creates a containing block for absolute and fixed
+              positioned descendants. To preserve their position in the viewport,
+              the scroll distances have to be added to their coordinates. Since
+              version 2.0, this also works for elements styled by cross-origin
+              stylesheets, which extensions can't read. What remains are elements
+              with <em>background-attachment: fixed</em>. Inside a transformed
+              element, the browser treats their background as a regular one, so on a
+              scrolled page it can move or disappear while zoomed.
+            </div>
           </details>
           <details>
-            <summary>
+            <summary data-text="protectedFrames">
               Embedded PDFs and protected frames
               <strong class="low">Low</strong>
             </summary>
-            The extension works even when frames are nested, sandboxed, or
-            dynamically created. Each frame gets a "messenger" function, which
-            propagates registered events up to the top frame. The top frame shares
-            the current zoom state object with all the other frames so that each
-            stays synchronized. However, content scripts don't run in embedded
-            PDFs, pages of other extensions, and frames that failed to load.
-            Therefore, it is impossible to register any events while the cursor is
-            hovering over them. To zoom toward an element like this, enable the
-            "Disable interactivity" option in the popup, start the zoom anywhere
-            around the element, and then move the cursor over it and continue
-            zooming.
+            <div data-text="protectedFramesText">
+              The extension works even when frames are nested, sandboxed, or
+              dynamically created. Each frame gets a "messenger" function, which
+              propagates registered events up to the top frame. The top frame shares
+              the current zoom state object with all the other frames so that each
+              stays synchronized. However, content scripts don't run in embedded
+              PDFs, pages of other extensions, and frames that failed to load.
+              Therefore, it is impossible to register any events while the cursor is
+              hovering over them. To zoom toward an element like this, enable the
+              "Disable interactivity" option in the popup, start the zoom anywhere
+              around the element, and then move the cursor over it and continue
+              zooming.
+            </div>
           </details>
           <details>
-            <summary>
+            <summary data-text="javascript">
               Toggling JavaScript
               <strong class="low">Low</strong>
             </summary>
-            Zooming with temporarily disabled JavaScript would prevent the content
-            from adjusting and could improve performance, so it would be great to
-            have it as an option in the extension's popup. There are two ways to do
-            it, and both have a problem:
+            <div data-text="javascriptText">
+              Zooming with temporarily disabled JavaScript would prevent the content
+              from adjusting and could improve performance, so it would be great to
+              have it as an option in the extension's popup. There are two ways to do
+              it, and both have a problem:
+            </div>
             <ul>
-              <li>
+              <li data-text="javascriptContentSettings">
                 <a
                   href="https://developer.chrome.com/docs/extensions/reference/api/contentSettings"
                   target="_blank"
@@ -168,7 +188,7 @@
                   extensions, including this extension."</em
                 >
               </li>
-              <li>
+              <li data-text="javascriptDebugger">
                 <a
                   href="https://developer.chrome.com/docs/extensions/reference/api/debugger"
                   target="_blank"
@@ -181,11 +201,13 @@
                 <em>"Access the page debugger backend."</em>
               </li>
             </ul>
-            For now, the "Use screenshot" option also prevents the content from
-            adjusting, because it zooms a picture of the page.
+            <div data-text="javascriptEnd">
+              For now, the "Use screenshot" option also prevents the content from
+              adjusting, because it zooms a picture of the page.
+            </div>
           </details>
         </div>
-        <div class="notes" hidden>
+        <div class="notes" lang="en" hidden>
           Here's a list of issues that cannot be solved with current browser
           technology:
           <details>
@@ -305,7 +327,7 @@
             per tab, but there is no way to access it programmatically.
           </details>
         </div>
-        <div class="notes" hidden>
+        <div class="notes" lang="en" hidden>
           Here's a list of issues that cannot be solved with current browser
           technology:
           <details>
@@ -426,17 +448,21 @@
             per tab, but there is no way to access it programmatically.
           </details>
         </div>
-        This text was last updated on
-        <select id="version" aria-label="Version of this text" autocomplete="off">
-          <option>December 25, 2026</option>
-          <option>June 5, 2023</option>
-          <option>April 12, 2022</option>
-        </select>. If you have found a solution to any of these issues, please
-        contact me:
-        <a href="mailto:kristijan.ros@gmail.com">kristijan.ros@gmail.com</a>
-        <button>Close</button>
+        <div data-text="lastUpdated">
+          This text was last updated on
+          <select id="version" aria-label="Version of this text" data-text-aria-label="version" autocomplete="off">
+            <option value="2026-12-25">December 25, 2026</option>
+            <option value="2023-06-05">June 5, 2023</option>
+            <option value="2022-04-12">April 12, 2022</option>
+          </select>. If you have found a solution to any of these issues, please
+          contact me:
+          <a href="mailto:kristijan.ros@gmail.com" translate="no">kristijan.ros@gmail.com</a>
+        </div>
+        <button data-text="close">Close</button>
       </div>
     </div>
+
+    <button id="language" class="language" aria-label="Language" data-text-aria-label="language"></button>
 
     <!-- The cat from the donate page. It's holding the whole page, which can only be
     seen from outside, and it only grabs it then. The dot next to "More info"
@@ -485,35 +511,39 @@
       </g>
     </svg>
 
-    <div id="hint">Zoom out to find the Secret Button</div>
-    <div id="secret">Secret Button! (click me)</div>
+    <div id="hint" data-text="hint">Zoom out to find the Secret Button</div>
+    <div id="secret" data-text="secret">Secret Button! (click me)</div>
 
     <!-- Only at zoom.k1k1.dev. Of these browsers, only Firefox has its own version,
     the others install the one from the Chrome Web Store. "data-browser" is the
     name in browser.ts. -->
-    <nav id="available" aria-label="Install SmoothZoom">
+    <nav id="available" aria-label="Install SmoothZoom" data-text-aria-label="install">
       <a
         href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"
         title="Opens the Chrome Web Store. If Edge asks, allow extensions from other stores."
+        data-text-title="installEdge"
         data-browser="Edge"
       ><img src="img/browsers/edge.png" alt="" />Edge</a>
       <a
         href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"
         title="Opens the Chrome Web Store, which works in Brave too."
+        data-text-title="installBrave"
         data-browser="Brave"
       ><img src="img/browsers/brave.png" alt="" />Brave</a>
       <a
         id="banner"
         href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"
-      ><img src="img/available.png" alt="Available in the Chrome Web Store" /></a>
+      ><img src="img/available.png" alt="Available in the Chrome Web Store" data-text-alt="available" /></a>
       <a
         href="https://addons.mozilla.org/en-US/firefox/addon/smoothzoom-quick-page-zoom/"
         title="Opens the add-ons for Firefox."
+        data-text-title="installFirefox"
         data-browser="Firefox"
       ><img src="img/browsers/firefox.png" alt="" />Firefox</a>
       <a
         href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"
         title="Opens the Chrome Web Store, which works in Opera too."
+        data-text-title="installOpera"
         data-browser="Opera"
       ><img src="img/browsers/opera.png" alt="" />Opera</a>
     </nav>
@@ -540,55 +570,61 @@
       <button id="more-info">
         <svg viewBox="-4 -4 8 8">
           <path id="arc" d="M-188 168A252 252 0 0 1-188-168" />
-          <text><textPath href="#arc" startOffset="50%">More info</textPath></text>
+          <text><textPath href="#arc" startOffset="50%" data-text="moreInfo">More info</textPath></text>
         </svg>
       </button>
 
       <div id="welcome-container">
         <div id="welcome">
-          Welcome to SmoothZoom test page!
-          <br /><br />
-          This is the same popup that opens from the extension icon. Click its
-          title to come back here.
+          <div data-text="welcome">Welcome to SmoothZoom test page!</div>
+          <br />
+          <div data-text="samePopup">
+            This is the same popup that opens from the extension icon. Click its
+            title to come back here.
+          </div>
           <img src="img/icon.svg" />
-          Settings sync to your browser account. While zoomed,
-          <button
-            id="shortcut"
-            class="shortcut"
-            data-unset="a shortcut you choose"
-            tabindex="-1"
-            disabled
-          >Alt+Q</button>
-          freezes the view and releases it.
-          <br /><br />
-          For slow websites, the strongest first:
+          <div data-text="sync">
+            Settings sync to your browser account. While zoomed,
+            <button
+              id="shortcut"
+              class="shortcut"
+              data-unset="a shortcut you choose"
+              data-text-data-unset="shortcutChoice"
+              translate="no"
+              tabindex="-1"
+              disabled
+            >Alt+Q</button>
+            freezes the view and releases it.
+          </div>
+          <br />
+          <div data-text="slowWebsites">For slow websites, the strongest first:</div>
           <ul>
             <li>
-              <label>
+              <label data-text="slowUseScreenshot">
                 <input tabindex="-1" type="checkbox" data-key="useScreenshot" value="true" />
                 <b>Check <span>Use screenshot</span></b>
               </label>
             </li>
             <li>
-              <label>
+              <label data-text="slowTransition">
                 <input tabindex="-1" type="checkbox" data-key="transition" value="0" />
                 Reduce <span>Smoothness</span> to 0ms
               </label>
             </li>
             <li>
-              <label>
+              <label data-text="slowAlwaysFollowCursor">
                 <input tabindex="-1" type="checkbox" data-key="alwaysFollowCursor" value="false" />
                 Uncheck <span>Always follow cursor</span>
               </label>
             </li>
             <li>
-              <label>
+              <label data-text="slowDisableInteractivity">
                 <input tabindex="-1" type="checkbox" data-key="disableInteractivity" value="true" />
                 Check <span>Disable interactivity</span>
               </label>
             </li>
             <li>
-              <label>
+              <label data-text="slowAnimateIcon">
                 <input tabindex="-1" type="checkbox" data-key="animateIcon" value="false" />
                 Uncheck <span>Animate the icon</span>
               </label>
@@ -596,7 +632,7 @@
           </ul>
           <!-- Newest first -->
           <div id="versions" hidden>
-            <a href="updated/2.0/updated.html" target="_blank">What's new in 2.0</a>
+            <a href="updated/2.0/updated.html" target="_blank" data-text="whatsNew">What's new in 2.0</a>
           </div>
         </div>
       </div>
@@ -608,11 +644,11 @@
           </svg>
         </a>
         <div id="warnings">
-          <div class="search-warning warning" hidden>
+          <div class="search-warning warning" data-text="searchWarning" hidden>
             Opera blocks search pages, for example Google.
             <button tabindex="-1">Allow access to search page results</button>
           </div>
-          <div class="gestures-warning warning" hidden>
+          <div class="gestures-warning warning" data-text="gesturesWarning" hidden>
             Opera's own mouse gestures use right click too.
             <a href="https://help.opera.com/en/latest/shortcuts/#mouseGestures" target="_blank" tabindex="-1">Read about them</a>
             <span>or <button tabindex="-1">turn them off</button></span>
@@ -624,80 +660,80 @@
           <div id="keys">
             <label>
               <input tabindex="-1" type="radio" name="key" key="rightClick" />
-              RClick
+              <span data-text="rightClickShort">RClick</span>
             </label>
             <label>
               <input tabindex="-1" type="radio" name="key" key="altKey" />
-              <span class="alt-key">Alt</span>
+              <span class="alt-key" translate="no">Alt</span>
             </label>
             <label>
               <input tabindex="-1" type="radio" name="key" key="ctrlKey" />
-              Ctrl
+              <span data-text="ctrl">Ctrl</span>
             </label>
             <label>
               <input tabindex="-1" type="radio" name="key" key="shiftKey" />
-              Shift
+              <span data-text="shift">Shift</span>
             </label>
             <div class="info">
-              <span>
+              <span data-text="chooseKeyInfo">
                 Choose a key, hold it, and use mousewheel to zoom. Default:
-                <span id="default-key">Right Mouse Click (RClick)</span>
+                <span id="default-key" data-text="defaultKey">Right Mouse Click (RClick)</span>
               </span>
             </div>
           </div>
 
           <div class="line"></div>
-          <div id="site-note">Off on this site</div>
+          <div id="site-note" data-text="siteNote">Off on this site</div>
 
           <div id="list">
             <div id="options">
               <div>
                 <div class="options">
                   <label>
-                    Hold to zoom:
+                    <span data-text="holdToZoom">Hold to zoom:</span>
                     <input tabindex="-1" type="checkbox" key="holdToZoom" />
-                    <div class="info">
+                    <div class="info" data-text="holdToZoomInfo">
                       When disabled, use the chosen key again to exit zoom. It
                       can't work with "Scroll while zoomed".
                     </div>
                   </label>
                   <label>
-                    Always follow cursor:
+                    <span data-text="alwaysFollowCursor">Always follow cursor:</span>
                     <input tabindex="-1" type="checkbox" key="alwaysFollowCursor" />
                     <div class="info">
-                      <span>
+                      <span data-text="alwaysFollowCursorInfo">
                         Allows a viewport to always follow the mouse cursor while in zoom.
-                        Shortcut: <span class="shortcut" data-unset="not set">Alt+Q</span>.
+                        Shortcut: <span class="shortcut" data-unset="not set" data-text-data-unset="shortcutUnset" translate="no">Alt+Q</span>.
                       </span>
                     </div>
                   </label>
                   <label>
-                    Scroll while zoomed:
+                    <span data-text="scrollInZoom">Scroll while zoomed:</span>
                     <input tabindex="-1" type="checkbox" key="scrollInZoom" />
-                    <div class="info">
+                    <div class="info" data-text="scrollInZoomInfo">
                       The wheel scrolls the page (horizontally with Shift), and zooms
                       only while the chosen key is pressed.
                     </div>
                   </label>
                   <label>
-                    Disable interactivity:
+                    <span data-text="disableInteractivity">Disable interactivity:</span>
                     <input tabindex="-1" type="checkbox" key="disableInteractivity" />
-                    <div class="info">
+                    <div class="info" data-text="disableInteractivityInfo">
                       Disables website interactivity (CSS pointer-events) while in
                       zoom.
                     </div>
                   </label>
                   <label>
-                    Use screenshot:
+                    <span data-text="useScreenshot">Use screenshot:</span>
                     <input tabindex="-1" type="checkbox" key="useScreenshot" />
-                    <div class="info">
+                    <div class="info" data-text="useScreenshotInfo">
                       Takes a screenshot of the page right before zooming, and zooms
                       into that.
                     </div>
                   </label>
                 </div>
                 <label id="strength">
-                  <div>Strength:</div>
+                  <div data-text="strength">Strength:</div>
                   <input
                     tabindex="-1"
                     type="range"
@@ -707,13 +743,13 @@
                     step="any"
                     key="strength"
                   />
-                  <div class="info">
+                  <div class="info" data-text="strengthInfo">
                     How much each step of the wheel zooms in. Below 100%, the steps
                     are 10 times smaller.
                   </div>
                 </label>
                 <label id="transition">
-                  <div>Smoothness:</div>
+                  <div data-text="transition">Smoothness:</div>
                   <input
                     tabindex="-1"
                     type="range"
@@ -723,7 +759,7 @@
                     step="10"
                     key="transition"
                   />
-                  <div class="info">
+                  <div class="info" data-text="transitionInfo">
                     How long each step takes. At 0ms, it jumps right away, which helps
                     if a website is slow.
                   </div>
@@ -731,53 +767,53 @@
                 <div class="line"></div>
                 <div class="options">
                   <label>
-                    Don't zoom out below 100%:
+                    <span data-text="noZoomOut">Don't zoom out below 100%:</span>
                     <input tabindex="-1" type="checkbox" key="noZoomOut" />
-                    <div class="info">
+                    <div class="info" data-text="noZoomOutInfo">
                       Zooming out stops at the original size of the page.
                     </div>
                   </label>
                   <div id="outside">
                     <div class="options">
                       <label>
-                        Outline:
+                        <span data-text="showOutline">Outline:</span>
                         <input tabindex="-1" type="checkbox" key="showOutline" />
                         <input tabindex="-1" type="color" key="outlineColor" />
-                        <div class="info">
+                        <div class="info" data-text="showOutlineInfo">
                           Outlines the original viewport when zooming out.
                         </div>
                       </label>
                       <label>
-                        Custom background:
+                        <span data-text="customBackground">Custom background:</span>
                         <input tabindex="-1" type="checkbox" key="customBackground" />
                         <input tabindex="-1" type="color" key="backgroundColor" />
-                        <div class="info">
+                        <div class="info" data-text="customBackgroundInfo">
                           Fills everything outside the original viewport when zooming out.
                         </div>
                       </label>
                       <div id="background" class="settings">
                         <div>
                           <label>
-                            <span>Opacity</span>
+                            <span data-text="opacity">Opacity</span>
                             <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="backgroundOpacity" />
                           </label>
                           <label>
-                            <span>Blur</span>
+                            <span data-text="blur">Blur</span>
                             <input tabindex="-1" type="range" min="0" max="20" step="1" key="backgroundBlur" />
                           </label>
                           <label>
-                            <span>Gray</span>
+                            <span data-text="gray">Gray</span>
                             <input tabindex="-1" type="range" min="0" max="1" step="0.1" key="backgroundGrayscale" />
                           </label>
                           <label>
-                            <span>Corners</span>
+                            <span data-text="corners">Corners</span>
                             <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundCorners" />
                           </label>
                           <label>
-                            <span>Glow</span>
+                            <span data-text="glow">Glow</span>
                             <input tabindex="-1" type="range" min="0" max="80" step="5" key="backgroundGlow" />
                           </label>
-                          <div class="info">
+                          <div class="info" data-text="backgroundInfo">
                             Blur and gray need opacity below 100%. Glow uses the outline
                             color. If zooming out is slow, turn off blur.
                           </div>
@@ -786,34 +822,34 @@
                     </div>
                   </div>
                   <label>
-                    Animate the icon:
+                    <span data-text="animateIcon">Animate the icon:</span>
                     <input tabindex="-1" type="checkbox" key="animateIcon" />
-                    <div class="info">
+                    <div class="info" data-text="animateIconInfo">
                       The icon in the toolbar turns and changes its colors while
                       zoomed, which uses some CPU.
                     </div>
                   </label>
                   <label>
-                    Play sounds:
+                    <span data-text="playSounds">Play sounds:</span>
                     <input tabindex="-1" type="checkbox" key="playSounds" />
-                    <div class="info">
+                    <div class="info" data-text="playSoundsInfo">
                       A sound for each step of the wheel, and one when the zoom ends.
                     </div>
                   </label>
                   <div id="sound-settings" class="settings">
                     <div>
-                      <select id="sound" tabindex="-1" aria-label="Sound"></select>
+                      <select id="sound" tabindex="-1" aria-label="Sound" data-text-aria-label="sound"></select>
                       <label>
-                        <span>Volume</span>
+                        <span data-text="volume">Volume</span>
                         <input tabindex="-1" type="range" min="0" max="1" step="0.05" key="soundVolume" />
                       </label>
                       <div id="own-sound">
                         <div id="own-sound-name"></div>
                         <button id="choose-sound" tabindex="-1"></button>
-                        <button id="remove-sound" tabindex="-1">Remove</button>
+                        <button id="remove-sound" tabindex="-1" data-text="removeSound">Remove</button>
                         <input id="sound-file" type="file" accept="audio/*" hidden />
                       </div>
-                      <div class="info">
+                      <div class="info" data-text="ownSoundInfo">
                         Your own sound can be up to 10 seconds long. It stays on this
                         computer.
                       </div>
@@ -823,20 +859,21 @@
                   <div id="site" style="display: none">
                     <div class="line"></div>
                     <label>
-                      Disable on this site:
+                      <span data-text="disabledSites">Disable on this site:</span>
                       <input tabindex="-1" type="checkbox" key="disabledSites" />
-                      <div class="info">Turns SmoothZoom off for the current website.</div>
+                      <div class="info" data-text="disabledSitesInfo">Turns SmoothZoom off for the current website.</div>
                     </label>
                   </div>
                 </div>
                 <div id="end">
-                  <button id="theme" tabindex="-1" aria-label="Switch between light and dark">
+                  <button id="theme" tabindex="-1" aria-label="Switch between light and dark" data-text-aria-label="theme">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path id="moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.5A9 9 0 1 0 20.5 14.5Z" />
                       <path id="sun" d="M12 7.5A4.5 4.5 0 0 1 12 16.5A4.5 4.5 0 0 1 12 7.5ZM12 1.5V3.5M12 20.5V22.5M1.5 12H3.5M20.5 12H22.5M4.6 4.6L6 6M18 18L19.4 19.4M4.6 19.4L6 18M18 6L19.4 4.6" />
                     </svg>
                   </button>
-                  <button id="reset" tabindex="-1">Reset all</button>
+                  <button id="reset" tabindex="-1" data-text="reset">Reset all</button>
+                  <button class="language" tabindex="-1" aria-label="Language" data-text-aria-label="language"></button>
                 </div>
               </div>
             </div>
@@ -848,13 +885,13 @@
         <div id="support">
           <a id="review" target="_blank">
             <img src="img/cws-logo.png" />
-            <span>Write a review <span id="stars">★★★★★</span></span>
+            <span data-text="review">Write a review <span id="stars" translate="no">★★★★★</span></span>
           </a>
           <a id="donate" href="donate/index.html" target="_blank">
             <svg viewBox="-210 -310 420 310" aria-hidden="true">
               <use href="img/cat.svg#cat" />
             </svg>
-            <span>Donate</span>
+            <span data-text="donate">Donate</span>
           </a>
         </div>
       </div>
@@ -880,8 +917,8 @@
                 <circle cy="100" r="350" fill="#ffd36b" />
                 <use href="img/cat.svg#cat" />
                 <path d="M-220 0H220V209H-220Z" fill="rgb(var(--background))" stroke="red" stroke-width="3" />
-                <text y="108">Tiny text?</text>
-                <text y="162">Not anymore.</text>
+                <text y="108" data-text="tinyText">Tiny text?</text>
+                <text y="162" data-text="notAnymore">Not anymore.</text>
                 <use href="img/cat.svg#paws" />
               </g>
             </g>
@@ -901,13 +938,13 @@
         <path class="cursor" d="M0 0V30L7 23.5L12 35L17.5 32.5L12.5 21.5H22Z" />
       </svg>
       <div>
-        <h1>SmoothZoom is for computers</h1>
-        <p>
+        <h1 data-text="phone">SmoothZoom is for computers</h1>
+        <p data-text="phoneInfo">
           Hold right click, spin the wheel, and any page zooms in. It needs a
-          mouse, so try it on your computer, at <b>zoom.k1k1.dev</b>.
+          mouse, so try it on your computer, at <b translate="no">zoom.k1k1.dev</b>.
         </p>
-        <button id="send" aria-live="polite">Send it to my computer</button>
-        <ul class="browsers" aria-label="Works in these browsers">
+        <button id="send" aria-live="polite" data-text="send">Send it to my computer</button>
+        <ul class="browsers" aria-label="Works in these browsers" data-text-aria-label="browsers">
           <li><img src="img/browsers/edge.png" alt="" />Edge</li>
           <li><img src="img/browsers/brave.png" alt="" />Brave</li>
           <li><img src="img/browsers/chrome.png" alt="" />Chrome</li>
@@ -915,24 +952,25 @@
           <li><img src="img/browsers/opera.png" alt="" />Opera</li>
         </ul>
         <details>
-          <summary>More info</summary>
+          <summary data-text="moreInfo">More info</summary>
           <ul>
-            <li>Let go, and you're back. Or let it stay zoomed in.</li>
-            <li>A normal right click still opens the menu.</li>
-            <li>On Mac and Linux, hold Option or Alt instead.</li>
-            <li>It's free, without ads, an account or tracking.</li>
-            <li>
+            <li data-text="letGo">Let go, and you're back. Or let it stay zoomed in.</li>
+            <li data-text="normalClick">A normal right click still opens the menu.</li>
+            <li data-text="macAndLinux">On Mac and Linux, hold Option or Alt instead.</li>
+            <li data-text="free">It's free, without ads, an account or tracking.</li>
+            <li data-text="logos">
               The logos of the browsers belong to their owners. SmoothZoom isn't
               affiliated with them.
             </li>
           </ul>
-          <a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg">See it in the Chrome Web Store</a>
+          <a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg" data-text="seeStore">See it in the Chrome Web Store</a>
         </details>
-        <a class="donate" href="donate/index.html">Donate</a>
+        <a class="donate" href="donate/index.html" data-text="donate">Donate</a>
       </div>
     </main>
 
     <script src="browser.js"></script>
+    <script src="languages/menu.js"></script>
     <script src="welcome/welcome.js"></script>
     <script src="donate/methods.js"></script>
     <script src="sounds/sounds.js"></script>

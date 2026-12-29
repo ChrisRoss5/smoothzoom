@@ -18,44 +18,45 @@ const donation = {
 
   /* Addresses from your own wallet, not from an exchange: these can change or stop
   accepting deposits. One address can receive all coins of its networks.
-  "scheme" is what opens wallet apps on phones. The others have no common one. */
+  "scheme" is what opens wallet apps on phones. The others have no common one. The
+  functions are texts that get translated. */
   crypto: [
     {
       name: "Bitcoin",
       scheme: "bitcoin:",
-      coins: "Bitcoin (BTC)",
-      networks: "the Bitcoin network",
+      coins: () => "Bitcoin (BTC)",
+      networks: () => getText("bitcoinNetwork", "the Bitcoin network"),
       address: "bc1qg8m6gu3e8veqlsap9a85qj325mljvvm984fc6j",
       format: /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/,
     },
     {
       name: "Ethereum",
       scheme: "ethereum:",
-      coins: "ETH, USDC, USDT, BNB, POL and other tokens",
-      networks: "Ethereum, Base, Arbitrum, Polygon or BNB Chain",
+      coins: () => getText("ethereumCoins", "ETH, USDC, USDT, BNB, POL and other tokens"),
+      networks: () => getText("ethereumNetworks", "Ethereum, Base, Arbitrum, Polygon or BNB Chain"),
       address: "0xaa0bf225982d6514F0Eb9c1E069C6a0AFB143B95",
       format: /^0x[0-9a-fA-F]{40}$/,
     },
     {
       name: "Solana",
       scheme: "solana:",
-      coins: "SOL, USDC, USDT and other tokens",
-      networks: "Solana",
+      coins: () => getText("solanaCoins", "SOL, USDC, USDT and other tokens"),
+      networks: () => "Solana",
       address: "8BkXWyGfwHoiGj31jSkPSwbVJfHfvrWKuojqHU8CUgh3",
       format: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
     },
     {
       name: "Tron",
-      coins: "USDT and TRX",
-      networks: "the Tron network",
+      coins: () => getText("tronCoins", "USDT and TRX"),
+      networks: () => getText("tronNetwork", "the Tron network"),
       address: "TBjppdnw6Lkd66Cs5R5gci6AFHBFRR4G59",
       format: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
     },
     {
       // Its other coins only arrive after they are turned on in the wallet
       name: "Stellar",
-      coins: "Stellar (XLM)",
-      networks: "the Stellar network",
+      coins: () => "Stellar (XLM)",
+      networks: () => getText("stellarNetwork", "the Stellar network"),
       address: "GBKZRYDT4YB4X7L6AXU62QVYSNM36ORXJS7TWUNY5TKKF5ALFTML5R52",
       format: /^G[A-Z2-7]{55}$/,
     },

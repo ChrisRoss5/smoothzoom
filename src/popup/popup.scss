@@ -1,6 +1,7 @@
 @use "sass:math";
 @use "../theme";
 @use "../warning";
+@use "../language";
 
 $shadow-radius: 4px;
 $blue: #21a0ff;
@@ -54,7 +55,7 @@ body {
   &.no-mouse {
     text-align: center;
     &::before {
-      content: "The extension requires a mouse (pointing device).";
+      content: attr(data-no-mouse);
     }
     > * {
       display: none !important;
@@ -154,6 +155,9 @@ label {
   width: calc(100% + 20px);
   height: 100%;
   padding: 0 15px;
+  &:not(:lang(en)) {
+    padding: 0 9px;
+  }
   background: var(--panel);
   color: var(--brighter-text);
   font-size: 12px;
@@ -232,12 +236,17 @@ label {
   display: flex;
   margin-bottom: 12px;
   padding: 0 5px;
+  /* Without a short word for right click */
+  &:not(:lang(en)) {
+    font-size: 16px;
+  }
   label {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     line-height: 21px;
+    white-space: nowrap;
   }
   input {
     margin-bottom: 3px;
@@ -345,7 +354,8 @@ label {
   translate: math.div($tabs, 2);
 }
 #reset,
-#theme {
+#theme,
+#end .language {
   display: block;
   border: 1px solid rgb(var(--text) / 0.35);
   border-radius: 13px;
@@ -359,11 +369,16 @@ label {
     color: var(--blue-text);
   }
 }
-#reset {
+#reset,
+#end .language {
   padding: 3px 14px 4px;
   font-family: inherit;
   font-size: 13px;
   line-height: 17px;
+}
+#end .language {
+  display: flex;
+  padding: 3px 11px 4px 9px;
 }
 #theme {
   width: 26px;
@@ -552,7 +567,7 @@ nothing moves. */
 }
 /* Until the saved options are loaded. Only the ones that these change, because with "*",
 all styles would be calculated again. */
-#content:not(.ready) :is(#outside, .settings, #sound-error, #sound, #reset, #theme) {
+#content:not(.ready) :is(#outside, .settings, #sound-error, #sound, #reset, #theme, .language) {
   transition: none;
 }
 /* Review on the left, donation on the right. Together as high as one line of the

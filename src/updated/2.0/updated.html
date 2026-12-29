@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="system" data-texts="updated-2.0">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="../../theme.js"></script>
+    <script src="../../languages/list.js"></script>
+    <script src="../../languages/texts.js"></script>
     <link rel="stylesheet" href="../../inject/style.css" />
     <link rel="stylesheet" href="updated.css" />
     <link rel="shortcut icon" href="../../img/icon-32.png" type="image/x-icon" />
-    <title>What's new in SmoothZoom 2.0</title>
+    <title data-text="title">What's new in SmoothZoom 2.0</title>
   </head>
   <body>
     <main id="track">
@@ -17,14 +19,14 @@
 
         <!-- In the same order as the scenes in scenes.ts -->
         <section class="caption sentence">
-          <h1>
+          <h1 data-text="start">
             <span>Everything new</span>
             <span>in 2.0 is inside</span>
             <span>this dot</span>
           </h1>
           <div class="note">
             <p id="scroll-down">
-              Scroll down to dive in.
+              <span data-text="scrollDown">Scroll down to dive in.</span>
               <svg viewBox="0 0 28 49" aria-hidden="true">
                 <rect x="2" y="2" width="24" height="36" rx="12" />
                 <path class="wheel" d="M14 9v6" />
@@ -32,123 +34,138 @@
               </svg>
             </p>
             <p class="key-tip" role="status" hidden>
-              <span>
+              <span data-text="keyTip">
                 On your system, right click opens the menu before you can zoom.
-                <button class="link">Use <span class="alt-key">Alt</span></button>
+                <button class="link">Use <span class="alt-key" translate="no">Alt</span></button>
               </span>
-              <span hidden>
-                Done. Hold <span class="alt-key">Alt</span> and spin the wheel to zoom.
+              <span data-text="keyTipDone" hidden>
+                Done. Hold <span class="alt-key" translate="no">Alt</span> and spin the wheel to zoom.
                 <span class="alt-tip"><br />If Alt zooms your whole desktop, pick Ctrl in the popup.</span>
               </span>
             </p>
           </div>
           <div class="reminder">
-            <p>The browser extension you installed to zoom into any page.</p>
+            <p data-text="reminder">The browser extension you installed to zoom into any page.</p>
             <div class="toolbar">
-              <img src="../../img/toolbar.png" alt="Its icon in the toolbar of Chrome" />
+              <img src="../../img/toolbar.png" alt="Its icon in the toolbar of Chrome" data-text-alt="toolbarAlt" />
               <span class="icon"><img src="../../img/icon.svg" alt="" /></span>
             </div>
           </div>
         </section>
 
         <section class="caption light">
-          <h2>Scroll while zoomed</h2>
-          <p>
+          <h2 data-text="scroll">Scroll while zoomed</h2>
+          <p data-text="scrollInfo">
             The wheel can now scroll the page while you are zoomed in. It's
             smooth, and with <kbd>Shift</kbd> it goes sideways.
           </p>
           <label class="option">
             <input type="checkbox" data-key="scrollInZoom" />
-            Scroll while zoomed
+            <span data-text="scrollOption">Scroll while zoomed</span>
           </label>
           <p class="try">
-            This is the real option from the popup. Check it,
-            <span class="gesture">hold right click and spin the wheel</span>, let
-            go, and keep scrolling.
+            <span class="for-right-click" data-text="scrollTry">
+              This is the real option from the popup. Check it, hold right click and spin
+              the wheel, let go, and keep scrolling.
+            </span>
+            <span class="for-key" data-text="scrollTryKey" hidden>
+              This is the real option from the popup. Check it, hold <span class="key-name" translate="no">Alt</span>
+              and spin the wheel, let go, and keep scrolling.
+            </span>
           </p>
         </section>
 
         <section class="caption">
-          <h2>Gentler steps</h2>
-          <p>
+          <h2 data-text="strength">Gentler steps</h2>
+          <p data-text="strengthInfo">
             The lowest strength is now +5% instead of +25%. Zooming out
             doesn't jump far past the original size anymore.
           </p>
           <label class="range">
-            <span>Strength <output id="strength"></output></span>
+            <span data-text="strengthOption">Strength <output id="strength" translate="no"></output></span>
             <input type="range" min="-0.1333" max="1" step="any" data-key="strength" />
           </label>
-          <p class="try">Every blue ring is one step of your wheel.</p>
+          <p class="try" data-text="strengthTry">Every blue ring is one step of your wheel.</p>
         </section>
 
         <section class="caption">
-          <h2>New look and sound</h2>
-          <p>
+          <h2 data-text="look">New look and sound</h2>
+          <p data-text="lookIcon">
             The <b>icon in the toolbar</b> is new. It turns with the wheel and
             changes its colors while you are zoomed.
           </p>
-          <p>
+          <p data-text="lookColors">
             Zoom out to see your own colors around the page. The popup can also add
             blur, round corners and glow.
           </p>
           <div class="options">
             <label class="option">
               <input type="checkbox" data-key="showOutline" />
-              Outline
-              <input type="color" data-key="outlineColor" aria-label="Outline color" />
+              <span data-text="outline">Outline</span>
+              <input type="color" data-key="outlineColor" aria-label="Outline color" data-text-aria-label="outlineColor" />
             </label>
             <label class="option">
               <input type="checkbox" data-key="customBackground" />
-              Background
-              <input type="color" data-key="backgroundColor" aria-label="Background color" />
+              <span data-text="background">Background</span>
+              <input type="color" data-key="backgroundColor" aria-label="Background color" data-text-aria-label="backgroundColor" />
             </label>
           </div>
           <label class="option">
             <input type="checkbox" data-key="playSounds" />
-            Play sounds with each step
+            <span data-text="playSounds">Play sounds with each step</span>
           </label>
-          <div id="sounds" role="radiogroup" aria-label="Sound"></div>
+          <div id="sounds" role="radiogroup" aria-label="Sound" data-text-aria-label="sound"></div>
           <p class="try">
-            Click a sound to hear it, or
-            <span class="gesture">hold right click and spin the wheel</span> to try
-            it all.
+            <span class="for-right-click" data-text="lookTry">
+              Click a sound to hear it, or hold right click and spin the wheel to try it
+              all.
+            </span>
+            <span class="for-key" data-text="lookTryKey" hidden>
+              Click a sound to hear it, or hold <span class="key-name" translate="no">Alt</span>
+              and spin the wheel to try it all.
+            </span>
           </p>
         </section>
 
         <section class="caption light">
-          <h2>Also starring</h2>
+          <h2 data-text="film">Also starring</h2>
           <dl>
-            <dt>Fullscreen</dt>
+            <dt data-text="fullscreen">Fullscreen</dt>
             <dd>
-              Videos zoom with every key, and go back when you let go.
-              <button class="link" id="fullscreen">Try it</button>
+              <span data-text="fullscreenInfo">Videos zoom with every key, and go back when you let go.</span>
+              <button class="link" id="fullscreen" data-text="fullscreenTry">Try it</button>
             </dd>
-            <dt>Freeze frame</dt>
+            <dt data-text="freeze">Freeze frame</dt>
             <dd>
-              <button id="freeze" aria-label="Freeze or release the view">
+              <button id="freeze" aria-label="Freeze or release the view" data-text-aria-label="freezeButton">
                 <kbd>Alt</kbd><kbd>Q</kbd>
               </button>
               <span id="freeze-state" role="status"></span>
             </dd>
-            <dt>Dialogs</dt>
-            <dd>
+            <dt data-text="dialogs">Dialogs</dt>
+            <dd data-text="dialogsInfo">
               They zoom together with the page, and so do popovers.
               <button class="link" id="open-dialog">Open one</button>
             </dd>
           </dl>
           <p class="try">
-            Who said hi? <span class="gesture">Hold right click and spin the wheel</span>
-            over the window.
+            <span class="for-right-click" data-text="filmTry">
+              Who said hi? Hold right click and spin the wheel over the window.
+            </span>
+            <span class="for-key" data-text="filmTryKey" hidden>
+              Who said hi? Hold <span class="key-name" translate="no">Alt</span> and spin
+              the wheel over the window.
+            </span>
           </p>
         </section>
 
         <section class="caption light">
-          <h2>Works on many more sites</h2>
-          <p>
+          <h2 data-text="sites">Works on many more sites</h2>
+          <p data-text="sitesInfo">
             Fixed headers and menus stay in place, touchpads zoom gradually, and the
             zoom also ends if you let go in another window.
           </p>
-          <p>And it now supports 5 browsers.</p>
+          <p data-text="browsersInfo">And it now supports 5 browsers.</p>
           <ul class="browsers">
             <li><img src="../../img/browsers/chrome.png" alt="" />Chrome</li>
             <li><img src="../../img/browsers/edge.png" alt="" />Edge</li>
@@ -156,146 +173,161 @@
             <li><img src="../../img/browsers/opera.png" alt="" />Opera</li>
             <li><img src="../../img/browsers/firefox.png" alt="" />Firefox</li>
           </ul>
-          <p>
+          <p data-text="disableSite">
             Don't want it somewhere? Check <b>Disable on this site</b> in the
             popup.
           </p>
-          <p class="try">These ones you can turn off by clicking on them.</p>
+          <p class="try" data-text="sitesTry">These ones you can turn off by clicking on them.</p>
         </section>
 
         <section class="caption sentence">
-          <h2>
+          <h2 data-text="end">
             <span>And that's all.</span>
             <span>You are back at</span>
             <span>the same dot</span>
           </h2>
           <div class="note">
-            <p class="open-tabs">
+            <p class="open-tabs" data-text="reload">
               <b>Reload the tabs that were already open.</b> They still use the old
               version.
             </p>
             <p>
-              <button class="solid" id="again">Go again</button>
-              <a class="link" href="#list">Read it as a list</a>
+              <button class="solid" id="again" data-text="again">Go again</button>
+              <a class="link" href="#list" data-text="readList">Read it as a list</a>
             </p>
             <p class="try">
-              There is a line of tiny text here:
-              <span id="tiny">If you can read this, SmoothZoom works.</span>
+              <span data-text="tiny">
+                There is a line of tiny text here:
+                <span id="tiny">If you can read this, SmoothZoom works.</span>
+              </span>
               <br />
-              <span class="gesture">Hold right click and spin the wheel</span> over
-              it.
+              <span class="for-right-click" data-text="tinyTry">
+                Hold right click and spin the wheel over it.
+              </span>
+              <span class="for-key" data-text="tinyTryKey" hidden>
+                Hold <span class="key-name" translate="no">Alt</span> and spin the wheel over
+                it.
+              </span>
             </p>
           </div>
         </section>
 
         <header>
           <img src="../../img/smooth-zoom.svg" alt="SmoothZoom" />
-          <span>Updated to 2.0</span>
-          <a href="#list">Plain list</a>
-          <button data-close>Close</button>
+          <span data-text="updated">Updated to 2.0</span>
+          <a href="#list" data-text="plainList">Plain list</a>
+          <button class="language" aria-label="Language" data-text-aria-label="language"></button>
+          <button data-close data-text="close">Close</button>
         </header>
-        <nav aria-label="What's new"></nav>
+        <nav aria-label="What's new" data-text-aria-label="new"></nav>
       </div>
     </main>
 
     <section id="list">
-      <h2>What's new in 2.0</h2>
-      <p>Many of these changes come from your feedback. Thank you!</p>
+      <h2 data-text="whatsNew">What's new in 2.0</h2>
+      <p data-text="feedback">Many of these changes come from your feedback. Thank you!</p>
       <p class="key-tip" role="status" hidden>
-        <span>
+        <span data-text="keyTip">
           On your system, right click opens the menu before you can zoom.
-          <button class="link">Use <span class="alt-key">Alt</span></button>
+          <button class="link">Use <span class="alt-key" translate="no">Alt</span></button>
         </span>
-        <span hidden>
-          Done. Hold <span class="alt-key">Alt</span> and spin the wheel to zoom.
+        <span data-text="keyTipDone" hidden>
+          Done. Hold <span class="alt-key" translate="no">Alt</span> and spin the wheel to zoom.
           <span class="alt-tip"><br />If Alt zooms your whole desktop, pick Ctrl in the popup.</span>
         </span>
       </p>
-      <p class="support">
+      <p class="support" data-text="fiveBrowsers">
         <b>SmoothZoom now supports 5 browsers:</b> Chrome, Edge, Brave, Opera and
         Firefox. Firefox has its own version with the same features, and the others
         install it from the Chrome Web Store.
       </p>
-      <p class="support open-tabs">
+      <p class="support open-tabs" data-text="reload">
         <b>Reload the tabs that were already open.</b> They still use the old version.
       </p>
       <div class="groups">
         <div>
-          <h3>Zooming</h3>
+          <h3 data-text="zooming">Zooming</h3>
           <ul>
             <li>
-              <b class="shortcut">Alt+Q</b> freezes the view and
-              lets it follow the cursor again. The keys can be changed in
-              <button class="link" id="shortcuts"><span class="browser-name">the browser's</span> shortcuts</button>.
+              <span class="for-any-browser" data-text="newShortcut">
+                <b class="shortcut" translate="no">Alt+Q</b> freezes the view and
+                lets it follow the cursor again. The keys can be changed in
+                <button class="link shortcuts">the browser's shortcuts</button>.
+              </span>
+              <span class="for-known-browser" data-text="newShortcutNamed" hidden>
+                <b class="shortcut" translate="no">Alt+Q</b> freezes the view and
+                lets it follow the cursor again. The keys can be changed in
+                <button class="link shortcuts"><span class="browser-name" translate="no">Chrome</span>'s shortcuts</button>.
+              </span>
             </li>
-            <li>
+            <li data-text="newScroll">
               <b>Scroll while zoomed.</b> The wheel scrolls the zoomed page, and
               with <kbd>Shift</kbd> it goes sideways. Turn it on in the popup.
             </li>
-            <li>
+            <li data-text="newSteps">
               <b>Smaller steps.</b> The lowest Strength is +5% instead of +25%.
             </li>
-            <li>
+            <li data-text="newFullscreen">
               <b>Fullscreen videos</b> zoom with every key, and go back when you let
               go.
             </li>
-            <li>
+            <li data-text="newDialogs">
               <b>Dialogs and popovers</b> zoom together with the page.
             </li>
           </ul>
         </div>
         <div>
-          <h3>Look and sound</h3>
+          <h3 data-text="lookAndSound">Look and sound</h3>
           <ul>
-            <li>
+            <li data-text="newIcon">
               <b>The icon in the toolbar</b> is new. It turns with the wheel and
               changes its colors while you are zoomed. You can keep it still.
             </li>
-            <li><b>Outline.</b> Pick its color, or turn it off.</li>
-            <li>
+            <li data-text="newOutline"><b>Outline.</b> Pick its color, or turn it off.</li>
+            <li data-text="newBackground">
               <b>Custom background.</b> Pick a color for everything around the page
               when you zoom out, with opacity, blur, gray, round corners and glow.
             </li>
-            <li>
+            <li data-text="newSounds">
               <b>Play sounds</b> while you zoom. Pick one of 6, or your own file
               with up to 10 seconds.
             </li>
           </ul>
         </div>
         <div>
-          <h3>Popup</h3>
+          <h3 data-text="popup">Popup</h3>
           <ul>
-            <li><b>Strength and Smoothness</b> always show their values.</li>
-            <li>
+            <li data-text="newValues"><b>Strength and Smoothness</b> always show their values.</li>
+            <li data-text="newNoZoomOut">
               <b>Don't zoom out below 100%</b> stops at the original size.
             </li>
-            <li>
+            <li data-text="newDisable">
               <b>Disable on this site</b> turns SmoothZoom off where you don't need
               it.
             </li>
-            <li><b>Reset all</b> brings back the default settings.</li>
-            <li><b>A message</b> tells you if SmoothZoom can't run on a page.</li>
+            <li data-text="newReset"><b>Reset all</b> brings back the default settings.</li>
+            <li data-text="newMessage"><b>A message</b> tells you if SmoothZoom can't run on a page.</li>
           </ul>
         </div>
         <div>
-          <h3>Fixes</h3>
+          <h3 data-text="fixes">Fixes</h3>
           <ul>
-            <li>Fixed headers and menus stay in place on many more sites.</li>
-            <li>
+            <li data-text="fixedHeaders">Fixed headers and menus stay in place on many more sites.</li>
+            <li data-text="fixedTouchpads">
               Touchpads zoom gradually instead of far too fast, and the page doesn't
               scroll away when you let go.
             </li>
-            <li>The zoom ends if you let go in another window.</li>
-            <li>Zooming out doesn't jump far past the original size anymore.</li>
-            <li>Right-to-left pages don't move to the side when you zoom.</li>
-            <li class="mac-only" hidden>Zooming with <kbd>Shift</kbd> works on Macs.</li>
+            <li data-text="fixedEnd">The zoom ends if you let go in another window.</li>
+            <li data-text="fixedZoomOut">Zooming out doesn't jump far past the original size anymore.</li>
+            <li data-text="fixedRightToLeft">Right-to-left pages don't move to the side when you zoom.</li>
+            <li class="mac-only" data-text="fixedShift" hidden>Zooming with <kbd>Shift</kbd> works on Macs.</li>
           </ul>
         </div>
       </div>
       <section id="share">
         <div>
-          <h2>Know someone who squints?</h2>
-          <p>
+          <h2 data-text="share">Know someone who squints?</h2>
+          <p data-text="shareInfo">
             Send them a page where they can try the zoom right away. It works in
             all of these browsers.
           </p>
@@ -307,13 +339,13 @@
                 <circle cx="18" cy="5" r="3.5" />
                 <circle cx="18" cy="19" r="3.5" />
               </svg>
-              Share SmoothZoom
+              <span data-text="shareButton">Share SmoothZoom</span>
             </button>
             <a id="donate" href="../../donate/index.html" target="_blank">
               <svg viewBox="-210 -310 420 310" aria-hidden="true">
                 <use href="../../img/cat.svg#cat" />
               </svg>
-              Donate
+              <span data-text="donate">Donate</span>
             </a>
           </div>
           <div id="ways" inert>
@@ -324,7 +356,7 @@
                     d="M10 14a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 3.9l-1.2 1.2M14 10a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 20.1l1.2-1.2"
                   />
                 </svg>
-                <span>Copy link</span>
+                <span data-text="copyLink">Copy link</span>
                 <span role="status"></span>
               </button>
               <a data-way="email">
@@ -332,7 +364,7 @@
                   <rect x="2" y="4.5" width="20" height="15" rx="2" />
                   <path d="M3 6.5l9 7 9-7" />
                 </svg>
-                Email
+                <span data-text="email">Email</span>
               </a>
               <a data-way="whatsapp"><img src="../../img/share/whatsapp.svg" alt="" />WhatsApp</a>
               <a data-way="telegram"><img src="../../img/share/telegram.svg" alt="" />Telegram</a>
@@ -341,7 +373,7 @@
             </div>
           </div>
         </div>
-        <ul aria-label="Supported browsers">
+        <ul aria-label="Supported browsers" data-text-aria-label="browsers">
           <li><img src="../../img/browsers/edge.png" alt="" />Edge</li>
           <li><img src="../../img/browsers/brave.png" alt="" />Brave</li>
           <li><img src="../../img/browsers/chrome.png" alt="" />Chrome</li>
@@ -350,21 +382,29 @@
         </ul>
       </section>
       <footer>
-        <button class="link" id="top">Back to the dot</button>
-        <a class="link" href="../../index.html">All settings on a test page</a>
+        <button class="link" id="top" data-text="top">Back to the dot</button>
+        <a class="link" href="../../index.html" data-text="testPage">All settings on a test page</a>
+        <button class="language" aria-label="Language" data-text-aria-label="language"></button>
       </footer>
     </section>
 
     <dialog id="dialog">
-      <h2>Hi</h2>
+      <h2 data-text="hi">Hi</h2>
       <p>
-        <span class="gesture">Hold right click and spin the wheel</span>. This
-        dialog and the page behind it stay together.
+        <span class="for-right-click" data-text="dialogInfo">
+          Hold right click and spin the wheel. This dialog and the page behind it stay
+          together.
+        </span>
+        <span class="for-key" data-text="dialogInfoKey" hidden>
+          Hold <span class="key-name" translate="no">Alt</span> and spin the wheel. This
+          dialog and the page behind it stay together.
+        </span>
       </p>
-      <form method="dialog"><button class="solid">Nice</button></form>
+      <form method="dialog"><button class="solid" data-text="nice">Nice</button></form>
     </dialog>
 
     <script src="../../browser.js"></script>
+    <script src="../../languages/menu.js"></script>
     <script src="../../background/icon.js"></script>
     <script src="../../sounds/sounds.js"></script>
     <script src="scenes.js"></script>

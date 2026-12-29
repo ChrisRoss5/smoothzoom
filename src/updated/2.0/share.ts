@@ -5,16 +5,11 @@ sharing. So the other ways always appear too. */
 (() => {
   const url = "https://zoom.k1k1.dev";
   const title = "SmoothZoom";
-  const text =
-    "I use this to zoom into small text and pictures on websites. You can try it on the page without installing it.";
-  const [encodedURL, encodedText] = [url, text].map(encodeURIComponent);
-  const links: { [way: string]: string } = {
-    email: `mailto:?subject=${title}&body=${encodedText}%0D%0A%0D%0A${encodedURL}`,
-    whatsapp: `https://wa.me/?text=${encodedText}%20${encodedURL}`,
-    telegram: `https://t.me/share/url?url=${encodedURL}&text=${encodedText}`,
-    reddit: `https://www.reddit.com/submit/?type=LINK&url=${encodedURL}&title=${encodedText}`,
-    x: `https://x.com/intent/post?text=${encodedText}&url=${encodedURL}`,
-  };
+  const getMessage = () =>
+    getText(
+      "shareMessage",
+      "I use this to zoom into small text and pictures on websites. You can try it on the page without installing it."
+    );
   const shareEl = document.querySelector("#share") as HTMLElement;
   const buttonEl = shareEl.querySelector(".solid") as HTMLElement;
   const waysEl = shareEl.querySelector("#ways") as HTMLElement;
@@ -29,7 +24,18 @@ sharing. So the other ways always appear too. */
   function share() {
     if (!("share" in navigator)) return showWays(!shareEl.matches(".opened"));
     showWays(true);
-    navigator.share({ title, text, url }).catch(() => {});
+    navigator.share({ title, text: getMessage(), url }).catch(() => {});
+  }
+  function updateLinks() {
+    const [encodedURL, encodedText] = [url, getMessage()].map(encodeURIComponent);
+    const links: { [way: string]: string } = {
+      email: `mailto:?subject=${title}&body=${encodedText}%0D%0A%0D%0A${encodedURL}`,
+      whatsapp: `https://wa.me/?text=${encodedText}%20${encodedURL}`,
+      telegram: `https://t.me/share/url?url=${encodedURL}&text=${encodedText}`,
+      reddit: `https://www.reddit.com/submit/?type=LINK&url=${encodedURL}&title=${encodedText}`,
+      x: `https://x.com/intent/post?text=${encodedText}&url=${encodedURL}`,
+    };
+    for (const el of waysEl.querySelectorAll("a")) el.href = links[el.dataset.way!];
   }
   function showWays(isShown: boolean) {
     shareEl.classList.toggle("opened", isShown);
@@ -40,7 +46,7 @@ sharing. So the other ways always appear too. */
     const statusEl = copyEl.querySelector("[role]") as HTMLElement;
     try {
       await navigator.clipboard.writeText(url);
-      statusEl.textContent = "Copied";
+      statusEl.textContent = getText("copied", "Copied");
     } catch {
       statusEl.textContent = url.replace("https://", "");
     }
@@ -51,10 +57,11 @@ sharing. So the other ways always appear too. */
 
   currentEl.classList.add("current");
   for (const el of waysEl.querySelectorAll("a")) {
-    el.href = links[el.dataset.way!];
     el.target = "_blank";
     el.rel = "noreferrer";
   }
+  updateLinks();
+  pageLanguage.onChange(updateLinks);
   buttonEl.onclick = share;
   copyEl.onclick = copy;
   // They can be below the edge of the window

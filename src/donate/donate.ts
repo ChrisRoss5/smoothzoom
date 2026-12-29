@@ -1,6 +1,7 @@
 /* The page behind "Donate" in the popup. All values are in methods.ts. */
 
 (() => {
+  pageLanguage.start();
   const { kofi, iban, ibanName, ibanText } = donation;
   const wallets = donation.crypto.filter(({ address }) => address);
   const find = <T extends HTMLElement>(selector: string) =>
@@ -20,6 +21,7 @@
   const outsideSelector = "header, #text, #kofi, .open";
   let currentEl: HTMLElement | undefined;
   let isPaying = false;
+  let shownWallet: typeof wallets[number] | undefined;
 
   /* Values. Placeholders and typos must never look like something real. */
 
@@ -66,9 +68,7 @@
       drawBankCode();
     }
     showMethod(find("#crypto"), wallets.length > 0, areWalletsReady);
-    const names = wallets.map(({ name }) => name);
-    if (names.length > 3) names.splice(2, names.length, `${names.length - 2} others`);
-    find("#wallets").textContent = names.join(", ").replace(/, ([^,]+)$/, " and $1");
+    nameWallets();
     if (wallets.length && areWalletsReady) {
       const templateEl = find<HTMLTemplateElement>("#wallet");
       wallets.forEach((wallet, i) => {
@@ -91,16 +91,35 @@
       el.style.setProperty("--side", String(i - (shownEls.length - 1) / 2))
     );
   }
-  function showWallet({ coins, networks, address, scheme }: typeof wallets[number]) {
+  function nameWallets() {
+    const names = wallets.map(({ name }) => name);
+    find("#wallets").textContent =
+      names.length > 3
+        ? getText("wallets", "{names} and {count} others", {
+            names: names.slice(0, 2).join(", "),
+            count: names.length - 2,
+          })
+        : names.join(", ");
+  }
+  function showWallet(wallet: typeof wallets[number]) {
+    const { address, scheme } = (shownWallet = wallet);
+    nameCoins();
     const appEl = find<HTMLAnchorElement>("#wallet-app");
-    find("#coins").textContent = coins;
-    find("#networks").textContent = networks;
     appEl.hidden = !scheme;
     appEl.href = scheme + address;
     showCopyable("#address", address);
-    for (const el of findAll(".copy")) el.textContent = "Copy";
+    nameCopyButtons();
     // Only the address, because wallets don't agree on more than that
     qr.draw(find("#crypto .code"), address);
+  }
+  function nameCoins() {
+    if (!shownWallet) return;
+    find("#coins").textContent = shownWallet.coins();
+    find("#networks").textContent = shownWallet.networks();
+  }
+  function nameCopyButtons(copiedEl?: EventTarget | null) {
+    for (const el of findAll(".copy"))
+      el.textContent = el == copiedEl ? getText("copied", "Copied") : getText("copy", "Copy");
   }
   /* https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation */
   function drawBankCode() {
@@ -186,8 +205,7 @@
   }
   async function copy({ currentTarget }: MouseEvent, value: string) {
     await navigator.clipboard.writeText(value);
-    for (const el of findAll(".copy"))
-      el.textContent = el == currentTarget ? "Copied" : "Copy";
+    nameCopyButtons(currentTarget);
   }
   function lookAt({ clientX, clientY }: PointerEvent) {
     const { x, y, width, height } = catEl.getBoundingClientRect();
@@ -207,6 +225,11 @@
   if (!kofi && !iban && !wallets.length) location.replace("../index.html");
   showValues();
   fanOut();
+  pageLanguage.onChange(() => {
+    nameWallets();
+    nameCoins();
+    fitPanel();
+  });
   for (const el of findAll<HTMLAnchorElement>(".review")) el.href = reviewURL;
   for (const el of methodEls) {
     el.querySelector<HTMLElement>(".open")!.onclick = () => zoomIn(el);

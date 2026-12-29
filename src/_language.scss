@@ -1,0 +1,73 @@
+/* The button with the language of the page, and the menu that it opens, see
+languages/menu.ts. The variables without a second color are in all themes. */
+$blue: #21a0ff;
+
+/* Until the texts of another language are there. That only takes a moment, and only if
+there's no copy of them. */
+[data-untranslated] body {
+  visibility: hidden;
+}
+/* Lines only end between words, which have no spaces in Japanese */
+html:lang(ja) {
+  word-break: auto-phrase;
+}
+html:lang(ko) {
+  word-break: keep-all;
+}
+.language {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.flag {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(128 128 128 / 0.4); // Some of them are white
+}
+#languages {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-height: calc(100vh - 8px);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid rgb(var(--text) / 0.35);
+  border-radius: 8px;
+  background: rgb(var(--background));
+  box-shadow: 0 4px 16px var(--shade, rgb(31 45 61 / 0.25));
+  button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 0 12px 0 8px;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: rgb(var(--text));
+    font: 13px/25px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover,
+    &:focus-visible {
+      background: var(--panel);
+    }
+    &:focus-visible {
+      outline: 2px solid $blue;
+      outline-offset: -2px;
+    }
+    &[aria-checked="true"] {
+      color: var(--blue-text);
+      font-weight: 600;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 @use "../theme";
+@use "../language";
 
 $blue: #21a0ff;
 $ink: var(--heading, #1f2d3d);
@@ -64,10 +65,13 @@ header {
   grid-column: span 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.6em;
   height: 2.2em;
   padding-top: 18px;
   font-size: clamp(15px, 0.85vw, 20px);
+  a {
+    margin-right: auto;
+  }
   img {
     display: block;
     height: 2.2em;
@@ -96,6 +100,10 @@ header {
   }
   h1 span {
     display: block;
+    /* The cat is next to it, and English is the shortest one */
+    &:not(:lang(en)) {
+      font-size: 0.86em;
+    }
   }
   p {
     margin: 0 0 0.9em;
@@ -383,6 +391,13 @@ the pictures start below them. */
   box-shadow: 0 0 0 3em $line;
   transform: scale(var(--mini));
   transform-origin: 0 0;
+  /* How wide the names of the values are. Other languages need more space for them. */
+  --names: 4.6em;
+  &:where(:not(:lang(en))) {
+    --names: 5.2em;
+    gap: 24em;
+    padding-right: 24em;
+  }
   > div {
     min-width: 0;
     font-size: 17em;
@@ -415,7 +430,8 @@ fieldset {
   }
   legend {
     float: left;
-    width: 4.1em;
+    width: calc(var(--names) - 0.5em);
+    white-space: nowrap;
     padding: 0.2em 0;
   }
   label {
@@ -448,7 +464,7 @@ fieldset {
 #crypto fieldset {
   position: relative;
   flex-wrap: wrap;
-  padding-left: 4.6em;
+  padding-left: var(--names);
   legend {
     position: absolute;
     left: 0;
@@ -456,7 +472,7 @@ fieldset {
 }
 dl {
   display: grid;
-  grid-template-columns: 4.6em 1fr;
+  grid-template-columns: var(--names) 1fr;
   row-gap: 0.55em;
   margin: 0;
 }
@@ -468,6 +484,9 @@ dd {
   margin: 0;
   color: $ink;
   overflow-wrap: anywhere;
+  &:where(:not(:lang(en))) {
+    gap: 0.5em;
+  }
 }
 #address {
   font-family: Consolas, monospace;
@@ -663,9 +682,16 @@ html:has(.zoomed) {
   #holder {
     height: 650em;
     font-size: calc(100vw / 592);
+    &:not(:lang(en)) {
+      height: 670em;
+    }
   }
   .card {
     height: calc(334em - var(--drop));
+    /* Other languages can need another line */
+    &:not(:lang(en)) {
+      height: calc(354em - var(--drop));
+    }
   }
   @media (min-width: 375px) {
     .about {

@@ -10,6 +10,7 @@ interface Stop {
 }
 
 (() => {
+  pageLanguage.start(); // Before the layout, because the texts have other sizes
   const { min, max, abs, exp, log, round, hypot } = Math;
   const { scenes, state, smooth } = world;
   const lastStop = scenes.length; // Shows the first scene again
@@ -412,7 +413,7 @@ interface Stop {
   ) {
     const value = exp(depth);
     const digits = value > 1 && value < 10 ? 1 : 0;
-    const text = value.toLocaleString("en-US", {
+    const text = value.toLocaleString(html.lang, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     });
@@ -598,15 +599,20 @@ interface Stop {
     showPercent(getPercent(storage.strength));
     find("#freeze").setAttribute("aria-pressed", String(!state.isFollowing));
     find("#freeze-state").textContent = state.isFollowing
-      ? "holds the view still while the cursor moves."
-      : "Frozen. Press again to release it.";
+      ? getText("freezeInfo", "holds the view still while the cursor moves.")
+      : getText("frozen", "Frozen. Press again to release it.");
     playScene();
-    const keys = { altKey, ctrlKey: "Ctrl", shiftKey: "Shift" } as any;
-    const key = keys[storage.activationKey] || "right click";
-    for (const el of findAll(".gesture")) {
-      const isStart = /^\s*Hold/.test(el.textContent!);
-      el.textContent = `${isStart ? "Hold" : "hold"} ${key} and spin the wheel`;
-    }
+    // Right click has its own texts, because its words change from sentence to sentence
+    const keys = {
+      rightClick: "",
+      altKey,
+      ctrlKey: getText("ctrl", "Ctrl"),
+      shiftKey: getText("shift", "Shift"),
+    };
+    const key = keys[storage.activationKey];
+    for (const el of findAll(".for-right-click")) el.hidden = !!key;
+    for (const el of findAll(".for-key")) el.hidden = !key;
+    for (const el of findAll(".key-name")) el.textContent = key;
     // Mac and Linux open the context menu before the wheel can move
     const isRightClick = !isWindows && storage.activationKey == "rightClick";
     for (const el of findAll(".key-tip")) {
@@ -646,7 +652,7 @@ interface Stop {
   }
   function showPercent(percent: number) {
     state.strength = percent / 100;
-    find("#strength").textContent = `+${percent}%`;
+    find("#strength").textContent = pageLanguage.getPercent(percent, true);
     requestFrame();
   }
   function saveStrength(percent: number) {
@@ -670,11 +676,18 @@ interface Stop {
   }
   /* Most of its visitors never had the extension, so there's nothing to update */
   function prepareWebsite() {
-    find("header span").textContent = "New in 2.0";
-    find(".reminder p").textContent = "The browser extension that zooms into any page.";
+    nameWebsite();
+    pageLanguage.onChange(nameWebsite);
     for (const el of findAll(".open-tabs, [data-close]")) el.hidden = true;
-    const shortcutsEl = find("#shortcuts");
-    shortcutsEl.replaceWith(...shortcutsEl.childNodes);
+    // Only text, because pages can't open the settings of the browser
+    for (const el of findAll<HTMLButtonElement>(".shortcuts")) el.disabled = true;
+  }
+  function nameWebsite() {
+    find("header span").textContent = getText("newIn", "New in 2.0");
+    find(".reminder p").textContent = getText(
+      "websiteReminder",
+      "The browser extension that zooms into any page."
+    );
   }
   /* It can be changed or removed by the user */
   function updateShortcut() {
@@ -685,13 +698,14 @@ interface Stop {
       // Separated with a plus, except on Macs
       const keys = shortcut.includes("+") ? shortcut.split("+") : [...shortcut];
       find("#freeze").replaceChildren(
-        ...(shortcut ? keys : ["Click here"]).map((key) => {
+        ...(shortcut ? keys : [getText("clickHere", "Click here")]).map((key) => {
           const el = document.createElement("kbd");
           el.textContent = key;
           return el;
         })
       );
-      find(".shortcut").textContent = shortcut || "A shortcut you choose";
+      for (const el of findAll(".shortcut"))
+        el.textContent = shortcut || getText("shortcutChoice", "A shortcut you choose");
     });
   }
   function toggleFreeze() {
@@ -716,12 +730,27 @@ interface Stop {
     if (tab?.id) chrome.tabs.remove(tab.id);
   }
 
+  /* The texts that are made here */
+  function nameParts() {
+    const names = [
+      getText("navStart", "Start"),
+      getText("navScroll", "Scroll"),
+      getText("navStrength", "Strength"),
+      getText("navLook", "Look and sound"),
+      getText("navFilm", "Film"),
+      getText("navSites", "Websites"),
+      getText("navEnd", "End"),
+    ];
+    navEl.querySelectorAll("span").forEach((el, i) => (el.textContent = names[i]));
+    for (const el of findAll<HTMLInputElement>("#sounds input"))
+      el.nextSibling!.textContent = getText("sound-" + el.value, zoomSounds.sounds[el.value].name);
+  }
+
   /* Start */
 
-  const names = "Start,Scroll,Strength,Look and sound,Film,Websites,End";
-  names.split(",").forEach((name, i) => {
+  captionEls.forEach((_, i) => {
     const el = document.createElement("button");
-    el.innerHTML = `<span>${name}</span>`;
+    el.append(document.createElement("span"));
     el.onclick = () => {
       endIntro();
       goTo(i);
@@ -733,33 +762,44 @@ interface Stop {
     el.addEventListener("change", onChange);
   }
   find('[data-key="strength"]').onkeydown = onStrengthKeydown;
-  for (const [id, { name }] of Object.entries(zoomSounds.sounds)) {
+  for (const id of Object.keys(zoomSounds.sounds)) {
     const el = document.createElement("label");
     const inputEl = document.createElement("input");
     Object.assign(inputEl, { type: "radio", name: "sound", value: id });
     inputEl.dataset.key = "sound";
     // Includes the arrow keys, and clicking the same one again
     inputEl.onclick = () => pickSound(id);
-    el.append(inputEl, name);
+    el.append(inputEl, "");
     find("#sounds").append(el);
   }
   for (const el of findAll("[data-close]")) el.onclick = close;
   for (const el of findAll(".alt-key")) el.textContent = altKey;
-  if (thisBrowser.name)
-    for (const el of findAll(".browser-name")) el.textContent = thisBrowser.name + "'s";
+  if (thisBrowser.name) {
+    find(".browser-name").textContent = thisBrowser.name;
+    find(".for-known-browser").hidden = false;
+    find(".for-any-browser").hidden = true;
+  }
   find(".mac-only").hidden = altKey != "Option";
   // Firefox starts the new version in them, see injectIntoOpenTabs()
   for (const el of findAll(".open-tabs")) el.hidden = thisBrowser.isFirefox;
   for (const el of findAll(".key-tip button")) el.onclick = switchKey;
   // Some Linux desktops do, e.g. Xfce
   for (const el of findAll(".alt-tip")) el.hidden = altKey != "Alt";
-  find("#shortcuts").onclick = openShortcuts;
+  for (const el of findAll(".shortcuts")) el.onclick = openShortcuts;
   find("#freeze").onclick = toggleFreeze;
   find("#fullscreen").onclick = toggleFullscreen;
   find("#open-dialog").onclick = openDialog;
   find("#again").onclick = goAgain;
   find("#top").onclick = () => scrollTo(0);
   if (isWebsite) prepareWebsite();
+  nameParts();
+  pageLanguage.onChange(() => {
+    nameParts();
+    updateSettings();
+    updateShortcut();
+    world.updateTexts();
+    layout();
+  });
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("wheel", onWheel, { passive: true, capture: true });
@@ -770,8 +810,9 @@ interface Stop {
     for (const el of findAll("#freeze kbd")) el.classList.remove("pressed");
   });
   document.addEventListener("fullscreenchange", () => {
-    const isFullscreen = !!document.fullscreenElement;
-    find("#fullscreen").textContent = isFullscreen ? "Leave" : "Try it";
+    find("#fullscreen").textContent = document.fullscreenElement
+      ? getText("fullscreenLeave", "Leave")
+      : getText("fullscreenTry", "Try it");
   });
   window.addEventListener("pointermove", onPointermove);
   window.addEventListener("pointerdown", onPointerdown);

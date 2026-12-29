@@ -11,21 +11,32 @@ const ownSoundFile = (() => {
   async function read(file: File) {
     const size = file.size / 1e6;
     if (size > maxSize)
-      throw new Error(`This file has ${ceil(size)} MB. Choose one up to ${maxSize} MB.`);
+      throw new Error(
+        getText("tooBig", "This file has {size} MB. Choose one up to {max} MB.", {
+          size: ceil(size),
+          max: maxSize,
+        })
+      );
     // Reading a whole song would take a lot of memory
     checkLength(await getLength(file));
     const buffer = await decode(file);
     checkLength(buffer.duration);
     const samples = trim(mix(buffer));
-    if (!samples.length) throw new Error("This file is silent. Choose another one.");
+    if (!samples.length) throw new Error(getText("silent", "This file is silent. Choose another one."));
     polish(samples);
     return encode(samples);
   }
   function checkLength(seconds: number) {
     if (seconds <= maxLength) return;
+    // The browser knows the word in all languages, e.g. "15 seconds"
+    const options = { style: "unit", unit: "second", unitDisplay: "long" };
+    const { lang } = document.documentElement;
     const text = `${floor(seconds / 60)}:${String(floor(seconds % 60)).padStart(2, "0")}`;
-    const length = seconds < 60 ? ceil(seconds) + " seconds" : text;
-    throw new Error(`This sound is ${length} long. Choose one up to ${maxLength} seconds.`);
+    const length = seconds < 60 ? ceil(seconds).toLocaleString(lang, options) : text;
+    const max = maxLength.toLocaleString(lang, options);
+    throw new Error(
+      getText("tooLong", "This sound is {length} long. Choose one up to {max}.", { length, max })
+    );
   }
   /* Only reads the start of the file. Some files don't tell their length there. */
   async function getLength(file: File) {
@@ -42,7 +53,9 @@ const ownSoundFile = (() => {
       const context = new OfflineAudioContext(1, 1, sampleRate);
       return await context.decodeAudioData(await file.arrayBuffer());
     } catch {
-      throw new Error("The browser can't play this file. Try an MP3 or a WAV file.");
+      throw new Error(
+        getText("cantPlay", "The browser can't play this file. Try an MP3 or a WAV file.")
+      );
     }
   }
   function mix(buffer: AudioBuffer) {

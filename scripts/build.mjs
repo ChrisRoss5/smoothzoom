@@ -17,6 +17,7 @@ import {
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { convert } from "./build-firefox.mjs";
+import { packLanguages, writeEnglish } from "./languages.mjs";
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const isWatch = process.argv.includes("--watch");
@@ -24,7 +25,7 @@ const isCompiled = (path) => /\.(ts|scss)$/.test(path);
 const copy = (path) =>
   cpSync(path, path.replace(/^src/, "dist"), {
     recursive: true,
-    filter: (file) => !isCompiled(file),
+    filter: (file) => !isCompiled(file) && !file.endsWith(".md"),
   });
 const run = (script, ...args) =>
   new Promise((resolve) => {
@@ -45,10 +46,12 @@ if (isWatch) {
     const path = name && join("src", name);
     // Editors can replace files in multiple steps, and the last one counts
     if (path && existsSync(path) && !isCompiled(path)) copy(path);
+    if (/\.(html|ts|json)$/.test(name)) updateLanguages();
     if (/popup\.html$|(cat|smooth-zoom)\.svg$/.test(name)) packPopup();
   });
   watch("dist", { recursive: true }, (_event, name) => {
     try {
+      if (name && /languages.texts\.js$/.test(name)) packLanguages();
       if (name && isInPopup(name)) packPopup();
       if (name) convert(name);
     } catch (error) {
@@ -56,6 +59,7 @@ if (isWatch) {
     }
   });
 }
+writeEnglish();
 copy("src");
 
 const watchArgs = isWatch ? ["--watch"] : [];
@@ -63,10 +67,19 @@ const exitCodes = await Promise.all([
   run("node_modules/typescript/bin/tsc", ...watchArgs, "--preserveWatchOutput"),
   run("node_modules/sass/sass.js", ...watchArgs, "--no-source-map", "src:dist"),
 ]);
+packLanguages();
 packPopup();
 for (const name of readdirSync("dist", { recursive: true })) convert(name);
 process.exit(exitCodes.some(Boolean) ? 1 : 0);
 
+function updateLanguages() {
+  try {
+    writeEnglish();
+    packLanguages();
+  } catch (error) {
+    console.error(error.message);
+  }
+}
 /* Browsers show the popup once all of its files are loaded, and each one takes time. So
 its scripts become a single file, and the cat and the logo go right into the page. */
 function packPopup() {

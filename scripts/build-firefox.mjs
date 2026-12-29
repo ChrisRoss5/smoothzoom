@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } 
 import { dirname, join } from "node:path";
 
 /* Each one gets the text of the file and returns the new one */
-const changes = {
+export const changes = {
   "manifest.json"(text) {
     const { background, offline_enabled, ...manifest } = JSON.parse(text);
     // Its background is a page, so it can play the sounds without another one
@@ -31,13 +31,10 @@ const changes = {
         "Click the puzzle piece next to it, and then the pin next to SmoothZoom.",
         "Click the puzzle piece, right-click SmoothZoom, and choose Pin to Toolbar.",
       ],
+      ["on the Chrome Web Store, or on", "on some sites of Mozilla, or on"],
       [
-        "on the Chrome Web Store, or on",
-        "on some sites of Mozilla, or on",
-      ],
-      [
-        /There are two ways to do it, and both have a problem: <ul>.*?<\/ul>/,
-        "Firefox has no way to do it.",
+        /There are two ways to do it, and both have a problem: <\/div> <ul>.*?<\/ul>/,
+        "Firefox has no way to do it.</div>",
       ],
     ]),
   "updated/2.0/updated.html": (text) =>
@@ -52,19 +49,31 @@ export function convert(name) {
   const from = existsSync(own) ? own : join("dist", name);
   const to = join("dist-firefox", name);
   if (!existsSync(from) || statSync(from).isDirectory()) return;
-  const change = changes[name.replaceAll("\\", "/")];
+  const path = name.replaceAll("\\", "/");
+  const change = /^languages.*json$/.test(path) ? pickTexts : changes[path];
   mkdirSync(dirname(to), { recursive: true });
   if (change) writeFileSync(to, change(readFileSync(from, "utf8")));
   else cpSync(from, to);
+}
+/* The texts of the changes above have a second version in all languages, see languages.mjs */
+function pickTexts(json) {
+  const texts = JSON.parse(json);
+  for (const key of Object.keys(texts)) {
+    const [name, isFirefox] = key.split("-firefox");
+    if (isFirefox == undefined) continue;
+    texts[name] = texts[key];
+    delete texts[key];
+  }
+  return JSON.stringify(texts);
 }
 /* Fails if a text isn't there anymore, so that it doesn't get forgotten */
 function replace(text, pairs) {
   for (const [from, to] of pairs) {
     // Lines can wrap anywhere
     const source = from.source || from.replaceAll(".", "\\.");
-    const pattern = new RegExp(source.replaceAll(" ", "\\s+"), "s");
+    const pattern = new RegExp(source.replaceAll(" ", "\\s+"), "gs");
     if (!pattern.test(text)) throw new Error("Not found for Firefox: " + from);
-    text = text.replace(pattern, () => to);
+    text = text.replaceAll(pattern, () => to);
   }
   return text;
 }

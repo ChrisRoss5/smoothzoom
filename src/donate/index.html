@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="system" data-texts="donate">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="../theme.js"></script>
+    <script src="../languages/list.js"></script>
+    <script src="../languages/texts.js"></script>
     <link rel="stylesheet" href="../inject/style.css" />
     <link rel="stylesheet" href="donate.css" />
     <link rel="shortcut icon" href="../img/icon-32.png" type="image/x-icon" />
-    <title>Support SmoothZoom</title>
+    <title data-text="title">Support SmoothZoom</title>
   </head>
   <body>
     <div id="stage">
@@ -15,36 +17,37 @@
       <main id="scene">
         <header>
           <a href="../index.html"><img src="../img/smooth-zoom.svg" alt="SmoothZoom" /></a>
-          <button id="close" hidden>Close</button>
+          <button class="language" aria-label="Language" data-text-aria-label="language"></button>
+          <button id="close" data-text="close" hidden>Close</button>
         </header>
 
         <section id="text" aria-live="polite">
           <div id="ask">
-            <h1><span>SmoothZoom is free.</span> <span>Coffee isn't.</span></h1>
-            <p>
+            <h1 data-text="free"><span>SmoothZoom is free.</span> <span>Coffee isn't.</span></h1>
+            <p data-text="intro">
               I'm Kristijan, and I make it on my own, without ads or tracking. If
               it saves you some squinting, you can treat me to a coffee.
             </p>
-            <p class="small">
+            <p class="small" data-text="review">
               A <a class="review" target="_blank">review</a> helps too, and costs
               nothing.
             </p>
           </div>
           <div id="thanks" hidden>
-            <h1>Thank you!</h1>
-            <p>
+            <h1 data-text="thanks">Thank you!</h1>
+            <p data-text="thanksInfo">
               This page tracks nothing, so I can't tell if you sent something. If
               you did, you made my day. The cat's too.
             </p>
             <p>Kristijan</p>
-            <p class="small">
+            <p class="small" data-text="thanksReview">
               Want to tell others? Write a
               <a class="review" target="_blank">review</a>.
             </p>
           </div>
         </section>
 
-        <section id="holder" aria-label="Ways to pay">
+        <section id="holder" aria-label="Ways to pay" data-text-aria-label="ways">
           <svg id="rings" viewBox="-400 -430 800 860" aria-hidden="true">
             <use href="../img/cat.svg#rings" />
           </svg>
@@ -53,36 +56,36 @@
           </svg>
           <div id="cards">
             <div class="card method" id="crypto">
-              <div class="panel" role="group" tabindex="-1" aria-label="Crypto">
-                <svg class="code" role="img" aria-label="QR code with the address"></svg>
+              <div class="panel" role="group" tabindex="-1" aria-label="Crypto" data-text-aria-label="crypto">
+                <svg class="code" role="img" aria-label="QR code with the address" data-text-aria-label="cryptoCode"></svg>
                 <div>
-                  <h2>Crypto</h2>
+                  <h2 data-text="crypto">Crypto</h2>
                   <fieldset>
-                    <legend>Wallet</legend>
+                    <legend data-text="wallet">Wallet</legend>
                     <template id="wallet">
                       <label><input type="radio" name="wallet" /><span></span></label>
                     </template>
                   </fieldset>
-                  <p>
-                    For <b id="coins"></b>, on <b id="networks"></b>. Anything
+                  <p data-text="cryptoInfo">
+                    For <b id="coins" translate="no"></b>, on <b id="networks" translate="no"></b>. Anything
                     else can get lost.
                   </p>
                   <dl>
-                    <dt>Address</dt>
-                    <dd><span id="address"></span> <button class="copy">Copy</button></dd>
+                    <dt data-text="address">Address</dt>
+                    <dd><span id="address"></span> <button class="copy" data-text="copy">Copy</button></dd>
                   </dl>
-                  <a id="wallet-app">Open in a wallet app</a>
+                  <a id="wallet-app" data-text="walletApp">Open in a wallet app</a>
                   <footer>
-                    <button class="sent">I sent it</button>
-                    <button class="back">Zoom out</button>
+                    <button class="sent" data-text="sent">I sent it</button>
+                    <button class="back" data-text="zoomOut">Zoom out</button>
                   </footer>
                 </div>
               </div>
               <button class="open">
-                <span class="name">Crypto</span>
+                <span class="name" data-text="crypto">Crypto</span>
                 <span class="about" id="wallets"></span>
                 <span class="action">
-                  Zoom in
+                  <span data-text="zoomIn">Zoom in</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5 20.5 20.5M10.5 8v5M8 10.5h5" />
                   </svg>
@@ -91,17 +94,17 @@
             </div>
 
             <a class="card" id="kofi" target="_blank">
-              <span class="tip">The easy one</span>
+              <span class="tip" data-text="kofiTip">The easy one</span>
               <svg class="picture" viewBox="0 0 80 44" aria-hidden="true">
                 <g>
                   <path class="steam" d="M35 13q-2.5-2.5 0-5M41 13q-2.5-2.5 0-5" />
                   <path d="M29 17h18v9a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6zM47 19h2a4 4 0 0 1 0 8h-2" />
                 </g>
               </svg>
-              <span class="name">Card or PayPal</span>
-              <span class="about">On Ko-fi, without signing up</span>
+              <span class="name" data-text="kofi">Card or PayPal</span>
+              <span class="about" data-text="kofiInfo">On Ko-fi, without signing up</span>
               <span class="action">
-                Open Ko-fi
+                <span data-text="openKofi">Open Ko-fi</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M7 17 17 7M9 7h8v8" />
                 </svg>
@@ -109,38 +112,38 @@
             </a>
 
             <div class="card method" id="bank">
-              <div class="panel" role="group" tabindex="-1" aria-label="Bank transfer">
-                <svg class="code" role="img" aria-label="QR code with the bank details"></svg>
+              <div class="panel" role="group" tabindex="-1" aria-label="Bank transfer" data-text-aria-label="bank">
+                <svg class="code" role="img" aria-label="QR code with the bank details" data-text-aria-label="bankCode"></svg>
                 <div>
-                  <h2>Bank transfer</h2>
-                  <p>
+                  <h2 data-text="bank">Bank transfer</h2>
+                  <p data-text="bankInfo">
                     In euros, from any European bank (SEPA). Scan the code with
                     your banking app, or copy the details.
                   </p>
                   <fieldset>
-                    <legend>Amount</legend>
+                    <legend data-text="amount">Amount</legend>
                     <label><input type="radio" name="amount" value="3" /><span>3 €</span></label>
                     <label><input type="radio" name="amount" value="5" checked /><span>5 €</span></label>
                     <label><input type="radio" name="amount" value="10" /><span>10 €</span></label>
-                    <label><input type="radio" name="amount" value="" /><span>Other</span></label>
+                    <label><input type="radio" name="amount" value="" /><span data-text="other">Other</span></label>
                   </fieldset>
                   <dl>
-                    <dt>Name</dt>
-                    <dd><span id="iban-name"></span> <button class="copy">Copy</button></dd>
+                    <dt data-text="name">Name</dt>
+                    <dd><span id="iban-name"></span> <button class="copy" data-text="copy">Copy</button></dd>
                     <dt>IBAN</dt>
-                    <dd><span id="iban"></span> <button class="copy">Copy</button></dd>
+                    <dd><span id="iban"></span> <button class="copy" data-text="copy">Copy</button></dd>
                   </dl>
                   <footer>
-                    <button class="sent">I sent it</button>
-                    <button class="back">Zoom out</button>
+                    <button class="sent" data-text="sent">I sent it</button>
+                    <button class="back" data-text="zoomOut">Zoom out</button>
                   </footer>
                 </div>
               </div>
               <button class="open">
-                <span class="name">Bank transfer</span>
-                <span class="about">In euros, from any European bank</span>
+                <span class="name" data-text="bank">Bank transfer</span>
+                <span class="about" data-text="bankAbout">In euros, from any European bank</span>
                 <span class="action">
-                  Zoom in
+                  <span data-text="zoomIn">Zoom in</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5 20.5 20.5M10.5 8v5M8 10.5h5" />
                   </svg>
@@ -156,6 +159,7 @@
     </div>
 
     <script src="../browser.js"></script>
+    <script src="../languages/menu.js"></script>
     <script src="methods.js"></script>
     <script src="qr.js"></script>
     <script src="donate.js"></script>

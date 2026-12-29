@@ -33,7 +33,7 @@ if (thisBrowser.isOpera)
       };
     for (const el of find(".gestures-warning span button"))
       // Pages can't link to it, and at zoom.k1k1.dev there's no other way
-      if (!chrome.tabs) el.parentElement!.remove();
+      if (!chrome.tabs) el.parentElement!.hidden = true;
       else el.onclick = () => chrome.tabs.create({ url: "opera://settings/features" });
     for (const el of find(".search-warning button"))
       el.onclick = () =>
