@@ -117,6 +117,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup, and this readme has its texts, which `npm test` checks. |
 | `src/theme.ts`, `src/_theme.scss` | The light and the dark theme of all pages |
+| `src/storage.ts` | Replaces `chrome.storage` at zoom.k1k1.dev, where there's no extension |
 | `src/browser.ts` | Finds out which browser it is, for everything else |
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
