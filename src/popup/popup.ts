@@ -85,12 +85,18 @@ if (isPresentation) {
     if (isResetConfirmed) {
       chrome.storage.sync.remove(Object.keys(storage));
       // The warning of Opera comes back too, see warnings.ts
-      chrome.storage.local.remove("isGesturesWarningHidden");
+      chrome.storage.local.remove(["isGesturesWarningHidden", "theme"]);
       removeOwnSound();
     }
     confirmReset(!isResetConfirmed);
   };
   resetEl.onmouseleave = () => confirmReset(false);
+
+  /* Theme */
+  if (isPresentation) pageTheme.follow();
+  const themeEl = document.querySelector("#theme") as HTMLElement;
+  themeEl.onclick = () =>
+    chrome.storage.local.set({ theme: pageTheme.isDark() ? "light" : "dark" });
 
   const contentEl = document.querySelector("#content") as HTMLElement;
 

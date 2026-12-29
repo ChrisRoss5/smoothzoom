@@ -58,6 +58,7 @@ interface DefaultStorage {
 interface LocalStorage {
   ownSoundName: string;
   ownSound: string; // see own-sound.ts
+  theme: "light" | "dark"; // of all pages, and missing until the user picks one
 }
 
 /* From a page to the one that plays the sounds, which answers with true */

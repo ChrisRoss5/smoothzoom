@@ -1,16 +1,17 @@
 /* Something that can stop the zoom from working. It's in the popup and on the tour
-after installing, and its size only depends on the size of the text. */
+after installing, and its size only depends on the size of the text. The variables are
+from the dark theme. */
 .warning {
-  --link: #0a62b4;
+  --link: var(--blue-text, #0a62b4);
   display: flow-root;
   position: relative;
   box-sizing: border-box;
   margin: 0;
   padding: 0.5em 0.8em 0.55em 2.9em;
-  border: 1px solid #efcf7f;
+  border: 1px solid var(--warning-line, #efcf7f);
   border-radius: 0.5em;
-  background: #fff7e0;
-  color: #594d33;
+  background: var(--warning-background, #fff7e0);
+  color: var(--warning-text, #594d33);
   line-height: 1.35;
   text-align: left;
   &[hidden] {
@@ -40,7 +41,7 @@ after installing, and its size only depends on the size of the text. */
     cursor: pointer;
     user-select: auto;
     &:hover {
-      --link: #06427b;
+      --link: var(--blue-text-hover, #06427b);
     }
     &:focus-visible {
       outline: 2px solid #21a0ff;

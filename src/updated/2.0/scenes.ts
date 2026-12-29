@@ -36,8 +36,56 @@ interface Scene {
 
 const world = (() => {
   const blue = "#21a0ff";
-  const ink = "#1f2d3d";
-  const ringColor = "#c3d5f0";
+  /* Everything that isn't in here looks the same in both themes */
+  const themes = {
+    light: {
+      page: "white",
+      ink: "#1f2d3d",
+      text: "#42526a",
+      quiet: "#8593a6",
+      line: "#d5dfee",
+      bar: "#e6edf8",
+      buttons: "#b9c9e2",
+      /* Pictures of text */
+      words: ["#b4bfce", "#e4ebf5", "#e4edf9", "#d9e4f2"],
+      rings: "#c3d5f0",
+      smallRings: "#9cc4f3",
+      ticks: "#a9c3ea",
+      steps: "#bcdcf9",
+      wood: ["#c3d5f0", "#7f9cc9", "#a9c0e3"],
+      mouse: ["white", "#c3dcf6"],
+      shadow: "rgba(6, 60, 115, 0.18)",
+      noOutline: "#dfe8f5",
+      noBackground: "#edf3fb",
+      disabled: "#8fb6dc",
+      /* Behind the pages, from left to right, and at the edges */
+      desk: ["#0a6fc9", blue],
+      edges: "24, 135, 224",
+    },
+    dark: {
+      page: "#141c27",
+      ink: "#e8eef6",
+      text: "#b7c3d4",
+      quiet: "#94a2b6",
+      line: "#35445a",
+      bar: "#29364a",
+      buttons: "#4a5d78",
+      words: ["#4a5a70", "#35445a", "#35445a", "#35445a"],
+      rings: "#3f587c",
+      smallRings: "#3d6fa8",
+      ticks: "#45608a",
+      steps: "#22466b",
+      wood: ["#35445a", "#5f7ca8", "#435a7d"],
+      mouse: ["#1b2431", "#3f587c"],
+      shadow: "rgba(0, 0, 0, 0.3)",
+      noOutline: "#35445a",
+      noBackground: "#1d2838",
+      disabled: "#2c4a69",
+      desk: ["#0b2a49", "#12466f"],
+      edges: "15, 56, 92",
+    },
+  };
+  let colors = themes.light;
   const { PI, sin, cos, hypot, min, max, abs, exp, log, round } = Math;
   const degree = PI / 180;
 
@@ -246,16 +294,16 @@ const world = (() => {
     ...roundHole(8),
     draw(view) {
       const { ctx } = view;
-      fill(view, "white");
+      fill(view, colors.page);
       const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 480);
       glow.addColorStop(0, "rgba(33, 160, 255, 0.16)");
       glow.addColorStop(1, "rgba(33, 160, 255, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(-480, -480, 960, 960);
-      drawRings(view, 300, ringColor);
-      drawTicks(view, 262, "#a9c3ea", state.turn * 0.3);
-      drawRings(view, 74, ringColor, { turn: -state.turn * 1.4 });
-      drawRings(view, 18.5, "#9cc4f3", { turn: state.turn * 2 });
+      drawRings(view, 300, colors.rings);
+      drawTicks(view, 262, colors.ticks, state.turn * 0.3);
+      drawRings(view, 74, colors.rings, { turn: -state.turn * 1.4 });
+      drawRings(view, 18.5, colors.smallRings, { turn: state.turn * 2 });
       ctx.fillStyle = blue;
       circle(ctx, 0, 0, 8);
       ctx.fill();
@@ -305,34 +353,34 @@ const world = (() => {
       const { left, top, width, height, bar } = frame;
       const { left: start } = state.area;
       const gradient = ctx.createLinearGradient(start, 0, 200, 0);
-      gradient.addColorStop(0, "#0a6fc9");
-      gradient.addColorStop(1, blue);
+      gradient.addColorStop(0, colors.desk[0]);
+      gradient.addColorStop(1, colors.desk[1]);
       fill(view, gradient);
       if (zoom < 0.02) return;
       if (zoom < 4)
         drawRings(view, 470, "white", { alpha: 0.16, turn: state.turn * 0.7 });
 
       const corners = [12, 12, 0, 0];
-      ctx.fillStyle = "rgba(6, 60, 115, 0.18)";
+      ctx.fillStyle = colors.shadow;
       roundRect(ctx, left + 10, top + 14, width, height, corners);
       ctx.fill();
       ctx.save();
       ctx.beginPath();
       ctx.rect(left, top + bar, width, height - bar);
       ctx.clip();
-      ctx.fillStyle = "white";
+      ctx.fillStyle = colors.page;
       ctx.fillRect(left, top, width, height);
       drawArticle(ctx, progress, zoom);
       ctx.restore();
-      ctx.fillStyle = "#e6edf8";
+      ctx.fillStyle = colors.bar;
       roundRect(ctx, left, top, width, bar, corners);
       ctx.fill();
-      ctx.fillStyle = "#b9c9e2";
+      ctx.fillStyle = colors.buttons;
       for (const i of [0, 1, 2]) {
         circle(ctx, left + 24 + i * 20, top + bar / 2, 5.5);
         ctx.fill();
       }
-      ctx.fillStyle = "white";
+      ctx.fillStyle = colors.page;
       roundRect(ctx, left + 96, top + 10, width - 120, bar - 20, 12);
       ctx.fill();
       if (state.showOutline) {
@@ -351,25 +399,25 @@ const world = (() => {
     const left = -276;
     // Only in view at the start
     if (progress < 0.9 && zoom > 0.1) {
-      write(ctx, "Wheel", left - 6, 40, "600 150px Georgia, serif", ink);
+      write(ctx, "Wheel", left - 6, 40, "600 150px Georgia, serif", colors.ink);
       write(
         ctx,
         "From the encyclopedia of round things",
         left,
         104,
         "italic 25px Georgia, serif",
-        "#8593a6"
+        colors.quiet
       );
-      ctx.fillStyle = "#d5dfee";
+      ctx.fillStyle = colors.line;
       ctx.fillRect(left, 150, 620, 2);
     }
-    ctx.fillStyle = "#b4bfce";
+    ctx.fillStyle = colors.words[0];
     for (const [y, text] of lines)
       // Too small to read, and text is slow while its size changes
       if (zoom < 0.3) ctx.fillRect(left, y - 17, text.length * 15, 12);
-      else write(ctx, text, left, y, "31px Georgia, serif", "#42526a");
+      else write(ctx, text, left, y, "31px Georgia, serif", colors.text);
     drawWoodenWheel(ctx, 0, 580, 125, progress * 7);
-    ctx.fillStyle = "#e6edf8";
+    ctx.fillStyle = colors.bar;
     ctx.fillRect(
       -pictureWidth / 2 - 10,
       pictureY - pictureHeight / 2 - 10,
@@ -382,7 +430,7 @@ const world = (() => {
       -pictureWidth / 2 - 10,
       pictureY + pictureHeight / 2 + 44,
       "italic 21px Georgia, serif",
-      "#8593a6"
+      colors.quiet
     );
     ctx.restore();
   }
@@ -395,18 +443,18 @@ const world = (() => {
   ) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.strokeStyle = "#c3d5f0";
+    ctx.strokeStyle = colors.wood[0];
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-276, radius + 9);
     ctx.lineTo(330, radius + 9);
     ctx.stroke();
     ctx.rotate(turn);
-    ctx.strokeStyle = "#7f9cc9";
+    ctx.strokeStyle = colors.wood[1];
     ctx.lineWidth = 16;
     circle(ctx, 0, 0, radius);
     ctx.stroke();
-    ctx.strokeStyle = "#a9c0e3";
+    ctx.strokeStyle = colors.wood[2];
     ctx.lineWidth = 10;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
@@ -418,7 +466,7 @@ const world = (() => {
     ctx.fillStyle = blue;
     circle(ctx, 0, 0, 24);
     ctx.fill();
-    ctx.fillStyle = "white";
+    ctx.fillStyle = colors.page;
     circle(ctx, 0, 0, 9);
     ctx.fill();
     ctx.restore();
@@ -426,10 +474,10 @@ const world = (() => {
   function drawMouse(ctx: Context, x: number, y: number, scrolled: number) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.fillStyle = "white";
+    ctx.fillStyle = colors.mouse[0];
     roundRect(ctx, -43, -76, 86, 152, 43);
     ctx.fill();
-    ctx.strokeStyle = "#c3dcf6";
+    ctx.strokeStyle = colors.mouse[1];
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0, -76);
@@ -457,16 +505,16 @@ const world = (() => {
   /* 2. Every step of the wheel, as a ring */
 
   const steps: Scene = {
-    cover: () => "white",
+    cover: () => colors.page,
     ...roundHole(8),
     draw(view) {
       const { ctx, zoom } = view;
-      fill(view, "white");
+      fill(view, colors.page);
       if (zoom < 0.02) return;
-      drawSteps(view, 0.05, "#bcdcf9", 1.4);
+      drawSteps(view, 0.05, colors.steps, 1.4);
       drawSteps(view, state.strength, blue, 4);
-      drawRings(view, 330, ringColor, { alpha: 0.9, turn: state.turn * 0.4 });
-      ctx.fillStyle = "white";
+      drawRings(view, 330, colors.rings, { alpha: 0.9, turn: state.turn * 0.4 });
+      ctx.fillStyle = colors.page;
       circle(ctx, 0, 0, 30);
       ctx.fill();
       ctx.fillStyle = blue;
@@ -523,11 +571,11 @@ const world = (() => {
     ...roundHole(8),
     draw(view) {
       const { ctx, zoom } = view;
-      fill(view, "white");
+      fill(view, colors.page);
       if (zoom < 0.02) return;
       const time = gear.time + state.turn;
-      const colors = { time, tint: { value: 1, speed: 0, target: 1 } } as Look;
-      const [inner, outer] = [getColor(colors), getColor(colors, cycle / 8)];
+      const look = { time, tint: { value: 1, speed: 0, target: 1 } } as Look;
+      const [inner, outer] = [getColor(look), getColor(look, cycle / 8)];
       if (zoom < 4) {
         for (const age of gear.sounds) drawSound(ctx, age, inner);
         drawPage(ctx, String(outer.map(round)));
@@ -549,18 +597,18 @@ const world = (() => {
     },
   };
   function getOutlineColor() {
-    return state.showOutline ? state.outlineColor : "#dfe8f5";
+    return state.showOutline ? state.outlineColor : colors.noOutline;
   }
   function drawPage(ctx: Context, rgb: string) {
     const { customBackground, backgroundColor } = state;
-    ctx.fillStyle = "white";
+    ctx.fillStyle = colors.page;
     circle(ctx, 0, 0, pageSize);
     ctx.fill();
     const light = ctx.createRadialGradient(0, 0, 0, 0, 0, pageSize);
     ctx.fillStyle = fade(light, rgb, [[0.3, 0.16], [1, 0.03]]);
     ctx.fill();
     ctx.lineWidth = backgroundWidth;
-    ctx.strokeStyle = customBackground ? backgroundColor : "#edf3fb";
+    ctx.strokeStyle = customBackground ? backgroundColor : colors.noBackground;
     circle(ctx, 0, 0, pageSize + backgroundWidth / 2);
     ctx.stroke();
     ctx.lineWidth = 6;
@@ -1184,7 +1232,7 @@ const world = (() => {
     ctx.fillStyle = "rgba(5, 14, 32, 0.4)";
     roundRect(ctx, -222, -84, 440, 310, 14);
     ctx.fill();
-    ctx.fillStyle = "white";
+    ctx.fillStyle = colors.page;
     roundRect(ctx, -230, -96, 440, 310, 14);
     ctx.fill();
     // Points to the window of the house
@@ -1194,7 +1242,7 @@ const world = (() => {
     ctx.lineTo(166, 210);
     ctx.fill();
     // "Hi", because the next scene is inside the dot of the i
-    ctx.fillStyle = ink;
+    ctx.fillStyle = colors.ink;
     ctx.fillRect(-88, -10, 16, 108);
     ctx.fillRect(-36, -10, 16, 108);
     ctx.fillRect(-74, 36, 40, 15);
@@ -1202,7 +1250,7 @@ const world = (() => {
     ctx.fillStyle = blue;
     circle(ctx, 0, 0, 10);
     ctx.fill();
-    ctx.fillStyle = "#e4ebf5";
+    ctx.fillStyle = colors.words[1];
     ctx.fillRect(-190, 120, 360, 9);
     roundRect(ctx, -80, 156, 116, 38, 8);
     ctx.fill();
@@ -1264,8 +1312,8 @@ const world = (() => {
     draw(view) {
       const { ctx, area, zoom, progress } = view;
       const gradient = ctx.createLinearGradient(state.area.left, 0, 300, 0);
-      gradient.addColorStop(0, "#0a6fc9");
-      gradient.addColorStop(1, blue);
+      gradient.addColorStop(0, colors.desk[0]);
+      gradient.addColorStop(1, colors.desk[1]);
       fill(view, gradient);
       if (zoom < 0.02) return;
       const placed = [];
@@ -1289,7 +1337,7 @@ const world = (() => {
         drawSite(ctx, column, row, progress);
         ctx.restore();
       }
-      if (zoom < 6) fadeEdges(view, "24, 135, 224");
+      if (zoom < 6) fadeEdges(view, colors.edges);
     },
   };
   const avatar = roundHole(9);
@@ -1345,7 +1393,7 @@ const world = (() => {
     const kind = isMain ? 0 : Math.floor(random(seed) * 6);
     const color = hues[Math.floor(random(seed + 9) * 6)];
     const scrolled = progress * 40;
-    ctx.fillStyle = isDisabled ? "#8fb6dc" : "white";
+    ctx.fillStyle = isDisabled ? colors.disabled : colors.page;
     roundRect(ctx, -width / 2, -height / 2, width, height, 7);
     ctx.fill();
     if (isDisabled) {
@@ -1360,7 +1408,7 @@ const world = (() => {
       return;
     }
     if (isMain) {
-      ctx.fillStyle = "#e4edf9";
+      ctx.fillStyle = colors.words[2];
       ctx.fillRect(-26, 12, 52, 6);
       ctx.fillRect(-40, 24, 80, 4);
       ctx.fillRect(-34, 32, 68, 4);
@@ -1379,7 +1427,7 @@ const world = (() => {
     const isRtl = kind == 1;
     const isSidebar = kind == 2;
     const lineStart = isSidebar ? 46 : 8;
-    ctx.fillStyle = "#d9e4f2";
+    ctx.fillStyle = colors.words[3];
     for (let i = 0; i < 9; i++) {
       const longest = width - 8 - lineStart;
       const length = longest * (0.55 + 0.45 * random(seed + i));
@@ -1392,7 +1440,7 @@ const world = (() => {
       // An embedded frame
       const y = -8 - scrolled * 0.6;
       drawBlock(-46, y, 92, 44);
-      ctx.fillStyle = "white";
+      ctx.fillStyle = colors.page;
       drawBlock(-43, y + 3, 86, 38);
       ctx.fillStyle = color;
     }
@@ -1409,6 +1457,9 @@ const world = (() => {
     state,
     scenes,
     smooth,
+    setTheme(isDark: boolean) {
+      colors = isDark ? themes.dark : themes.light;
+    },
     getSiteAt,
     toggleSite(key: string) {
       if (!disabledSites.delete(key)) disabledSites.add(key);

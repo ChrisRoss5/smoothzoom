@@ -81,7 +81,7 @@ async function run(actions) {
   const getHeight = () => evaluate("Math.round(find('#popup').getBoundingClientRect().height)");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
   await prepare();
-  const controls = "input[key], select, #own-sound button, #reset, #review, #donate, .info";
+  const controls = "input[key], select, #own-sound button, #theme, #reset, #review, #donate, .info";
 
   await evaluate("finish()");
   await checkScrolling(actions, prepare);
@@ -201,7 +201,7 @@ async function checkSteps({ evaluate, mouse, key }) {
 async function checkScrolling(actions, prepare) {
   const { evaluate, mouse, open } = actions;
   await evaluate(`find("#site").style.display = ""`);
-  const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
+  const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #end")].map((el) => {
     const { left, right } = el.getBoundingClientRect();
     return Math.round((left + right) / 2);
   }).join()`);

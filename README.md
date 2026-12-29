@@ -66,6 +66,8 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Disable on this site** | Turns SmoothZoom off for the current website.<br>*The popup then says "Off on this site".* |
 | **Reset all** | Click again to reset<br>*Brings back the default settings. It asks because it also clears the list of disabled sites and your own sound.* |
 
+The popup and all other pages of SmoothZoom are light or dark like your system, until you click the moon or the sun next to "Reset all".
+
 ## Warnings and limits
 
 What the popup can say, and what it means:
@@ -114,6 +116,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup, and this readme has its texts, which `npm test` checks. |
+| `src/theme.ts`, `src/_theme.scss` | The light and the dark theme of all pages |
 | `src/browser.ts` | Finds out which browser it is, for everything else |
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |

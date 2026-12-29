@@ -1,17 +1,19 @@
 @use "../toolbar";
 
 $blue: #21a0ff;
-$ink: #1f2d3d;
+$ink: var(--heading, #1f2d3d);
+$text: var(--page-text, #4a5a70);
+$link: var(--link, #0a6fc9);
 
 /* The page is a sheet of paper. This is what's around it. */
 html {
-  background: #d9eefd;
+  background: var(--around, #d9eefd);
 }
 body {
   @extend .flex-center;
   overflow: hidden;
   min-height: 100vh;
-  background: white;
+  background: rgb(var(--page));
 }
 .flex-center {
   display: flex;
@@ -32,20 +34,20 @@ body {
     display: inline-block;
     width: clamp(44px, 5.6vw, 72px);
     vertical-align: middle;
-    color: #667285;
+    color: var(--quiet, #667285);
     font-size: 13px;
     line-height: 18px;
     transition: color 150ms;
     &:hover,
     &:focus-visible {
-      color: #0a6fc9;
+      color: $link;
     }
     &:focus-visible {
       outline: 3px solid $blue;
     }
     /* The browser of the visitor */
     &[aria-current] {
-      color: #0a6fc9;
+      color: $link;
       font-weight: 600;
     }
   }
@@ -69,6 +71,8 @@ body {
   #banner {
     width: auto;
     margin: 0;
+    border-radius: 6px;
+    background: var(--badge); // Its letters are dark
     /* The drawing around the popup starts right below it */
     img {
       width: auto;
@@ -134,7 +138,7 @@ because that doesn't make the page scrollable. */
   pointer-events: none;
 }
 #dial {
-  color: #cbdbf2;
+  color: var(--rings, #cbdbf2);
   .rings,
   .ticks {
     transition: rotate 0.9s cubic-bezier(0.3, 0, 0.1, 1);
@@ -142,7 +146,7 @@ because that doesn't make the page scrollable. */
 }
 .ticks > circle {
   fill: none;
-  stroke: #a9c3ea;
+  stroke: var(--ticks, #a9c3ea);
   stroke-width: 6;
   stroke-dasharray: 0.3 2.7;
   + circle {
@@ -161,7 +165,7 @@ because that doesn't make the page scrollable. */
     scale: 0.0223;
   }
   .page {
-    fill: white;
+    fill: rgb(var(--page));
     stroke: red;
     stroke-width: 3;
   }
@@ -169,11 +173,11 @@ because that doesn't make the page scrollable. */
     fill: #ffd36b;
   }
   .rings {
-    color: #cbdbf2;
+    color: var(--rings, #cbdbf2);
   }
   .card {
-    fill: white;
-    stroke: #b5c3d8;
+    fill: rgb(var(--background));
+    stroke: var(--line, #b5c3d8);
   }
   .lines {
     fill: none;
@@ -197,7 +201,7 @@ because that doesn't make the page scrollable. */
   cursor: pointer;
   &:hover,
   &:focus-visible {
-    color: #0a6fc9;
+    color: $link;
   }
   &:focus-visible {
     outline: 3px solid $blue;
@@ -305,7 +309,7 @@ svg#paws {
     margin-top: 10px;
     a {
       display: inline;
-      color: #8a94a3;
+      color: var(--quiet, #8a94a3);
       text-decoration: underline;
       text-underline-offset: 0.2em;
       transition: color 150ms;
@@ -324,7 +328,8 @@ svg#paws {
   }
 }
 #popup {
-  box-shadow: 0 0 0 1px rgba($ink, 0.12), 0 6px 24px rgba($ink, 0.22);
+  box-shadow: 0 0 0 1px var(--line, rgba(#1f2d3d, 0.12)),
+    0 6px 24px var(--shade, rgba(#1f2d3d, 0.22));
   z-index: 1;
 }
 #overlay {
@@ -341,9 +346,9 @@ svg#paws {
   z-index: 99;
   & > div {
     margin: 50px auto;
-    background: white;
+    background: rgb(var(--background));
     padding: 20px;
-    box-shadow: 1px 1px 3px 2px #505050;
+    box-shadow: 1px 1px 3px 2px var(--shade, #505050);
     opacity: 0;
     transform: scale(0.8) translateY(-80px);
     transition: opacity 250ms, transform 250ms;
@@ -358,7 +363,7 @@ svg#paws {
   box-sizing: border-box;
   width: 620px;
   max-width: calc(100vw - 40px);
-  color: #4a5a70;
+  color: $text;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   border-radius: 12px;
   header {
@@ -450,7 +455,7 @@ svg#paws {
     stroke-width: 3;
   }
   .wheel {
-    fill: white;
+    fill: rgb(var(--background));
     stroke: $ink;
     stroke-width: 3;
   }
@@ -535,7 +540,7 @@ svg#paws {
   flex: 1;
   flex-direction: column;
   padding: 16px;
-  border: 1px solid #c9d5e6;
+  border: 1px solid var(--line, #c9d5e6);
   border-radius: 8px;
   font-size: 15px;
   line-height: 1.4;
@@ -558,12 +563,12 @@ svg#paws {
   height: 90px;
   overflow: hidden;
   border-radius: 4px;
-  background: #edf3fc;
+  background: var(--tint, #edf3fc);
   span {
     display: block;
     height: 200px;
-    background: linear-gradient(#9db4d6 0 0) 14px 12px / 45% 8px,
-      repeating-linear-gradient(#c5d4ea 0 4px, transparent 4px 12px) 14px 30px / 80%
+    background: linear-gradient(var(--ticks, #9db4d6) 0 0) 14px 12px / 45% 8px,
+      repeating-linear-gradient(var(--line, #c5d4ea) 0 4px, transparent 4px 12px) 14px 30px / 80%
         100%;
     background-repeat: no-repeat;
     transform-origin: 30% 20px;
@@ -630,7 +635,7 @@ svg#paws {
     padding: 10px;
     margin-top: 50px;
     width: 100%;
-    background: #e5ebf7;
+    background: var(--panel);
     border: none;
     cursor: pointer;
   }
@@ -639,19 +644,19 @@ svg#paws {
   }
   a {
     display: inline;
-    color: rgb(0, 123, 255);
+    color: var(--link, rgb(0, 123, 255));
     text-align: left;
   }
   select {
     padding: 0;
     border: none;
     background: none;
-    color: rgb(0, 123, 255);
+    color: var(--link, rgb(0, 123, 255));
     font: inherit;
     cursor: pointer;
   }
   details {
-    border: 1px solid #aaa;
+    border: 1px solid var(--line, #aaa);
     padding: 0.5em 0.5em 0;
     &:first-of-type {
       margin-top: 20px;
@@ -662,7 +667,7 @@ svg#paws {
     &[open] {
       padding: 0.5em;
       summary {
-        border-bottom: 1px solid #aaa;
+        border-bottom: 1px solid var(--line, #aaa);
         margin-bottom: 0.5em;
       }
     }
@@ -676,6 +681,16 @@ svg#paws {
       float: right;
     }
   }
+}
+/* How much an issue matters */
+.low {
+  color: var(--low, green);
+}
+.medium {
+  color: orange;
+}
+.high {
+  color: var(--high, red);
 }
 #hint {
   position: absolute;
@@ -720,7 +735,7 @@ body.phone {
   min-height: 100svh;
   padding: 30px max(20px, 50vw - 230px) 12px;
   overflow: hidden;
-  color: #4a5a70;
+  color: $text;
   text-align: center;
   line-height: 1.45;
   > svg {
@@ -791,8 +806,8 @@ body.phone {
   }
   summary,
   a {
-    border-top: 1px solid #dbe4f1;
-    color: #0a6fc9;
+    border-top: 1px solid var(--line, #dbe4f1);
+    color: $link;
     line-height: 48px;
     cursor: pointer;
   }
@@ -835,7 +850,7 @@ body.phone {
 #phone svg {
   .rings,
   .photo {
-    color: #cbdbf2;
+    color: var(--rings, #cbdbf2);
   }
   .photo {
     color: white;
@@ -864,7 +879,7 @@ body.phone {
   }
   .cursor {
     fill: $ink;
-    stroke: white;
+    stroke: rgb(var(--background));
     stroke-width: 2.5;
     animation: point 8s infinite;
   }

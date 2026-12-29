@@ -1,13 +1,7 @@
 @use "sass:math";
+@use "../theme";
 @use "../warning";
 
-$title-bg: #e5ebf7;
-/* #0070c0; */
-/* #1F4788; */
-/* #5b9bd5; */
-$main-text: #595959;
-$brighter-text: #707070;
-$shadow: #97a6c4;
 $shadow-radius: 4px;
 $blue: #21a0ff;
 /* The options end here, to leave space for the info tabs. Everything that should be in
@@ -44,11 +38,13 @@ in the curve, no edge can be seen. */
   @return linear-gradient(#{join($top, $bottom, comma)});
 }
 
-
+html {
+  background: rgb(var(--background));
+  color: rgb(var(--text));
+}
 body {
   margin: 0;
   padding: 0;
-  color: $main-text;
   font-size: 18px;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   /* Other systems have wider fonts. 0.5 is the one of Segoe UI, so it changes
@@ -76,10 +72,10 @@ label {
     cursor: pointer;
   }
   &:hover:not(:has([type="color"]:hover, .info:hover, :disabled)) input::after {
-    box-shadow: 0 0 13px 0 $shadow;
+    box-shadow: 0 0 13px 0 rgb(var(--glow));
   }
   &:has(input:disabled) {
-    color: rgba($main-text, 0.5);
+    color: rgb(var(--text) / 0.5);
     cursor: default;
   }
   input {
@@ -97,7 +93,7 @@ label {
       background: none;
       transition: filter 150ms;
       &:hover {
-        filter: drop-shadow(0 0 6px $shadow);
+        filter: drop-shadow(0 0 6px rgb(var(--glow)));
       }
     }
     &:not([type="range"], [type="color"])::after {
@@ -112,7 +108,7 @@ label {
 }
 .line {
   width: 30%;
-  border-top: 1px solid rgba($main-text, 0.4);
+  border-top: 1px solid rgb(var(--text) / 0.4);
   margin: 6px auto;
   translate: math.div($tabs, 2);
 }
@@ -134,11 +130,11 @@ label {
   width: calc(100% + 20px);
   height: 100%;
   padding: 0 15px;
-  background: $title-bg;
-  color: $brighter-text;
+  background: var(--panel);
+  color: var(--brighter-text);
   font-size: 12px;
   line-height: 15px;
-  box-shadow: 0 0 $shadow-radius $shadow;
+  box-shadow: 0 0 $shadow-radius var(--shadow);
   transform: translateX(calc(100% + 16px));
   transition: transform 250ms;
   &::before {
@@ -154,8 +150,8 @@ label {
     text-align: center;
     font-weight: bold;
     border-radius: 4px 0 0 4px;
-    background: $title-bg;
-    box-shadow: 0 0 $shadow-radius $shadow;
+    background: var(--panel);
+    box-shadow: 0 0 $shadow-radius var(--shadow);
   }
   &:hover {
     transform: translateX(15px);
@@ -170,8 +166,8 @@ label {
   flex-direction: column;
   width: 356px;
   max-height: 600px;
-  background-image: url("../img/circles.png");
-  background-color: white;
+  background-image: linear-gradient(var(--cover) 0 0), url("../img/circles.png");
+  background-color: rgb(var(--background));
   background-size: cover;
   background-repeat: no-repeat;
   overflow: hidden;
@@ -251,7 +247,7 @@ label {
   width: 36px;
   height: 18px;
   /* Hides the letters behind it */
-  background: radial-gradient(closest-side, white 40%, transparent);
+  background: radial-gradient(closest-side, rgb(var(--background)) 40%, transparent);
   pointer-events: none;
   &::before {
     content: "";
@@ -317,25 +313,53 @@ label {
     text-align: right;
   }
 }
-#reset {
-  display: block;
+#end {
+  display: flex;
+  gap: 8px;
+  width: fit-content;
   margin: 8px auto 14px;
-  padding: 3px 14px 4px;
-  border: 1px solid rgba($main-text, 0.35);
-  border-radius: 13px;
-  background: rgba(white, 0.7);
-  color: $main-text;
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 17px;
   translate: math.div($tabs, 2);
+}
+#reset,
+#theme {
+  display: block;
+  border: 1px solid rgb(var(--text) / 0.35);
+  border-radius: 13px;
+  background: rgb(var(--background) / 0.7);
+  color: rgb(var(--text));
   cursor: pointer;
   user-select: none;
   transition: border-color 150ms, color 150ms;
   &:hover {
     border-color: $blue;
-    color: #0a62b4;
+    color: var(--blue-text);
   }
+}
+#reset {
+  padding: 3px 14px 4px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 17px;
+}
+#theme {
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  svg {
+    display: block;
+  }
+}
+/* The one that it changes to */
+#moon {
+  display: var(--moon);
+  fill: currentColor;
+}
+#sun {
+  display: var(--sun);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 /* The option itself is at the end of the list. This takes the place of the line, so
 nothing moves. */
@@ -435,9 +459,9 @@ nothing moves. */
   height: 25px;
   margin: 2px 0 0;
   padding: 0 4px;
-  border: 1px solid rgba($main-text, 0.4);
+  border: 1px solid rgb(var(--text) / 0.4);
   border-radius: 4px;
-  background: white;
+  background: rgb(var(--background));
   color: inherit;
   font: inherit;
   font-size: 13px;
@@ -467,13 +491,13 @@ nothing moves. */
     padding: 0;
     border: none;
     background: none;
-    color: #0a62b4;
+    color: var(--blue-text);
     font: inherit;
     text-decoration: underline;
     text-underline-offset: 0.15em;
     cursor: pointer;
     &:hover {
-      color: #06427b;
+      color: var(--blue-text-hover);
     }
   }
   &:not(.has-file) #remove-sound {
@@ -489,7 +513,7 @@ nothing moves. */
   white-space: nowrap;
 }
 #sound-error {
-  color: #b3261e;
+  color: var(--error);
   font-size: 12px;
   line-height: 15px;
   > div {
@@ -504,7 +528,7 @@ nothing moves. */
 }
 /* Until the saved options are loaded. Only the ones that these change, because with "*",
 all styles would be calculated again. */
-#content:not(.ready) :is(#outside, .settings, #sound-error, #sound) {
+#content:not(.ready) :is(#outside, .settings, #sound-error, #sound, #reset, #theme) {
   transition: none;
 }
 /* Review on the left, donation on the right. Together as high as one line of the
@@ -513,9 +537,9 @@ review alone would be. */
   position: relative;
   display: flex;
   height: 40px;
-  color: $brighter-text;
-  background: linear-gradient(45deg, white, $title-bg);
-  box-shadow: 0 0 $shadow-radius $shadow;
+  color: var(--brighter-text);
+  background: linear-gradient(45deg, rgb(var(--background)), var(--panel));
+  box-shadow: 0 0 $shadow-radius var(--shadow);
   font-size: 16px;
   font-style: italic;
   a {
@@ -546,7 +570,7 @@ review alone would be. */
   letter-spacing: 2.6px;
   color: transparent;
   background: linear-gradient(#f29d00 0 0) no-repeat 0 0 / 0 100%,
-    linear-gradient($brighter-text 0 0);
+    linear-gradient(var(--brighter-text) 0 0);
   background-clip: text;
   transition: background-size 350ms steps(5);
   #review:hover &,
@@ -556,7 +580,7 @@ review alone would be. */
 }
 /* The cat looks over the edge, and comes closer like a zoomed page */
 #support #donate {
-  border-left: 1px solid rgba($shadow, 0.45);
+  border-left: 1px solid rgb(var(--glow) / 0.45);
   &[hidden] {
     display: none;
   }

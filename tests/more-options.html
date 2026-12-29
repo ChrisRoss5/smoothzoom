@@ -597,7 +597,15 @@
                     </label>
                   </div>
                 </div>
-                <button id="reset" tabindex="-1">Reset all</button>
+                <div id="end">
+                  <button id="theme" tabindex="-1" aria-label="Switch between light and dark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path id="moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.5A9 9 0 1 0 20.5 14.5Z" />
+                      <path id="sun" d="M12 7.5A4.5 4.5 0 0 1 12 16.5A4.5 4.5 0 0 1 12 7.5ZM12 1.5V3.5M12 20.5V22.5M1.5 12H3.5M20.5 12H22.5M4.6 4.6L6 6M18 18L19.4 19.4M4.6 19.4L6 18M18 6L19.4 4.6" />
+                    </svg>
+                  </button>
+                  <button id="reset" tabindex="-1">Reset all</button>
+                </div>
               </div>
             </div>
             <div id="up" class="arrow"></div>
@@ -619,12 +627,14 @@
         </div>
       </div>
 
+      <script src="../theme.js"></script>
       <script src="../browser.js"></script>
       <script src="../donate/methods.js"></script>
       <script src="../sounds/sounds.js"></script>
       <script src="../sounds/own-sound.js"></script>
       <script src="popup.js"></script>
       <script src="scroll.js"></script>
+      <script src="logo.js"></script>
       <script src="../warnings.js"></script>
     </template>
     <script>
@@ -634,7 +644,6 @@
           const listeners = [];
           const change = (keys, pairs, callback) => {
             const changes = {};
-      <script src="logo.js"></script>
             for (const key of keys) changes[key] = { newValue: (values[key] = pairs[key]) };
             for (const listener of listeners) listener(changes);
             callback?.();
@@ -717,7 +726,7 @@
         const styles = `:root { --zoom-in: ${getZoomEasing()}; --zoom-out: ${getZoomEasing(true)}; }
           ${find("#two-pages").textContent} ${css}`;
         return `<!DOCTYPE html>
-          <html lang="en">
+          <html lang="en" data-theme="system">
             <head>
               <base href="${new URL("../dist/popup/", location.href)}" />
               <style>

@@ -78,6 +78,7 @@ interface Stop {
   };
   const defaultStorage = { ...storage };
   let isKeySwitched = false; // With the button on this page
+  let isDark = false;
 
   /* Layout */
 
@@ -419,7 +420,8 @@ interface Stop {
     ctx.setTransform(pixels, 0, 0, pixels, -lens.x * pixels, -lens.y * pixels);
     ctx.font = `600 ${max(13, 17 * unit)}px "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = "right";
-    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.9)" : "rgba(31, 45, 61, 0.75)";
+    const isWhite = isLight || isDark;
+    ctx.fillStyle = isWhite ? "rgba(255, 255, 255, 0.9)" : "rgba(31, 45, 61, 0.75)";
     ctx.fillText(text + "×", width - max(28, width * 0.03), height - 26);
     ctx.textAlign = "left";
   }
@@ -551,6 +553,13 @@ interface Stop {
   function pickSound(sound: string) {
     chrome.storage.sync.set({ sound });
     playSound(sound);
+  }
+
+  /* Only the canvas needs it, because the CSS reacts on its own */
+  function updateTheme() {
+    isDark = pageTheme.isDark();
+    world.setTheme(isDark);
+    requestFrame();
   }
 
   /* Intro */
@@ -762,6 +771,9 @@ interface Stop {
   zoomObserver.observe(html, { attributeFilter: ["style", "in-zoom"] });
   zoomObserver.observe(stageEl, { attributeFilter: ["style"] });
 
+  new MutationObserver(updateTheme).observe(html, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateTheme);
+
   chrome.storage.sync.get(null, updateStorage);
   chrome.storage.sync.onChanged.addListener((changes) => {
     const values: { [key: string]: any } = {};
@@ -778,4 +790,5 @@ interface Stop {
   position = stops[lastStop].start;
   new ResizeObserver(onResize).observe(stageEl);
   updateSettings();
+  updateTheme();
 })();

@@ -1,15 +1,16 @@
-$blue: #21a0ff;
-$ink: #1f2d3d;
-$text: #4a5a70;
-$paper: #fff9ec;
+@use "../theme";
 
-html {
-  color-scheme: only light;
-}
+$blue: #21a0ff;
+$ink: var(--heading, #1f2d3d);
+$text: var(--page-text, #4a5a70);
+$line: var(--card-line, #e4dcc8);
+$paper: var(--card, #fff9ec);
+$sky: var(--sky, #cfeaff), var(--sky-edge, #ecf6ff) 45%, rgb(var(--page)) 75%;
+
 body {
   margin: 0;
   color: $text;
-  background: white;
+  background: rgb(var(--page));
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size-adjust: 0.5;
 }
@@ -46,7 +47,7 @@ very small */
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: radial-gradient(circle at 71% 50%, #cfeaff, #ecf6ff 45%, white 75%);
+  background: radial-gradient(circle at 71% 50%, $sky);
   font-size: calc(20 * var(--unit));
   line-height: 1.5;
 }
@@ -147,7 +148,7 @@ cards, and 1em is one unit of the drawing. */
   width: 800em;
   height: 860em;
   margin: -430em 0 0 -400em;
-  color: #b9cff0;
+  color: var(--rings, #b9cff0);
   pointer-events: none;
   /* The text is there */
   mask: linear-gradient(to right, transparent 5%, black 28%);
@@ -216,7 +217,7 @@ the pictures start below them. */
   margin-left: calc(var(--width) * -0.5em);
   border-radius: 14em;
   background: $paper;
-  box-shadow: 0 0 0 1em #e4dcc8, 0 10em 30em rgba($ink, 0.25);
+  box-shadow: 0 0 0 1em $line, 0 10em 30em var(--shade, rgba(#1f2d3d, 0.25));
   rotate: calc(var(--side) * 4deg);
   transition: translate 250ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 150ms,
     z-index 0s 800ms;
@@ -231,7 +232,7 @@ the pictures start below them. */
   &:has(.open:enabled:hover),
   &.current,
   #cards:not(:has(.open:enabled:hover, .current)) &#kofi[href] {
-    box-shadow: 0 0 0 3em red, 0 14em 34em rgba($ink, 0.3);
+    box-shadow: 0 0 0 3em red, 0 14em 34em var(--shade, rgba(#1f2d3d, 0.3));
   }
 }
 @keyframes deal {
@@ -302,7 +303,7 @@ the pictures start below them. */
   padding: 0 0.7em;
   border-radius: 0.2em;
   background: #ffd36b;
-  color: $ink;
+  color: #1f2d3d;
   font-size: 15.5em;
   line-height: 1.6;
   rotate: -2deg;
@@ -378,8 +379,8 @@ the pictures start below them. */
   padding: 0 36em 0 30em;
   border-radius: 14em;
   outline: none;
-  background: white;
-  box-shadow: 0 0 0 3em #e4dcc8;
+  background: rgb(var(--background));
+  box-shadow: 0 0 0 3em $line;
   transform: scale(var(--mini));
   transform-origin: 0 0;
   > div {
@@ -400,6 +401,7 @@ the pictures start below them. */
 .code {
   width: 340em;
   height: 340em;
+  background: white; // Scanners need dark on light
   shape-rendering: crispEdges;
 }
 fieldset {
@@ -426,7 +428,7 @@ fieldset {
   span {
     display: block;
     padding: 0.2em 0.65em;
-    border: 1px solid #9fb0c8;
+    border: 1px solid var(--line, #9fb0c8);
     border-radius: 4px;
   }
   label:hover span {
@@ -476,7 +478,7 @@ dd {
   padding: 0;
   border: none;
   background: none;
-  color: #0a6fc9;
+  color: var(--link, #0a6fc9);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -500,6 +502,7 @@ dd {
   &:hover {
     border-color: $blue;
     background: $blue;
+    color: var(--on-blue, #1f2d3d);
   }
 }
 .back {
@@ -589,7 +592,7 @@ html:has(.zoomed) {
 @media (max-aspect-ratio: 11/10) {
   #stage {
     --unit: max(0.8px, min(100vw / 620, 100vh / 1045));
-    background: radial-gradient(circle at 50% 68%, #cfeaff, #ecf6ff 45%, white 75%);
+    background: radial-gradient(circle at 50% 68%, $sky);
   }
   #scene {
     grid-template: auto auto 1fr / 1fr;
