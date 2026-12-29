@@ -9,7 +9,7 @@ const { max, ceil } = Math;
 
 /* Server. Extensions don't run in local files by default. */
 
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
 /* folders has the ones outside of the project, e.g. { captures: "C:/..." } */
 export async function startServer(folders = {}) {
   const server = createServer(({ url }, response) => {

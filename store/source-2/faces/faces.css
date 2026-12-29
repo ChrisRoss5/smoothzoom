@@ -1,0 +1,77 @@
+/* On top of ../images.css */
+
+.tile {
+  width: 440px;
+  height: 280px;
+  > h2 {
+    left: 18px;
+    top: 66px;
+  }
+  > svg-logo {
+    left: 18px;
+    top: 18px;
+    height: calc(31px * var(--logo));
+  }
+  .cursor {
+    display: none; /* It would cover the picture */
+  }
+}
+.marquee {
+  width: 1400px;
+  height: 560px;
+  > h2 {
+    left: 56px;
+    top: 128px;
+  }
+  > svg-logo {
+    left: 56px;
+    top: 52px;
+    height: calc(54px * var(--logo));
+  }
+  .cursor {
+    display: none;
+  }
+}
+:is(.tile, .marquee) h2 {
+  text-indent: 0.03em;
+}
+.panel {
+  border-radius: 8px;
+  img {
+    height: auto;
+    transform: none;
+  }
+  &.round {
+    border-radius: 50%;
+  }
+}
+/* The photo is from a bright studio. This puts her into the dark: less light, more of the
+background at the bottom, and a glow behind her. */
+.face {
+  transform: translateX(-50%);
+  img {
+    display: block;
+    width: auto;
+    height: 100%;
+    filter: brightness(0.93) saturate(0.92);
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -12% -18%;
+    background: radial-gradient(closest-side, rgb(64 112 200 / 0.24), transparent);
+    z-index: -1;
+  }
+  > * {
+    position: absolute;
+    inset: 0;
+    mask: url(cutouts/glance.png) 0 0 / 100% 100%;
+  }
+  > img {
+    position: static;
+    mask: none;
+  }
+  > .shade {
+    background: linear-gradient(to top, rgb(13 27 58 / 0.5), rgb(13 27 58 / 0.06) 60%);
+  }
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- The page with the small pictures. The people don't know each other, so it's a photo
+site, with the name of the photographer below each one. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Portraits - Contact Sheet</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: white;
+        color: #26272b;
+        font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        height: 58px;
+        padding: 0 40px;
+        background: #17181c;
+        color: #b9bac2;
+      }
+      header b {
+        margin-right: 20px;
+        color: white;
+        font-size: 20px;
+      }
+      header .current {
+        color: white;
+        font-weight: 600;
+      }
+      main {
+        padding: 26px 40px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 30px;
+        line-height: 38px;
+      }
+      p {
+        margin: 0 0 22px;
+        color: #6b6872;
+      }
+      .filters {
+        float: right;
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .filters span {
+        padding: 6px 14px;
+        border: 1px solid #d5d1da;
+        border-radius: 6px;
+      }
+      .filters .current {
+        border-color: #17181c;
+        background: #17181c;
+        color: white;
+      }
+      #photos {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 14px;
+      }
+      #photos div {
+        overflow: hidden;
+        padding: 16px 6px 14px;
+        border-radius: 8px;
+        background: #ebe7ef;
+        text-align: center;
+        white-space: nowrap;
+        font-size: 10.5px;
+        line-height: 14px;
+        color: #6b6872;
+      }
+      #photos img {
+        display: block;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 9px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      #photos b {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #26272b;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Contact Sheet</b>
+      <span>Landscapes</span><span>Animals</span><span class="current">Portraits</span><span>Food</span><span>Out of focus</span>
+    </header>
+    <main>
+      <div class="filters">
+        <span class="current">All</span><span>Studio</span><span>Outdoors</span><span>Black and white</span>
+      </div>
+      <h1>Portraits</h1>
+      <p><span id="count"></span>. Click one to see it slightly larger.</p>
+      <section id="photos"></section>
+    </main>
+    <script src="photos/photos.js"></script>
+    <script src="versions.js"></script>
+    <script>
+      const grid = Object.keys(photos).filter((id) => photos[id].folder == "small/");
+      grid.splice(11, 0, versions.photo);
+      const photographers = new Set(grid.filter((id) => !photos[id].isGenerated).map((id) => photos[id].by));
+      document.querySelector("#count").textContent = `${grid.length} portraits by ${photographers.size} photographers`;
+      document.querySelector("#photos").innerHTML = grid
+        .map((id) => {
+          const name = `${photos[id].isGenerated ? "Made with" : "Photo by"}<b>${photos[id].by}</b>`;
+          if (photos[id].folder) return `<div><img src="photos/small/${id}.jpg" alt="" />${name}</div>`;
+          // The scripts put portrait.html there
+          return `<div data-zoom="6.9"><img src="/captures/portrait.png" alt="" data-zoom="8.8" data-view="closer" />${name}</div>`;
+        })
+        .join("");
+      globalThis.ready = Promise.all([...document.images].map((image) => image.decode())).then(() => {});
+    </script>
+  </body>
+</html>

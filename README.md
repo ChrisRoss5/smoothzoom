@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="store/images/tile-marquee.png" width="840" alt="Zoom into any page. A cat holds a page, on which the cat holds a page, on which the cat holds a page."></a>
+<a href="https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg"><img src="store/images/tile-marquee.png" width="840" alt="Enhance. A tiny picture on a page, and the same picture zoomed: a man in a lake holds a huge fish. A woman looks at it, surprised."></a>
 
 # SmoothZoom – Quick Page Zoom
 
@@ -134,10 +134,9 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
 | `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. It also checks that no language has a missing text, or one that doesn't fit into the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. `logos/index.html` compares the current logo with the next one and all other designs, in a copy of the popup. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store and for Firefox's store |
-| `store/images/` | Images for both stores. The marquee is also at the top of this readme. All of them are rendered. |
-| `store/images-2/` | Version 2 of these images, not in the stores yet. `preview.html` shows them in every place of the Chrome Web Store, in light and dark, and next to other colors and fonts. `node store/render-2.mjs` renders them from `store/source-2/`. |
+| `store/images/` | Images for both stores. The marquee is also at the top of this readme. `preview.html` shows them in every place of the Chrome Web Store, in light and dark, and next to other colors and fonts. `node store/render-2.mjs` renders the screenshots from `store/source-2/`, and `node store/source-2/faces/render.mjs` the tiles. The photos in them are from Unsplash, and the fisherman is from an AI, see `store/source-2/photos/photos.md`. |
 | `store/readme/` | The other images of this readme. They are rendered too. |
-| `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |
+| `store/source/`, `store/render.mjs` | The page in the animation, and the script that renders it, the picture of the popup and `src/img/share.jpg` |
 | `feedback/` | Exported responses of the uninstall form, with the date in the name. Not in git, because they can contain email addresses. |
 
 Cloudflare Pages deploys the demo from `master`. It needs the build command `npm run build` and the output directory `dist`.
@@ -146,12 +145,13 @@ Cloudflare Pages deploys the demo from `master`. It needs the build command `npm
 
 ```
 npm run build
-npm run store
+node store/render-2.mjs    # the images for the stores
+npm run store              # the images of this readme, and of the link to the demo
 ```
 
-After changing a word in `store/source/`, this renders all images again (about 4 minutes, most of it for the animation). It starts the installed Chrome in the background with a temporary profile, loads `dist/`, and zooms with the real extension. Set `CHROME` to its path if it isn't found. The animation also needs [ffmpeg](https://ffmpeg.org). `node store/render.mjs --skip-animation` leaves it out, and takes about 30 seconds.
+After changing a word in `store/source-2/`, the first script renders the images for the stores again. After a change in `store/source/`, the second one does it for the readme (about 4 minutes, most of it for the animation). Both start the installed Chrome in the background with a temporary profile, load `dist/`, and zoom with the real extension. Set `CHROME` to its path if it isn't found. The animation also needs [ffmpeg](https://ffmpeg.org). `node store/render.mjs --skip-animation` leaves it out.
 
-The five screenshots are one page, `store/source/page.html`. Each one is inside the red frame of the one before it. The `data-` attributes in it say where the next one is, and how much smaller.
+The animation is one page, `store/source/page.html`. Each scene is inside the red frame of the one before it. The `data-` attributes in it say where the next one is, and how much smaller.
 
 ### Firefox
 

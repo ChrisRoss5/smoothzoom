@@ -1,6 +1,7 @@
-// Renders version 2 of the images for the store into store/images-2/: situations in
-// which people use the extension. Each one is a page in store/source-2/, before and
+// Renders the screenshots for the store into store/images/: situations in which people use
+// the extension. Each one is a page in store/source-2/, before and
 // after the real extension from dist/ zooms into its element with data-zoom.
+// The tiles have their own script, store/source-2/faces/render.mjs.
 // Other colors and fonts from store/source-2/images.css go into a folder with their
 // names. The fonts have to be installed.
 // Usage: node store/render-2.mjs [theme font], e.g. node store/render-2.mjs peach sitka
@@ -10,18 +11,24 @@ import { openChrome } from "../scripts/chrome.mjs";
 import { createStage, openPopup, startServer } from "./stage.mjs";
 
 const size = { width: 1280, height: 720 };
-const images = "store/images-2/";
-const [theme = "navy", font = "rubik"] = process.argv.slice(2);
-const folder = process.argv[2] ? `${images}${theme}-${font}/` : images;
+const names = process.argv.slice(2);
+const [theme, font] = names.length ? names : ["navy", "rubik"];
+const folder = `store/images/${names.length ? `${theme}-${font}/` : ""}`;
 
 const chrome = await openChrome();
 const captures = join(chrome.temporary, "captures");
 const server = await startServer({ captures });
 const source = server.url + "store/source-2/";
+const getUrl = (name) => `${source}${name}.html`;
 mkdirSync(captures);
-mkdirSync(folder, { recursive: true });
 
 try {
+  const portrait = await chrome.createPage({ width: 560, height: 400, deviceScaleFactor: 3 });
+  await portrait.activate();
+  await portrait.open(getUrl("portrait"));
+  await portrait.evaluate("ready");
+  await portrait.capture(join(captures, "portrait.png"));
+
   // The video of the lesson has 1920 x 1080 pixels
   const slide = await chrome.createPage({ ...size, deviceScaleFactor: 1.5 });
   await slide.activate();
@@ -45,27 +52,32 @@ try {
   await stage.setOptions({ transition: 0 });
 
   const views = {};
-  for (const name of ["dashboard", "people", "offer", "lesson"]) {
-    await stage.open(`${source}${name}.html`);
+  for (const name of ["dashboard", "portraits", "offer", "lesson"]) {
+    await openPage(stage, name);
     await stage.capture(join(captures, name + ".png"));
     for (const target of await getTargets(stage)) {
       const file = `${name}-${target.view}`;
       views[file] = await zoomIn(stage, target);
       await stage.capture(join(captures, file + ".png"));
-      await stage.open(`${source}${name}.html`);
+      await openPage(stage, name);
     }
   }
 
   const page = await chrome.createPage({ width: 1400, height: 5000 });
   await page.activate();
-  await page.open(source + "images.html");
+  await page.open(getUrl("images"));
   const areas = await page.evaluate(`compose(${JSON.stringify(views)}, "${theme}", "${font}")`);
+  mkdirSync(folder, { recursive: true });
   for (const [name, area] of Object.entries(areas)) await page.capture(`${folder}${name}.png`, area);
 } finally {
   await chrome.close();
   server.close();
 }
 
+async function openPage(stage, name) {
+  await stage.open(getUrl(name));
+  await stage.evaluate("globalThis.ready"); // Only the ones with photos
+}
 /* The elements that have to be in the middle, and how much bigger */
 function getTargets(stage) {
   return stage.evaluate(`[...document.querySelectorAll("[data-zoom]")].map((element) => {

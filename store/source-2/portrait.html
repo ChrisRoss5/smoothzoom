@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- The zoomed person. The middle 400 x 400 are the profile picture. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Portrait</title>
+    <style>
+      body {
+        display: grid;
+        place-content: center;
+        width: 560px;
+        height: 400px;
+        margin: 0;
+        overflow: hidden;
+      }
+      img {
+        width: 400px;
+        height: 400px;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="photos/photos.js"></script>
+    <script src="versions.js"></script>
+    <script>
+      const { file = `${versions.photo}.jpg`, position = "50%" } = photos[versions.photo];
+      document.body.insertAdjacentHTML("beforeend", `<img src="photos/${file}" alt="" style="object-position: ${position}" />`);
+      globalThis.ready = Promise.all([...document.images].map((image) => image.decode())).then(() => {});
+    </script>
+  </body>
+</html>

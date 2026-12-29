@@ -11,25 +11,12 @@ section {
   position: relative;
   overflow: hidden;
 }
-iframe,
 svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: none;
-}
-#screenshot-1 {
-  width: 1280px;
-  height: 800px;
-}
-#tile {
-  width: 440px;
-  height: 280px;
-}
-#marquee {
-  width: 1400px;
-  height: 560px;
 }
 #share {
   width: 1200px;

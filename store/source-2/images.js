@@ -5,7 +5,7 @@ const field = { width: 1280, height: 776, bar: 56 };
 const mouse = `<svg viewBox="-104 -164 208 328" fill="none">${art.mouse({ line: "#101b29" })}</svg>`;
 const urls = {
   dashboard: "patchwork.example/overview",
-  people: "intranet.varden.example/people",
+  portraits: "contactsheet.example/portraits",
   offer: "kesselgym.example/join",
   lesson: "openhall.example/biology-1/4",
 };
@@ -15,8 +15,6 @@ page is shown, without a window. */
 const layouts = {
   screenshot: { headline: 1192, before: { x: 40, y: 528, width: 372 }, after: { x: 440, y: 268, width: 800 } },
   "screenshot-5": { headline: 460, before: { x: -372, y: 528, width: 784 }, after: { x: 604, y: 60, width: 636, height: 813 } },
-  "tile-small": { headline: 140, before: { x: -76, y: 172, width: 240 }, after: { x: 214, y: 0, width: 226, height: 280 } },
-  "tile-marquee": { headline: 512, before: { x: 472, y: 356, width: 368 }, after: { x: 880, y: 0, width: 520, height: 560 } },
 };
 
 const bar = (name) => `
@@ -45,33 +43,16 @@ function getWindow(page, file, { x, y, width }, view, isZoomed) {
     </div>`;
 }
 
-/* The others in the call. One is too close, and one shows us his ceiling. */
+/* The others in the call. They are a real team, all in the same photo. */
 function getCall({ x, y, width }, view) {
   const scale = width / field.width;
   const stage = 980 / field.width;
-  const { portrait } = people;
-  const close = portrait({ skin: "dark", hair: "curly", hairColor: "#1e1717", shirt: "#8a3b3b", background: "#d9c7a8", smile: 1 });
-  const usual = portrait({ skin: "rosy", hair: "fringe", hairColor: "#9b9ba0", shirt: "#50585f", background: "#b9c9d2", glasses: "#33383d", collar: "#ffffff" });
-  const tiles = [
-    ["Grace", close.replace("0 0 100 100", "19 20 62 43")],
-    ["Per", usual.replace("0 0 100 100", "-10 6 120 83").replace("M0 0H100V100H0Z", "M-20 0H120V100H-20Z")],
-    ["Henrik", `
-      <svg viewBox="0 0 244 168" fill="none">
-        <path d="M0 0H244V168H0Z" fill="#e9e4da" />
-        <path d="M0 0H244L196 60H40Z" fill="#f6f3ec" />
-        <path d="M118 0V22" stroke="#8d8576" stroke-width="3" />
-        <path d="M84 52Q86 22 118 22T152 52Z" fill="#d9a441" />
-        <ellipse cx="118" cy="52" rx="34" ry="5" fill="#fff6d8" />
-        <path d="M64 176C64 128 92 112 126 112C160 112 188 128 188 176Z" fill="#f3bda0" />
-        <path d="M98 158Q106 152 114 157M138 157Q146 152 154 158" stroke="#c98a6b" stroke-width="4" stroke-linecap="round" />
-      </svg>`],
-    ["Tom", `
-      <svg viewBox="0 0 244 168">
-        <path d="M0 0H244V168H0Z" fill="#323a45" />
-        <circle cx="122" cy="76" r="44" fill="#6d59a8" />
-        <text x="122" y="90" text-anchor="middle" font-size="38" fill="white">TR</text>
-      </svg>`],
-  ];
+  // Where they are in the photo: x, y, width. The height is the one of the tiles.
+  const team = [[575, 190, 385], [110, 30, 520], [845, 203, 380], [1172, 90, 400]];
+  const tiles = team.map(([x, y, width]) => {
+    const [right, bottom] = [1920 - x - width, 1080 - y - (width * 168) / 244];
+    return `<img src="photos/e6rPqzAteII.jpg" alt="" style="object-view-box: inset(${y}px ${right}px ${bottom}px ${x}px)" />`;
+  });
   const buttons = [
     "M37 26a7 7 0 0 1 14 0V38a7 7 0 0 1-14 0ZM31 36a13 13 0 0 0 26 0M44 50V57",
     "M27 32H49V52H27ZM49 39L60 33V51L49 45Z",
@@ -85,7 +66,7 @@ function getCall({ x, y, width }, view) {
         <img src="/captures/dashboard-zoomed.png" alt="" />
         ${cursor({ x: view.cursor.x * stage, y: view.cursor.y * stage }, 26 / scale)}
       </div>
-      ${tiles.map(([name, picture], i) => `<div class="tile" style="top: ${58 + i * 176}px">${picture}<span>${name}</span></div>`).join("")}
+      ${tiles.map((picture, i) => `<div class="tile" style="top: ${58 + i * 176}px">${picture}</div>`).join("")}
       <div class="buttons">
         ${buttons.map((path, i) => `
           <svg viewBox="0 0 88 88" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
@@ -159,7 +140,7 @@ async function compose(views, theme, font) {
   const logo = await (await fetch("../../dist/img/smooth-zoom.svg")).text();
   for (const el of document.querySelectorAll("svg-logo")) el.innerHTML = logo;
   const areas = {};
-  for (const section of document.querySelectorAll("section")) {
+  for (const section of document.querySelectorAll("section[data-page]")) {
     const { id, dataset } = section;
     const { page } = dataset;
     const file = `${page}-${dataset.view || "zoomed"}`;

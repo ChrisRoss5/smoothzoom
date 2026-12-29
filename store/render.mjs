@@ -1,6 +1,6 @@
-// Renders the images for the store into store/images/, and the ones for the readme into
-// store/readme/, with the real extension from dist/ in the installed Chrome (or the one in
-// CHROME). Also src/img/share.jpg, the preview of zoom.k1k1.dev in messengers.
+// Renders the images for the readme into store/readme/, with the real extension from dist/
+// in the installed Chrome (or the one in CHROME). Also src/img/share.jpg, the preview of
+// zoom.k1k1.dev in messengers. render-2.mjs renders the images for the store.
 // Usage: node store/render.mjs [--skip-animation]
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -10,7 +10,6 @@ import { createStage, openPopup, startServer } from "./stage.mjs";
 
 const { exp, log, round } = Math;
 const size = { width: 1280, height: 800 };
-const images = "store/images/";
 const readme = "store/readme/";
 
 const server = await startServer();
@@ -138,45 +137,26 @@ const { createPage, temporary } = chrome;
 const page = await createStage(chrome, size);
 const { setOptions, sendMouse, zoomTo } = page;
 const openPage = () => page.open(source + "page.html");
-for (const folder of [images, readme]) mkdirSync(folder, { recursive: true });
+mkdirSync(readme, { recursive: true });
 
 try {
   await openPage();
   await page.activate();
   await capturePopup();
-  await page.activate();
-  await openPage();
-  await setOptions({ transition: 0 });
-  const stops = await getStops();
-  await sendMouse("mousePressed", { x: 640, y: 400 }, { clickCount: 1 });
-  for (let i = 1; i < 5; i++) {
-    // A bit closer, so that the edge of the scene can't be in the picture
-    const stop = stops[i];
-    const view = { x: stop.x + 2 / stop.zoom, y: stop.y + 1.25 / stop.zoom };
-    await zoomTo(stop.zoom * (size.width / (size.width - 4)), () => view);
-    await page.capture(`${images}screenshot-${i + 1}.png`);
-  }
 
-  const imagePage = await createPage({ width: 1400, height: 2300 });
+  const imagePage = await createPage({ width: 1400, height: 800 });
   await imagePage.activate();
   await imagePage.open(source + "images.html");
-  const files = {
-    "screenshot-1": images + "screenshot-1.png",
-    tile: images + "tile-small.png",
-    marquee: images + "tile-marquee.png",
-    share: "src/img/share.jpg",
-  };
-  for (const [name, file] of Object.entries(files)) {
-    const { x, y, width, height } = await imagePage.evaluate(
-      `document.querySelector("#${name}").getBoundingClientRect().toJSON()`
-    );
-    await imagePage.capture(file, { x, y, width, height });
-  }
+  const { x, y, width, height } = await imagePage.evaluate(
+    `document.querySelector("#share").getBoundingClientRect().toJSON()`
+  );
+  await imagePage.capture("src/img/share.jpg", { x, y, width, height });
 
   if (!process.argv.includes("--skip-animation")) {
     await page.activate();
     await openPage();
-    await captureAnimation(stops);
+    await setOptions({ transition: 0 });
+    await captureAnimation(await getStops());
   }
 } finally {
   await chrome.close();

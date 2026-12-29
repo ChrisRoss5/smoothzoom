@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render.mjs` renders them again.
+The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render-2.mjs` (screenshots) and `node store/source-2/faces/render.mjs` (tiles) render them again.
 
 ## Title
 
@@ -75,8 +75,6 @@ Chrome doesn't let extensions run on its own pages, in its PDF viewer and here i
 
 Try it without installing: https://zoom.k1k1.dev
 Code, questions and ideas: https://github.com/ChrisRoss5/smoothzoom
-
-P.S. The five screenshots are one single page. Each one is hidden inside the one before it, and SmoothZoom itself went all the way in, to 1,088×. The last one contains the first one again.
 ```
 
 ## Images
