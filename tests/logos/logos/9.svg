@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="369" height="72" viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+<style>@keyframes sz-line{from{stroke-dashoffset:1.1}}.sz-line{stroke-dasharray:1.01 2;animation:sz-line .8s .15s cubic-bezier(.45,0,.3,1) backwards}.sz-line-2{animation-delay:.75s}.sz-line-t{animation-duration:.2s;animation-delay:.7s}</style>
+<g fill="none" stroke="#21a0ff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 0.77) scale(0.9759)">
+<path class="sz-line" pathLength="1" style="stroke:var(--ink,#36424f)" d="M26 18.5c-2.6-4.8-6.2-7.5-10.8-7.5c-6 0-10.2 4-10.2 9.8c0 6 5 8.6 10.6 10.6c6.4 2.2 11.4 4.6 11.4 11c0 6.4-5 10.6-11.8 10.6c-5.4 0-9.6-2.8-12-7.4"/>
+<path class="sz-line" pathLength="1" style="stroke:var(--ink,#36424f)" d="M35.5 53V25V33.6a8.6 8.6 0 0 1 17.2 0V53V33.6a8.6 8.6 0 0 1 17.2 0V47.5a5.5 5.5 0 0 0 5.5 5.5H90.9a14 14 0 1 0 -.01 0H124.9a14 14 0 1 0 -.01 0H145.4a5.5 5.5 0 0 0 5.5 -5.5V15V47.5a5.5 5.5 0 0 0 5.5 5.5H162.4a5.5 5.5 0 0 0 5.5 -5.5V11V33.6a8.6 8.6 0 0 1 17.2 0V53"/>
+<path class="sz-line sz-line-t" pathLength="1" style="stroke:var(--ink,#36424f)" d="M143.9 25h14"/>
+<path class="sz-line sz-line-2" pathLength="1" d="M196.1 11h26l-26 42H241.1a14 14 0 1 0 -.01 0H275.1a14 14 0 1 0 -.01 0H292.6a5.5 5.5 0 0 0 5.5 -5.5V25V33.6a8.6 8.6 0 0 1 17.2 0V53V33.6a8.6 8.6 0 0 1 17.2 0V53"/></g>
+</svg>

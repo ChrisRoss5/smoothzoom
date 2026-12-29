@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="369" height="72" viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+<g fill="none" stroke-miterlimit="9">
+<path style="stroke:var(--ink,#36424f)" stroke-width="2.36" transform="translate(1.5 29.51) scale(0.768)" d="M21 -5.68C19 -10.44 15.5 -12.82 11 -12.82C5 -12.82 1 -8.86 1 -3.31C1 2.24 6 4.62 11.5 6.6C17.5 8.78 22 10.96 22 16.91C22 22.86 17.5 26.82 11 26.82C5.5 26.82 1.5 24.04 -0.5 19.29"/>
+<path style="stroke:var(--ink,#36424f)" stroke-width="3.12" transform="translate(24.28 28.18) scale(0.815)" d="M0 28L0 0M0 9.85A8.29 8.29 0 0 1 8.29 1.56A8.29 8.29 0 0 1 16.57 9.85L16.57 28M16.57 9.85A8.29 8.29 0 0 1 24.86 1.56A8.29 8.29 0 0 1 33.15 9.85L33.15 28"/>
+<path style="stroke:var(--ink,#36424f)" stroke-width="3.99" transform="translate(69.21 26.85) scale(0.862)" d="M12.51 14A12.51 12.51 0 0 1 -6.25 24.83A12.51 12.51 0 0 1 -6.25 3.17A12.51 12.51 0 0 1 12.51 14z"/>
+<path style="stroke:var(--ink,#36424f)" stroke-width="4.84" transform="translate(98.52 25.53) scale(0.910)" d="M12.08 14A12.08 12.08 0 0 1 -6.04 24.46A12.08 12.08 0 0 1 -6.04 3.54A12.08 12.08 0 0 1 12.08 14z"/>
+<path stroke="#314e68" style="stroke:color-mix(in srgb,#1595f5 15%,var(--ink,#36424f))" stroke-width="5.66" transform="translate(115.17 24.2) scale(0.957)" d="M6 -9L6 19.17A6 6 0 0 0 12 25.17L15 25.17M-0.5 2.83L15 2.83"/>
+<path stroke="#2e5778" style="stroke:color-mix(in srgb,#1595f5 25%,var(--ink,#36424f))" stroke-width="6.45" transform="translate(136.67 22.87) scale(1.004)" d="M0 28L0 -14M0 12.4A9.17 9.17 0 0 1 9.17 3.22A9.17 9.17 0 0 1 18.35 12.4L18.35 28"/>
+<path stroke="#296290" style="stroke:color-mix(in srgb,#1595f5 39%,var(--ink,#36424f))" stroke-width="7.19" transform="translate(166.69 21.55) scale(1.052)" d="M0 -10.4L22.5 -10.4L1.5 24.4L24 24.4"/>
+<path stroke="#2274b2" style="stroke:color-mix(in srgb,#1595f5 60%,var(--ink,#36424f))" stroke-width="7.9" transform="translate(211.05 20.22) scale(1.099)" d="M10.55 14A10.55 10.55 0 0 1 -5.28 23.14A10.55 10.55 0 0 1 -5.28 4.86A10.55 10.55 0 0 1 10.55 14z"/>
+<path stroke="#1d82cf" style="stroke:color-mix(in srgb,#1595f5 77%,var(--ink,#36424f))" stroke-width="8.56" transform="translate(247.8 18.89) scale(1.147)" d="M10.22 14A10.22 10.22 0 0 1 -5.11 22.85A10.22 10.22 0 0 1 -5.11 5.15A10.22 10.22 0 0 1 10.22 14z"/>
+<path stroke="#188de4" style="stroke:color-mix(in srgb,#1595f5 90%,var(--ink,#36424f))" stroke-width="9.2" transform="translate(275.15 17.57) scale(1.194)" d="M0 28L0 0M0 14.22A9.62 9.62 0 0 1 9.62 4.6A9.62 9.62 0 0 1 19.25 14.22L19.25 28M19.25 14.22A9.62 9.62 0 0 1 28.87 4.6A9.62 9.62 0 0 1 38.49 14.22L38.49 28"/>
+</g>
+</svg>

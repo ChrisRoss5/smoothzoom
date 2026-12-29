@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="369" height="72" viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+<style>@keyframes sz-3c5{from{transform:rotate(var(--from))}}.sz-3c5{animation:sz-3c5 0.8s cubic-bezier(.5,0,.3,1) backwards}</style>
+<g transform="translate(3.19 4.41) scale(0.9515469999999999)">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6" style="stroke:var(--ink,#36424f)"><path d="M23.4 -34C21 -39 17 -42 12 -42C5.6 -42 1.4 -37.8 1.4 -32C1.4 -25.6 6.6 -23.2 12.6 -21.4C19.4 -19.3 24.6 -17 24.6 -10.600000000000001C24.6 -4 19 0 12.2 0C6.4 0 2 -2.8 0 -8" transform="translate(0 50)"/><path d="M0 0V-29M0 -20.2a8.8 8.8 0 0 1 17.6 0V0M17.6 -20.2a8.8 8.8 0 0 1 17.6 0V0" transform="translate(32.8 50)"/><path d="M6.5 -38V-6a6 6 0 0 0 6 6h2M0 -29h14.5" transform="translate(147.6 50)"/><path d="M0 0V-42M0 -19.4a9.6 9.6 0 0 1 19.2 0V0" transform="translate(169.7 50)"/><path d="M.5 -42h24L0 0h25.5" transform="translate(197.1 50)"/><path d="M0 0V-29M0 -20.2a8.8 8.8 0 0 1 17.6 0V0M17.6 -20.2a8.8 8.8 0 0 1 17.6 0V0" transform="translate(302.8 50)"/></g>
+<g fill="none" stroke="#21a0ff">
+<g transform="translate(90.7 35.5)"><circle r="6.9" stroke-width="4.6"/><g transform="rotate(-45)"><path class="sz-3c5" style="--from:0deg" stroke-width="4.6" stroke-linecap="round" d="M7.47 -12.43A14.5 14.5 0 1 1 -7.47 -12.43"/></g></g>
+<g transform="translate(126.9 35.5)"><circle r="6.9" stroke-width="4.6"/><g transform="rotate(-15)"><path class="sz-3c5" style="--from:-30deg" stroke-width="4.6" stroke-linecap="round" d="M7.47 -12.43A14.5 14.5 0 1 1 -7.47 -12.43"/></g></g>
+<g transform="translate(243.9 35.5)"><circle r="6.9" stroke-width="4.6"/><g transform="rotate(15)"><path class="sz-3c5" style="--from:-60deg" stroke-width="4.6" stroke-linecap="round" d="M7.47 -12.43A14.5 14.5 0 1 1 -7.47 -12.43"/></g></g>
+<g transform="translate(280.1 35.5)"><circle r="6.9" stroke-width="4.6"/><g transform="rotate(45)"><path class="sz-3c5" style="--from:-90deg" stroke-width="4.6" stroke-linecap="round" d="M7.47 -12.43A14.5 14.5 0 1 1 -7.47 -12.43"/></g></g>
+</g></g>
+</svg>
