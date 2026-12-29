@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system" data-texts="updated-2.1">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="../../theme.js"></script>
+    <script src="../../languages/list.js"></script>
+    <script src="../../languages/texts.js"></script>
+    <link rel="stylesheet" href="../../inject/style.css" />
+    <link rel="stylesheet" href="updated.css" />
+    <link rel="shortcut icon" href="../../img/icon-32.png" type="image/x-icon" />
+    <title data-text="title">What's new in SmoothZoom 2.1</title>
+  </head>
+  <body>
+    <header>
+      <a href="../../index.html"><img src="../../img/smooth-zoom.svg" alt="SmoothZoom" /></a>
+      <button class="language" aria-label="Language" data-text-aria-label="language"></button>
+      <button id="close" data-text="close" hidden>Close</button>
+    </header>
+    <main>
+      <div>
+        <h1 data-text="whatsNew">What's new in 2.1</h1>
+        <p data-text="intro">This one is about the looks. The zoom works the same as in 2.0.</p>
+        <h2 data-text="logo">A new logo</h2>
+        <p data-text="logoInfo">Its o's turn to your cursor while it's in the popup.</p>
+        <h2 data-text="dark">A dark theme</h2>
+        <p data-text="darkInfo">
+          The popup and all pages of SmoothZoom are light or dark like your system.
+          To switch, click the moon or the sun at the end of the options.
+        </p>
+        <h2 data-text="languages">13 languages</h2>
+        <p data-text="languagesInfo">Pick yours with the flag, next to the moon or the sun.</p>
+        <h2 data-text="small">Small changes in the popup</h2>
+        <ul>
+          <li data-text="list">The list of options is a bit taller.</li>
+          <li data-text="hold">
+            "Hold to zoom" can't be changed while "Scroll while zoomed" is on. The "?"
+            next to it now says why.
+          </li>
+        </ul>
+      </div>
+      <!-- The real popup -->
+      <div
+        id="pictures"
+        role="img"
+        aria-label="The popup in the light theme in English, and in the dark theme in Japanese"
+        data-text-aria-label="pictures"
+      >
+        <img src="popup-light.webp" width="356" height="412" alt="" />
+        <img src="popup-dark.webp" width="356" height="412" alt="" />
+      </div>
+    </main>
+    <footer>
+      <a href="../2.0/updated.html" data-text="before">What's new in 2.0</a>
+    </footer>
+
+    <!-- The extension works in here too -->
+    <script src="../../browser.js"></script>
+    <script src="../../languages/menu.js"></script>
+    <script src="../../sounds/sounds.js"></script>
+    <script src="../../storage.js"></script>
+    <script src="updated.js"></script>
+    <script src="../../inject/content-script.js"></script>
+  </body>
+</html>

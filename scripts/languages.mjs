@@ -15,6 +15,7 @@ const pages = {
     scripts: ["updated/2.0/updated", "updated/2.0/scenes", "updated/2.0/share"],
     hasSounds: true,
   },
+  "updated-2.1": { html: "updated/2.1/updated.html", scripts: ["updated/2.1/updated"] },
   donate: { html: "donate/index.html", scripts: ["donate/donate", "donate/methods"] },
 };
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");

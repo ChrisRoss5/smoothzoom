@@ -249,7 +249,7 @@ async function run(page) {
 async function checkOwnPages() {
   const root = await zoomer.worker.evaluate("chrome.runtime.getURL('')");
   await zoomer.setOptions({ holdToZoom: true });
-  for (const path of ["index.html", "updated/2.0/updated.html", "donate/index.html"]) {
+  for (const path of ["index.html", "updated/2.0/updated.html", "updated/2.1/updated.html", "donate/index.html"]) {
     const { press, wheel, release, getState, evaluate } = await zoomer.openPage(root + path);
     await zoomer.setOptions({ scrollInZoom: true });
     await press(cursor);
@@ -259,7 +259,7 @@ async function checkOwnPages() {
     await zoomer.setOptions({ scrollInZoom: false });
     await sleep(600);
     expect("and follows the options", (await getState()).isZoomed, false);
-    if (!path.startsWith("updated")) continue;
+    if (!path.startsWith("updated/2.0")) continue;
     // It has its own copy of some options, and makes these buttons on its own
     await evaluate("document.querySelector('#sounds [value=wood]').click()");
     await sleep(300);
@@ -293,6 +293,7 @@ async function checkDemo(url) {
   for (const [path, isReady] of [
     ["index.html", `document.querySelector("#content.ready")`],
     ["updated/2.0/updated.html", `document.querySelector("#freeze[aria-pressed]")`],
+    ["updated/2.1/updated.html", `document.querySelector(".language .flag")`],
   ]) {
     const page = await zoomer.openPage(`${url}dist/${path}`);
     expect(`${path} works on the website`, await page.evaluate(`!!${isReady}`), true);
@@ -309,6 +310,7 @@ async function checkWebsite() {
     ["/", "index.html"],
     ["/donate/", "donate/index.html"],
     ["/updated/2.0/updated", "updated/2.0/updated.html"],
+    ["/updated/2.1/updated", "updated/2.1/updated.html"],
     ["/updated/99.0/updated", "index.html"],
   ]) {
     await page.send("Fetch.enable", { patterns: [{ urlPattern: website + "/*" }] });

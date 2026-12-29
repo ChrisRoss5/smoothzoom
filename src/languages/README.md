@@ -4,7 +4,7 @@ Each language has a folder with the same files as `en/`, e.g. `de/popup.json`. T
 
 - `popup`: the popup of the extension
 - `welcome`: the page that opens after installing, which is also zoom.k1k1.dev. It has a copy of the popup, with the texts from there.
-- `updated-2.0`: what's new in version 2.0
+- `updated-2.0`, `updated-2.1`: what's new in these versions
 - `donate`: the donation page
 
 The build writes `en/`, so don't edit it. English is in the HTML (`data-text="key"`) and in the code (`getText("key", "English")`). The folder names are in `list.ts`. Check your files with `node tests/languages.mjs de`. If a text is missing, the pages show it in English.
@@ -85,6 +85,13 @@ About how many characters fit in Latin letters. Take 10% less for Cyrillic, and 
 | `plainList`, `close` | in the header, next to the language | 14, 10 |
 | `updated`, `newIn` | in the header, after the logo | 24 |
 | `nav...` | names of the scenes at the right edge | 20 |
+
+`updated-2.1`:
+
+| Keys | Where | Characters |
+| --- | --- | --- |
+| `whatsNew` | headline, two lines | 40 |
+| `close` | in the header, next to the language | 10 |
 
 `donate`:
 

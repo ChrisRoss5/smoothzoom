@@ -1,0 +1,18 @@
+{
+  "title": "What's new in SmoothZoom 2.1",
+  "language": "Language",
+  "close": "Close",
+  "whatsNew": "What's new in 2.1",
+  "intro": "This one is about the looks. The zoom works the same as in 2.0.",
+  "logo": "A new logo",
+  "logoInfo": "Its o's turn to your cursor while it's in the popup.",
+  "dark": "A dark theme",
+  "darkInfo": "The popup and all pages of SmoothZoom are light or dark like your system. To switch, click the moon or the sun at the end of the options.",
+  "languages": "13 languages",
+  "languagesInfo": "Pick yours with the flag, next to the moon or the sun.",
+  "small": "Small changes in the popup",
+  "list": "The list of options is a bit taller.",
+  "hold": "\"Hold to zoom\" can't be changed while \"Scroll while zoomed\" is on. The \"?\" next to it now says why.",
+  "pictures": "The popup in the light theme in English, and in the dark theme in Japanese",
+  "before": "What's new in 2.0"
+}

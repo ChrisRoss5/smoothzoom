@@ -1,0 +1,18 @@
+{
+  "title": "Les nouveautés de SmoothZoom 2.1",
+  "language": "Langue",
+  "close": "Fermer",
+  "whatsNew": "Nouveautés de la 2.1",
+  "intro": "Cette version concerne l’apparence. Le zoom fonctionne comme dans la 2.0.",
+  "logo": "Un nouveau logo",
+  "logoInfo": "Ses o se tournent vers le curseur tant qu’il est dans la fenêtre de l’extension.",
+  "dark": "Un thème sombre",
+  "darkInfo": "La fenêtre de l’extension et toutes les pages de SmoothZoom sont claires ou sombres, comme votre système. Pour changer, cliquez sur la lune ou le soleil à la fin des options.",
+  "languages": "13 langues",
+  "languagesInfo": "Choisissez la vôtre avec le drapeau, à côté de la lune ou du soleil.",
+  "small": "Petits changements dans la fenêtre de l’extension",
+  "list": "La liste des options est un peu plus haute.",
+  "hold": "« Maintenir pour zoomer » ne peut pas être modifié tant que « Défiler pendant le zoom » est activé. Le « ? » à côté explique maintenant pourquoi.",
+  "pictures": "La fenêtre de l’extension avec le thème clair en anglais, et avec le thème sombre en japonais",
+  "before": "Nouveautés de la 2.0"
+}

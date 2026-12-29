@@ -1,0 +1,18 @@
+{
+  "title": "SmoothZoom 2.1’deki yenilikler",
+  "language": "Dil",
+  "close": "Kapat",
+  "whatsNew": "2.1’deki yenilikler",
+  "intro": "Bu sürüm görünümle ilgili. Yakınlaştırma 2.0’daki gibi çalışıyor.",
+  "logo": "Yeni bir logo",
+  "logoInfo": "İmleç uzantı penceresindeyken logodaki o harfleri ona doğru döner.",
+  "dark": "Koyu tema",
+  "darkInfo": "Uzantı penceresi ve tüm SmoothZoom sayfaları, sistemin gibi açık veya koyu olur. Değiştirmek için seçeneklerin sonundaki aya veya güneşe tıkla.",
+  "languages": "13 dil",
+  "languagesInfo": "Kendi dilini, ayın veya güneşin yanındaki bayrakla seç.",
+  "small": "Uzantı penceresinde küçük değişiklikler",
+  "list": "Seçenek listesi biraz daha uzun.",
+  "hold": "“Yakınlaştırınca kaydır” açıkken “Basılı tutunca yakınlaştır” değiştirilemez. Yanındaki “?” artık nedenini söylüyor.",
+  "pictures": "Uzantı penceresi: açık temada İngilizce, koyu temada Japonca",
+  "before": "2.0’daki yenilikler"
+}

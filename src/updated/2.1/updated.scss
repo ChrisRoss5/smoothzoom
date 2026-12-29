@@ -1,0 +1,109 @@
+@use "../../theme";
+@use "../../language";
+
+$blue: #21a0ff;
+$ink: var(--heading, #1f2d3d);
+
+body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: 18px max(28px, 5vw) 28px;
+  color: var(--page-text, #4a5a70);
+  background: rgb(var(--page));
+  font: clamp(17px, 1.05vw, 24px) / 1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size-adjust: 0.5;
+}
+h1 {
+  margin: 0 0 0.3em;
+  color: $ink;
+  font: 300 clamp(38px, 4.4vw, 80px) / 1.08 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  margin: 1.3em 0 0.2em;
+  color: $ink;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+p,
+ul {
+  margin: 0;
+}
+ul {
+  padding-left: 1.1em;
+}
+li {
+  margin-bottom: 0.3em;
+}
+a,
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid $blue;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+  font-size: clamp(15px, 0.85vw, 20px);
+  a {
+    margin-right: auto;
+  }
+  img {
+    display: block;
+    height: 2.2em;
+  }
+  button {
+    padding: 4px 0;
+    border: none;
+    background: none;
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+}
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 40px 5vw;
+  padding: 40px 0;
+  @media (max-width: 950px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#pictures {
+  display: flex;
+  gap: 4%;
+  max-width: 740px;
+  img {
+    width: 48%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--line, rgba(#1f2d3d, 0.12)),
+      0 6px 24px var(--shade, rgba(#1f2d3d, 0.22));
+  }
+  img + img {
+    translate: 0 32px;
+  }
+}
+footer a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
