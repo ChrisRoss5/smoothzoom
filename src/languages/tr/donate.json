@@ -12,7 +12,7 @@
   "crypto": "Kripto",
   "cryptoCode": "Adresi içeren QR kod",
   "wallet": "Cüzdan",
-  "cryptoInfo": "Coin: <0/>. Ağ: <1/>. Başka her şey kaybolabilir.",
+  "cryptoInfo": "<0/> için, <1/> ağında. Başka her şey kaybolabilir.",
   "address": "Adres",
   "copy": "Kopyala",
   "walletApp": "Cüzdan uygulamasında aç",

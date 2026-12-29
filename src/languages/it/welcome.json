@@ -16,13 +16,13 @@
   "limits": "Funziona già nelle schede aperte. Non può funzionare nei PDF, sul Chrome Web Store e sulle pagine proprie del browser.",
   "limitsNamed": "Funziona già nelle schede aperte. Non può funzionare nei PDF, sul Chrome Web Store e sulle pagine proprie di <0/>.",
   "startZooming": "Inizia a zoomare",
-  "intro": "Ecco i problemi noti, dovuti ai limiti dei browser di oggi:",
+  "intro": "Ecco un elenco di problemi noti, causati dai limiti dei browser di oggi:",
   "fixedBackgrounds": "Sfondi fissi <0>Bassa</0>",
   "fixedBackgroundsText": "Durante lo zoom, l’elemento radice riceve lo stile transform e diventa così il blocco contenitore dei discendenti con posizione assoluta e fissa. Per mantenerli al loro posto nella vista, bisogna sommare la distanza di scorrimento alle loro coordinate. Dalla versione 2.0 questo funziona anche per gli elementi con fogli di stile di un’altra origine, che le estensioni non possono leggere. Restano gli elementi con <0>background-attachment: fixed</0>. Dentro un elemento trasformato, il browser tratta il loro sfondo come uno normale, quindi su una pagina già scorsa può spostarsi o sparire durante lo zoom.",
   "protectedFrames": "PDF incorporati e frame protetti <0>Bassa</0>",
   "protectedFramesText": "L’estensione funziona anche quando i frame sono annidati, in una sandbox o creati dinamicamente. Ogni frame riceve una funzione “messaggero”, che passa gli eventi registrati al frame principale. Questo condivide l’oggetto con lo stato attuale dello zoom con tutti gli altri frame, così restano sincronizzati. Però gli script di contenuto non vengono eseguiti nei PDF incorporati, nelle pagine di altre estensioni e nei frame che non si sono caricati. È quindi impossibile registrare eventi mentre il cursore è sopra di essi. Per zoomare verso un elemento così, attiva l’opzione “Disattiva interattività” nella finestra dell’estensione, inizia lo zoom in un punto qualsiasi intorno all’elemento, poi sposta il cursore sopra e continua a zoomare.",
-  "javascript": "Disattivare JavaScript <0>Bassa</0>",
-  "javascriptText": "Zoomare con JavaScript disattivato temporaneamente impedirebbe al contenuto di adattarsi e potrebbe migliorare le prestazioni, quindi sarebbe bello averlo come opzione nell’estensione. Ci sono due modi per farlo, ed entrambi hanno un problema:",
+  "javascript": "Attivare o disattivare JavaScript <0>Bassa</0>",
+  "javascriptText": "Zoomare con JavaScript disattivato temporaneamente impedirebbe al contenuto di adattarsi e potrebbe migliorare le prestazioni, quindi sarebbe bello averlo come opzione nella finestra dell’estensione. Ci sono due modi per farlo, ed entrambi hanno un problema:",
   "javascriptContentSettings": "<0>Content Settings API</0> può attivare o disattivare JavaScript solo per <1>tutte</1> le pagine di un sito, e la modifica ha effetto solo dopo aver ricaricato la pagina. Richiede anche un’autorizzazione con l’avviso forse più spaventoso per gli utenti: <2>“Modifica e concedi l’accesso a funzionalità come geolocalizzazione, microfono, videocamera, cookie e così via per tutti i tuoi siti web e le tue estensioni, inclusa questa estensione.”</2>",
   "javascriptDebugger": "<0>Debugger API</0> può farlo subito e per singola scheda. Però in ogni finestra appare una barra che dice che SmoothZoom <1>“ha iniziato il debug del browser”</1>. Questa autorizzazione non può essere facoltativa, quindi tutti vedrebbero questo avviso durante l’installazione: <2>“Accesso al backend del debugger delle pagine”</2>",
   "javascriptEnd": "Per ora, anche l’opzione “Usa screenshot” impedisce al contenuto di adattarsi, perché ingrandisce un’immagine della pagina.",
@@ -77,5 +77,5 @@
   "pin-firefox": "Non la vedi? Fai clic sul pezzo di puzzle, poi clic destro su SmoothZoom, e scegli “Aggiungi alla barra degli strumenti”.",
   "limits-firefox": "Funziona già nelle schede aperte. Non può funzionare nei PDF, su alcuni siti di Mozilla e sulle pagine proprie del browser.",
   "limitsNamed-firefox": "Funziona già nelle schede aperte. Non può funzionare nei PDF, su alcuni siti di Mozilla e sulle pagine proprie di <0/>.",
-  "javascriptText-firefox": "Zoomare con JavaScript disattivato temporaneamente impedirebbe al contenuto di adattarsi e potrebbe migliorare le prestazioni, quindi sarebbe bello averlo come opzione nell’estensione. In Firefox non è possibile."
+  "javascriptText-firefox": "Zoomare con JavaScript disattivato temporaneamente impedirebbe al contenuto di adattarsi e potrebbe migliorare le prestazioni, quindi sarebbe bello averlo come opzione nella finestra dell’estensione. In Firefox non è possibile."
 }

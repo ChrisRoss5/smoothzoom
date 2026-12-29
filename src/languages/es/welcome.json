@@ -15,14 +15,14 @@
   "pin": "¿No lo ves? Haz clic en la pieza de puzle que hay al lado y luego en la chincheta junto a SmoothZoom.",
   "limits": "Ya funciona en tus pestañas abiertas. No puede funcionar en archivos PDF, en Chrome Web Store ni en las páginas propias del navegador.",
   "limitsNamed": "Ya funciona en tus pestañas abiertas. No puede funcionar en archivos PDF, en Chrome Web Store ni en las páginas propias de <0/>.",
-  "startZooming": "Empezar",
-  "intro": "Estos son los problemas conocidos, debidos a los límites de los navegadores actuales:",
+  "startZooming": "Empezar a hacer zoom",
+  "intro": "Esta es una lista de problemas conocidos, causados por los límites de los navegadores actuales:",
   "fixedBackgrounds": "Fondos fijos <0>Baja</0>",
   "fixedBackgroundsText": "Al hacer zoom, el elemento raíz recibe el estilo transform y pasa a ser el bloque contenedor de los descendientes con posición absoluta y fija. Para que conserven su lugar en la vista, hay que sumar la distancia de desplazamiento a sus coordenadas. Desde la versión 2.0, esto también funciona con elementos cuyas hojas de estilo vienen de otro origen, que las extensiones no pueden leer. Quedan los elementos con <0>background-attachment: fixed</0>. Dentro de un elemento transformado, el navegador trata su fondo como uno normal, así que en una página desplazada puede moverse o desaparecer durante el zoom.",
   "protectedFrames": "PDF incrustados y marcos protegidos <0>Baja</0>",
   "protectedFramesText": "La extensión funciona incluso con marcos anidados, aislados (sandbox) o creados dinámicamente. Cada marco recibe una función «mensajera», que transmite los eventos registrados hasta el marco principal. Este comparte el objeto con el estado actual del zoom con todos los demás, para que todos sigan sincronizados. Sin embargo, los scripts de contenido no se ejecutan en PDF incrustados, páginas de otras extensiones ni marcos que no se han podido cargar. Por eso es imposible registrar eventos mientras el cursor está encima de ellos. Para hacer zoom hacia un elemento así, activa la opción «Desactivar interactividad» en la ventana de la extensión, empieza el zoom en cualquier lugar alrededor del elemento, mueve el cursor encima y sigue haciendo zoom.",
-  "javascript": "Desactivar JavaScript <0>Baja</0>",
-  "javascriptText": "Hacer zoom con JavaScript desactivado temporalmente evitaría que el contenido se adapte y podría mejorar el rendimiento, así que sería genial tenerlo como opción en la extensión. Hay dos maneras de hacerlo, y las dos tienen un problema:",
+  "javascript": "Activar o desactivar JavaScript <0>Baja</0>",
+  "javascriptText": "Hacer zoom con JavaScript desactivado temporalmente evitaría que el contenido se adapte y podría mejorar el rendimiento, así que sería genial tenerlo como opción en la ventana de la extensión. Hay dos maneras de hacerlo, y las dos tienen un problema:",
   "javascriptContentSettings": "<0>Content Settings API</0> solo puede activar o desactivar JavaScript en <1>todas</1> las páginas de un sitio web, y el cambio no se aplica hasta que se vuelve a cargar la página. También necesita un permiso con la que quizá sea la advertencia más aterradora para los usuarios: <2>«Cambiar y conceder acceso a funciones, como la geolocalización, el micrófono, la cámara, las cookies, etc., en todos tus sitios web y extensiones, incluida esta extensión.»</2>",
   "javascriptDebugger": "<0>Debugger API</0> puede hacerlo al instante y por pestaña. Sin embargo, en todas las ventanas aparece una barra que dice que SmoothZoom <1>«empezó a depurar este navegador»</1>. Ese permiso no puede ser opcional, así que todos los usuarios verían esta advertencia al instalarla: <2>«Acceder al servidor de depuración de página»</2>",
   "javascriptEnd": "Por ahora, la opción «Usar captura» también evita que el contenido se adapte, porque hace zoom en una imagen de la página.",
@@ -77,5 +77,5 @@
   "pin-firefox": "¿No lo ves? Haz clic en la pieza de puzle, haz clic derecho en SmoothZoom y elige «Fijar a la barra de herramientas».",
   "limits-firefox": "Ya funciona en tus pestañas abiertas. No puede funcionar en archivos PDF, en algunos sitios de Mozilla ni en las páginas propias del navegador.",
   "limitsNamed-firefox": "Ya funciona en tus pestañas abiertas. No puede funcionar en archivos PDF, en algunos sitios de Mozilla ni en las páginas propias de <0/>.",
-  "javascriptText-firefox": "Hacer zoom con JavaScript desactivado temporalmente evitaría que el contenido se adapte y podría mejorar el rendimiento, así que sería genial tenerlo como opción en la extensión. En Firefox no hay manera de hacerlo."
+  "javascriptText-firefox": "Hacer zoom con JavaScript desactivado temporalmente evitaría que el contenido se adapte y podría mejorar el rendimiento, así que sería genial tenerlo como opción en la ventana de la extensión. En Firefox no hay manera de hacerlo."
 }

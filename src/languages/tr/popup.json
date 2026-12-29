@@ -60,7 +60,7 @@
   "onlyInstalled": "Bu özelliği kullanmak için uzantıyı yükle.",
   "tooBig": "Bu dosya {size} MB. En fazla {max} MB olan bir dosya seç.",
   "silent": "Bu dosyada hiç ses yok. Başka birini seç.",
-  "tooLong": "Bu ses çok uzun ({length}). En fazla {max} olabilir.",
+  "tooLong": "Bu ses {length} uzunluğunda. En fazla {max} olan bir ses seç.",
   "cantPlay": "Tarayıcı bu dosyayı çalamıyor. MP3 veya WAV dosyası dene.",
   "sound-clock": "Saat",
   "sound-dial": "Kadran",

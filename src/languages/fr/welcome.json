@@ -15,14 +15,14 @@
   "pin": "Vous ne la voyez pas ? Cliquez sur la pièce de puzzle à côté, puis sur la punaise à côté de SmoothZoom.",
   "limits": "Il fonctionne déjà dans vos onglets ouverts, mais pas dans les PDF, ni sur le Chrome Web Store, ni sur les pages internes du navigateur.",
   "limitsNamed": "Il fonctionne déjà dans vos onglets ouverts, mais pas dans les PDF, ni sur le Chrome Web Store, ni sur les pages internes de <0/>.",
-  "startZooming": "C’est parti",
+  "startZooming": "Commencer à zoomer",
   "intro": "Voici la liste des problèmes connus, dus aux limites des navigateurs actuels :",
   "fixedBackgrounds": "Fonds fixes <0>Faible</0>",
   "fixedBackgroundsText": "Pendant le zoom, l’élément racine reçoit le style transform et devient ainsi le bloc conteneur des descendants en position absolue et fixe. Pour qu’ils gardent leur place dans la fenêtre d’affichage, il faut ajouter les distances de défilement à leurs coordonnées. Depuis la version 2.0, cela marche aussi pour les éléments dont les feuilles de style viennent d’une autre origine, que les extensions ne peuvent pas lire. Il reste les éléments avec <0>background-attachment: fixed</0>. Dans un élément transformé, le navigateur traite leur fond comme un fond normal : sur une page défilée, il peut donc se déplacer ou disparaître pendant le zoom.",
   "protectedFrames": "PDF intégrés et cadres protégés <0>Faible</0>",
   "protectedFramesText": "L’extension fonctionne même si les cadres sont imbriqués, isolés (sandbox) ou créés dynamiquement. Chaque cadre reçoit une fonction « messagère », qui transmet les événements enregistrés au cadre principal. Celui-ci partage l’état actuel du zoom avec tous les autres cadres, pour que chacun reste synchronisé. En revanche, les scripts de contenu ne s’exécutent pas dans les PDF intégrés, les pages d’autres extensions et les cadres qui n’ont pas pu se charger. Il est donc impossible d’enregistrer des événements tant que le curseur est au-dessus. Pour zoomer vers un tel élément, activez l’option « Désactiver l’interactivité » dans la fenêtre de l’extension, commencez le zoom n’importe où autour de l’élément, puis placez le curseur dessus et continuez à zoomer.",
-  "javascript": "Désactiver JavaScript <0>Faible</0>",
-  "javascriptText": "Zoomer avec JavaScript temporairement désactivé empêcherait le contenu de s’adapter et pourrait améliorer les performances. Ce serait donc une très bonne option pour l’extension. Il y a deux façons de le faire, et les deux posent problème :",
+  "javascript": "Activer ou désactiver JavaScript <0>Faible</0>",
+  "javascriptText": "Zoomer avec JavaScript temporairement désactivé empêcherait le contenu de s’adapter et pourrait améliorer les performances. Ce serait donc super de l’avoir comme option dans la fenêtre de l’extension. Il y a deux façons de le faire, et les deux posent problème :",
   "javascriptContentSettings": "<0>Content Settings API</0> ne peut activer ou désactiver JavaScript que pour <1>toutes</1> les pages d’un site, et le changement ne prend effet qu’après l’actualisation de la page. Il faut aussi une autorisation avec l’avertissement sans doute le plus effrayant pour les utilisateurs : <2>« Modifiez et accordez l’accès à des fonctionnalités telles que la géolocalisation, le micro, la caméra, les cookies, etc. pour tous vos sites Web et extensions, y compris celle-ci. »</2>",
   "javascriptDebugger": "<0>Debugger API</0> peut le faire instantanément et onglet par onglet. Mais une barre indiquant que SmoothZoom <1>« a démarré le débogage de ce navigateur »</1> apparaît dans chaque fenêtre. Cette autorisation ne peut pas être facultative, donc tout le monde verrait cet avertissement à l’installation : <2>« Accéder au système du débogueur de pages »</2>",
   "javascriptEnd": "Pour l’instant, l’option « Utiliser une capture » empêche aussi le contenu de s’adapter, car elle zoome une image de la page.",
@@ -42,7 +42,7 @@
   "samePopup": "C’est la même fenêtre que celle de l’icône de l’extension. Cliquez sur son titre pour revenir ici.",
   "sync": "Les paramètres se synchronisent avec le compte de votre navigateur. Pendant le zoom, <0/> fige la vue, puis la libère.",
   "shortcutChoice": "un raccourci de votre choix",
-  "slowWebsites": "Pour les sites lents, du plus efficace au moins efficace :",
+  "slowWebsites": "Pour les sites lents, le plus efficace d’abord :",
   "slowUseScreenshot": "<0/> <1>Cochez <2>Utiliser une capture</2></1>",
   "slowTransition": "<0/> Réduisez <1>Fluidité</1> à 0 ms",
   "slowAlwaysFollowCursor": "<0/> Décochez <1>Toujours suivre le curseur</1>",
@@ -77,5 +77,5 @@
   "pin-firefox": "Vous ne la voyez pas ? Cliquez sur la pièce de puzzle, faites un clic droit sur SmoothZoom et choisissez « Épingler à la barre d’outils ».",
   "limits-firefox": "Il fonctionne déjà dans vos onglets ouverts, mais pas dans les PDF, ni sur certains sites de Mozilla, ni sur les pages internes du navigateur.",
   "limitsNamed-firefox": "Il fonctionne déjà dans vos onglets ouverts, mais pas dans les PDF, ni sur certains sites de Mozilla, ni sur les pages internes de <0/>.",
-  "javascriptText-firefox": "Zoomer avec JavaScript temporairement désactivé empêcherait le contenu de s’adapter et pourrait améliorer les performances. Ce serait donc une très bonne option pour l’extension. Firefox ne le permet pas."
+  "javascriptText-firefox": "Zoomer avec JavaScript temporairement désactivé empêcherait le contenu de s’adapter et pourrait améliorer les performances. Ce serait donc super de l’avoir comme option dans la fenêtre de l’extension. Firefox ne le permet pas."
 }

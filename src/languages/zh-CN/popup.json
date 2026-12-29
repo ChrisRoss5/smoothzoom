@@ -60,7 +60,7 @@
   "onlyInstalled": "安装扩展程序后才能使用此功能。",
   "tooBig": "这个文件有 {size} MB，请选择不超过 {max} MB 的文件。",
   "silent": "这个文件没有声音，请选择另一个。",
-  "tooLong": "这个声音太长了（{length}），最长为 {max}。",
+  "tooLong": "这个声音长 {length}，请选择不超过 {max} 的声音。",
   "cantPlay": "浏览器无法播放这个文件，试试 MP3 或 WAV 文件。",
   "sound-clock": "时钟",
   "sound-dial": "旋钮",

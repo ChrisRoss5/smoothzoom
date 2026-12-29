@@ -15,14 +15,14 @@
   "pin": "Nie widzisz jej? Kliknij element układanki obok, a potem pinezkę przy SmoothZoom.",
   "limits": "Działa już w otwartych kartach. Nie może działać w plikach PDF, w Chrome Web Store ani na własnych stronach przeglądarki.",
   "limitsNamed": "Działa już w otwartych kartach. Nie może działać w plikach PDF, w Chrome Web Store ani na własnych stronach przeglądarki <0/>.",
-  "startZooming": "Zaczynamy",
-  "intro": "Oto znane problemy, które wynikają z ograniczeń dzisiejszych przeglądarek:",
+  "startZooming": "Zacznij powiększać",
+  "intro": "Oto lista znanych problemów, wynikających z ograniczeń dzisiejszych przeglądarek:",
   "fixedBackgrounds": "Nieruchome tła <0>Niska</0>",
   "fixedBackgroundsText": "Podczas powiększania element główny dostaje styl transform i przez to staje się blokiem zawierającym dla potomków pozycjonowanych absolutnie i na stałe. Aby zachowały swoje miejsce w widoku, do ich współrzędnych trzeba dodać odległość przewinięcia. Od wersji 2.0 działa to także dla elementów, których arkusze stylów pochodzą z innej domeny i których rozszerzenia nie mogą odczytać. Pozostają elementy z <0>background-attachment: fixed</0>. Wewnątrz przekształconego elementu przeglądarka traktuje ich tło jak zwykłe, więc na przewiniętej stronie może się ono w powiększeniu przesunąć lub zniknąć.",
   "protectedFrames": "Osadzone pliki PDF i chronione ramki <0>Niska</0>",
   "protectedFramesText": "Rozszerzenie działa nawet wtedy, gdy ramki są zagnieżdżone, odizolowane (sandbox) lub tworzone dynamicznie. Każda ramka dostaje funkcję „posłańca”, która przekazuje zarejestrowane zdarzenia do ramki głównej. Ta udostępnia obiekt z bieżącym stanem powiększenia wszystkim pozostałym ramkom, dzięki czemu są zsynchronizowane. Skrypty treści nie działają jednak w osadzonych plikach PDF, na stronach innych rozszerzeń i w ramkach, które się nie wczytały. Dlatego nie da się zarejestrować żadnych zdarzeń, gdy kursor jest nad nimi. Aby powiększyć taki element, włącz opcję „Wyłącz interaktywność” w okienku rozszerzenia, zacznij powiększać gdziekolwiek obok elementu, a potem przesuń nad niego kursor i powiększaj dalej.",
-  "javascript": "Wyłączanie JavaScriptu <0>Niska</0>",
-  "javascriptText": "Powiększanie z tymczasowo wyłączonym JavaScriptem nie pozwoliłoby treści się dostosowywać i mogłoby działać szybciej, więc świetnie byłoby mieć taką opcję w okienku rozszerzenia. Są na to dwa sposoby, a każdy z nich ma jakiś problem:",
+  "javascript": "Włączanie i wyłączanie JavaScriptu <0>Niska</0>",
+  "javascriptText": "Powiększanie z tymczasowo wyłączonym JavaScriptem nie pozwoliłoby treści się dostosowywać i mogłoby poprawić wydajność, więc świetnie byłoby mieć taką opcję w okienku rozszerzenia. Są na to dwa sposoby, a każdy z nich ma jakiś problem:",
   "javascriptContentSettings": "<0>Content Settings API</0> może przełączać JavaScript tylko dla <1>wszystkich</1> stron w witrynie, a zmiana działa dopiero po odświeżeniu strony. Wymaga też uprawnienia z chyba najstraszniejszym ostrzeżeniem dla użytkowników: <2>„Możesz zmieniać i przyznawać dostęp do funkcji takich jak geolokalizacja, mikrofon, aparat, pliki cookie itp. w przypadku wszystkich swoich stron i rozszerzeń, z tym rozszerzeniem włącznie.”</2>",
   "javascriptDebugger": "<0>Debugger API</0> może to zrobić od razu i dla pojedynczej karty. W każdym oknie pojawia się jednak pasek z informacją, że SmoothZoom <1>„rozpoczął debugowanie tej przeglądarki”</1>. To uprawnienie nie może być opcjonalne, więc każdy użytkownik zobaczyłby przy instalacji takie ostrzeżenie: <2>„Dostęp do backendu debugera stron”</2>",
   "javascriptEnd": "Na razie opcja „Używaj zrzutu ekranu” też nie pozwala treści się dostosowywać, bo powiększa obraz strony.",
@@ -77,5 +77,5 @@
   "pin-firefox": "Nie widzisz jej? Kliknij element układanki, potem kliknij SmoothZoom prawym przyciskiem i wybierz „Przypnij do paska narzędzi”.",
   "limits-firefox": "Działa już w otwartych kartach. Nie może działać w plikach PDF, w niektórych witrynach Mozilli ani na własnych stronach przeglądarki.",
   "limitsNamed-firefox": "Działa już w otwartych kartach. Nie może działać w plikach PDF, w niektórych witrynach Mozilli ani na własnych stronach przeglądarki <0/>.",
-  "javascriptText-firefox": "Powiększanie z tymczasowo wyłączonym JavaScriptem nie pozwoliłoby treści się dostosowywać i mogłoby działać szybciej, więc świetnie byłoby mieć taką opcję w okienku rozszerzenia. W Firefoksie nie da się tego zrobić."
+  "javascriptText-firefox": "Powiększanie z tymczasowo wyłączonym JavaScriptem nie pozwoliłoby treści się dostosowywać i mogłoby poprawić wydajność, więc świetnie byłoby mieć taką opcję w okienku rozszerzenia. W Firefoksie nie da się tego zrobić."
 }
