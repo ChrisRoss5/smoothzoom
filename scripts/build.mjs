@@ -45,7 +45,7 @@ if (isWatch) {
     const path = name && join("src", name);
     // Editors can replace files in multiple steps, and the last one counts
     if (path && existsSync(path) && !isCompiled(path)) copy(path);
-    if (/popup\.html$|cat\.svg$/.test(name)) packPopup();
+    if (/popup\.html$|(cat|smooth-zoom)\.svg$/.test(name)) packPopup();
   });
   watch("dist", { recursive: true }, (_event, name) => {
     try {
@@ -68,7 +68,7 @@ for (const name of readdirSync("dist", { recursive: true })) convert(name);
 process.exit(exitCodes.some(Boolean) ? 1 : 0);
 
 /* Browsers show the popup once all of its files are loaded, and each one takes time. So
-its scripts become a single file, and the cat goes right into the page. */
+its scripts become a single file, and the cat and the logo go right into the page. */
 function packPopup() {
   const html = readFileSync("src/popup/popup.html", "utf8");
   const scripts = getPopupScripts(html);
@@ -76,11 +76,14 @@ function packPopup() {
   if (!scripts.every((path) => existsSync(path))) return;
   const code = scripts.map((path) => readFileSync(path, "utf8")).join("\n");
   writeFileSync("dist/popup/all.js", code);
-  const [cat] = readFileSync("src/img/cat.svg", "utf8").match(/<g id="cat">[^]*?\n  <\/g>/);
   const packed = html
-    .replace(/<use href="[^"]+#cat" \/>/, () => cat)
+    .replace(/<use href="..\/img\/(.+?)#(.+?)" \/>/g, (_, file, id) => getPart(file, id))
     .replace(/<script [^]*<\/script>/, '<script src="all.js"></script>');
   writeFileSync("dist/popup/popup.html", packed);
+}
+function getPart(file, id) {
+  const svg = readFileSync("src/img/" + file, "utf8");
+  return svg.match(new RegExp(`<g id="${id}"[^]*?\\n  </g>`))[0];
 }
 function getPopupScripts(html) {
   const sources = [...html.matchAll(/<script src="(.+?)"/g)];

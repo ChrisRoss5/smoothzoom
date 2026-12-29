@@ -34,7 +34,7 @@
     <div id="overlay">
       <div id="installed">
         <header>
-          <img src="img/smooth-zoom.png" alt="SmoothZoom" />
+          <img src="img/smooth-zoom.svg" alt="SmoothZoom" />
           <span>is installed</span>
           <button class="skip">Skip</button>
         </header>
@@ -602,7 +602,9 @@
 
       <div id="popup">
         <a id="title" class="bright" target="_blank">
-          <img src="img/smooth-zoom-hq.png" />
+          <svg viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+            <use href="img/smooth-zoom.svg#logo" />
+          </svg>
         </a>
         <div id="warnings">
           <div class="search-warning warning" hidden>
@@ -932,3 +934,4 @@
     <script src="inject/content-script.js"></script>
   </body>
 </html>
+    <script src="popup/logo.js"></script>

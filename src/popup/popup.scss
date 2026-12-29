@@ -180,8 +180,8 @@ label {
   }
 }
 #title {
-  margin: 5px auto 0;
-  img {
+  margin: 5px 0 0;
+  > * {
     width: 90%;
   }
 }

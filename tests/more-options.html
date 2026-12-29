@@ -369,7 +369,9 @@
     <template id="popup-markup">
       <div id="popup">
         <a id="title" class="bright" target="_blank">
-          <img src="../img/smooth-zoom.png" />
+          <svg viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+            <use href="../img/smooth-zoom.svg#logo" />
+          </svg>
         </a>
         <div id="warnings">
           <div id="blocked" class="warning" hidden>
@@ -632,6 +634,7 @@
           const listeners = [];
           const change = (keys, pairs, callback) => {
             const changes = {};
+      <script src="logo.js"></script>
             for (const key of keys) changes[key] = { newValue: (values[key] = pairs[key]) };
             for (const listener of listeners) listener(changes);
             callback?.();
@@ -707,7 +710,9 @@
         const find = (selector) => document.querySelector(selector);
         const markup = find("#cat-markup").innerHTML + find("#popup-markup").innerHTML;
         const end = markup.indexOf("<script");
-        const content = markup.slice(0, end).replace("../img/cat.svg#cat", "#cat");
+        // Without a server, <use> can't load files
+        const content = markup.slice(0, end).replace("../img/cat.svg#cat", "#cat")
+          .replace(/<svg[^>]*>\s*<use href="(.+?)#logo"><\/use>\s*<\/svg>/, '<img src="$1" />');
         const scripts = markup.slice(end);
         const styles = `:root { --zoom-in: ${getZoomEasing()}; --zoom-out: ${getZoomEasing(true)}; }
           ${find("#two-pages").textContent} ${css}`;
