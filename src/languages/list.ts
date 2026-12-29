@@ -8,7 +8,7 @@ const languages: { [language: string]: string } = {
   hr: "Hrvatski",
   it: "Italiano",
   pl: "Polski",
-  "pt-BR": "Português (Brasil)",
+  "pt-BR": "Português",
   tr: "Türkçe",
   ru: "Русский",
   ja: "日本語",
