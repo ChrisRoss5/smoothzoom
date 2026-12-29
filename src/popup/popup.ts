@@ -362,7 +362,7 @@ if (isPresentation) {
   }
   function confirmReset(isConfirmed: boolean) {
     isResetConfirmed = isConfirmed;
-    resetEl.textContent = isConfirmed
+    resetEl.querySelector("span")!.textContent = isConfirmed
       ? getText("confirmReset", "Click again to reset")
       : getText("reset", "Reset all");
   }

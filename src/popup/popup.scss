@@ -380,6 +380,21 @@ label {
   display: flex;
   padding: 3px 11px 4px 9px;
 }
+#reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 4px 10px;
+  svg {
+    flex: none;
+    width: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
 #theme {
   width: 26px;
   height: 26px;
