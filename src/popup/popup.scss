@@ -116,10 +116,9 @@ label {
   translate: math.div($tabs, 2);
 }
 .bright {
-  transition: filter 150ms, scale 150ms;
+  transition: filter 150ms;
   &:hover {
     filter: brightness(1.25);
-    scale: 1.03;
     cursor: pointer;
   }
 }
