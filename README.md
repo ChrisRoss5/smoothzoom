@@ -29,7 +29,7 @@ It's like pinching on a phone, but with a mouse. The layout stays as it is: line
 
 How far can you go? This is one single page. The real extension zooms into it, frame by frame, until it finds the same page again:
 
-<p align="center"><img src="store/images/zoom.webp" width="720" alt="Zooming into a page: through the window of a cabin, into a page that a cat holds, into the options of the extension, and back to the first page"></p>
+<p align="center"><img src="store/readme/zoom.webp" width="720" alt="Zooming into a page: through the window of a cabin, into a page that a cat holds, into the options of the extension, and back to the first page"></p>
 
 ## How to use it
 
@@ -44,7 +44,7 @@ How far can you go? This is one single page. The real extension zooms into it, f
 
 Click the icon of the extension to change them. The texts are the same as behind the "?" in the popup, and *comments are in italics*. In the browser, the list is shorter and scrolls.
 
-<p align="center"><img src="store/images/popup.png" width="356" alt="The popup with all options, and a warning about Opera at the top"></p>
+<p align="center"><img src="store/readme/popup.png" width="356" alt="The popup with all options, and a warning about Opera at the top"></p>
 
 | Option | What it does |
 | --- | --- |
@@ -132,7 +132,8 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
 | `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. `logos/index.html` compares the current logo with the next one and all other designs, in a copy of the popup. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store and for Firefox's store |
-| `store/images/` | Images for both stores and this readme. All of them are rendered. |
+| `store/images/` | Images for both stores. The marquee is also at the top of this readme. All of them are rendered. |
+| `store/readme/` | The other images of this readme. They are rendered too. |
 | `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |
 | `feedback/` | Exported responses of the uninstall form, with the date in the name. Not in git, because they can contain email addresses. |
 
