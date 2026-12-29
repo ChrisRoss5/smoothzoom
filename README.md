@@ -123,6 +123,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
 | `src/updated/2.0/`, `src/updated/2.1/` | What's new in each version. The first one opens after updating from before 2.0, the other one only from its link. A new version gets its own folder and a link in `src/index.html`, so the old pages stay available. |
+| `src/updated/dates.ts` | When each version came to the Chrome Web Store. The pages show it behind the version, in the elements with `data-dated`. |
 | `src/img/browsers/` | Logos for the demo, scaled from the icons of the installed browsers. They belong to their owners, and SmoothZoom isn't affiliated with them. |
 | `src/img/share.jpg` | What messengers show for the link to the demo. `npm run store` renders it. |
 | `src/donate/` | Page behind "Donate" in the popup. All names, links and addresses are in `methods.ts`. |
@@ -168,6 +169,7 @@ On Windows, the tests use a copy of the installed Firefox in the temporary folde
 2. Push a tag with the same version, e.g. `git tag v2.1 && git push origin tag v2.1`.
 3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with a zip for each browser. Publish it, and upload `smoothzoom-v2.1.zip` to the Chrome Web Store.
 4. Upload `smoothzoom-v2.1-firefox.zip` to [Firefox's store](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/versions/submit/). Mozilla also [requires the source code](https://extensionworkshop.com/documentation/publish/source-code-submission/), because TypeScript and Sass get compiled: answer "Yes" there, and upload "Source code (zip)" of the same release.
+5. Once it's in the Chrome Web Store, add the date of that day to `src/updated/dates.ts` and push it. The website shows it right away, and the extension from its next version on.
 
 The reviewers build it again and compare the files. The note for them is in `store/listing.md`.
 

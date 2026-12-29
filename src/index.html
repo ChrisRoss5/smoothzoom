@@ -130,7 +130,7 @@
               Fixed backgrounds
               <strong class="low">Low</strong>
             </summary>
-            <div data-text="fixedBackgroundsText">
+            <div data-text="fixedBackgroundsText" data-dated>
               When zooming, the root element gets the transform style and
               consequently creates a containing block for absolute and fixed
               positioned descendants. To preserve their position in the viewport,
@@ -632,8 +632,8 @@
           </ul>
           <!-- Newest first -->
           <div id="versions" hidden>
-            <a href="updated/2.1/updated.html" target="_blank" data-text="whatsNew">What's new in 2.1</a> ·
-            <a href="updated/2.0/updated.html" target="_blank">2.0</a>
+            <a href="updated/2.1/updated.html" target="_blank" data-text="whatsNew" data-dated>What's new in 2.1</a> ·
+            <a href="updated/2.0/updated.html" target="_blank" data-dated>2.0</a>
           </div>
         </div>
       </div>
@@ -977,6 +977,7 @@
 
     <script src="browser.js"></script>
     <script src="languages/menu.js"></script>
+    <script src="updated/dates.js"></script>
     <script src="welcome/welcome.js"></script>
     <script src="donate/methods.js"></script>
     <script src="sounds/sounds.js"></script>

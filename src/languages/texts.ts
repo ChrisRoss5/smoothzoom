@@ -136,7 +136,7 @@ const pageLanguage = (() => {
     if (!parts.has(el))
       parts.set(
         el,
-        [...el.querySelectorAll("*")].filter((part) => part.parentElement!.closest(opaque) == el)
+        [...el.querySelectorAll("*:not(time)")].filter((part) => part.parentElement!.closest(opaque) == el)
       );
     const open = [el];
     el.textContent = "";

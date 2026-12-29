@@ -214,8 +214,8 @@
 
         <header>
           <img src="smooth-zoom.png" alt="SmoothZoom" />
-          <span data-text="newIn">New in 2.0</span>
-          <a id="current" href="../2.1/updated.html" data-text="current">Current version: 2.1</a>
+          <span data-text="newIn" data-dated>New in 2.0</span>
+          <a id="current" href="../2.1/updated.html" data-text="current" data-dated>Current version: 2.1</a>
           <a href="#list" data-text="plainList">Plain list</a>
           <button class="language" aria-label="Language" data-text-aria-label="language"></button>
           <button data-close data-text="close">Close</button>
@@ -225,7 +225,7 @@
     </main>
 
     <section id="list">
-      <h2 data-text="whatsNew">What's new in 2.0</h2>
+      <h2 data-text="whatsNew" data-dated>What's new in 2.0</h2>
       <p data-text="feedback">Many of these changes come from your feedback. Thank you!</p>
       <p class="key-tip" role="status" hidden>
         <span data-text="keyTip">
@@ -383,7 +383,7 @@
       </section>
       <footer>
         <button class="link" id="top" data-text="top">Back to the dot</button>
-        <a class="link" href="../2.1/updated.html" data-text="next">What's new in 2.1</a>
+        <a class="link" href="../2.1/updated.html" data-text="next" data-dated>What's new in 2.1</a>
         <a class="link" href="../../index.html" data-text="testPage">All settings on a test page</a>
         <button class="language" aria-label="Language" data-text-aria-label="language"></button>
       </footer>
@@ -406,6 +406,7 @@
 
     <script src="../../browser.js"></script>
     <script src="../../languages/menu.js"></script>
+    <script src="../dates.js"></script>
     <script src="../../background/icon.js"></script>
     <script src="../../sounds/sounds.js"></script>
     <script src="scenes.js"></script>

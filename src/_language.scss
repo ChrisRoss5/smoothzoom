@@ -14,6 +14,10 @@ html:lang(ja) {
 html:lang(ko) {
   word-break: keep-all;
 }
+/* Behind a version, see updated/dates.ts */
+time {
+  opacity: 0.6;
+}
 .language {
   display: inline-flex;
   align-items: center;
