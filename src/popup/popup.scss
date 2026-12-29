@@ -188,7 +188,7 @@ label {
   margin: 0 12px;
   font-size: 12px;
   &:has(> :not([hidden])) {
-    margin-top: 6px;
+    margin-bottom: 6px;
   }
 }
 #popup > #content {
@@ -197,7 +197,7 @@ label {
   flex: 0 1 auto;
   flex-direction: column;
   min-height: 0;
-  margin: 10px $tabs 0 0;
+  margin-right: $tabs;
   > .line {
     flex: none;
     opacity: calc(1 - var(--up)); // The arrow takes its place
@@ -223,7 +223,7 @@ label {
   position: relative;
   display: flex;
   min-height: 0;
-  max-height: 262.5px;
+  max-height: 272.5px;
   /* Up to the edge of the popup, for the info tabs */
   margin-right: -$tabs;
 }
