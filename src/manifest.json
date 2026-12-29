@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SmoothZoom – Quick Page Zoom",
-  "version": "2.0",
+  "version": "2.1",
   "description": "Hold right click and spin the wheel to zoom into any page. Like pinching on a phone, and the layout stays as it is.",
   "author": "Kristijan Rosandić",
   "offline_enabled": true,

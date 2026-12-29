@@ -165,9 +165,9 @@ On Windows, the tests use a copy of the installed Firefox in the temporary folde
 ### Release
 
 1. Raise `version` in `src/manifest.json` and commit it.
-2. Push a tag with the same version, e.g. `git tag v2.0 && git push origin tag v2.0`.
-3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with a zip for each browser. Publish it, and upload `smoothzoom-v2.0.zip` to the Chrome Web Store.
-4. Upload `smoothzoom-v2.0-firefox.zip` to [Firefox's store](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/versions/submit/). Mozilla also [requires the source code](https://extensionworkshop.com/documentation/publish/source-code-submission/), because TypeScript and Sass get compiled: answer "Yes" there, and upload "Source code (zip)" of the same release.
+2. Push a tag with the same version, e.g. `git tag v2.1 && git push origin tag v2.1`.
+3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with a zip for each browser. Publish it, and upload `smoothzoom-v2.1.zip` to the Chrome Web Store.
+4. Upload `smoothzoom-v2.1-firefox.zip` to [Firefox's store](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/versions/submit/). Mozilla also [requires the source code](https://extensionworkshop.com/documentation/publish/source-code-submission/), because TypeScript and Sass get compiled: answer "Yes" there, and upload "Source code (zip)" of the same release.
 
 The reviewers build it again and compare the files. The note for them is in `store/listing.md`.
 
