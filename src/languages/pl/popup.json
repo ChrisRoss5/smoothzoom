@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "W powiększeniu widok zawsze podąża za kursorem myszy. Skrót: <0/>.",
   "shortcutUnset": "nie ustawiono",
   "scrollInZoom": "Przewijaj w powiększeniu:",
-  "scrollInZoomInfo": "Kółko przewija stronę (w bok z klawiszem Shift), a powiększa tylko, gdy trzymasz wybrany klawisz.",
+  "scrollInZoomInfo": "Kółko przewija (z Shift w bok), a powiększa, gdy trzymasz wybrany klawisz. Jeśli to Shift, dalej powiększa <0/>.",
   "disableInteractivity": "Wyłącz interaktywność:",
   "disableInteractivityInfo": "Wyłącza interaktywność strony (CSS pointer-events) w powiększeniu.",
   "useScreenshot": "Używaj zrzutu ekranu:",

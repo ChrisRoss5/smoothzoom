@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Durante el zoom, la vista sigue siempre el cursor del ratón. Atajo: <0/>.",
   "shortcutUnset": "sin definir",
   "scrollInZoom": "Desplazarse con zoom:",
-  "scrollInZoomInfo": "La rueda desplaza la página (hacia los lados con Mayús) y solo hace zoom con la tecla elegida pulsada.",
+  "scrollInZoomInfo": "La rueda desplaza la página (con Mayús, de lado) y hace zoom con la tecla elegida. Si es Mayús, luego usa <0/>.",
   "disableInteractivity": "Desactivar interactividad:",
   "disableInteractivityInfo": "Desactiva la interactividad del sitio (CSS pointer-events) durante el zoom.",
   "useScreenshot": "Usar captura:",

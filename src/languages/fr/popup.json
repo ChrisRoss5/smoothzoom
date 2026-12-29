@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Pendant le zoom, la vue suit toujours le curseur de la souris. Raccourci : <0/>.",
   "shortcutUnset": "non défini",
   "scrollInZoom": "Défiler pendant le zoom :",
-  "scrollInZoomInfo": "La molette fait défiler la page (sur le côté avec Maj) et ne zoome que si la touche choisie est enfoncée.",
+  "scrollInZoomInfo": "La molette fait défiler (de côté avec Maj) et zoome avec la touche choisie. Si c’est Maj, utilisez ensuite <0/>.",
   "disableInteractivity": "Désactiver l’interactivité :",
   "disableInteractivityInfo": "Désactive l’interactivité du site (CSS pointer-events) pendant le zoom.",
   "useScreenshot": "Utiliser une capture :",

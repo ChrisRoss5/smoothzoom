@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "확대 중에 화면이 항상 마우스 커서를 따라가요. 단축키: <0/>",
   "shortcutUnset": "설정 안 됨",
   "scrollInZoom": "확대 중 스크롤:",
-  "scrollInZoomInfo": "휠로 페이지를 스크롤하고(Shift를 누르면 가로로), 선택한 키를 누르고 있을 때만 확대해요.",
+  "scrollInZoomInfo": "휠로 스크롤하고(Shift는 가로로), 선택한 키를 누르는 동안만 확대해요. 그 키가 Shift면 그다음엔 <0/>로 확대해요.",
   "disableInteractivity": "페이지 상호작용 끄기:",
   "disableInteractivityInfo": "확대 중에 사이트의 상호작용(CSS pointer-events)을 꺼요.",
   "useScreenshot": "스크린샷 사용:",

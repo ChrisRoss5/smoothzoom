@@ -119,6 +119,8 @@ async function run(page) {
   await sleep(600);
   await expectEnd("ends when hold mode gets enabled");
 
+  await checkShiftScroll(page);
+
   await page.evaluate(`for (const view of [window, frames[0]])
     view.addEventListener("contextmenu", () => (view.hasMenu = true))`);
   for (const transition of [200, 0]) {
@@ -244,6 +246,74 @@ async function run(page) {
     await expectScale(`${key} is the default on ${platform}`, 2);
     await release(cursor, key);
   }
+}
+/* With Shift as the activation key, it also has to scroll sideways after its release */
+async function checkShiftScroll(page) {
+  const { press, release, wheel, getState, evaluate } = page;
+  const expectScale = async (name, scale) => expect(name, (await getState()).scale, scale);
+  const setWidth = (width) =>
+    evaluate(`for (const view of [window, frames[0]]) {
+      view.document.body.style.width = "${width}";
+      view.scrollTo(0, 0);
+      view.addEventListener("keyup", ({ key }) => (window.lastKey = key));
+    }`);
+  const repeatShift = () =>
+    page.send("Input.dispatchKeyEvent", {
+      type: "keyDown",
+      key: "Shift",
+      code: "ShiftLeft",
+      windowsVirtualKeyCode: 16,
+      modifiers: 8,
+      autoRepeat: true,
+    });
+  await zoomer.setOptions({ activationKey: "shiftKey", scrollInZoom: true });
+  await setWidth("5000px");
+  for (const [place, point, view, focused] of [
+    ["", cursor, "window", "window"],
+    ["over an iframe, ", inFrame, "frames[0]", "window"],
+    ["in a focused iframe, ", inFrame, "frames[0]", "frames[0]"],
+    ["next to a focused iframe, ", cursor, "window", "frames[0]"],
+  ]) {
+    await evaluate(`{ ${focused}.focus(); window.lastKey = ""; }`);
+    const getLeft = () => evaluate(`${view}.scrollX`);
+    await press(point, "altKey");
+    await wheel(point, -100, "altKey");
+    await release(point, "altKey");
+    await expectScale(`${place}Alt doesn't start the zoom of Shift`, 1);
+    expect("and the page gets its release", await evaluate("lastKey"), "Alt");
+    await evaluate(`{ ${view}.scrollTo(0, 0); window.lastKey = ""; }`);
+    await press(point, "shiftKey");
+    await wheel(point, -100, "shiftKey");
+    await wheel(point, -100, "shiftKey");
+    await expectScale(`${place}Shift zooms until its release`, 3);
+    await release(point, "shiftKey");
+    await press(point, "shiftKey");
+    await wheel(point, 100, "shiftKey");
+    if (!zoomer.isFirefox) await repeatShift(); // Like Windows while it's held
+    expect(`${place}Shift scrolls sideways after its release`, (await getLeft()) > 0, true);
+    await expectScale("and doesn't zoom", 3);
+    await release(point, "shiftKey");
+    await expectScale("and its release keeps the zoom", 3);
+    await evaluate("window.lastKey = ''");
+    await press(point, "altKey");
+    await wheel(point, 100, "altKey");
+    await expectScale(`${place}Alt zooms then`, 2);
+    await release(point, "altKey");
+    await expectScale("and its release keeps the zoom", 2);
+    expect("and can't open the menu of the browser", await evaluate("lastKey"), "");
+    const left = await getLeft();
+    await press(point, "shiftKey");
+    await wheel(point, 100, "shiftKey");
+    await release(point, "shiftKey");
+    expect("and Shift still scrolls", (await getLeft()) > left, true);
+    await press(point, "shiftKey");
+    await release(point, "shiftKey");
+    expect(`${place}Shift alone ends the zoom`, (await getState()).isZoomed, false);
+    await evaluate(`${view}.scrollTo(0, 0)`);
+  }
+  await setWidth("");
+  await evaluate("window.focus()");
+  await zoomer.setOptions({ activationKey: "rightClick", scrollInZoom: false });
 }
 /* They load the scripts on their own, and one of them could be missing */
 async function checkOwnPages() {

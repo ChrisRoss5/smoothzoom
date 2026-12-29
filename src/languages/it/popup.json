@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Durante lo zoom, la vista segue sempre il cursore del mouse. Scorciatoia: <0/>.",
   "shortcutUnset": "non impostata",
   "scrollInZoom": "Scorri durante lo zoom:",
-  "scrollInZoomInfo": "La rotellina fa scorrere la pagina (di lato con Maiusc) e zooma solo mentre il tasto scelto è premuto.",
+  "scrollInZoomInfo": "La rotellina scorre la pagina (di lato con Maiusc) e zooma col tasto scelto premuto. Se è Maiusc, poi usa <0/>.",
   "disableInteractivity": "Disattiva interattività:",
   "disableInteractivityInfo": "Disattiva l’interattività del sito (CSS pointer-events) durante lo zoom.",
   "useScreenshot": "Usa screenshot:",

@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Durante o zoom, a visualização sempre segue o cursor do mouse. Atalho: <0/>.",
   "shortcutUnset": "não definido",
   "scrollInZoom": "Rolar com zoom:",
-  "scrollInZoomInfo": "A rodinha rola a página (para os lados com Shift) e só dá zoom enquanto a tecla escolhida está pressionada.",
+  "scrollInZoomInfo": "A rodinha rola a página (para os lados com Shift) e dá zoom com a tecla escolhida. Se for Shift, depois use <0/>.",
   "disableInteractivity": "Desativar interatividade:",
   "disableInteractivityInfo": "Desativa a interatividade do site (CSS pointer-events) durante o zoom.",
   "useScreenshot": "Usar captura de tela:",

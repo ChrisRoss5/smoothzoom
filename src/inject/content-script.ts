@@ -74,6 +74,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let lastClickTime = -1e5;
   /* If another key was pressed along with the activation key, e.g. Ctrl + C */
   let isShortcut = false;
+  /* If Shift scrolled sideways, so its release keeps the zoom, see isZoomKept() */
+  let isShiftScroll = false;
   /* The key was used for zooming, so its release still shouldn't open a menu */
   let isWheelIgnored = false;
   /* Wheel steps that are still moving the page, see glide() */
@@ -104,7 +106,6 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let htmlBorder = { x: 0, y: 0 };
   /* Space on the left of the viewport, with "scrollbar-gutter: both-edges" */
   let leftGutter = 0;
-  let isDoubleClick = false;
   /* While it's open, the service worker animates the icon in the toolbar. It
   closes on its own if the page is gone, so the icon can't get stuck. */
   let iconPort: chrome.runtime.Port | undefined;
@@ -121,6 +122,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     isExitingZoom: false,
     isRightClickPressed: false,
     inFullscreenZoom: false,
+    /* The key was released, but the zoom stays until its next release */
+    isDoubleClick: false,
   };
   /* Frames that sent a message. This includes the ones in shadow roots, which
   can't be found with document.querySelectorAll(). */
@@ -257,7 +260,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           return;
         }
         // Stay in zoom when the key is released
-        if (isKeyPressed) isDoubleClick = false;
+        if (isKeyPressed && !helpers.isZoomKept()) state.isDoubleClick = false;
       }
       listeners.stopEvent(e, true);
       if (state.isPreparingZoom || state.isExitingZoom) return;
@@ -284,7 +287,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           throw error;
         }
         // The key was released before the screenshot was ready
-        if (isDoubleClick && helpers.isHoldMode())
+        if (state.isDoubleClick && helpers.isHoldMode())
           return control.exitZoom(true);
       }
       control.scale(e, isStart);
@@ -297,7 +300,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           listeners.onMouseup({ button: 2 } as MouseEvent);
         else if (helpers.isHoldMode())
           control.exitZoom(true);
-        else if (!state.isExitingZoom) isDoubleClick = true; // As if released
+        else if (!state.isExitingZoom) state.isDoubleClick = true; // As if released
       }
       if (!state.inZoom || state.isExitingZoom) return;
       // After a pause, the wheel often turns after the cursor moved
@@ -322,7 +325,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // Using sleep to allow onContextmenu() before state.inZoom == false. With 0,
       // it would continue before the next event if the transition is also 0.
       if (state.inZoom) utils.sleep(1).then(() => control.exitZoom());
-      else if (state.isPreparingZoom) isDoubleClick = true;
+      else if (state.isPreparingZoom) state.isDoubleClick = true;
     },
     /* Some pages open their own menu here instead of on contextmenu, e.g. Google
     Maps. They still get the event on html, because it can end dragging. */
@@ -340,7 +343,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (!e.defaultPrevented) state.isRightClickPressed = false;
     },
     onKeydown(e: KeyboardEvent) {
-      if (!e.repeat) isWheelIgnored = false;
+      if (!e.repeat) isWheelIgnored = isShiftScroll = false;
       if (!e.repeat && helpers.isZoomOver(e)) control.prepareSound();
       isTabPressed = e.key == "Tab";
       isShortcut = !helpers.isZoomOver(e);
@@ -349,7 +352,11 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     /* The key was pressed in a frame */
     onPrepareSound() {
+      isShiftScroll = false;
       control.prepareSound();
+    },
+    onShiftScroll() {
+      isShiftScroll = true;
     },
     /* Links can scroll the page */
     onClick(e: MouseEvent) {
@@ -374,16 +381,22 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     async onKeyup(e: KeyboardEvent) {
       isTabPressed = false;
+      // It would open the menu of the browser
+      if (e.key == "Alt" && helpers.isZoomKept()) return listeners.stopEvent(e);
       if (!helpers.isZoomOver(e)) return;
+      if (isShiftScroll && helpers.isZoomKept()) {
+        isShiftScroll = false;
+        return;
+      }
       const { isFrameEvent, isFrameShortcut } = e as any;
       const isIgnored = isFrameEvent ? isFrameShortcut : isShortcut;
       if (state.inZoom && isIgnored && !helpers.isHoldMode()) {
-        isDoubleClick = true; // The next release exits the zoom
+        state.isDoubleClick = true; // The next release exits the zoom
         return;
       }
       listeners.stopEvent(e);
       if (state.inZoom) control.exitZoom();
-      else if (state.isPreparingZoom) isDoubleClick = true;
+      else if (state.isPreparingZoom) state.isDoubleClick = true;
     },
     onScroll(e: Event) {
       if (!state.inZoom || targetEl != html) return;
@@ -579,7 +592,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (!data?.event?.isFrameEvent || !source || helpers.isAbandoned()) return;
       // Pages can send messages too
       const isAllowed =
-        /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|PrepareSound|FrameReady)$/;
+        /^on(Wheel|Mousemove|Mousedown|Mouseup|Keyup|PrepareSound|ShiftScroll|FrameReady)$/;
       if (!isAllowed.test(data.listener)) return;
       if (!frames.has(source)) frames.set(source, undefined);
       if (data.listener == "onFrameReady") {
@@ -594,6 +607,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       listeners[data.listener](data.event);
     },
     onStateChange(target: typeof sharedState, key: string, value: boolean) {
+      if (target[key as keyof typeof target] == value) return true;
       target[key as keyof typeof target] = value;
       utils.shareState(target);
       control.updateIcon();
@@ -1235,7 +1249,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       screenshotEl = screenshotImg = undefined;
       targetEl = html;
       state.inFullscreenZoom = false;
-      isDoubleClick = false;
+      state.isDoubleClick = false;
     },
     scale(e: WheelEvent, isStart: boolean) {
       control.stopGlide();
@@ -1351,11 +1365,11 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     async exitZoom(force?: boolean) {
       if (state.isExitingZoom) return;
-      if (!isDoubleClick && !helpers.isHoldMode() && !force) {
-        isDoubleClick = true;
+      if (!state.isDoubleClick && !helpers.isHoldMode() && !force) {
+        state.isDoubleClick = true;
         return;
       }
-      isDoubleClick = false;
+      state.isDoubleClick = false;
       state.isExitingZoom = true;
       // One for the way back, unless the wheel already went all of it
       if (zoomLevel) control.playSound(-Math.sign(zoomLevel), 0);
@@ -1520,7 +1534,18 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         (state.isRightClickPressed && storage.activationKey == "rightClick") ||
         (e.altKey && storage.activationKey == "altKey") ||
         (e.ctrlKey && storage.activationKey == "ctrlKey") ||
-        (e.shiftKey && storage.activationKey == "shiftKey")
+        (storage.activationKey == "shiftKey" &&
+          (helpers.isZoomKept() ? e.altKey : e.shiftKey))
+      );
+    },
+    /* Shift is also needed to scroll sideways. So after its release, it only does
+    that, and Alt changes the zoom. */
+    isZoomKept() {
+      return (
+        state.isDoubleClick &&
+        state.inZoom &&
+        storage.activationKey == "shiftKey" &&
+        helpers.isScrollMode()
       );
     },
     /* Touchpads and Magic Mouse keep sending events for a while after the fingers
@@ -1532,7 +1557,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const isRegular =
         (isKeyPressed && helpers.isMacWheel(e)) ||
         helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
-      const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
+      const isContinued = isRecent && !isRegular;
+      const isReady = isContinued ? gesture.isReady : isKeyPressed;
+      if (e.shiftKey && !isContinued && helpers.isZoomKept())
+        listeners.onShiftScroll();
       gesture = { time, isRegular, isReady };
       if (isRegular) helpers.measureStep(e);
       // Touchpads can look like a wheel by chance, with any size

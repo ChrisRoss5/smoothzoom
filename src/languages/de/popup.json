@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Der Ausschnitt folgt im Zoom immer dem Mauszeiger. Tastenkombination: <0/>.",
   "shortcutUnset": "nicht festgelegt",
   "scrollInZoom": "Im Zoom scrollen:",
-  "scrollInZoomInfo": "Das Mausrad scrollt die Seite (mit Umschalt seitwärts) und zoomt nur, solange du die gewählte Taste drückst.",
+  "scrollInZoomInfo": "Das Mausrad scrollt (mit Umschalt seitwärts) und zoomt, solange du die Taste drückst. Ist es Umschalt, zoomt <0/> weiter.",
   "disableInteractivity": "Interaktivität aus:",
   "disableInteractivityInfo": "Schaltet die Interaktivität der Website (CSS pointer-events) im Zoom aus.",
   "useScreenshot": "Screenshot verwenden:",

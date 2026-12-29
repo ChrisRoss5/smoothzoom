@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "ズーム中、表示範囲が常にマウスカーソルを追います。ショートカット：<0/>",
   "shortcutUnset": "未設定",
   "scrollInZoom": "ズーム中にスクロール：",
-  "scrollInZoomInfo": "ホイールでページをスクロールし（Shiftで横方向）、選んだキーを押している間だけズームします。",
+  "scrollInZoomInfo": "ホイールでスクロールし（Shiftで横方向）、選んだキーを押す間だけズームします。Shiftなら続きは<0/>で。",
   "disableInteractivity": "ページの操作を無効化：",
   "disableInteractivityInfo": "ズーム中、サイトの操作（CSSのpointer-events）を無効にします。",
   "useScreenshot": "スクリーンショットを使う：",

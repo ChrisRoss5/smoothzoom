@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "缩放时，画面始终跟随鼠标光标。快捷键：<0/>。",
   "shortcutUnset": "未设置",
   "scrollInZoom": "放大时滚动页面：",
-  "scrollInZoomInfo": "滚轮用来滚动页面（按住 Shift 则横向滚动），只有按住所选的键时才缩放。",
+  "scrollInZoomInfo": "滚轮用来滚动页面（按住 Shift 则横向滚动），只有按住所选的键时才缩放。如果该键是 Shift，则用 <0/> 继续缩放。",
   "disableInteractivity": "禁用页面交互：",
   "disableInteractivityInfo": "缩放时禁用网站的交互（CSS pointer-events）。",
   "useScreenshot": "使用截图：",

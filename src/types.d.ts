@@ -81,7 +81,7 @@ declare namespace chrome.storage {
 }
 
 interface MessageData {
-  listener: "onWheel" | "onMousemove" | "onMousedown" | "onMouseup" | "onKeyup" | "onPrepareSound" | "onFrameReady";
+  listener: "onWheel" | "onMousemove" | "onMousedown" | "onMouseup" | "onKeyup" | "onPrepareSound" | "onShiftScroll" | "onFrameReady";
   event: any;
   frameId?: number;
 }

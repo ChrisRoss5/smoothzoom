@@ -51,7 +51,7 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **RClick, Alt, Ctrl, Shift** | Choose a key, hold it, and use mousewheel to zoom. Default: Right Mouse Click (RClick)<br>*Right click is the default only on Windows. Mac and Linux open the menu as soon as you press it, so the default there is <kbd>Option</kbd> or <kbd>Alt</kbd>. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse.* |
 | **Hold to zoom** | When disabled, use the chosen key again to exit zoom. It can't work with "Scroll while zoomed". |
 | **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Q.<br>*When disabled, the view stays where it is.* |
-| **Scroll while zoomed** | The wheel scrolls the page (horizontally with Shift), and zooms only while the chosen key is pressed.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
+| **Scroll while zoomed** | The wheel scrolls (sideways with Shift), and zooms while the chosen key is pressed. If it's Shift, Alt zooms further.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
 | **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
 | **Use screenshot** | Takes a screenshot of the page right before zooming, and zooms into that.<br>*Helps the most if a website is slow. It gets blurry sooner, videos stand still, and "Scroll while zoomed" doesn't work with it.* |
 | **Strength** | How much each step of the wheel zooms in. Below 100%, the steps are 10 times smaller. |

@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: <0/>.",
   "shortcutUnset": "not set",
   "scrollInZoom": "Scroll while zoomed:",
-  "scrollInZoomInfo": "The wheel scrolls the page (horizontally with Shift), and zooms only while the chosen key is pressed.",
+  "scrollInZoomInfo": "The wheel scrolls (sideways with Shift), and zooms while the chosen key is pressed. If it's Shift, <0/> zooms further.",
   "disableInteractivity": "Disable interactivity:",
   "disableInteractivityInfo": "Disables website interactivity (CSS pointer-events) while in zoom.",
   "useScreenshot": "Use screenshot:",

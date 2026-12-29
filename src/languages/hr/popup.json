@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Dok je zumirano, prikaz uvijek prati kursor miša. Prečac: <0/>.",
   "shortcutUnset": "nije postavljen",
   "scrollInZoom": "Skrolaj dok je zumirano:",
-  "scrollInZoomInfo": "Kotačić skrola stranicu (vodoravno uz Shift), a zumira samo dok držiš odabranu tipku.",
+  "scrollInZoomInfo": "Kotačić skrola stranicu (vodoravno uz Shift), a zumira samo dok držiš odabranu tipku. Ako je to Shift, dalje zumira <0/>.",
   "disableInteractivity": "Isključi interaktivnost:",
   "disableInteractivityInfo": "Isključuje interaktivnost stranice (CSS pointer-events) dok je zumirano.",
   "useScreenshot": "Koristi snimku zaslona:",

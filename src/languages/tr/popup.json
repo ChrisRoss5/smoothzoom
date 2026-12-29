@@ -15,7 +15,7 @@
   "alwaysFollowCursorInfo": "Yakınlaştırma sırasında görünüm hep fare imlecini takip eder. Kısayol: <0/>.",
   "shortcutUnset": "ayarlanmadı",
   "scrollInZoom": "Yakınlaştırınca kaydır:",
-  "scrollInZoomInfo": "Tekerlek sayfayı kaydırır (Shift ile yana) ve yalnızca seçtiğin tuş basılıyken yakınlaştırır.",
+  "scrollInZoomInfo": "Tekerlek sayfayı kaydırır (Shift ile yana) ve yalnızca seçtiğin tuş basılıyken yakınlaştırır. Tuş Shift ise sonra <0/> yakınlaştırır.",
   "disableInteractivity": "Etkileşimi kapat:",
   "disableInteractivityInfo": "Yakınlaştırma sırasında sitenin etkileşimini (CSS pointer-events) kapatır.",
   "useScreenshot": "Ekran görüntüsü kullan:",

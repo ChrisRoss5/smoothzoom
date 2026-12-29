@@ -20,6 +20,7 @@ function run() {
     isExitingZoom: false,
     isRightClickPressed: false,
     inFullscreenZoom: false,
+    isDoubleClick: false,
   };
   const topOrigin = [...location.ancestorOrigins].pop() || "";
   const topHostname = topOrigin.replace(/^.*:\/\/|:\d+$/g, "");
@@ -131,6 +132,8 @@ function run() {
       if (!e.repeat && !isShortcut) messenger.createMessage("onPrepareSound", {});
     },
     onKeyup(e: KeyboardEvent) {
+      // It would open the menu of the browser
+      if (e.key == "Alt" && helpers.isZoomKept()) return listeners.stopEvent(e);
       if (!helpers.isZoomOver(e)) return;
       const isIgnored = state.inZoom && isShortcut && !helpers.isHoldMode();
       if (!isIgnored) listeners.stopEvent(e);
@@ -163,7 +166,18 @@ function run() {
         (state.isRightClickPressed && storage.activationKey == "rightClick") ||
         (e.altKey && storage.activationKey == "altKey") ||
         (e.ctrlKey && storage.activationKey == "ctrlKey") ||
-        (e.shiftKey && storage.activationKey == "shiftKey")
+        (storage.activationKey == "shiftKey" &&
+          (helpers.isZoomKept() ? e.altKey : e.shiftKey))
+      );
+    },
+    /* Shift is also needed to scroll sideways. So after its release, it only does
+    that, and Alt changes the zoom. */
+    isZoomKept() {
+      return (
+        state.isDoubleClick &&
+        state.inZoom &&
+        storage.activationKey == "shiftKey" &&
+        helpers.isScrollMode()
       );
     },
     /* Touchpads and Magic Mouse keep sending events for a while after the fingers
@@ -175,7 +189,10 @@ function run() {
       const isRegular =
         (isKeyPressed && helpers.isMacWheel(e)) ||
         helpers.isRegularWheel(e, isRecent && !gesture.isRegular);
-      const isReady = isRecent && !isRegular ? gesture.isReady : isKeyPressed;
+      const isContinued = isRecent && !isRegular;
+      const isReady = isContinued ? gesture.isReady : isKeyPressed;
+      if (e.shiftKey && !isContinued && helpers.isZoomKept())
+        messenger.createMessage("onShiftScroll", {});
       gesture = { time, isRegular, isReady };
       return isReady;
     },
