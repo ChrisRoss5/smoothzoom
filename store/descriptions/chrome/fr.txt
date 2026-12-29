@@ -1,0 +1,33 @@
+SmoothZoom est une extension de navigateur qui zoome sur n’importe quelle page, juste là où se trouve votre curseur. Maintenez le clic droit, tournez la molette et regardez autour. Relâchez, et vous revenez où vous étiez.
+
+Rien ne saute. Les lignes ne se réorganisent pas, les menus restent en place et le texte reste net. Un clic droit normal ouvre toujours le menu. Sur Mac et Linux, maintenez plutôt Option ou Alt.
+
+PRATIQUE POUR
+• Lire les petits textes, comme avec une loupe qui couvre toute la page
+• Les petits caractères, les graphiques, les cartes et les images
+• Les vidéos, même en plein écran
+• Montrer des détails quand vous enseignez ou partagez votre écran
+• Vérifier chaque pixel d’une page que vous créez
+
+À VOTRE GOÛT
+• Choisissez la touche : clic droit, Alt, Ctrl ou Maj. Avec Ctrl, le pincement marche aussi sur beaucoup de pavés tactiles.
+• Restez près après avoir relâché, et continuez à défiler.
+• Figez la vue avec Alt+Q (Option+Q sur Mac). Appuyez encore, et elle suit de nouveau le curseur.
+• Réglez l’ampleur de chaque cran de la molette, et sa fluidité.
+• Choisissez les couleurs du contour et du fond, avec flou, coins arrondis et lueur.
+• Arrêtez de dézoomer à la taille d’origine de la page.
+• Un tic-tac, un petit coup ou une bulle pendant que vous zoomez, ou votre propre son.
+• Clair ou sombre comme votre système, et en 13 langues.
+• Désactivez-le sur les sites où vous n’en avez pas besoin.
+
+SANS PUB, SANS COMPTE, SANS PISTAGE
+SmoothZoom ne collecte rien et ne fait aucune requête réseau. Vos réglages sont enregistrés dans le stockage de Chrome, et Chrome les synchronise si vous utilisez sa synchronisation. Votre propre son ne quitte jamais votre ordinateur. Si vous supprimez SmoothZoom, un formulaire d’avis facultatif s’ouvre, avec les versions de SmoothZoom, de votre système et de votre navigateur déjà remplies.
+
+POURQUOI L’ACCÈS À TOUS LES SITES
+Parce qu’il fonctionne sur tous. Il doit changer l’affichage d’une page, et ne peut pas savoir à l’avance où vous en aurez besoin.
+
+OÙ ÇA NE MARCHE PAS
+Chrome n’autorise pas les extensions sur ses propres pages, dans son lecteur PDF, ni ici sur le Web Store. Essayez donc dans un autre onglet.
+
+Essayer sans installer : https://zoom.k1k1.dev
+Code, questions et idées : https://github.com/ChrisRoss5/smoothzoom

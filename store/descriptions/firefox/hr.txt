@@ -1,0 +1,33 @@
+SmoothZoom je proširenje za preglednik koje zumira svaku stranicu, točno tamo gdje ti je kursor. Drži desni klik, okreći kotačić i razgledaj. Pusti, i vraćaš se točno na isto mjesto.
+
+Ništa ne skače. Redci se ne prelamaju iznova, izbornici ostaju na mjestu, a tekst ostaje oštar. Običan desni klik i dalje otvara izbornik. Na Macu i Linuxu umjesto toga drži Option ili Alt.
+
+DOBRO ZA
+• Čitanje sitnog teksta, kao s povećalom koje prekriva cijelu stranicu
+• Sitna slova, grafikone, karte i slike
+• Videozapise, i preko cijelog zaslona
+• Pokazivanje detalja dok predaješ ili dijeliš zaslon
+• Provjeru svakog piksela stranice koju izrađuješ
+
+PRILAGODI SEBI
+• Odaberi tipku: desni klik, Alt, Ctrl ili Shift. Uz Ctrl na mnogim touchpadima radi i s dva prsta.
+• Ostani blizu i kad pustiš, i skrolaj dalje.
+• Zamrzni prikaz s Alt+Q (Option+Q na Macu). Pritisni opet, i ponovno prati kursor.
+• Postavi koliko zumira svaki korak kotačića i koliko je gladak.
+• Odaberi boje obruba i pozadine, uz zamućenje, zaobljene kutove i sjaj.
+• Zaustavi umanjivanje na izvornoj veličini stranice.
+• Neka otkucava, kucka ili mjehuri dok zumiraš, ili koristi vlastiti zvuk.
+• Svijetlo ili tamno kao tvoj sustav, i na 13 jezika.
+• Isključi ga na stranicama na kojima ti ne treba.
+
+BEZ OGLASA, BEZ RAČUNA, BEZ PRAĆENJA
+SmoothZoom ništa ne prikuplja i ne šalje mrežne zahtjeve. Postavke se spremaju u Firefoxovu vlastitu pohranu, a Firefox ih sinkronizira ako koristiš njegovu sinkronizaciju dodataka. Tvoj vlastiti zvuk nikad ne napušta tvoje računalo. Ako ukloniš SmoothZoom, otvara se neobavezan obrazac za povratne informacije. U njemu ništa nije upisano.
+
+ZAŠTO TRAŽI PRISTUP SVIM STRANICAMA
+Zato što na svima radi. Mora promijeniti kako se stranica prikazuje, a ne može unaprijed znati gdje će ti trebati.
+
+GDJE NE RADI
+Firefox ne dopušta dodacima da rade na njegovim stranicama, u njegovom pregledniku PDF-ova i na nekim Mozillinim stranicama, poput ove. Zato ga isprobaj u nekoj drugoj kartici.
+
+Isprobaj bez instalacije: https://zoom.k1k1.dev
+Kod, pitanja i ideje: https://github.com/ChrisRoss5/smoothzoom

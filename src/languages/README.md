@@ -7,7 +7,7 @@ Each language has a folder with the same files as `en/`, e.g. `de/popup.json`. T
 - `updated-2.0`, `updated-2.1`: what's new in these versions
 - `donate`: the donation page
 
-The build writes `en/`, so don't edit it. English is in the HTML (`data-text="key"`) and in the code (`getText("key", "English")`). The folder names are in `list.ts`. Check your files with `node tests/languages.mjs de`. If a text is missing, the pages show it in English.
+The build writes `en/`, so don't edit it. English is in the HTML (`data-text="key"`) and in the code (`getText("key", "English")`). The folder names are in `list.ts`. The name and the summary for the stores are in `src/_locales/`. Check your files with `node tests/languages.mjs de`. If a text is missing, the pages show it in English.
 
 ## Format
 

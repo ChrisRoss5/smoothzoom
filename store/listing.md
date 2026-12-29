@@ -2,9 +2,11 @@
 
 The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render-images.mjs` (screenshots) and `node store/source-images/faces/render.mjs` (tiles) render them again.
 
+The store shows visitors the texts in their language. Titles and summaries are in `src/_locales/`, and come with the zip. The translated descriptions are in `descriptions/chrome/` and `descriptions/firefox/`, one file per language to paste. If the English description changes, they need the same change.
+
 ## Title
 
-It comes from `name` in `src/manifest.json`. At most 75 characters.
+It comes from `name` in `src/_locales/en/messages.json`. At most 75 characters, but Mozilla's limit is lower, so stay below 45.
 
 **SmoothZoom – Quick Page Zoom** (28, no change)
 
@@ -17,7 +19,7 @@ Alternatives:
 
 ## Summary
 
-It comes from `description` in `src/manifest.json`. At most 132 characters. It's shown in search results, and right above the description.
+It comes from `description` in `src/_locales/en/messages.json`. At most 132 characters. It's shown in search results, and right above the description.
 
 **Hold right click and spin the wheel to zoom into any page. Like pinching on a phone, and the layout stays as it is.** (115)
 
@@ -47,22 +49,13 @@ GOOD FOR
 MAKE IT YOURS
 • Pick the key: right click, Alt, Ctrl or Shift. With Ctrl, it also works with pinching on many touchpads.
 • Stay close after you let go, and scroll on.
+• Freeze the view with Alt+Q (Option+Q on Mac). Press it again, and it follows your cursor.
 • Set how far each step of the wheel goes, and how smooth it is.
 • Choose the colors of the outline and the background, with blur, round corners and glow.
 • Stop zooming out at the original size of the page.
 • Let it tick, knock or bubble while you zoom, or use your own sound.
+• Light or dark like your system, and in 13 languages.
 • Turn it off on the sites where you don't need it.
-
-NEW IN 2.0
-• Now for 5 browsers: Chrome, Edge, Brave, Opera and Firefox.
-• Alt+Q freezes the view (Option+Q on Mac). Press it again, and it follows your cursor.
-• Scroll while you are close. The wheel scrolls the page, and with Shift it goes sideways.
-• Fullscreen videos zoom with every key, and dialogs grow together with the page.
-• The icon in the toolbar is new. It turns with the wheel and changes its colors while you are zoomed.
-• Your own color for the outline, and a background with blur, round corners and glow.
-• Each step of the wheel can play a sound. Pick one of 6, or your own file with up to 10 seconds.
-• Smaller steps, and a button that resets everything.
-• Works on many more sites, and in tabs that were open before you installed it.
 
 NO ADS, NO ACCOUNT, NO TRACKING
 SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Chrome's own storage, and Chrome syncs them if you use its sync. Your own sound never leaves your computer. If you remove SmoothZoom, an optional feedback form opens, with the versions of SmoothZoom, your system and your browser filled in.
@@ -91,7 +84,7 @@ Code, questions and ideas: https://github.com/ChrisRoss5/smoothzoom
 | Field | Value |
 | --- | --- |
 | Category | Accessibility (no change) |
-| Language | English |
+| Language | English is the default. The other 12 can be picked once the zip is uploaded, for their descriptions. Without own screenshots, they get the English ones. |
 | Official URL | None, or `zoom.k1k1.dev` if it's verified in Google Search Console |
 | Homepage URL | https://zoom.k1k1.dev |
 | Support URL | https://github.com/ChrisRoss5/smoothzoom/issues |
@@ -108,7 +101,7 @@ SmoothZoom zooms into the page that you are looking at, toward the cursor, while
 **Permission justification: storage**
 
 ```text
-Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, and a sound file if the user chooses an own one for the zoom. The sound stays on the computer. In Opera, it also remembers whether the browser blocks search pages, to show a warning in the popup, and whether the user hid the warning about its mouse gestures. Until the browser closes, it also keeps the IDs of zoomed tabs, to bring back their normal icon. Nothing else is stored.
+Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, a sound file if the user chooses an own one for the zoom, and the light or dark theme and the language of the extension's own pages. The sound, the theme and the language stay on the computer. In Opera, it also remembers whether the browser blocks search pages, to show a warning in the popup, and whether the user hid the warning about its mouse gestures. Until the browser closes, it also keeps the IDs of zoomed tabs, to bring back their normal icon. The popup remembers how far its options are scrolled. Nothing else is stored.
 ```
 
 **Permission justification: scripting**
@@ -141,7 +134,7 @@ https://github.com/ChrisRoss5/smoothzoom/blob/master/store/privacy.md
 
 # Firefox
 
-For the [developer hub](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/edit) of addons.mozilla.org. The title, the summary, the images, the homepage and the support URL are the same as above.
+For the [developer hub](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/edit) of addons.mozilla.org. The title, the summary, the images, the homepage and the support URL are the same as above. Mozilla doesn't take the translated titles and summaries from the zip: paste them for each language from `src/_locales/`.
 
 **Description:** the same, with these two parts instead.
 
@@ -174,7 +167,7 @@ npm run build
 The result is in dist-firefox/.
 
 Permissions:
-- storage: saves the settings, the sites where the user turned the add-on off, and an own sound file if the user chooses one.
+- storage: saves the settings, the sites where the user turned the add-on off, and an own sound file if the user chooses one, the theme and the language.
 - scripting: when the popup opens, it checks if the add-on can run on the current page, to show a message if it can't.
 - <all_urls>: users can zoom into any page. It also allows the optional setting "Use screenshot", which zooms a picture of the tab, and "Disable on this site", which needs the address of the tab.
 

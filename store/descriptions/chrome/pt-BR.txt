@@ -1,0 +1,33 @@
+O SmoothZoom é uma extensão do navegador que amplia qualquer página, bem onde está o cursor. Segure o botão direito, gire a rodinha e olhe ao redor. Solte, e você volta para onde estava.
+
+Nada pula. As linhas não se quebram de novo, os menus ficam no lugar e o texto continua nítido. Um clique normal com o botão direito ainda abre o menu. No Mac e no Linux, segure Option ou Alt.
+
+BOM PARA
+• Ler textos pequenos, como com uma lupa que cobre a página inteira
+• Letras miúdas, gráficos, mapas e imagens
+• Vídeos, também em tela cheia
+• Mostrar detalhes enquanto você dá aula ou compartilha a tela
+• Conferir cada pixel de uma página que você está criando
+
+DO SEU JEITO
+• Escolha a tecla: botão direito, Alt, Ctrl ou Shift. Com Ctrl, também funciona com a pinça em muitos touchpads.
+• Fique perto depois de soltar e continue rolando.
+• Congele a visualização com Alt+Q (Option+Q no Mac). Pressione de novo, e ela volta a seguir o cursor.
+• Ajuste o quanto cada passo da rodinha amplia e com que suavidade.
+• Escolha as cores do contorno e do fundo, com desfoque, cantos arredondados e brilho.
+• Pare de afastar no tamanho original da página.
+• Ouça um tique, uma batidinha ou uma bolha enquanto dá zoom, ou use o seu próprio som.
+• Claro ou escuro como o seu sistema, e em 13 idiomas.
+• Desative nos sites onde você não precisa dele.
+
+SEM ANÚNCIOS, SEM CONTA, SEM RASTREAMENTO
+O SmoothZoom não coleta nada e não faz solicitações de rede. Suas configurações ficam no armazenamento do próprio Chrome, e o Chrome as sincroniza se você usa a sincronização dele. O seu próprio som nunca sai do seu computador. Se você remover o SmoothZoom, um formulário de opinião opcional se abre, já com as versões do SmoothZoom, do seu sistema e do seu navegador.
+
+POR QUE ELE PEDE ACESSO A TODOS OS SITES
+Porque funciona em todos. Ele precisa mudar como uma página é exibida, e não tem como saber de antemão onde você vai precisar dele.
+
+ONDE NÃO FUNCIONA
+O Chrome não deixa extensões funcionarem nas páginas dele, no visualizador de PDF e aqui na Web Store. Então teste em qualquer outra aba.
+
+Teste sem instalar: https://zoom.k1k1.dev
+Código, dúvidas e ideias: https://github.com/ChrisRoss5/smoothzoom

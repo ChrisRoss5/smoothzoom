@@ -1,0 +1,33 @@
+SmoothZoom to rozszerzenie przeglądarki, które powiększa każdą stronę dokładnie tam, gdzie jest kursor. Przytrzymaj prawy przycisk myszy, zakręć kółkiem i rozejrzyj się. Puść, a wrócisz w to samo miejsce.
+
+Nic nie skacze. Wiersze się nie przełamują, menu zostają na miejscu, a tekst pozostaje ostry. Zwykły prawy klik nadal otwiera menu. Na Macu i Linuksie przytrzymaj zamiast tego Option lub Alt.
+
+PRZYDA SIĘ DO
+• Czytania małego tekstu, jak z lupą na całą stronę
+• Drobnego druku, wykresów, map i obrazów
+• Filmów, także na pełnym ekranie
+• Pokazywania szczegółów, gdy uczysz lub udostępniasz ekran
+• Sprawdzania każdego piksela strony, którą tworzysz
+
+PO TWOJEMU
+• Wybierz klawisz: prawy klik, Alt, Ctrl lub Shift. Z Ctrl na wielu touchpadach działa też gest dwoma palcami.
+• Zostań blisko po puszczeniu i przewijaj dalej.
+• Zatrzymaj widok skrótem Alt+Q (Option+Q na Macu). Naciśnij jeszcze raz, a znów podąży za kursorem.
+• Ustaw, jak daleko sięga każdy krok kółka i jak jest płynny.
+• Wybierz kolory ramki i tła, z rozmyciem, zaokrąglonymi rogami i poświatą.
+• Zatrzymaj pomniejszanie na oryginalnym rozmiarze strony.
+• Niech tyka, stuka lub bulgocze przy powiększaniu, albo użyj własnego dźwięku.
+• Jasny lub ciemny wygląd, tak jak twój system, i 13 języków.
+• Wyłącz je na stronach, na których nie jest potrzebne.
+
+BEZ REKLAM, BEZ KONTA, BEZ ŚLEDZENIA
+SmoothZoom niczego nie zbiera i nie wysyła żadnych żądań sieciowych. Ustawienia są zapisywane w pamięci Firefoksa, a Firefox synchronizuje je, jeśli używasz jego synchronizacji dodatków. Twój własny dźwięk nigdy nie opuszcza komputera. Po usunięciu SmoothZoom otwiera się nieobowiązkowy formularz opinii. Nic nie jest w nim wpisane.
+
+DLACZEGO PROSI O DOSTĘP DO WSZYSTKICH STRON
+Bo działa na wszystkich. Musi zmieniać sposób wyświetlania strony, a nie może z góry wiedzieć, gdzie będzie potrzebne.
+
+GDZIE NIE DZIAŁA
+Firefox nie pozwala dodatkom działać na swoich własnych stronach, w swojej przeglądarce PDF ani na niektórych stronach Mozilli, takich jak ta. Wypróbuj je więc w innej karcie.
+
+Wypróbuj bez instalacji: https://zoom.k1k1.dev
+Kod, pytania i pomysły: https://github.com/ChrisRoss5/smoothzoom

@@ -1,0 +1,33 @@
+SmoothZoom, her sayfayı tam imlecin olduğu yerde yakınlaştıran bir tarayıcı uzantısıdır. Sağ tuşu basılı tut, tekerleği çevir ve etrafa bak. Bıraktığında kaldığın yere dönersin.
+
+Hiçbir şey yerinden oynamaz. Satırlar yeniden bölünmez, menüler yerinde kalır, yazılar net görünür. Normal sağ tık yine menüyü açar. Mac ve Linux’ta bunun yerine Option veya Alt tuşunu basılı tut.
+
+NE İÇİN İYİ
+• Küçük yazıları okumak, tüm sayfayı kaplayan bir büyüteç gibi
+• İnce yazılar, grafikler, haritalar ve resimler
+• Videolar, tam ekranda da
+• Ders anlatırken veya ekranını paylaşırken ayrıntıları göstermek
+• Hazırladığın bir sayfanın her pikselini kontrol etmek
+
+KENDİNE GÖRE AYARLA
+• Tuşu seç: sağ tık, Alt, Ctrl veya Shift. Ctrl ile birçok dokunmatik yüzeyde iki parmakla da çalışır.
+• Bıraktıktan sonra yakında kal ve kaydırmaya devam et.
+• Alt+Q ile görünümü dondur (Mac’te Option+Q). Yeniden bas, yine imleci takip etsin.
+• Tekerleğin her adımının ne kadar yakınlaştıracağını ve ne kadar akıcı olacağını ayarla.
+• Çerçevenin ve arka planın renklerini seç; bulanıklık, yuvarlak köşeler ve parıltı da var.
+• Uzaklaştırmayı sayfanın özgün boyutunda durdur.
+• Yakınlaştırırken tik tak, tıkırtı veya baloncuk sesi çıksın, ya da kendi sesini kullan.
+• Sistemin gibi açık veya koyu, üstelik 13 dilde.
+• İhtiyacın olmayan sitelerde kapat.
+
+REKLAM YOK, HESAP YOK, TAKİP YOK
+SmoothZoom hiçbir şey toplamaz ve ağ isteği göndermez. Ayarların Firefox’un kendi deposunda saklanır; eklenti eşitlemesini kullanıyorsan Firefox onları eşitler. Kendi sesin bilgisayarından hiç çıkmaz. SmoothZoom’u kaldırırsan isteğe bağlı bir geri bildirim formu açılır. Formda hiçbir şey önceden yazılı değildir.
+
+NEDEN TÜM SİTELERE ERİŞİM İSTİYOR
+Çünkü hepsinde çalışır. Sayfanın görünüşünü değiştirmesi gerekir ve nerede ihtiyacın olacağını önceden bilemez.
+
+NEREDE ÇALIŞMAZ
+Firefox, eklentilerin kendi sayfalarında, PDF görüntüleyicisinde ve bunun gibi bazı Mozilla sitelerinde çalışmasına izin vermez. Bu yüzden başka bir sekmede dene.
+
+Yüklemeden dene: https://zoom.k1k1.dev
+Kod, sorular ve fikirler: https://github.com/ChrisRoss5/smoothzoom

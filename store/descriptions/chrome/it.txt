@@ -1,0 +1,33 @@
+SmoothZoom è un’estensione del browser che ingrandisce qualsiasi pagina, proprio dove si trova il cursore. Tieni premuto il tasto destro, gira la rotellina e guardati intorno. Lascia, e torni dove eri.
+
+Niente salta. Le righe non vanno a capo di nuovo, i menu restano al loro posto e il testo resta nitido. Un normale clic destro apre ancora il menu. Su Mac e Linux, tieni premuto Option o Alt.
+
+UTILE PER
+• Leggere testi piccoli, come con una lente che copre tutta la pagina
+• Scritte minuscole, grafici, mappe e immagini
+• Video, anche a schermo intero
+• Mostrare dettagli mentre insegni o condividi lo schermo
+• Controllare ogni pixel di una pagina che stai creando
+
+COME PIACE A TE
+• Scegli il tasto: clic destro, Alt, Ctrl o Maiusc. Con Ctrl funziona anche con due dita su molti touchpad.
+• Resta vicino dopo aver lasciato, e continua a scorrere.
+• Blocca la vista con Alt+Q (Option+Q su Mac). Premi di nuovo, e torna a seguire il cursore.
+• Regola quanto ingrandisce ogni scatto della rotellina, e quanto è fluido.
+• Scegli i colori del contorno e dello sfondo, con sfocatura, angoli arrotondati e bagliore.
+• Smetti di rimpicciolire alla dimensione originale della pagina.
+• Un ticchettio, un colpetto o una bolla mentre zoomi, oppure il tuo suono.
+• Chiaro o scuro come il tuo sistema, e in 13 lingue.
+• Disattivalo sui siti dove non ti serve.
+
+NIENTE PUBBLICITÀ, NIENTE ACCOUNT, NIENTE TRACCIAMENTO
+SmoothZoom non raccoglie nulla e non fa richieste di rete. Le impostazioni sono salvate nella memoria di Chrome, e Chrome le sincronizza se usi la sua sincronizzazione. Il tuo suono non lascia mai il tuo computer. Se rimuovi SmoothZoom, si apre un modulo facoltativo per i commenti, con le versioni di SmoothZoom, del sistema e del browser già inserite.
+
+PERCHÉ CHIEDE L’ACCESSO A TUTTI I SITI
+Perché funziona su tutti. Deve cambiare il modo in cui una pagina viene mostrata, e non può sapere in anticipo dove ti servirà.
+
+DOVE NON FUNZIONA
+Chrome non permette alle estensioni di funzionare sulle sue pagine, nel suo visualizzatore PDF e qui nel Web Store. Provalo quindi in un’altra scheda.
+
+Provalo senza installare: https://zoom.k1k1.dev
+Codice, domande e idee: https://github.com/ChrisRoss5/smoothzoom
