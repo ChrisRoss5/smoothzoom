@@ -25,7 +25,7 @@ export async function startServer(folders = {}) {
   return { url: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
 }
 
-/* The real popup, with some of its options changed. It gets opened next to the
+/* The real popup in its light theme, with some of its options changed. It gets opened next to the
 page, so that it shows the option for the current site. */
 export async function openPopup(chrome, url, options, deviceScaleFactor) {
   const { worker, attach } = chrome;
@@ -50,6 +50,13 @@ export async function openPopup(chrome, url, options, deviceScaleFactor) {
     check();
   })`);
   await worker.evaluate(`chrome.tabs.update(${tabId}, { active: true }).then(() => 1)`);
+  await popup.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: "light" }],
+  });
+  // The logo and the arrow below the list move at the start
+  await popup.evaluate(`document.getAnimations()
+    .filter(({ effect }) => effect.getComputedTiming().endTime < Infinity)
+    .forEach((animation) => animation.finish())`);
   return {
     ...popup,
     area: await popup.evaluate(

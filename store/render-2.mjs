@@ -39,13 +39,6 @@ try {
   await stage.activate();
   await stage.open(source + "dashboard.html");
   const popup = await openPopup(chrome, source, {}, 3);
-  await popup.send("Emulation.setEmulatedMedia", {
-    features: [{ name: "prefers-color-scheme", value: "light" }],
-  });
-  // The logo and the arrow below the list move at the start
-  await popup.evaluate(`document.getAnimations()
-    .filter(({ effect }) => effect.getComputedTiming().endTime < Infinity)
-    .forEach((animation) => animation.finish())`);
   await popup.capture(join(captures, "popup.png"), popup.area);
   await popup.close();
   await stage.activate();
