@@ -110,12 +110,15 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
     goal = ahead[Math.min(Math.abs(steps), ahead.length) - 1];
     start();
   }
-  /* Where an element is in the list. The welcome page can be scaled and zoomed. */
+  /* Where an element is in the list. The welcome page can be scaled and zoomed. This must
+  not change while the list moves, or the stop that it's going to can disappear. So it's
+  measured from the start of the list, and without the height, which isn't a whole number
+  like offsetHeight. */
   function getPlace(el: Element) {
-    const { top, height } = optionsEl.getBoundingClientRect();
-    const scale = height / optionsEl.offsetHeight || 1;
-    const rect = el.getBoundingClientRect();
-    return { y: (rect.top - top) / scale + optionsEl.scrollTop, height: rect.height / scale };
+    const scale = optionsEl.getBoundingClientRect().width / optionsEl.offsetWidth || 1;
+    const start = optionsEl.firstElementChild!.getBoundingClientRect().top;
+    const { top, height } = el.getBoundingClientRect();
+    return { y: Math.round(((top - start) / scale) * 10) / 10, height: height / scale };
   }
   /* Where the list can stop: with an option at the top. Ones that don't fit get more than
   one stop, so that everything in them can be reached. */
