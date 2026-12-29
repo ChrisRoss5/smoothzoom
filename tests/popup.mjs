@@ -63,6 +63,32 @@ async function run(actions) {
       }
       return places;
     };
+    /* Goes to the end and back, one option at a time. Each step has to move the list.
+    The frames follow each other without waiting, or this would take minutes. */
+    globalThis.getStuck = () => {
+      const original = window.requestAnimationFrame;
+      let frames = [];
+      const step = (key) => {
+        const before = list.scrollTop;
+        document.body.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+        let time = performance.now();
+        for (let i = 0; frames.length && i < 600; i++) frames.shift()((time += 16));
+        return list.scrollTop - before;
+      };
+      window.requestAnimationFrame = (callback) => frames.push(callback);
+      try {
+        step("Home");
+        if (list.scrollTop) return "not at the start";
+        let steps = 0;
+        while (steps < 30 && step("ArrowDown") > 0) steps++;
+        const { scrollTop } = list;
+        if (list.scrollHeight - list.clientHeight - scrollTop > 1) return "stuck at " + scrollTop;
+        for (; steps; steps--) if (step("ArrowUp") >= 0) return "stuck at " + list.scrollTop;
+        return list.scrollTop ? "not back at the start" : "";
+      } finally {
+        window.requestAnimationFrame = original;
+      }
+    };
     /* What a click in the middle of these would miss */
     globalThis.getMissed = (selector) =>
       [...document.querySelectorAll(selector)].filter((el) => {
@@ -81,7 +107,7 @@ async function run(actions) {
   const getHeight = () => evaluate("Math.round(find('#popup').getBoundingClientRect().height)");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
   await prepare();
-  const controls = "input[key], select, #own-sound button, #reset, #review, #donate, .info";
+  const controls = "input[key], select, #own-sound button, #theme, #reset, #review, #donate, .info";
 
   await evaluate("finish()");
   await checkScrolling(actions, prepare);
@@ -118,6 +144,8 @@ async function run(actions) {
         return states.every(Boolean);
       })()`);
       if (!isHintRight) problems.add("wrong arrows: " + name);
+      const stuck = await evaluate("getStuck()");
+      if (stuck) problems.add(`${stuck}: ${name}`);
       checked++;
     }
   expect(`${checked} combinations of options`, [...problems].join("; "), "");
@@ -201,7 +229,7 @@ async function checkSteps({ evaluate, mouse, key }) {
 async function checkScrolling(actions, prepare) {
   const { evaluate, mouse, open } = actions;
   await evaluate(`find("#site").style.display = ""`);
-  const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #reset")].map((el) => {
+  const middles = await evaluate(`[...document.querySelectorAll(".line, .arrow, #end")].map((el) => {
     const { left, right } = el.getBoundingClientRect();
     return Math.round((left + right) / 2);
   }).join()`);

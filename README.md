@@ -29,7 +29,7 @@ It's like pinching on a phone, but with a mouse. The layout stays as it is: line
 
 How far can you go? This is one single page. The real extension zooms into it, frame by frame, until it finds the same page again:
 
-<p align="center"><img src="store/images/zoom.webp" width="720" alt="Zooming into a page: through the window of a cabin, into a page that a cat holds, into the options of the extension, and back to the first page"></p>
+<p align="center"><img src="store/readme/zoom.webp" width="720" alt="Zooming into a page: through the window of a cabin, into a page that a cat holds, into the options of the extension, and back to the first page"></p>
 
 ## How to use it
 
@@ -44,12 +44,12 @@ How far can you go? This is one single page. The real extension zooms into it, f
 
 Click the icon of the extension to change them. The texts are the same as behind the "?" in the popup, and *comments are in italics*. In the browser, the list is shorter and scrolls.
 
-<p align="center"><img src="store/images/popup.png" width="356" alt="The popup with all options, and a warning about Opera at the top"></p>
+<p align="center"><img src="store/readme/popup.png" width="356" alt="The popup with all options, and a warning about Opera at the top"></p>
 
 | Option | What it does |
 | --- | --- |
 | **RClick, Alt, Ctrl, Shift** | Choose a key, hold it, and use mousewheel to zoom. Default: Right Mouse Click (RClick)<br>*Right click is the default only on Windows. Mac and Linux open the menu as soon as you press it, so the default there is <kbd>Option</kbd> or <kbd>Alt</kbd>. Many touchpads send <kbd>Ctrl</kbd> with the wheel when you pinch, so with <kbd>Ctrl</kbd> you don't even need a mouse.* |
-| **Hold to zoom** | When disabled, use the chosen key again to exit zoom. |
+| **Hold to zoom** | When disabled, use the chosen key again to exit zoom. It can't work with "Scroll while zoomed". |
 | **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Q.<br>*When disabled, the view stays where it is.* |
 | **Scroll while zoomed** | The wheel scrolls the page (horizontally with Shift), and zooms only while the chosen key is pressed.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
 | **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
@@ -65,6 +65,8 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Volume, Your own sound** | Your own sound can be up to 10 seconds long. It stays on this computer.<br>*It replaces the 6 sounds until you remove it.* |
 | **Disable on this site** | Turns SmoothZoom off for the current website.<br>*The popup then says "Off on this site".* |
 | **Reset all** | Click again to reset<br>*Brings back the default settings. It asks because it also clears the list of disabled sites and your own sound.* |
+
+The popup and all other pages of SmoothZoom are light or dark like your system, until you click the moon or the sun next to "Reset all".
 
 ## Warnings and limits
 
@@ -114,6 +116,8 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/inject/` | Content scripts: the zoom itself, and the messenger for iframes |
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup, and this readme has its texts, which `npm test` checks. |
+| `src/theme.ts`, `src/_theme.scss` | The light and the dark theme of all pages |
+| `src/storage.ts` | Replaces `chrome.storage` at zoom.k1k1.dev, where there's no extension |
 | `src/browser.ts` | Finds out which browser it is, for everything else |
 | `src/warnings.ts` | Warnings in the popup and on the welcome page, about features of Opera that get in the way |
 | `src/index.html`, `src/welcome/` | Welcome page, which is also the demo at zoom.k1k1.dev |
@@ -122,13 +126,14 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/img/share.jpg` | What messengers show for the link to the demo. `npm run store` renders it. |
 | `src/donate/` | Page behind "Donate" in the popup. All names, links and addresses are in `methods.ts`. |
 | `dist/`, `dist-firefox/` | Build output for Chrome and Firefox, not in git |
-| `scripts/build.mjs` | Build used by `npm run build` and `npm run watch`. It joins the scripts of the popup and puts the cat into its page, so that it opens faster. |
+| `scripts/build.mjs` | Build used by `npm run build` and `npm run watch`. It joins the scripts of the popup and puts the cat and the logo into its page, so that it opens faster. |
 | `scripts/build-firefox.mjs` | Makes `dist-firefox/` out of `dist/`: another manifest, and a few texts. It fails if one of these texts was changed in `src/`. |
 | `scripts/icons.mjs` | Renders the icon files in `src/img/` with the code in `src/background/icon.ts`. Only needed after changing its design. |
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
 | `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. `logos/index.html` compares the current logo with the next one and all other designs, in a copy of the popup. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store and for Firefox's store |
-| `store/images/` | Images for both stores and this readme. All of them are rendered. |
+| `store/images/` | Images for both stores. The marquee is also at the top of this readme. All of them are rendered. |
+| `store/readme/` | The other images of this readme. They are rendered too. |
 | `store/source/`, `store/render.mjs` | The page in these images, and the script that renders them |
 | `feedback/` | Exported responses of the uninstall form, with the date in the name. Not in git, because they can contain email addresses. |
 

@@ -369,7 +369,9 @@
     <template id="popup-markup">
       <div id="popup">
         <a id="title" class="bright" target="_blank">
-          <img src="../img/smooth-zoom.png" />
+          <svg viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+            <use href="../img/smooth-zoom.svg#logo" />
+          </svg>
         </a>
         <div id="warnings">
           <div id="blocked" class="warning" hidden>
@@ -424,7 +426,8 @@
                     Hold to zoom:
                     <input tabindex="-1" type="checkbox" key="holdToZoom" />
                     <div class="info">
-                      When disabled, use the chosen key again to exit zoom.
+                      When disabled, use the chosen key again to exit zoom. It
+                      can't work with "Scroll while zoomed".
                     </div>
                   </label>
                   <label>
@@ -595,7 +598,15 @@
                     </label>
                   </div>
                 </div>
-                <button id="reset" tabindex="-1">Reset all</button>
+                <div id="end">
+                  <button id="theme" tabindex="-1" aria-label="Switch between light and dark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path id="moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.5A9 9 0 1 0 20.5 14.5Z" />
+                      <path id="sun" d="M12 7.5A4.5 4.5 0 0 1 12 16.5A4.5 4.5 0 0 1 12 7.5ZM12 1.5V3.5M12 20.5V22.5M1.5 12H3.5M20.5 12H22.5M4.6 4.6L6 6M18 18L19.4 19.4M4.6 19.4L6 18M18 6L19.4 4.6" />
+                    </svg>
+                  </button>
+                  <button id="reset" tabindex="-1">Reset all</button>
+                </div>
               </div>
             </div>
             <div id="up" class="arrow"></div>
@@ -617,12 +628,14 @@
         </div>
       </div>
 
+      <script src="../theme.js"></script>
       <script src="../browser.js"></script>
       <script src="../donate/methods.js"></script>
       <script src="../sounds/sounds.js"></script>
       <script src="../sounds/own-sound.js"></script>
       <script src="popup.js"></script>
       <script src="scroll.js"></script>
+      <script src="logo.js"></script>
       <script src="../warnings.js"></script>
     </template>
     <script>
@@ -707,12 +720,14 @@
         const find = (selector) => document.querySelector(selector);
         const markup = find("#cat-markup").innerHTML + find("#popup-markup").innerHTML;
         const end = markup.indexOf("<script");
-        const content = markup.slice(0, end).replace("../img/cat.svg#cat", "#cat");
+        // Without a server, <use> can't load files
+        const content = markup.slice(0, end).replace("../img/cat.svg#cat", "#cat")
+          .replace(/<svg[^>]*>\s*<use href="(.+?)#logo"><\/use>\s*<\/svg>/, '<img src="$1" />');
         const scripts = markup.slice(end);
         const styles = `:root { --zoom-in: ${getZoomEasing()}; --zoom-out: ${getZoomEasing(true)}; }
           ${find("#two-pages").textContent} ${css}`;
         return `<!DOCTYPE html>
-          <html lang="en">
+          <html lang="en" data-theme="system">
             <head>
               <base href="${new URL("../dist/popup/", location.href)}" />
               <style>

@@ -1,18 +1,17 @@
+@use "../../theme";
 @use "../../toolbar";
 
 $blue: #21a0ff;
-$ink: #1f2d3d;
-$text: #4a5a70;
+$ink: var(--heading, #1f2d3d);
+$text: var(--page-text, #4a5a70);
+$tint: var(--tint, #dcebf8);
 
 /* --unit, --focus-x, --focus-y and --caption are set in updated.ts */
 
-html {
-  color-scheme: only light;
-}
 body {
   margin: 0;
   color: $text;
-  background: white;
+  background: rgb(var(--page));
   font: 18px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size-adjust: 0.5;
 }
@@ -77,7 +76,7 @@ header a {
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background: white;
+  background: rgb(var(--page));
 }
 canvas {
   position: absolute;
@@ -264,7 +263,7 @@ sees where the picture is cut. It ends together with the text above it,
   cursor: pointer;
 }
 input {
-  accent-color: #0b78d8;
+  accent-color: var(--accent, #0b78d8);
   font-size: inherit;
   cursor: pointer;
 }
@@ -293,7 +292,7 @@ input[type="color"] {
   }
 }
 output {
-  color: #0a6fc9;
+  color: var(--link, #0a6fc9);
 }
 /* The buttons to pick a sound */
 #sounds {
@@ -304,19 +303,20 @@ output {
   label {
     padding: 0.25em 0.75em;
     border-radius: 4px;
-    background: #dcebf8;
+    background: $tint;
     color: $ink;
     font-weight: 600;
     cursor: pointer;
     transition: background 150ms, scale 150ms;
     &:hover {
-      background: #c3dffa;
+      background: var(--tint-hover, #c3dffa);
     }
     &:active {
       scale: 0.94;
     }
     &:has(:checked) {
       background: $blue;
+      color: var(--on-blue, #1f2d3d);
     }
     &:has(:focus-visible) {
       outline: 3px solid $blue;
@@ -369,24 +369,24 @@ dd {
   kbd {
     min-width: 0.8em;
     padding: 0 0.5em;
-    border: 1px solid #b9cbe4;
+    border: 1px solid var(--line, #b9cbe4);
     border-radius: 6px;
-    background: white;
-    box-shadow: 0 0.2em 0 #90a9cc;
+    background: rgb(var(--background));
+    box-shadow: 0 0.2em 0 var(--line, #90a9cc);
     color: $ink;
     line-height: 1.35;
     transition: transform 80ms, box-shadow 80ms, background 250ms;
   }
   &:hover kbd {
-    background: #f7fbff;
+    background: var(--tint, #f7fbff);
   }
   &:active kbd,
   kbd.pressed {
     transform: translateY(0.15em);
-    box-shadow: 0 0.05em 0 #90a9cc;
+    box-shadow: 0 0.05em 0 var(--line, #90a9cc);
   }
   &[aria-pressed="true"] kbd {
-    background: #dcebf8;
+    background: $tint;
   }
 }
 
@@ -465,7 +465,7 @@ nav {
       right: 36px;
       padding: 2px 8px;
       border-radius: 4px;
-      background: $ink;
+      background: var(--tint, #1f2d3d);
       color: white;
       font-size: 14px;
       opacity: 0;
@@ -503,7 +503,7 @@ nav,
   box-sizing: border-box;
   min-height: 100vh;
   padding: 12vh max(28px, 5vw) 8vh;
-  background: white;
+  background: rgb(var(--page));
   font-size: clamp(18px, 1.05vw, 26px);
   h2 {
     margin-bottom: 0.3em;
@@ -621,7 +621,7 @@ nav,
     height: 19em;
     padding: 0 10px;
     overflow: hidden;
-    background: radial-gradient(closest-side, #dcefff, white);
+    background: radial-gradient(closest-side, var(--sky, #dcefff), rgb(var(--page)));
     mask: linear-gradient(transparent, black 25% 75%, transparent);
     &::before {
       --size: min(30em, 100%);
@@ -633,6 +633,7 @@ nav,
       aspect-ratio: 1;
       margin: calc(var(--size) / -2);
       background: url("../../img/circles.png") center / contain;
+      opacity: var(--rings-opacity, 1);
       transition: transform 900ms cubic-bezier(0.3, 0, 0.1, 1);
       animation: turn linear both;
       animation-timeline: view();
@@ -699,7 +700,7 @@ nav,
     padding: 0.35em 0.75em;
     border: none;
     border-radius: 4px;
-    background: #cfe6fa;
+    background: var(--tint, #cfe6fa);
     color: $ink;
     font-weight: 600;
     text-decoration: none;
@@ -708,13 +709,16 @@ nav,
     transition: transform 350ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 200ms,
       background 150ms;
     &:hover {
-      background: #b5daf9;
+      background: var(--tint-hover, #b5daf9);
     }
   }
   img,
   svg {
     width: 1.2em;
     height: 1.2em;
+  }
+  [data-way="x"] img {
+    filter: var(--black-logo, none);
   }
   svg {
     fill: none;
@@ -761,7 +765,7 @@ nav,
   text-decoration: none;
   transition: background 150ms;
   &:hover {
-    background: #e4f2fe;
+    background: var(--tint, #e4f2fe);
   }
   svg {
     --look-x: 9px;
@@ -788,6 +792,7 @@ dialog {
   padding: 28px 32px;
   border: none;
   border-radius: 10px;
+  background: rgb(var(--background));
   color: $text;
   box-shadow: 0 12px 40px rgba(5, 14, 32, 0.4);
   h2 {

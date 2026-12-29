@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="369" height="72" viewBox="0 0 328 64">
+  <!-- The o's have two small gaps, at the same angle as the big ones of the icon. In the
+  popup, the CSS variables below turn them (src/popup/logo.ts) and color the letters.
+  The turn at the start is for <img>, so it's outside of the part for <use>. -->
+  <style>
+    :root path[style*="--i"] {
+      animation: turn 0.7s calc(0.1s * var(--i)) cubic-bezier(0.2, 0.6, 0.3, 1) backwards;
+    }
+    @keyframes turn {
+      from {
+        rotate: -90deg;
+      }
+    }
+    /* Browsers take it from the page around the image */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #c3cedd;
+      }
+    }
+  </style>
+  <g id="logo" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.4 50.36) scale(1.02)">
+    <g style="stroke: var(--ink, #748196)">
+      <path d="M21.4-28.7C19.5-32.9 16-35 11.3-35C5.4-35 1.3-31.7 1.3-26.8C1.3-21.5 6-19.5 11.6-17.8C17.8-15.9 22.4-14 22.4-8.9C22.4-3.4 17.5 0 11.2 0C5.8 0 1.8-2.3 0-6.6" />
+      <path d="M30.8 0V-17.5a8.5 8.5 0 0 1 17 0V0M47.8-17.5a8.5 8.5 0 0 1 17 0V0" />
+      <path d="M142.6-33V-5.8a5.8 5.8 0 0 0 5.8 5.8h1.6M137-26h13" />
+      <path d="M156.2 0V-36M156.2-17a9 9 0 0 1 18 0V0" />
+      <path d="M184-35h22.8L183.2 0h24.5" />
+      <path d="M280.9 0V-17.5a8.5 8.5 0 0 1 17 0V0M297.9-17.5a8.5 8.5 0 0 1 17 0V0" />
+    </g>
+    <g stroke="#21a0ff">
+      <g transform="translate(85.8 -13)">
+        <path d="M2.96-12.66A13 13 0 0 1 2.96 12.66M-2.96 12.66A13 13 0 0 1-2.96-12.66" style="--i: 0; transform: rotate(var(--o1, 45deg)); transition: transform var(--time, 0s) calc(var(--delay, 0s) * var(--i)) ease-out" />
+      </g>
+      <g transform="translate(119 -13)">
+        <path d="M2.96-12.66A13 13 0 0 1 2.96 12.66M-2.96 12.66A13 13 0 0 1-2.96-12.66" style="--i: 1; transform: rotate(var(--o2, 45deg)); transition: transform var(--time, 0s) calc(var(--delay, 0s) * var(--i)) ease-out" />
+      </g>
+      <g transform="translate(226.7 -13)">
+        <path d="M2.96-12.66A13 13 0 0 1 2.96 12.66M-2.96 12.66A13 13 0 0 1-2.96-12.66" style="--i: 2; transform: rotate(var(--o3, 45deg)); transition: transform var(--time, 0s) calc(var(--delay, 0s) * var(--i)) ease-out" />
+      </g>
+      <g transform="translate(259.9 -13)">
+        <path d="M2.96-12.66A13 13 0 0 1 2.96 12.66M-2.96 12.66A13 13 0 0 1-2.96-12.66" style="--i: 3; transform: rotate(var(--o4, 45deg)); transition: transform var(--time, 0s) calc(var(--delay, 0s) * var(--i)) ease-out" />
+      </g>
+    </g>
+  </g>
+</svg>

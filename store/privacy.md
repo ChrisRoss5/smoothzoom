@@ -18,6 +18,8 @@ Your own sound stays on your computer (`chrome.storage.local`). It isn't synced 
 
 In Opera, it also remembers two things for its warnings: whether Opera blocks extensions on search pages, and whether you hid the warning about its mouse gestures. They stay on this device.
 
+If you pick the light or the dark theme, that also stays on this device.
+
 While you zoom, it also keeps the numbers that the browser gave to the zoomed tabs, to bring back their normal icon. They don't say which pages are open, and they are gone when the browser closes.
 
 ## What it uses, but never stores or sends

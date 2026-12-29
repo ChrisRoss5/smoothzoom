@@ -1,7 +1,8 @@
 // Starts and ends the zoom in every way, on a local page.
 // Usage: npm test, or npm run test:firefox
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { resolve } from "node:path";
+import { extname, resolve } from "node:path";
 import { openZoomer, sleep } from "./zoomer.mjs";
 
 const pages = {
@@ -13,9 +14,12 @@ const pages = {
     </div>`,
   "/frame": `<body style="height: 3000px">Frame</body>`,
 };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
 const server = createServer(({ url }, response) => {
-  response.writeHead(pages[url] ? 200 : 404, { "Content-Type": "text/html" });
-  response.end(pages[url]);
+  const file = url.startsWith("/dist/") && existsSync(url.slice(1)) && readFileSync(url.slice(1));
+  const type = types[extname(url)] || (file ? "" : "text/html");
+  response.writeHead(file || pages[url] ? 200 : 404, { "Content-Type": type });
+  response.end(file || pages[url]);
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
@@ -30,6 +34,7 @@ try {
   await run(page);
   await checkIcon(page, url);
   await checkOwnPages();
+  await checkDemo(url);
   if (!zoomer.isFirefox) await checkWebsite(); // It can't answer for the website there
   if (!zoomer.isFirefox) await checkOpenTabs(url); // Firefox does it by itself
 } finally {
@@ -281,6 +286,16 @@ async function checkOwnPages() {
       expect(`${name} goes to a step`, await evaluate(getStrength), expected);
     }
     await zoomer.setOptions({ strength: 0.5 });
+  }
+}
+/* Without the extension, like most visitors of zoom.k1k1.dev. There's no chrome.storage. */
+async function checkDemo(url) {
+  for (const [path, isReady] of [
+    ["index.html", `document.querySelector("#content.ready")`],
+    ["updated/2.0/updated.html", `document.querySelector("#freeze[aria-pressed]")`],
+  ]) {
+    const page = await zoomer.openPage(`${url}dist/${path}`);
+    expect(`${path} works on the website`, await page.evaluate(`!!${isReady}`), true);
   }
 }
 /* It opens the same page of the extension instead. The answers don't come from the real

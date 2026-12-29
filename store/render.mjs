@@ -1,6 +1,6 @@
-// Renders the images for the store and the readme into store/images/, with the
-// real extension from dist/ in the installed Chrome (or the one in CHROME). Also
-// src/img/share.jpg, the preview of zoom.k1k1.dev in messengers.
+// Renders the images for the store into store/images/, and the ones for the readme into
+// store/readme/, with the real extension from dist/ in the installed Chrome (or the one in
+// CHROME). Also src/img/share.jpg, the preview of zoom.k1k1.dev in messengers.
 // Usage: node store/render.mjs [--skip-animation]
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -11,6 +11,7 @@ import { createStage, openPopup, startServer } from "./stage.mjs";
 const { exp, log, round } = Math;
 const size = { width: 1280, height: 800 };
 const images = "store/images/";
+const readme = "store/readme/";
 
 const server = await startServer();
 const source = server.url + "store/source/";
@@ -38,7 +39,7 @@ async function capturePopup() {
     for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
     return find("#popup").getBoundingClientRect().toJSON();
   })()`);
-  await popup.capture(images + "popup.png", fullArea);
+  await popup.capture(readme + "popup.png", fullArea);
   await chrome.worker.evaluate("chrome.storage.sync.set({ playSounds: false })");
   await popup.close();
 }
@@ -123,7 +124,7 @@ async function captureAnimation(stops) {
     [
       ...["-y", "-v", "error", "-f", "concat", "-i", list, "-fps_mode", "passthrough"],
       ...["-vf", "scale=800:-1:flags=lanczos", "-c:v", "libwebp_anim", "-loop", "0"],
-      ...["-quality", "60", "-compression_level", "4", images + "zoom.webp"],
+      ...["-quality", "60", "-compression_level", "4", readme + "zoom.webp"],
     ],
     { encoding: "utf8" }
   );
@@ -137,7 +138,7 @@ const { createPage, temporary } = chrome;
 const page = await createStage(chrome, size);
 const { setOptions, sendMouse, zoomTo } = page;
 const openPage = () => page.open(source + "page.html");
-mkdirSync(images, { recursive: true });
+for (const folder of [images, readme]) mkdirSync(folder, { recursive: true });
 
 try {
   await openPage();

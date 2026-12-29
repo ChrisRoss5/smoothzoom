@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="popup/popup.css" />
     <link rel="stylesheet" href="inject/style.css" />
     <link rel="stylesheet" href="welcome/welcome.css" />
@@ -34,7 +35,7 @@
     <div id="overlay">
       <div id="installed">
         <header>
-          <img src="img/smooth-zoom.png" alt="SmoothZoom" />
+          <img src="img/smooth-zoom.svg" alt="SmoothZoom" />
           <span>is installed</span>
           <button class="skip">Skip</button>
         </header>
@@ -113,7 +114,7 @@
           <details>
             <summary>
               Fixed backgrounds
-              <strong style="color: green">Low</strong>
+              <strong class="low">Low</strong>
             </summary>
             When zooming, the root element gets the transform style and
             consequently creates a containing block for absolute and fixed
@@ -128,7 +129,7 @@
           <details>
             <summary>
               Embedded PDFs and protected frames
-              <strong style="color: green">Low</strong>
+              <strong class="low">Low</strong>
             </summary>
             The extension works even when frames are nested, sandboxed, or
             dynamically created. Each frame gets a "messenger" function, which
@@ -145,7 +146,7 @@
           <details>
             <summary>
               Toggling JavaScript
-              <strong style="color: green">Low</strong>
+              <strong class="low">Low</strong>
             </summary>
             Zooming with temporarily disabled JavaScript would prevent the content
             from adjusting and could improve performance, so it would be great to
@@ -190,7 +191,7 @@
           <details>
             <summary>
               Elements with fixed position
-              <strong style="color: red">High importance</strong>
+              <strong class="high">High importance</strong>
             </summary>
             When zooming, the root element gets the transform style and
             consequently creates a containing block for absolute and fixed
@@ -235,7 +236,7 @@
           </details>
           <details>
             <summary>
-              Sandboxed frame elements<strong style="color: orange"
+              Sandboxed frame elements<strong class="medium"
                 >Medium</strong
               >
             </summary>
@@ -253,7 +254,7 @@
           </details>
           <details>
             <summary>
-              Fullscreen problems<strong style="color: orange">Medium</strong>
+              Fullscreen problems<strong class="medium">Medium</strong>
             </summary>
             It is impossible to zoom a fullscreen element. However, I found a
             workaround — The moment before zoom starts, the extension exits
@@ -282,7 +283,7 @@
           </details>
           <details>
             <summary>
-              Toggling JavaScript<strong style="color: green">Low</strong>
+              Toggling JavaScript<strong class="low">Low</strong>
             </summary>
             It is possible to toggle Javascript with
             <a
@@ -310,7 +311,7 @@
           <details>
             <summary>
               Elements with fixed position
-              <strong style="color: red">High importance</strong>
+              <strong class="high">High importance</strong>
             </summary>
             When zooming, the root element gets the transform style and
             consequently creates a containing block for absolute and fixed
@@ -355,7 +356,7 @@
           </details>
           <details>
             <summary>
-              Sandboxed frame elements<strong style="color: orange"
+              Sandboxed frame elements<strong class="medium"
                 >Medium</strong
               >
             </summary>
@@ -373,7 +374,7 @@
           </details>
           <details>
             <summary>
-              Fullscreen problems<strong style="color: orange">Medium</strong>
+              Fullscreen problems<strong class="medium">Medium</strong>
             </summary>
             It is impossible to zoom a fullscreen element. However, I found a
             workaround — The moment before zoom starts, the extension exits
@@ -403,7 +404,7 @@
           </details>
           <details>
             <summary>
-              Toggling JavaScript<strong style="color: green">Low</strong>
+              Toggling JavaScript<strong class="low">Low</strong>
             </summary>
             It is possible to toggle Javascript with
             <a
@@ -602,7 +603,9 @@
 
       <div id="popup">
         <a id="title" class="bright" target="_blank">
-          <img src="img/smooth-zoom-hq.png" />
+          <svg viewBox="0 0 328 64" role="img" aria-label="SmoothZoom">
+            <use href="img/smooth-zoom.svg#logo" />
+          </svg>
         </a>
         <div id="warnings">
           <div class="search-warning warning" hidden>
@@ -654,7 +657,8 @@
                     Hold to zoom:
                     <input tabindex="-1" type="checkbox" key="holdToZoom" />
                     <div class="info">
-                      When disabled, use the chosen key again to exit zoom.
+                      When disabled, use the chosen key again to exit zoom. It
+                      can't work with "Scroll while zoomed".
                     </div>
                   </label>
                   <label>
@@ -825,7 +829,15 @@
                     </label>
                   </div>
                 </div>
-                <button id="reset" tabindex="-1">Reset all</button>
+                <div id="end">
+                  <button id="theme" tabindex="-1" aria-label="Switch between light and dark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path id="moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.5A9 9 0 1 0 20.5 14.5Z" />
+                      <path id="sun" d="M12 7.5A4.5 4.5 0 0 1 12 16.5A4.5 4.5 0 0 1 12 7.5ZM12 1.5V3.5M12 20.5V22.5M1.5 12H3.5M20.5 12H22.5M4.6 4.6L6 6M18 18L19.4 19.4M4.6 19.4L6 18M18 6L19.4 4.6" />
+                    </svg>
+                  </button>
+                  <button id="reset" tabindex="-1">Reset all</button>
+                </div>
               </div>
             </div>
             <div id="up" class="arrow"></div>
@@ -856,18 +868,18 @@
         <use class="rings" href="img/cat.svg#rings" transform="scale(0.8)" />
         <circle r="225" fill="#ffd36b" />
         <use href="img/cat.svg#cat" />
-        <path d="M-220 0H220V270H-220Z" fill="white" />
+        <path d="M-220 0H220V270H-220Z" fill="rgb(var(--background))" />
         <g clip-path="url(#paper)">
           <g class="zoomed-page">
-            <path d="M-190 72H-60" stroke="#9db4d6" stroke-width="14" />
-            <path d="M-190 100H20M-190 118H4M-190 136H26M-190 154H-20M-190 180H16M-190 198H24M-190 224H190M-190 242H150" stroke="#c5d4ea" stroke-width="7" />
+            <path d="M-190 72H-60" stroke="var(--ticks, #9db4d6)" stroke-width="14" />
+            <path d="M-190 100H20M-190 118H4M-190 136H26M-190 154H-20M-190 180H16M-190 198H24M-190 224H190M-190 242H150" stroke="var(--line, #c5d4ea)" stroke-width="7" />
             <g clip-path="url(#photo)">
               <path d="M50 66H190V206H50Z" fill="#21a0ff" />
               <g class="photo" transform="translate(120 140) scale(0.13)">
                 <use href="img/cat.svg#rings" transform="translate(0 100) scale(1.25)" />
                 <circle cy="100" r="350" fill="#ffd36b" />
                 <use href="img/cat.svg#cat" />
-                <path d="M-220 0H220V209H-220Z" fill="white" stroke="red" stroke-width="3" />
+                <path d="M-220 0H220V209H-220Z" fill="rgb(var(--background))" stroke="red" stroke-width="3" />
                 <text y="108">Tiny text?</text>
                 <text y="162">Not anymore.</text>
                 <use href="img/cat.svg#paws" />
@@ -879,11 +891,11 @@
         <use href="img/cat.svg#paws" />
         <!-- The mouse from the tour above -->
         <g transform="translate(172 188) scale(0.88)">
-          <rect x="5" y="5" width="110" height="140" rx="50" fill="white" />
+          <rect x="5" y="5" width="110" height="140" rx="50" fill="rgb(var(--background))" />
           <path class="right-button" d="M60 5h5a50 50 0 0 1 50 50v10H60z" />
           <rect class="outline" x="5" y="5" width="110" height="140" rx="50" />
           <path class="outline" d="M5 65h110M60 5v60" />
-          <rect class="outline" x="50" y="22" width="20" height="34" rx="10" fill="white" />
+          <rect class="outline" x="50" y="22" width="20" height="34" rx="10" fill="rgb(var(--background))" />
           <g class="turning"><path class="spin" d="M60 28v5M60 37v5M60 46v5" /></g>
         </g>
         <path class="cursor" d="M0 0V30L7 23.5L12 35L17.5 32.5L12.5 21.5H22Z" />
@@ -925,8 +937,10 @@
     <script src="donate/methods.js"></script>
     <script src="sounds/sounds.js"></script>
     <script src="sounds/own-sound.js"></script>
+    <script src="storage.js"></script>
     <script src="popup/popup.js"></script>
     <script src="popup/scroll.js"></script>
+    <script src="popup/logo.js"></script>
     <script src="warnings.js"></script>
     <script src="inject/opera.js"></script>
     <script src="inject/content-script.js"></script>

@@ -1,5 +1,4 @@
 $blue: #21a0ff;
-$ink: #1f2d3d;
 
 /* The corner of a browser window with the icon of the extension. Used on the
 updated page and after installing. Set its width, the left side gets cut. */
@@ -8,7 +7,9 @@ updated page and after installing. Set its width, the left side gets cut. */
   position: relative;
   height: calc(107 * var(--pixel));
   border-radius: 0 10px 10px 0;
-  box-shadow: 0 6px 24px rgba($ink, 0.22);
+  isolation: isolate;
+  background: var(--picture-tint);
+  box-shadow: 0 6px 24px var(--shade, rgba(#1f2d3d, 0.22));
   > img {
     display: block;
     width: 100%;
@@ -16,6 +17,8 @@ updated page and after installing. Set its width, the left side gets cut. */
     object-fit: cover;
     object-position: right;
     border-radius: inherit;
+    filter: var(--picture, none);
+    mix-blend-mode: luminosity; // Takes the color of the tint, if there is one
   }
 }
 /* Covers the icon in the picture, and grows like under a magnifying glass */
@@ -39,8 +42,8 @@ updated page and after installing. Set its width, the left side gets cut. */
   }
   &::before {
     z-index: -1;
-    background: white;
-    box-shadow: 0 0 0 1px $blue, 0 2px 5px rgba($ink, 0.35);
+    background: rgb(var(--background));
+    box-shadow: 0 0 0 1px $blue, 0 2px 5px var(--shade, rgba(#1f2d3d, 0.35));
     opacity: 0;
   }
   &::after {

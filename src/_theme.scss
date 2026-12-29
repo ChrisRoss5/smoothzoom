@@ -1,0 +1,70 @@
+/* The colors of all pages. theme.ts changes "system" to what the user picked. */
+[data-theme] {
+  color-scheme: only light;
+  --background: 255 255 255;
+  --page: 255 255 255;
+  --text: 89 89 89;
+  --brighter-text: #707070;
+  --panel: #e5ebf7;
+  --shadow: #97a6c4;
+  --glow: 151 166 196;
+  --blue-text: #0a62b4;
+  --blue-text-hover: #06427b;
+  --error: #b3261e;
+  --cover: transparent;
+  --moon: inline;
+  --sun: none;
+}
+@mixin dark {
+  color-scheme: dark;
+  --background: 27 36 49;
+  --page: 20 28 39; // Around the popup, so that it stands out
+  --text: 201 211 224;
+  --brighter-text: #a9b6c8;
+  --panel: #29364a;
+  --shadow: #0d141e;
+  --glow: 104 141 189;
+  --blue-text: #7cc4ff;
+  --blue-text-hover: #b3dcff;
+  --error: #ff9d92;
+  --cover: rgb(27 36 49 / 0.88); // Over the rings, which are too bright
+  --moon: none;
+  --sun: inline;
+  /* Where these are used, the light color is next to them */
+  --ink: #c3cedd;
+  --warning-background: #3a3222;
+  --warning-line: #6d5a2c;
+  --warning-text: #eadcb8;
+  --heading: #e8eef6;
+  --page-text: #b7c3d4;
+  --quiet: #94a2b6;
+  --link: #7cc4ff;
+  --on-blue: #04223c;
+  --accent: #21a0ff;
+  --tint: #29364a;
+  --tint-hover: #35465f;
+  --line: #44546c;
+  --shade: rgb(0 0 0 / 0.5);
+  --rings: #2e3f58;
+  --ticks: #45608a;
+  --rings-opacity: 0.12;
+  --sky: #1d3651;
+  --sky-edge: #172537;
+  --around: #0a1018;
+  --card: #222e40;
+  --card-line: #3d4d66;
+  --picture: invert(0.87);
+  --picture-tint: rgb(27 36 49);
+  --black-logo: invert(1);
+  --badge: #e8eef6;
+  --low: #5fd08a;
+  --high: #ff8a80;
+}
+[data-theme="dark"] {
+  @include dark;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    @include dark;
+  }
+}

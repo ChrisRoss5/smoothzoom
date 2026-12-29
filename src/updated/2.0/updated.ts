@@ -77,7 +77,9 @@ interface Stop {
     transition: 200,
   };
   const defaultStorage = { ...storage };
+  const isWebsite = !chrome.tabs; // At zoom.k1k1.dev, without the extension
   let isKeySwitched = false; // With the button on this page
+  let isDark = false;
 
   /* Layout */
 
@@ -419,7 +421,8 @@ interface Stop {
     ctx.setTransform(pixels, 0, 0, pixels, -lens.x * pixels, -lens.y * pixels);
     ctx.font = `600 ${max(13, 17 * unit)}px "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = "right";
-    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.9)" : "rgba(31, 45, 61, 0.75)";
+    const isWhite = isLight || isDark;
+    ctx.fillStyle = isWhite ? "rgba(255, 255, 255, 0.9)" : "rgba(31, 45, 61, 0.75)";
     ctx.fillText(text + "×", width - max(28, width * 0.03), height - 26);
     ctx.textAlign = "left";
   }
@@ -469,6 +472,8 @@ interface Stop {
   }
   function onKeydown(e: KeyboardEvent) {
     pressKey(e.key, true);
+    // Browsers do it for the extension, and there it can have other keys
+    if (isWebsite && e.altKey && e.code == "KeyQ" && !e.repeat) toggleFreeze();
     stiffness = 4.5;
     const el = e.target as HTMLElement;
     if (e.ctrlKey || e.altKey || e.metaKey || el.matches("input")) return;
@@ -551,6 +556,13 @@ interface Stop {
   function pickSound(sound: string) {
     chrome.storage.sync.set({ sound });
     playSound(sound);
+  }
+
+  /* Only the canvas needs it, because the CSS reacts on its own */
+  function updateTheme() {
+    isDark = pageTheme.isDark();
+    world.setTheme(isDark);
+    requestFrame();
   }
 
   /* Intro */
@@ -656,8 +668,17 @@ interface Stop {
         (storage as any)[key] = changes[key] ?? defaultStorage[key];
     updateSettings();
   }
+  /* Most of its visitors never had the extension, so there's nothing to update */
+  function prepareWebsite() {
+    find("header span").textContent = "New in 2.0";
+    find(".reminder p").textContent = "The browser extension that zooms into any page.";
+    for (const el of findAll(".open-tabs, [data-close]")) el.hidden = true;
+    const shortcutsEl = find("#shortcuts");
+    shortcutsEl.replaceWith(...shortcutsEl.childNodes);
+  }
   /* It can be changed or removed by the user */
   function updateShortcut() {
+    if (isWebsite) return;
     chrome.commands.getAll((commands) => {
       const command = commands.find(({ name }) => name == "toggle-follow-cursor");
       const shortcut = command?.shortcut || "";
@@ -738,6 +759,7 @@ interface Stop {
   find("#open-dialog").onclick = openDialog;
   find("#again").onclick = goAgain;
   find("#top").onclick = () => scrollTo(0);
+  if (isWebsite) prepareWebsite();
 
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("wheel", onWheel, { passive: true, capture: true });
@@ -762,6 +784,9 @@ interface Stop {
   zoomObserver.observe(html, { attributeFilter: ["style", "in-zoom"] });
   zoomObserver.observe(stageEl, { attributeFilter: ["style"] });
 
+  new MutationObserver(updateTheme).observe(html, { attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateTheme);
+
   chrome.storage.sync.get(null, updateStorage);
   chrome.storage.sync.onChanged.addListener((changes) => {
     const values: { [key: string]: any } = {};
@@ -778,4 +803,5 @@ interface Stop {
   position = stops[lastStop].start;
   new ResizeObserver(onResize).observe(stageEl);
   updateSettings();
+  updateTheme();
 })();

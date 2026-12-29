@@ -23,8 +23,6 @@ if (window.chrome?.tabs) {
 }
 // At zoom.k1k1.dev
 else if (!window.chrome?.storage) {
-  // Firefox and Safari don't have it, and the next scripts add to it
-  window.chrome ||= {} as typeof chrome;
   // The name can also be "Opera GX"
   for (const el of document.querySelectorAll<HTMLElement>("[data-browser]"))
     if (thisBrowser.name.startsWith(el.dataset.browser!))
@@ -110,7 +108,7 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
       onEnd();
     };
   updateText();
-  // At zoom.k1k1.dev, popup.js creates the storage after this script
+  // At zoom.k1k1.dev, storage.js creates the storage after this script
   window.addEventListener("DOMContentLoaded", () => {
     chrome.storage.sync.get(options, (saved) => {
       Object.assign(options, saved);
