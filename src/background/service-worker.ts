@@ -64,6 +64,12 @@ const listeners = {
       case "OPEN_PLAYER":
         soundPlayer.open().then(sendResponse);
         break;
+      case "GET_SHORTCUT":
+        chrome.commands.getAll((commands) => {
+          const command = commands.find(({ name }) => name == "toggle-follow-cursor");
+          sendResponse(utils.parseShortcut(command?.shortcut || ""));
+        });
+        break;
       case "GET_OWN_SOUND":
         chrome.storage.local.get("ownSound", sendResponse);
         break;
@@ -165,6 +171,28 @@ const utils = {
     const isDifferent = chromiumVersion && chromiumVersion != version;
     const engine = isDifferent ? ` (Chromium ${chromiumVersion})` : "";
     return `${name} ${version}${engine}`;
+  },
+  /* E.g. "Alt+Shift+Q", which is "Alt+Umschalttaste+Q" in German and "⌥⇧Q" in Chrome on
+  Mac. Null if it was removed, or for keys like "Comma", which also get translated. */
+  parseShortcut(shortcut: string): Shortcut | null {
+    const symbols = { "⌃": "MacCtrl+", "⌥": "Alt+", "⇧": "Shift+", "⌘": "Command+" };
+    const names = shortcut
+      .replace(/[⌃⌥⇧⌘]/g, (symbol) => symbols[symbol as keyof typeof symbols])
+      .split("+");
+    const key = names.pop()!;
+    const [, digits] = /^F(\d+)$/.exec(key) || [];
+    if (!digits && !/^[A-Z\d]$/.test(key)) return null;
+    // In Firefox on Mac, "Ctrl" is Command
+    const isMac = /^Mac/.test(navigator.platform);
+    const isTranslated = (name = "Alt") => !/^(Alt|Ctrl|MacCtrl|Command)$/.test(name);
+    const isCtrl = names.includes("Ctrl") || (names[0] != "Shift" && isTranslated(names[0]));
+    return {
+      altKey: names.includes("Alt"),
+      ctrlKey: names.includes("MacCtrl") || (isCtrl && !isMac),
+      shiftKey: names.includes("Shift") || names.slice(1).some(isTranslated),
+      metaKey: names.includes("Command") || (isCtrl && isMac),
+      keyCode: digits ? 111 + +digits : key.charCodeAt(0),
+    };
   },
   cmpVersions(a: string, b: string) {
     /* Return values:

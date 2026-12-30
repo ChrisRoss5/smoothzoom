@@ -88,10 +88,10 @@ export async function openFirefox(extension = "dist-firefox") {
         const events = Array(75).fill({ deltaY: 12, deltaMode: 0 });
         return input("synthesizeWheelAtPoint", point, events, 16);
       },
-      key: (type, name) =>
+      key: (type, name, _held, repeat = false) =>
         browser.evaluate(`{
           const { event } = ${importEvents};
-          const key = ${JSON.stringify(keys[name])};
+          const key = ${JSON.stringify({ ...keys[name], repeat })};
           event.sendSingleKey(key, window, "${type == "press" ? "keydown" : "keyup"}");
         }`),
       setPlatform: (platform) =>
@@ -138,6 +138,8 @@ const keys = {
   altKey: { key: "Alt", code: "AltLeft" },
   ctrlKey: { key: "Control", code: "ControlLeft" },
   shiftKey: { key: "Shift", code: "ShiftLeft" },
+  KeyE: { key: "e", code: "KeyE", printable: true },
+  KeyQ: { key: "q", code: "KeyQ", printable: true },
   ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft" },
   ArrowRight: { key: "ArrowRight", code: "ArrowRight" },
   Tab: { key: "Tab", code: "Tab" },

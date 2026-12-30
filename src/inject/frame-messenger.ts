@@ -12,6 +12,8 @@ function run() {
   let isShortcut = false;
   /* The same as in content-script.ts */
   let isWheelIgnored = false;
+  let shortcut: Shortcut | null = null;
+  let isAltGraph = false;
   /* The last wheel event, see isGestureReady() */
   let gesture = { time: -1e5, isRegular: true, isReady: false };
   let state = {
@@ -135,8 +137,19 @@ function run() {
       if (!e.repeat) isWheelIgnored = false;
       isShortcut = !helpers.isZoomOver(e);
       if (!e.repeat && !isShortcut) messenger.createMessage("onPrepareSound", {});
+      if (/^Alt/.test(e.key)) isAltGraph = e.key == "AltGraph";
+      if (helpers.isFollowShortcut(e)) {
+        listeners.stopEvent(e);
+        // Not with a message, because pages could send it too
+        if (!e.repeat)
+          chrome.storage.sync.set({ alwaysFollowCursor: !storage.alwaysFollowCursor });
+        return;
+      }
+      const isModifier = /^(Alt|AltGraph|Control|Meta|Shift)$/.test(e.key);
+      if (isModifier && !e.repeat && state.inZoom) helpers.updateShortcut();
     },
     onKeyup(e: KeyboardEvent) {
+      if (helpers.isFollowShortcut(e)) return listeners.stopEvent(e);
       // It would open the menu of the browser
       if (e.key == "Alt" && helpers.isZoomKept()) return listeners.stopEvent(e);
       if (!helpers.isZoomOver(e)) return;
@@ -242,6 +255,25 @@ function run() {
         (e.key == "Shift" && storage.activationKey == "shiftKey")
       );
     },
+    /* The same as in content-script.ts. It doesn't come with the state, because the page
+    could read it there. */
+    async updateShortcut() {
+      if (storage.activationKey == "rightClick") return;
+      try {
+        shortcut = await (chrome.runtime as any).sendMessage({ message: "GET_SHORTCUT" });
+      } catch {} // On the demo page, or after an update of the extension
+    },
+    /* The same as in content-script.ts */
+    isFollowShortcut(e: KeyboardEvent) {
+      const { activationKey } = storage;
+      if (!e.isTrusted || !state.inZoom || activationKey == "rightClick") return false;
+      if (e.keyCode != shortcut?.keyCode || shortcut[activationKey]) return false;
+      const isCtrlAlt = !isAltGraph && e.getModifierState("AltGraph");
+      return (["altKey", "ctrlKey", "shiftKey", "metaKey"] as const).every((key) => {
+        const isPressed = e[key] || (isCtrlAlt && /alt|ctrl/.test(key));
+        return isPressed == (shortcut![key] || key == activationKey);
+      });
+    },
     isHoldMode() {
       return storage.holdToZoom && !storage.scrollInZoom;
     },
@@ -276,7 +308,10 @@ function run() {
       window.parent.postMessage(data, "*");
     },
     propagateDown(newState: typeof state) {
+      const isStart = newState.inZoom && !state.inZoom;
       state = newState;
+      // Only one frame gets the keys
+      if (isStart && document.hasFocus()) helpers.updateShortcut();
       utils.shareState(newState);
     },
     onMessage(e: MessageEvent) {

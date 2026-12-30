@@ -81,6 +81,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let lastClickTime = -1e5;
   /* If another key was pressed along with the activation key, e.g. Ctrl + C */
   let isShortcut = false;
+  /* Of "Always follow cursor", see isFollowShortcut() */
+  let shortcut: Shortcut | null = null;
+  /* If the last Alt key was AltGr */
+  let isAltGraph = false;
   /* If Shift scrolled sideways, so its release keeps the zoom, see isZoomKept() */
   let isShiftScroll = false;
   /* The key was used for zooming, so its release still shouldn't open a menu */
@@ -310,6 +314,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       }
       control.scale(e, isStart);
       control.leaveScreenshot();
+      if (isStart) control.updateShortcut();
     },
     onMousemove(e: MouseEvent) {
       if ((e as PointerEvent).pointerType == "touch") return;
@@ -366,7 +371,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (!e.repeat && helpers.isZoomOver(e)) control.prepareSound();
       isTabPressed = e.key == "Tab";
       isShortcut = !helpers.isZoomOver(e);
+      if (/^Alt/.test(e.key)) isAltGraph = e.key == "AltGraph";
+      if (helpers.isFollowShortcut(e)) {
+        listeners.stopEvent(e);
+        if (!e.repeat) control.toggleFollowing();
+        return;
+      }
       const isModifier = /^(Alt|AltGraph|Control|Meta|Shift)$/.test(e.key);
+      if (isModifier && !e.repeat && state.inZoom) control.updateShortcut();
       if (!isModifier) control.stopGlide(); // The key can scroll the page
     },
     /* The key was pressed in a frame */
@@ -400,6 +412,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     async onKeyup(e: KeyboardEvent) {
       isTabPressed = false;
+      if (helpers.isFollowShortcut(e)) return listeners.stopEvent(e);
       // It would open the menu of the browser
       if (e.key == "Alt" && helpers.isZoomKept()) return listeners.stopEvent(e);
       if (!helpers.isZoomOver(e)) return;
@@ -1571,6 +1584,17 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (await send(request)) return true;
       return (await send({ message: "OPEN_PLAYER" })) && send(request);
     },
+    /* It can be changed at any time, and Chrome has no event for it. So this runs when the zoom
+    starts, and when a key like Alt is pressed while zoomed, before the last one. */
+    async updateShortcut() {
+      if (storage.activationKey == "rightClick") return;
+      try {
+        shortcut = await (chrome.runtime as any).sendMessage({ message: "GET_SHORTCUT" });
+      } catch {} // On the demo page, or after an update of the extension
+    },
+    toggleFollowing() {
+      chrome.storage.sync.set({ alwaysFollowCursor: !storage.alwaysFollowCursor });
+    },
     turnIcon(steps: number) {
       iconTurn += steps;
       control.updateIcon();
@@ -1736,6 +1760,20 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         (e.key == "Control" && storage.activationKey == "ctrlKey") ||
         (e.key == "Shift" && storage.activationKey == "shiftKey")
       );
+    },
+    /* The browser ignores the shortcut while the activation key is held too, because then
+    it's another one, e.g. Ctrl + Alt + Q. It compares the same keyCode, which doesn't
+    depend on what the key types. On many Windows keyboards, Ctrl + Alt counts as AltGr,
+    but the real AltGr is only for typing. */
+    isFollowShortcut(e: KeyboardEvent) {
+      const { activationKey } = storage;
+      if (!e.isTrusted || !state.inZoom || activationKey == "rightClick") return false;
+      if (e.keyCode != shortcut?.keyCode || shortcut[activationKey]) return false;
+      const isCtrlAlt = !isAltGraph && e.getModifierState("AltGraph");
+      return (["altKey", "ctrlKey", "shiftKey", "metaKey"] as const).every((key) => {
+        const isPressed = e[key] || (isCtrlAlt && /alt|ctrl/.test(key));
+        return isPressed == (shortcut![key] || key == activationKey);
+      });
     },
     /* On macOS, the wheel is reported as deltaX while Shift is pressed */
     getZoomDelta({ shiftKey, deltaX, deltaY }: WheelEvent) {

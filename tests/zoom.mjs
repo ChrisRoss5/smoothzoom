@@ -135,6 +135,7 @@ async function run(page) {
   await page.evaluate("document.querySelector('#appeared').remove()");
 
   await checkShiftScroll(page);
+  await checkFollowShortcut(page);
   await checkScreenshot(page);
   await checkBriefScreenshot(page);
 
@@ -331,6 +332,161 @@ async function checkShiftScroll(page) {
   await setWidth("");
   await evaluate("window.focus()");
   await zoomer.setOptions({ activationKey: "rightClick", scrollInZoom: false });
+}
+/* Alt + Q toggles "Always follow cursor". The browser does it on its own, except while
+the activation key is held too. */
+async function checkFollowShortcut(page) {
+  const { press, release, wheel, key: sendKey, getState, evaluate } = page;
+  const { worker } = zoomer;
+  await worker.evaluate(`{
+    globalThis.follows = [];
+    chrome.storage.sync.onChanged.addListener(({ alwaysFollowCursor: change }) =>
+      change && follows.push(change.newValue));
+  }`);
+  const takeFollows = () => worker.evaluate("follows.splice(0).join()");
+  const takeKeys = () => evaluate("keys.splice(0).join()");
+  const isOurs = (activationKey) => /ctrl|shift/.test(activationKey);
+  /* Like a user who already holds the activation key */
+  const pressShortcut = async (activationKey, name = "KeyQ", modifiers = ["altKey"]) => {
+    const held = [activationKey];
+    for (const key of modifiers) {
+      if (key == activationKey) continue;
+      await sendKey("press", key, held);
+      held.push(key);
+    }
+    await sleep(100);
+    await sendKey("press", name, held);
+    if (isOurs(activationKey)) // The browser handles the others
+      for (let i = 0; i < 3; i++) await sendKey("press", name, held, true);
+    await sendKey("release", name, held);
+    while (held.length > 1) {
+      const key = held.pop();
+      await sendKey("release", key, held);
+    }
+    await sleep(200);
+  };
+  /* Chrome only lets users change it */
+  const setShortcut = (shortcut) =>
+    worker.evaluate(zoomer.isFirefox
+      ? `chrome.commands.update({ name: "toggle-follow-cursor", shortcut: "${shortcut}" })`
+      : `{
+        const commands = [{ name: "toggle-follow-cursor", shortcut: "${shortcut}" }];
+        chrome.commands.getAll = (callback) => callback(commands);
+      }`);
+
+  await evaluate(`{
+    window.keys = [];
+    for (const { document } of [window, frames[0]]) {
+      document.body.prepend(document.createElement("input"));
+      for (const type of ["keydown", "keyup"])
+        document.addEventListener(type, ({ code }) => /^Key/.test(code) && keys.push(type));
+    }
+  }`);
+  for (const [place, point, view] of [["", cursor, "window"], ["in an iframe, ", inFrame, "frames[0]"]]) {
+    await evaluate(`${view}.focus(); ${view}.document.querySelector("input").focus()`);
+    for (const key of ["ctrlKey", "shiftKey", "altKey", "rightClick"]) {
+      await zoomer.setOptions({ activationKey: key, alwaysFollowCursor: true });
+      await takeFollows();
+      if (isOurs(key)) {
+        await press(point, key);
+        await pressShortcut(key);
+        expect(`${place}Alt + Q with ${key} does nothing without zoom`, await takeFollows(), "");
+        expect("and the page gets it", (await takeKeys()).startsWith("keydown"), true);
+        await release(point, key);
+      }
+      await press(point, key);
+      await wheel(point, -100, key);
+      await takeKeys();
+      await pressShortcut(key);
+      expect(`${place}Alt + Q stops following once with ${key}`, await takeFollows(), "false");
+      if (isOurs(key)) expect("and the page doesn't get it", await takeKeys(), "");
+      await pressShortcut(key);
+      expect("and starts it again", await takeFollows(), "true");
+      expect("and the zoom stays", (await getState()).scale, 2);
+      await release(point, key);
+      // Chrome hides it from the page after its own shortcuts, until the mouse moves
+      if (key == "altKey" && !zoomer.isFirefox) await page.move(point);
+      await sleep(300);
+      expect("until the key is released", (await getState()).isZoomed, false);
+    }
+  }
+  await evaluate("window.focus(); document.querySelector('input').focus()");
+
+  await zoomer.setOptions({ activationKey: "ctrlKey", scrollInZoom: true });
+  await press(cursor, "ctrlKey");
+  await wheel(cursor, -100, "ctrlKey");
+  await release(cursor, "ctrlKey");
+  await pressShortcut();
+  expect("Alt + Q works with scrollInZoom", await takeFollows(), "false");
+  await press(cursor, "ctrlKey");
+  await pressShortcut("ctrlKey");
+  expect("also while the activation key is held", await takeFollows(), "true");
+  await release(cursor, "ctrlKey");
+  expect("and its release keeps the zoom", (await getState()).isZoomed, true);
+  await press(cursor, "ctrlKey");
+  await release(cursor, "ctrlKey");
+  expect("but ends it if nothing else was pressed", (await getState()).isZoomed, false);
+  await zoomer.setOptions({ scrollInZoom: false });
+
+  await press(cursor, "ctrlKey");
+  await wheel(cursor, -100, "ctrlKey");
+  if (!zoomer.isFirefox) {
+    await pressShortcut("ctrlKey", "Backslash");
+    expect("works if the keys type something", await takeFollows(), "false");
+    const typed = await evaluate("document.querySelector('input').value");
+    expect("which isn't typed", typed, "");
+    await zoomer.setOptions({ alwaysFollowCursor: true });
+    await takeFollows();
+  }
+  await evaluate(`document.dispatchEvent(new KeyboardEvent("keydown",
+    { key: "q", code: "KeyQ", keyCode: 81, altKey: true, ctrlKey: true }))`);
+  await sleep(100);
+  expect("pages can't press it", await takeFollows(), "");
+  await setShortcut("Alt+E");
+  await pressShortcut("ctrlKey");
+  expect("the old shortcut stops after a change while zoomed", await takeFollows(), "");
+  await pressShortcut("ctrlKey", "KeyE");
+  expect("and the new one works", await takeFollows(), "false");
+  await setShortcut("");
+  await pressShortcut("ctrlKey", "KeyE");
+  expect("a removed shortcut does nothing", await takeFollows(), "");
+  await release(cursor, "ctrlKey");
+  await setShortcut("Ctrl+Shift+E");
+  await zoomer.setOptions({ activationKey: "altKey" });
+  await press(cursor, "altKey");
+  await wheel(cursor, -100, "altKey");
+  await pressShortcut("altKey", "KeyE", ["ctrlKey", "shiftKey"]);
+  expect("works with two other keys", await takeFollows(), "true");
+  await release(cursor, "altKey");
+  await setShortcut("Alt+Q");
+  if (!zoomer.isFirefox) await checkShortcutNames(worker);
+
+  await evaluate(`for (const { document } of [window, frames[0]])
+    document.querySelector("input").remove()`);
+  await zoomer.setOptions({ activationKey: "rightClick", alwaysFollowCursor: true });
+}
+/* Chrome translates them and has symbols on Mac. Firefox always has the English ones. */
+async function checkShortcutNames(worker) {
+  for (const [shortcut, expected] of [
+    ["Alt+Q", "altKey 81"],
+    ["Ctrl+Shift+Y", "ctrlKey shiftKey 89"],
+    ["Strg+Umschalttaste+Y", "ctrlKey shiftKey 89"],
+    ["Alt+ÜstKrktr+1", "altKey shiftKey 49"],
+    ["⌥⇧Q", "altKey shiftKey 81"],
+    ["⇧⌘Y", "shiftKey metaKey 89"],
+    ["⌃Q", "ctrlKey 81"],
+    ["Ctrl+Alt+F2", "altKey ctrlKey 113"],
+    ["F2", "113"],
+    ["Alt+Komma", "null"],
+    ["Medien – Stopp", "null"],
+    ["", "null"],
+  ]) {
+    const parsed = await worker.evaluate(`(() => {
+      const { keyCode = null, ...keys } = utils.parseShortcut("${shortcut}") || {};
+      return [...Object.keys(keys).filter((key) => keys[key]), String(keyCode)].join(" ");
+    })()`);
+    expect(`understands "${shortcut}"`, parsed, expected);
+  }
 }
 /* When the wheel scrolls, the page replaces the picture */
 async function checkScreenshot(page) {

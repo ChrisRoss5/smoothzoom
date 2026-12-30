@@ -9,6 +9,10 @@ const keys = {
   altKey: { key: "Alt", code: "AltLeft", windowsVirtualKeyCode: 18, modifiers: 1 },
   ctrlKey: { key: "Control", code: "ControlLeft", windowsVirtualKeyCode: 17, modifiers: 2 },
   shiftKey: { key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16, modifiers: 8 },
+  KeyE: { key: "e", code: "KeyE", windowsVirtualKeyCode: 69, nativeVirtualKeyCode: 69 },
+  KeyQ: { key: "q", code: "KeyQ", windowsVirtualKeyCode: 81, nativeVirtualKeyCode: 81 },
+  // Ctrl + Alt + Q in Croatia, where it types this
+  Backslash: { key: "\\", code: "KeyQ", windowsVirtualKeyCode: 81, nativeVirtualKeyCode: 81, text: "\\" },
   ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 },
   ArrowRight: { key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 },
   Tab: { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 },
@@ -100,11 +104,17 @@ export async function openChrome(extension = "dist") {
           speed: 700,
           gestureSourceType: "mouse",
         }),
-      key: (type, name) =>
+      /* The held ones are only needed here, because Firefox remembers them */
+      key: (type, name, held = [], autoRepeat = false) =>
         send("Input.dispatchKeyEvent", {
-          type: type == "press" ? "keyDown" : "keyUp",
+          // Shortcuts of extensions only work with the raw one and the native code
+          type: type == "release" ? "keyUp" : keys[name].text ? "keyDown" : "rawKeyDown",
           ...keys[name],
-          ...(type == "release" && { modifiers: 0 }),
+          autoRepeat,
+          modifiers: [...held, type == "press" && name].reduce(
+            (all, key) => all | (keys[key]?.modifiers || 0),
+            0
+          ),
         }),
       reload: () => send("Page.reload"),
       async setPlatform(platform) {

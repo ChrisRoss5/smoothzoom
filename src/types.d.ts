@@ -74,6 +74,16 @@ interface SoundRequest {
   seconds?: number; // that the audio device stays awake
 }
 
+/* Of "Always follow cursor", see parseShortcut() in service-worker.ts. The names of the
+modifiers are the same as in events. */
+interface Shortcut {
+  altKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  metaKey: boolean;
+  keyCode: number;
+}
+
 /* Missing in the types. Unlike chrome.storage.onChanged, pages don't get the changes
 of the local storage too, which can be an own sound of 1 MB. */
 declare namespace chrome.storage {
