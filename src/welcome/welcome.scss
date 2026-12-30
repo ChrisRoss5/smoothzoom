@@ -728,6 +728,8 @@ svg#paws {
   top: calc(100% + 100px);
   /* Not wider than the belly of the cat */
   font-size: min(50px, 3.3vw);
+  /* The belly is light in the dark theme too */
+  color: rgb(89 89 89);
   cursor: pointer;
 }
 
