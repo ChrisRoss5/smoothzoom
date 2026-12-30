@@ -142,7 +142,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let roots: (Document | ShadowRoot)[] = [];
   let selectorCache = new WeakMap<
     Document | ShadowRoot,
-    { signature: string; selectors?: string }
+    { signature: string; ruleCount: number; selectors?: string }
   >();
   /* Open modal dialogs and popovers. They are rendered above the page, so the
   zoom of html doesn't affect them and they have to be zoomed separately. */
@@ -1764,26 +1764,36 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     isScrollMode() {
       return storage.scrollInZoom && state.canScroll;
     },
-    /* Elements that could be fixed. Reading rules is faster, but checking each
-    element always works. */
+    /* Elements that could be fixed */
     queryFixed(root: Document | ShadowRoot, parent: ParentNode = root) {
-      const signature = utils.getStylesSignature(root);
+      const selectors = helpers.getFixedSelectors(root, parent);
+      return utils.queryAll(parent, selectors || "*");
+    },
+    /* Undefined if each element has to be checked. That always works, and one takes
+    about as long as reading a rule, so the smaller number wins. E.g. GitHub has 19,000
+    rules but 2,000 elements, and most changes while zoomed are small. */
+    getFixedSelectors(root: Document | ShadowRoot, parent: ParentNode = root) {
+      const { length } = parent.querySelectorAll("*");
       let cached = selectorCache.get(root);
-      if (cached?.signature != signature || !signature) {
-        const selectors = utils.getFixedElementSelectors(root)?.join(",");
-        cached = { signature, selectors };
+      if (cached && !cached.selectors && length <= cached.ruleCount) return;
+      const signature = utils.getStylesSignature(root);
+      if (cached?.signature != signature) {
+        cached = { signature, ruleCount: utils.countRules(signature) };
         selectorCache.set(root, cached);
       }
-      return utils.queryAll(parent, cached!.selectors || "*");
+      if (cached!.selectors || length <= cached!.ruleCount)
+        return cached!.selectors;
+      cached!.selectors = utils.getFixedElementSelectors(root, length)?.join(",");
+      cached!.ruleCount = length; // Nested rules weren't counted before
+      return cached!.selectors;
     },
     getFixedElements(searchedRoots: (Document | ShadowRoot)[]) {
       const elements: HTMLElement[] = [];
       let hasParts = false;
       for (const root of searchedRoots) {
-        const candidates = helpers.queryFixed(root);
-        // Undefined if they can't be read
-        const selectors = selectorCache.get(root)?.selectors;
-        if (selectors?.includes("::part(")) hasParts = true;
+        const selectors = helpers.getFixedSelectors(root);
+        const candidates = utils.queryAll(root, selectors || "*");
+        if (!selectors || selectors.includes("::part(")) hasParts = true;
         if (root instanceof ShadowRoot) {
           candidates.push(root.host as HTMLElement);
           if (!selectors || selectors.includes("::slotted("))
@@ -1830,11 +1840,15 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         return rect.width && rect.height && childTop < window.innerHeight;
       });
     },
-    /* Sometimes this checks every element of the page, so the slow parts, like
-    getComputedStyle(), are at the end */
+    /* Sometimes this checks every element of the page, or the page changes in each
+    frame, so it starts with what doesn't need the layout */
     isFixed(el: HTMLElement) {
       // Only the outer element of an SVG can be fixed
       if ((el as Element as SVGElement).ownerSVGElement) return false;
+      // Not in older browsers. The style of hidden elements is slower to get.
+      if ((el as any).checkVisibility?.() == false) return false;
+      const style = getComputedStyle(el);
+      if (style.position != "fixed") return false;
       // With an offsetParent, it's fixed to that element and not the viewport.
       // While zoomed, everything is fixed to html, reported as html or body.
       const { offsetParent } = el;
@@ -1847,8 +1861,6 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           helpers.isTransformed() &&
           getComputedStyle(offsetParent).transform == "none");
       if (!isInViewport || !el.getClientRects().length) return false;
-      const style = getComputedStyle(el);
-      if (style.position != "fixed") return false;
       // Positioned next to another element, which also works while zoomed
       const anchor = (style as any).positionAnchor;
       if (anchor?.startsWith("--")) return false;
@@ -2336,20 +2348,25 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const { adoptedStyleSheets = [] } = root as any;
       return [...root.styleSheets, ...adoptedStyleSheets];
     },
-    /* Changes when rules get added or removed. Empty if they can't be read. */
+    /* Changes when rules get added or removed. Stylesheets that can't be read because of
+    CORS are infinite. */
     getStylesSignature(root: Document | ShadowRoot) {
-      try {
-        return utils
-          .getStyleSheets(root)
-          .map((sheet) => (sheet.disabled ? "-" : sheet.cssRules.length))
-          .join();
-      } catch {
-        return "";
-      }
+      const countRules = (sheet: CSSStyleSheet) => {
+        try {
+          return sheet.disabled ? "-" : sheet.cssRules.length;
+        } catch {
+          return Infinity;
+        }
+      };
+      return utils.getStyleSheets(root).map(countRules).join();
     },
-    /* Returns undefined if a stylesheet can't be read because of CORS, or if it
-    has selectors that only work inside of @scope */
-    getFixedElementSelectors(root: Document | ShadowRoot) {
+    /* Without the ones nested in other rules */
+    countRules(signature: string) {
+      return signature.split(",").reduce((sum, count) => sum + (+count || 0), 0);
+    },
+    /* Returns undefined if there are more rules than the limit, or if they have
+    selectors that only work inside of @scope */
+    getFixedElementSelectors(root: Document | ShadowRoot, limit: number) {
       const selectors = ["[style*='position:fixed'],[style*='position: fixed']"];
       // The style rule that a rule is in, or itself, with "&" resolved
       const getSelector = (rule: CSSRule | null): string => {
@@ -2363,6 +2380,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // Large sites have 20,000 of them, so this only reads what it needs. Most
       // don't have a position, and iterators are slower.
       const readRules = (rules: CSSRuleList) => {
+        limit -= rules.length;
+        if (limit < 0) throw rules;
         for (let i = 0, { length } = rules; i < length; i++) {
           const rule = rules[i];
           // Includes CSSNestedDeclarations, e.g. @media inside of a style rule
