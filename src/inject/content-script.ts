@@ -111,6 +111,9 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let htmlBorder = { x: 0, y: 0 };
   /* Its CSS zoom. Reading it after a change would first update the styles. */
   let htmlZoom = 1;
+  /* If it had its own CSS transition when the zoom started. Not measured in fullscreen,
+  or if a screenshot is zoomed. */
+  let hasHtmlTransition = true;
   /* Space on the left of the viewport, with "scrollbar-gutter: both-edges" */
   let leftGutter = 0;
   /* While it's open, the service worker animates the icon in the toolbar. It
@@ -678,6 +681,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const { width, marginLeft, marginRight, direction } = htmlStyle;
       // Elements at the bottom of the page can be positioned relative to it
       const isPositioned = htmlStyle.position != "static";
+      hasHtmlTransition = /[1-9]/.test(htmlStyle.transitionDuration);
       // Another height would change the scale of an SVG file
       const isSVG = html instanceof SVGElement;
       const height = isPositioned || isSVG
@@ -1267,11 +1271,15 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       roots = [];
       const elements = [...changedStyles.keys()];
       for (const el of elements) helpers.restoreStyle(el);
-      helpers.skipTransitions(elements);
-      // Chrome first lays out the page without its scrollbar, which can make it
-      // shorter, so it scrolls up if it was at the end
-      if (window.scrollY != top)
-        window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
+      // Changing html once more would update the whole page again on some sites
+      const isChangedAgain = (el: HTMLElement) => el != html || hasHtmlTransition;
+      helpers.skipTransitions(elements.filter(isChangedAgain), () => {
+        // Chrome first lays out the page without its scrollbar, which can make it
+        // shorter, so it scrolls up if it was at the end
+        if (window.scrollY != top)
+          window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
+      });
+      hasHtmlTransition = true;
       fixedElements = [];
     },
     /* Exits immediately, without the animation */
@@ -2263,12 +2271,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         .map(({ el }) => el)
         .filter((el) => el != parent && parent.contains(el));
     },
-    /* Elements with a CSS transition would fly back to their position */
-    skipTransitions(elements: HTMLElement[]) {
+    /* Elements with a CSS transition would fly back to their position. The callback runs
+    when they are there, before their own styles return. */
+    skipTransitions(elements: HTMLElement[], onApplied: () => void) {
       const styles = elements.map((el) => el.getAttribute("style"));
       for (const el of elements)
         el.style.setProperty("transition", "none", "important");
       html.getBoundingClientRect(); // Applies the styles
+      onApplied();
       elements.forEach((el, i) => {
         const style = styles[i];
         if (style == null) helpers.removeStyle(el);
