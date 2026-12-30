@@ -9,6 +9,7 @@ interface MeasuredElement extends FixedElement {
   width: string;
   height: string;
   padding: string;
+  zoom: number;
 }
 interface TopLayerElement {
   el: HTMLElement;
@@ -108,6 +109,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let htmlOffset = { x: 0, y: 0 };
   /* In Firefox, clientLeft and clientTop of html don't include it */
   let htmlBorder = { x: 0, y: 0 };
+  /* Its CSS zoom. Reading it after a change would first update the styles. */
+  let htmlZoom = 1;
   /* Space on the left of the viewport, with "scrollbar-gutter: both-edges" */
   let leftGutter = 0;
   /* While it's open, the service worker animates the icon in the toolbar. It
@@ -654,7 +657,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // Measured before the scrollbars get hidden, because that moves elements
       scrollRest = { x: 0, y: 0 };
       viewOffset = { x: 0, y: 0 };
-      roots = [...utils.getRoots()];
+      roots = utils.getRoots();
+      htmlZoom = utils.getCSSZoom(html);
       selectorCache = new WeakMap(); // Styles could have changed in the meantime
       const measured = control.measureFixedElements(
         helpers.getFixedElements(roots)
@@ -694,12 +698,13 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         ? html.offsetHeight - parseFloat(htmlStyle.height)
         : 0;
       const pageHeight = maxScroll.y + window.innerHeight - (isReserved ? y : 0);
-      const bottom = (pageHeight - top) / utils.getCSSZoom(html) - edges;
+      const bottom = (pageHeight - top) / htmlZoom - edges;
       const isBothEdges = /both/.test((htmlStyle as any).scrollbarGutter);
       const start = html.getBoundingClientRect().left + window.scrollX;
       const gutter = isBothEdges ? start - parseFloat(marginLeft) : 0;
       leftGutter = isReserved ? gutter : 0;
       const left = parseFloat(marginLeft) + gutter - leftGutter;
+      if (isReserved) control.keepScrollbars();
       helpers.setStyleProperty("width", width);
       helpers.setStyleProperty("margin-left", left + "px");
       helpers.setStyleProperty("margin-right", right + "px");
@@ -712,28 +717,31 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           `max(0px, ${bottom}px - (${height}))`
         );
       control.addSpacer();
-      if (isReserved) control.keepScrollbars();
       html.setAttribute("in-zoom", isBodyScroller ? "body-scroller" : "");
       // Resizing html would snap to a different position
       helpers.setStyleProperty("scroll-snap-type", "none");
+      // Everything until here changes the page, and the rest measures it only once,
+      // because large pages take 40 ms to update their styles
+      fixedElements = control.freezeFixedElements(measured);
       const rect = html.getBoundingClientRect();
       htmlOffset = {
         x: rect.left + window.scrollX + htmlBorder.x,
         y: rect.top + window.scrollY + htmlBorder.y,
       };
-      control.moveOutline();
-      helpers.applyOutline();
       lastScroll = { x: window.scrollX, y: window.scrollY };
       scrollShift = { from: scrollY, to: window.scrollY };
-      fixedElements = control.freezeFixedElements(measured);
+      startBottom = helpers.getContentBottom();
+      const outline = helpers.getOutlinePosition();
+      const positions = helpers.getFixedPositions();
       topLayer = topLayerBefore.map((before) => {
         const after = control.measureTopLayer(before.el);
         const shiftX = before.originX - after.originX;
         const shiftY = before.originY - after.originY;
         return { ...after, shiftX, shiftY };
       });
-      control.moveFixedElements();
-      startBottom = helpers.getContentBottom();
+      control.moveOutline(outline);
+      helpers.applyOutline();
+      control.moveFixedElements(positions);
       for (const root of roots) control.observe(root == document ? html : root);
     },
     /* Makes them invisible instead of hiding them, so they still take space */
@@ -745,10 +753,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const scroller = isVisible && body ? body : html;
       // The zoomed page is wider, so it would get another scrollbar
       const isWide = maxScroll.x >= 1;
-      if (!isWide && getComputedStyle(scroller).overflowX != "scroll")
-        helpers.setStyleProperty("overflow-x", "hidden", scroller);
+      const isHidden = !isWide && getComputedStyle(scroller).overflowX != "scroll";
       // It's inherited, so this keeps the ones inside of the page visible
       const { scrollbarColor } = (body ? getComputedStyle(body) : {}) as any;
+      if (isHidden) helpers.setStyleProperty("overflow-x", "hidden", scroller);
       if (body) helpers.setStyleProperty("scrollbar-color", scrollbarColor, body);
       html.setAttribute("keep-scrollbars", "");
       control.colorScrollbars();
@@ -802,13 +810,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         }
         // Otherwise, children with a percentage height would start to use it
         if (helpers.isAutoHeight(el)) height = "auto";
-        return { el, ...helpers.getViewportOffset(el), width, height, padding };
+        const zoom = utils.getCSSZoom(el);
+        return { el, ...helpers.getViewportOffset(el), width, height, padding, zoom };
       });
     },
     /* Locks the size and finds top and left values that keep each element where
     it was, regardless of its margin and transform */
     freezeFixedElements(measured: MeasuredElement[]): FixedElement[] {
-      for (const { el, top, left, width, height, padding } of measured) {
+      for (const { el, top, left, width, height, padding, zoom } of measured) {
         helpers.setStyleProperty("transition", "none", el);
         helpers.setStyleProperty("width", width, el);
         helpers.setStyleProperty("height", height, el);
@@ -821,7 +830,6 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         helpers.setStyleProperty("margin", "0", el);
         helpers.setStyleProperty("right", "auto", el);
         helpers.setStyleProperty("bottom", "auto", el);
-        const zoom = utils.getCSSZoom(el);
         helpers.setStyleProperty("top", top / zoom + "px", el);
         helpers.setStyleProperty("left", left / zoom + "px", el);
       }
@@ -999,7 +1007,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (!spacerEl) return;
       const { style } = spacerEl;
       const bottom = maxScroll.y + window.innerHeight;
-      const scale = utils.getCSSZoom(html) * Math.min(1, 1 + zoomLevel);
+      const scale = htmlZoom * Math.min(1, 1 + zoomLevel);
       // Until the page stops moving, the old size is still needed
       const delay = isZoomingIn ? storage.transition : 0;
       style.setProperty("transition", `height 0s ${delay}ms`, "important");
@@ -1275,6 +1283,9 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     scale(e: WheelEvent, isStart: boolean) {
       control.stopGlide();
+      const isPage = targetEl == html;
+      // Before the page changes. At the start, it's already in its place.
+      const outline = isPage && !isStart ? helpers.getOutlinePosition() : null;
       const started = !zoomLevel;
       const zoomType = -Math.sign(helpers.getZoomDelta(e)) as -1 | 1;
       if (zoomLevel <= 0) viewOffset = { x: 0, y: 0 };
@@ -1288,8 +1299,11 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       helpers.setStyleProperty(helpers.getZoomProperty(), value);
       control.zoomTopLayer();
       // The page could have replaced its stylesheets, including ours
-      if (targetEl == html) control.moveOutline();
+      if (outline) control.moveOutline(outline);
       control.colorScrollbars();
+      // Firefox scrolls to the top and back when html gets a transform. Without this, it
+      // would be too late for onScroll() to hide it from the page.
+      if (isFirefox && isStart && isPage) html.getBoundingClientRect();
       if (isChanged) control.turnIcon(zoomType * helpers.getStepSize(e));
     },
     changeZoomLevel(level: number) {
@@ -1303,18 +1317,18 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
       const isPage = targetEl == html;
-      const { clientWidth, clientHeight } = targetEl;
-      // The origin doesn't depend on how far other elements are scrolled
-      const { scrollLeft, scrollTop } = isPage
-        ? targetEl
-        : { scrollLeft: 0, scrollTop: 0 };
       let [x, y] = isPage ? [e.pageX, e.pageY] : [e.clientX, e.clientY];
       let transition = `${helpers.getZoomProperty()} ${storage.transition}ms`;
-      if (!storage.alwaysFollowCursor) {
+      if (!storage.alwaysFollowCursor && (zoomLevel < 0 || !started)) {
+        const { clientWidth, clientHeight } = targetEl;
+        // The origin doesn't depend on how far other elements are scrolled
+        const { scrollLeft, scrollTop } = isPage
+          ? targetEl
+          : { scrollLeft: 0, scrollTop: 0 };
         if (zoomLevel < 0) {
           x = scrollLeft + clientWidth / 2;
           y = scrollTop + clientHeight / 2;
-        } else if (!started) {
+        } else {
           const [lastX, lastY] = [lastZoomOrigin.x, lastZoomOrigin.y];
           x = lastX - ((lastX - x) / (1 + zoomLevel ** 2)) * zoomType;
           y = lastY - ((lastY - y) / (1 + zoomLevel ** 2)) * zoomType;
@@ -1685,6 +1699,12 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     them out of 100vw and 100vh. Hiding them would then resize its elements.
     On html itself, which is measured here, Chrome subtracts them twice. */
     getReservedSpace() {
+      const isPossible = [html, document.body].some((el) => {
+        if (!el) return false;
+        const { overflowX, overflowY, scrollbarGutter } = getComputedStyle(el) as any;
+        return /scroll|stable/.test([overflowX, overflowY, scrollbarGutter].join());
+      });
+      if (!isPossible) return { x: 0, y: 0 }; // Measuring it takes a few ms
       const [top, left] = ["--smoothzoom-top", "--smoothzoom-left"];
       helpers.animateHtml({ [top]: "100vh", [left]: "100vw" });
       const style = getComputedStyle(html);
@@ -1898,10 +1918,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     /* Positions that keep these in the same place of the viewport */
     getOutlinePosition() {
-      const zoom = utils.getCSSZoom(html);
+      htmlZoom = utils.getCSSZoom(html);
       return {
-        top: (window.scrollY - htmlOffset.y) / zoom,
-        left: (window.scrollX - htmlOffset.x + leftGutter) / zoom,
+        top: (window.scrollY - htmlOffset.y) / htmlZoom,
+        left: (window.scrollX - htmlOffset.x + leftGutter) / htmlZoom,
       };
     },
     getFixedPositions(): FixedElement[] {
@@ -2107,9 +2127,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     getTransformOrigin(x: number, y: number) {
       if (targetEl == html) {
         // It's relative to the border box of html, and not to the page
-        const zoom = utils.getCSSZoom(html);
-        x = (x - htmlOffset.x + htmlBorder.x) / zoom;
-        y = (y - htmlOffset.y + htmlBorder.y) / zoom;
+        x = (x - htmlOffset.x + htmlBorder.x) / htmlZoom;
+        y = (y - htmlOffset.y + htmlBorder.y) / htmlZoom;
       } else if (state.inFullscreenZoom) {
         const zoom = utils.getCSSZoom(targetEl);
         [x, y] = [x / zoom, y / zoom];
@@ -2284,15 +2303,17 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const { openOrClosedShadowRoot = null } = el as any;
       return extensionDOM?.openOrClosedShadowRoot(el) || openOrClosedShadowRoot;
     },
-    /* Yields the document and all shadow roots */
-    getRoots: function* getRoots(
-      root: Document | ShadowRoot = document
-    ): Generator<Document | ShadowRoot> {
-      yield root;
-      for (const el of root.querySelectorAll("*")) {
-        const shadowRoot = utils.getShadowRoot(el);
-        if (shadowRoot) yield* getRoots(shadowRoot);
+    /* The document and all shadow roots. Iterators are slower. */
+    getRoots(root: Document | ShadowRoot = document) {
+      const found = [root];
+      for (let i = 0; i < found.length; i++) {
+        const elements = found[i].querySelectorAll("*");
+        for (let j = 0, { length } = elements; j < length; j++) {
+          const shadowRoot = utils.getShadowRoot(elements[j]);
+          if (shadowRoot) found.push(shadowRoot);
+        }
       }
+      return found;
     },
     findFrame(source: WindowProxy) {
       let frame = frames.get(source);
