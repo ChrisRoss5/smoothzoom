@@ -263,7 +263,7 @@ async function checkSteps({ evaluate, mouse, key }) {
   expect("sliders go in steps of 10", wrong.join(), "");
   const range = ({ strength, transition }) =>
     [strength, transition].map((all) => Math.min(...all) + "-" + Math.max(...all)).join();
-  expect("from the lowest to the highest value", range(values), "5-400,0-400");
+  expect("from the lowest to the highest value", range(values), "5-400,0-800");
   const [strength, transition] = (await getSaved()).split(" ").map(Number);
   expect("and that's what gets saved", (await get()),
     `+${Math.round((strength < 0.5 ? 0.25 + 1.5 * strength : 6 * strength - 2) * 100)}% ${transition}ms`);
@@ -399,7 +399,7 @@ async function checkScrolling(actions, prepare) {
   await drag("move", middle.x + 200);
   await sleep(100);
   const getValue = `getComputedStyle(find("#transition"), "::after").content + list.scrollTop`;
-  expect("the value changes while a slider is dragged", await evaluate(getValue), '"400ms"0');
+  expect("the value changes while a slider is dragged", await evaluate(getValue), '"800ms"0');
   await drag("release", middle.x + 200);
   await checkSteps(actions);
   const clickArrow = async (id) => {
