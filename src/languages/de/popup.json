@@ -17,7 +17,7 @@
   "scrollInZoom": "Im Zoom scrollen:",
   "scrollInZoomInfo": "Das Mausrad scrollt (mit Umschalt seitwärts) und zoomt, solange du die Taste drückst. Ist es Umschalt, zoomt <0/> weiter.",
   "disableInteractivity": "Interaktivität aus:",
-  "disableInteractivityInfo": "Schaltet die Interaktivität der Website (CSS pointer-events) im Zoom aus.",
+  "disableInteractivityInfo": "Die Website reagiert im Zoom nicht (CSS pointer-events). Immer an bei Screenshots ohne Scrollen.",
   "useScreenshot": "Screenshot verwenden:",
   "useScreenshotInfo": "Macht direkt vor dem Zoomen einen Screenshot der Seite und zoomt in diesen hinein.",
   "strength": "Stärke:",

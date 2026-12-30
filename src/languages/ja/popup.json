@@ -17,7 +17,7 @@
   "scrollInZoom": "ズーム中にスクロール：",
   "scrollInZoomInfo": "ホイールでスクロールし（Shiftで横方向）、選んだキーを押す間だけズームします。Shiftなら続きは<0/>で。",
   "disableInteractivity": "ページの操作を無効化：",
-  "disableInteractivityInfo": "ズーム中、サイトの操作（CSSのpointer-events）を無効にします。",
+  "disableInteractivityInfo": "ズーム中、サイトの操作（CSSのpointer-events）を無効にします。スクロールなしのスクショでは常にオン。",
   "useScreenshot": "スクリーンショットを使う：",
   "useScreenshotInfo": "ズームの直前にページのスクリーンショットを撮り、それを拡大します。",
   "strength": "強さ：",

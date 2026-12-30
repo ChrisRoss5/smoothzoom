@@ -270,6 +270,22 @@ async function checkSteps({ evaluate, mouse, key }) {
   await press("strength", "ArrowLeft");
   expect("also with the keys", parseInt(await getValue("strength")) % 10, 0);
 }
+async function checkDisabled({ evaluate }) {
+  const save = (values) =>
+    evaluate(`chrome.storage.sync.set(${JSON.stringify(values)}).then(() => new Promise((resolve) => setTimeout(resolve, 100)))`);
+  const get = () => evaluate(`(() => {
+    const { checked, disabled } = find("[key=disableInteractivity]");
+    return (checked ? "on" : "off") + (disabled ? " and gray" : "");
+  })()`);
+  const states = [];
+  for (const [useScreenshot, scrollInZoom] of [[false, false], [true, false], [true, true], [false, false]]) {
+    await save({ useScreenshot, scrollInZoom });
+    states.push(await get());
+  }
+  expect("a screenshot turns interactivity off, unless it can scroll", states.join(), "off,on and gray,off,off");
+  expect("without changing the option",
+    await evaluate("chrome.storage.sync.get('disableInteractivity').then((saved) => !saved.disableInteractivity)"), true);
+}
 async function checkSharing({ evaluate, mouse, key }, getMissed) {
   const press = async (name) => {
     for (const type of ["press", "release"]) await key(type, name);
@@ -402,6 +418,7 @@ async function checkScrolling(actions, prepare) {
   expect("the value changes while a slider is dragged", await evaluate(getValue), '"800ms"0');
   await drag("release", middle.x + 200);
   await checkSteps(actions);
+  await checkDisabled(actions);
   const clickArrow = async (id) => {
     const point = await evaluate(`(() => {
       const { left, top } = find("#${id}").getBoundingClientRect();

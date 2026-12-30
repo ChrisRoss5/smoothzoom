@@ -17,7 +17,7 @@
   "scrollInZoom": "Scroll while zoomed:",
   "scrollInZoomInfo": "The wheel scrolls (sideways with Shift), and zooms while the chosen key is pressed. If it's Shift, <0/> zooms further.",
   "disableInteractivity": "Disable interactivity:",
-  "disableInteractivityInfo": "Disables website interactivity (CSS pointer-events) while in zoom.",
+  "disableInteractivityInfo": "Disables website interactivity (CSS pointer-events) while in zoom. Always on with \"Use screenshot\" if scrolling is off.",
   "useScreenshot": "Use screenshot:",
   "useScreenshotInfo": "Takes a screenshot of the page right before zooming, and zooms into that.",
   "strength": "Strength:",

@@ -17,7 +17,7 @@
   "scrollInZoom": "Yakınlaştırınca kaydır:",
   "scrollInZoomInfo": "Tekerlek sayfayı kaydırır (Shift ile yana) ve yalnızca seçtiğin tuş basılıyken yakınlaştırır. Tuş Shift ise sonra <0/> yakınlaştırır.",
   "disableInteractivity": "Etkileşimi kapat:",
-  "disableInteractivityInfo": "Yakınlaştırma sırasında sitenin etkileşimini (CSS pointer-events) kapatır.",
+  "disableInteractivityInfo": "Yakınlaştırınca site tepki vermez (CSS pointer-events). Kaydırmasız ekran görüntüsünde hep açıktır.",
   "useScreenshot": "Ekran görüntüsü kullan:",
   "useScreenshotInfo": "Yakınlaştırmadan hemen önce sayfanın ekran görüntüsünü alır ve onu yakınlaştırır.",
   "strength": "Güç:",

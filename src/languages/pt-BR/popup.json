@@ -17,7 +17,7 @@
   "scrollInZoom": "Rolar com zoom:",
   "scrollInZoomInfo": "A rodinha rola a página (para os lados com Shift) e dá zoom com a tecla escolhida. Se for Shift, depois use <0/>.",
   "disableInteractivity": "Desativar interatividade:",
-  "disableInteractivityInfo": "Desativa a interatividade do site (CSS pointer-events) durante o zoom.",
+  "disableInteractivityInfo": "O site não reage durante o zoom (CSS pointer-events). Sempre ativo com captura sem rolagem.",
   "useScreenshot": "Usar captura de tela:",
   "useScreenshotInfo": "Captura a tela da página logo antes do zoom e amplia essa imagem.",
   "strength": "Força:",

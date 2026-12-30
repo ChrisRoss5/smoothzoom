@@ -17,7 +17,7 @@
   "scrollInZoom": "Desplazarse con zoom:",
   "scrollInZoomInfo": "La rueda desplaza la página (con Mayús, de lado) y hace zoom con la tecla elegida. Si es Mayús, luego usa <0/>.",
   "disableInteractivity": "Desactivar interactividad:",
-  "disableInteractivityInfo": "Desactiva la interactividad del sitio (CSS pointer-events) durante el zoom.",
+  "disableInteractivityInfo": "El sitio no reacciona durante el zoom (CSS pointer-events). Siempre activo con capturas sin desplazamiento.",
   "useScreenshot": "Usar captura:",
   "useScreenshotInfo": "Hace una captura de la página justo antes del zoom y amplía esa imagen.",
   "strength": "Intensidad:",

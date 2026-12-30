@@ -272,6 +272,11 @@ if (isPresentation) {
         // Scrolling needs the zoom to stay after the key is released
         inputEl.disabled = storage.scrollInZoom;
         inputEl.checked = storage.holdToZoom && !storage.scrollInZoom;
+      } else if (key == "disableInteractivity") {
+        // The picture covers the page, until scrolling brings the page back
+        const isCovered = storage.useScreenshot && !storage.scrollInZoom;
+        inputEl.disabled = isCovered;
+        inputEl.checked = storage.disableInteractivity || isCovered;
       } else if (typeof value == "boolean") {
         inputEl.checked = value;
       } else if (inputEl.type == "color") {

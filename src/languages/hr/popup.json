@@ -17,7 +17,7 @@
   "scrollInZoom": "Skrolaj dok je zumirano:",
   "scrollInZoomInfo": "Kotačić skrola stranicu (vodoravno uz Shift), a zumira samo dok držiš odabranu tipku. Ako je to Shift, dalje zumira <0/>.",
   "disableInteractivity": "Isključi interaktivnost:",
-  "disableInteractivityInfo": "Isključuje interaktivnost stranice (CSS pointer-events) dok je zumirano.",
+  "disableInteractivityInfo": "Stranica ne reagira dok je zumirano (CSS pointer-events). Uvijek uključeno uz snimku bez skrolanja.",
   "useScreenshot": "Koristi snimku zaslona:",
   "useScreenshotInfo": "Napravi snimku zaslona stranice neposredno prije zumiranja i zumira tu snimku.",
   "strength": "Jačina:",

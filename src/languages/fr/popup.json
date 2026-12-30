@@ -17,7 +17,7 @@
   "scrollInZoom": "Défiler pendant le zoom :",
   "scrollInZoomInfo": "La molette fait défiler (de côté avec Maj) et zoome avec la touche choisie. Si c’est Maj, utilisez ensuite <0/>.",
   "disableInteractivity": "Désactiver l’interactivité :",
-  "disableInteractivityInfo": "Désactive l’interactivité du site (CSS pointer-events) pendant le zoom.",
+  "disableInteractivityInfo": "Le site ne réagit plus pendant le zoom (CSS pointer-events). Toujours actif avec une capture sans défilement.",
   "useScreenshot": "Utiliser une capture :",
   "useScreenshotInfo": "Prend une capture d’écran de la page juste avant le zoom, et zoome dans celle-ci.",
   "strength": "Intensité :",

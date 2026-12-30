@@ -17,7 +17,7 @@
   "scrollInZoom": "Scorri durante lo zoom:",
   "scrollInZoomInfo": "La rotellina scorre la pagina (di lato con Maiusc) e zooma col tasto scelto premuto. Se è Maiusc, poi usa <0/>.",
   "disableInteractivity": "Disattiva interattività:",
-  "disableInteractivityInfo": "Disattiva l’interattività del sito (CSS pointer-events) durante lo zoom.",
+  "disableInteractivityInfo": "Il sito non reagisce durante lo zoom (CSS pointer-events). Sempre attivo con screenshot senza scorrimento.",
   "useScreenshot": "Usa screenshot:",
   "useScreenshotInfo": "Fa uno screenshot della pagina subito prima dello zoom e ingrandisce quello.",
   "strength": "Intensità:",
