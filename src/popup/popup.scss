@@ -586,7 +586,7 @@ all styles would be calculated again. */
 #content:not(.ready) :is(#outside, .settings, #sound-error, #sound, #reset, #theme, #changelog, .language) {
   transition: none;
 }
-/* Review on the left, donation on the right. Together as high as one line of the
+/* Share, review and donation. Together as high as one line of the
 review alone would be. */
 #support {
   position: relative;
@@ -597,9 +597,9 @@ review alone would be. */
   box-shadow: 0 0 $shadow-radius var(--shadow);
   font-size: 16px;
   font-style: italic;
-  a {
+  > * {
     display: flex;
-    flex: 1;
+    flex: auto; // The same space around both contents, however long they are
     align-items: center;
     justify-content: center;
     gap: 9px;
@@ -609,6 +609,16 @@ review alone would be. */
       outline-offset: -2px;
     }
   }
+  /* The longest words */
+  &:lang(ru) {
+    font-size: 15px;
+    > a {
+      gap: 6px;
+    }
+  }
+}
+#support > a {
+  border-left: 1px solid rgb(var(--glow) / 0.45);
 }
 #review {
   line-height: 17px;
@@ -633,9 +643,132 @@ review alone would be. */
     background-size: 100% 100%, auto;
   }
 }
+#share {
+  #support > & {
+    flex: none;
+    padding: 0 14px 0 18px; // Its dots start below the names of the options
+    border: none;
+    background: none;
+  }
+  svg {
+    width: 21px;
+    fill: currentColor;
+  }
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+}
+/* The window above the button. See share.ts, which creates it. */
+#ways {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 232px;
+  margin: 0 0 9px;
+  padding: 10px;
+  overflow: visible;
+  border: 1px solid rgb(var(--text) / 0.35);
+  border-radius: 12px;
+  background: rgb(var(--background));
+  color: rgb(var(--text));
+  box-shadow: 0 4px 16px var(--shade, rgb(31 45 61 / 0.25));
+  font: 14px/18px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  outline: none;
+  &:popover-open {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 0;
+    animation: fade-in 150ms;
+  }
+  /* Points to the button */
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: calc(var(--button) - 6px);
+    width: 10px;
+    height: 10px;
+    border: solid rgb(var(--text) / 0.35);
+    border-width: 0 1px 1px 0;
+    background: linear-gradient(-45deg, rgb(var(--background)) 50%, transparent 50%);
+    rotate: 45deg;
+  }
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :focus-visible {
+    outline: 2px solid $blue;
+    outline-offset: 2px;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--blue-text);
+    > * {
+      width: 20px;
+      height: 20px;
+    }
+  }
+  [data-way="x"] img {
+    width: 16px;
+    filter: var(--black-logo, none);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+#copy {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: 0 11px;
+  width: 100%;
+  padding: 7px 12px 8px;
+  border: none;
+  border-radius: 8px;
+  background: $blue;
+  color: #04223c;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms;
+  &:hover {
+    background: #52b5ff;
+  }
+  svg {
+    grid-area: 1 / 1 / 3;
+  }
+  span {
+    grid-area: 1 / 2;
+  }
+  small {
+    grid-area: 2 / 2;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 15px;
+  }
+  &:not(.copied) svg + svg,
+  &.copied :is(svg:first-child, svg + svg + span) {
+    display: none;
+  }
+}
 /* The cat looks over the edge, and comes closer like a zoomed page */
 #support #donate {
-  border-left: 1px solid rgb(var(--glow) / 0.45);
   &[hidden] {
     display: none;
   }
@@ -660,13 +793,17 @@ review alone would be. */
       --look-x: 0px;
       --pupil: 1.2;
       transform: translateX(-7px) scale(1.6);
+      /* It would cover the end of the longer words next to it */
+      &:is(:lang(fr), :lang(ru)) {
+        transform: translateX(-3px) scale(1.5);
+      }
     }
     span {
       transform: translateX(4px);
     }
   }
 }
-#support #review:hover + #donate svg {
+#support :is(#review, #share):hover ~ #donate svg {
   --look-x: -11px;
 }
 /* One line, if there is nothing to share it with */

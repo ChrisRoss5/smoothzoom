@@ -7,12 +7,12 @@ import { changes } from "./build-firefox.mjs";
 
 const source = "src/languages";
 const pages = {
-  popup: { html: "popup/popup.html", scripts: ["popup/popup", "sounds/own-sound"], hasSounds: true },
+  popup: { html: "popup/popup.html", scripts: ["popup/popup", "popup/share", "share", "sounds/own-sound"], hasSounds: true },
   // Also has a copy of the popup, and loads its texts too
   welcome: { html: "index.html", scripts: ["welcome/welcome"] },
   "updated-2.0": {
     html: "updated/2.0/updated.html",
-    scripts: ["updated/2.0/updated", "updated/2.0/scenes", "updated/2.0/share", "updated/versions"],
+    scripts: ["updated/2.0/updated", "updated/2.0/scenes", "share", "updated/versions"],
     hasSounds: true,
   },
   "updated-2.1": { html: "updated/2.1/updated.html", scripts: ["updated/versions"] },

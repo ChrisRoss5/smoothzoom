@@ -117,6 +117,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `src/sounds/` | The sounds, which are calculated and not recorded, and the import of own files |
 | `src/popup/` | Popup. `src/index.html` has a copy of its markup, and this readme has its texts, which `npm test` checks. |
 | `src/theme.ts`, `src/_theme.scss` | The light and the dark theme of all pages |
+| `src/share.ts` | The link, the message and the ways to share, for the popup and the page about 2.0 |
 | `src/languages/` | The texts of all pages, and the menu that changes the language. English is in the pages themselves, and the build collects it into `en/`. How to translate is in its `README.md`. |
 | `src/storage.ts` | Replaces `chrome.storage` at zoom.k1k1.dev, where there's no extension |
 | `src/browser.ts` | Finds out which browser it is, for everything else |

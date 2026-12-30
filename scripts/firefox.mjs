@@ -140,6 +140,9 @@ const keys = {
   shiftKey: { key: "Shift", code: "ShiftLeft" },
   ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft" },
   ArrowRight: { key: "ArrowRight", code: "ArrowRight" },
+  Tab: { key: "Tab", code: "Tab" },
+  Enter: { key: "Enter", code: "Enter" },
+  Escape: { key: "Escape", code: "Escape" },
 };
 /* What its own tests use */
 const importEvents = `ChromeUtils.importESModule("chrome://remote/content/shared/webdriver/Event.sys.mjs")`;

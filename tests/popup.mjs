@@ -107,10 +107,11 @@ async function run(actions) {
   const getHeight = () => evaluate("Math.round(find('#popup').getBoundingClientRect().height)");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
   await prepare();
-  const controls = "input[key], select, #own-sound button, #theme, #reset, #changelog, #review, #donate, .info";
+  const controls = "input[key], select, #own-sound button, #theme, #reset, #changelog, #review, #share, #donate, .info";
 
   await evaluate("finish()");
   await checkScrolling(actions, prepare);
+  await checkSharing(actions, getMissed);
 
   const warnings = await evaluate("document.querySelectorAll('.warning').length");
   let checked = 0;
@@ -168,6 +169,11 @@ async function run(actions) {
     await evaluate("finish()");
     expect("texts that don't fit in " + language, await evaluate(`(${getCutTexts})()`), "");
     expect("and the height is right", (await getHeight()) <= 600, true);
+    await evaluate("find('#share').click()");
+    expect("and in the window for sharing", await evaluate(`[...find("#copy").querySelectorAll("span, small")]
+      .filter((el) => el.scrollWidth > el.clientWidth)
+      .map((el) => el.textContent).join()`), "");
+    await evaluate("find('#ways').hidePopover()");
   }
   await evaluate("chrome.storage.local.set({ isGesturesWarningHidden: true })");
   await evaluate("find('#reset').click(), find('#reset').click()");
@@ -195,7 +201,7 @@ function getCutTexts() {
     const next = nextEl?.getBoundingClientRect();
     const own = el.getBoundingClientRect();
     const isInRow = next?.width && next.left > own.left && next.top < own.bottom && next.bottom > own.top;
-    return left < 0 || right > (isInRow ? next.left : 341) || (el.closest("label, #end, #support") && height > (el.closest("#support") ? 36 : 30));
+    return left < 0 || right > (isInRow ? next.left : el.closest("#support") ? 350 : 341) || (el.closest("label, #end, #support") && height > (el.closest("#support") ? 36 : 30));
   };
   const isShown = (el) => el.checkVisibility() || el.closest(".info");
   return [...document.querySelectorAll("#popup [data-text]")]
@@ -262,6 +268,56 @@ async function checkSteps({ evaluate, mouse, key }) {
     `+${Math.round((strength < 0.5 ? 0.25 + 1.5 * strength : 6 * strength - 2) * 100)}% ${transition}ms`);
   await press("strength", "ArrowLeft");
   expect("also with the keys", parseInt(await getValue("strength")) % 10, 0);
+}
+async function checkSharing({ evaluate, mouse, key }, getMissed) {
+  const press = async (name) => {
+    for (const type of ["press", "release"]) await key(type, name);
+    await sleep(50);
+  };
+  const click = async (selector) => {
+    const point = await evaluate(`(() => {
+      const { left, top, width, height } = find("${selector}").getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
+    })()`);
+    for (const type of ["move", "press", "release"]) await mouse(type, point, "left");
+    await sleep(50);
+    await evaluate("finish()");
+  };
+  const isOpen = () => evaluate("!!find('#ways')?.matches(':popover-open')");
+  const getFocused = () => evaluate("document.activeElement.dataset.way || document.activeElement.id");
+  expect("the ways to share aren't there before the first click", await evaluate("find('#ways')"), null);
+  await click("#share");
+  expect("the first click opens them", await isOpen(), true);
+  // Firefox sends this in the real popup as soon as they open
+  await evaluate("window.dispatchEvent(new Event('resize'))");
+  expect("and they stay open", await isOpen(), true);
+  expect("above the button, and inside of the popup", await evaluate(`(() => {
+    const { left, right, top, bottom } = find("#ways").getBoundingClientRect();
+    return left >= 8 && right <= 348 && top >= 0 && bottom <= find("#share").getBoundingClientRect().top;
+  })()`), true);
+  expect("all of them can be clicked", await getMissed("#ways > *"), "");
+  const links = await evaluate(`[...document.querySelectorAll("#ways a")].map((el) => {
+    const text = decodeURIComponent(el.href);
+    const isRight = text.includes(sharing.url) && text.includes(sharing.getMessage()) && el.target == "_blank";
+    return el.protocol + el.host + (isRight ? "" : " is wrong");
+  }).join(" ")`);
+  expect("the links are right", links, "mailto: https:wa.me https:t.me https:www.reddit.com https:x.com");
+  await click("#copy");
+  expect("copying says that it worked", await evaluate("find('#copy.copied [role=status]')?.textContent"), "Copied");
+  await click("#share");
+  expect("the second click on the button closes them", await isOpen(), false);
+  await evaluate("find('#share').focus()");
+  await press("Enter");
+  expect("Enter opens them", (await isOpen()) && (await getFocused()), "copy");
+  await press("Tab");
+  expect("Tab goes to the next one", await getFocused(), "email");
+  await press("Escape");
+  expect("Escape closes them", await isOpen(), false);
+  expect("and goes back to the button", await getFocused(), "share");
+  await press("Enter");
+  for (let i = 0; i < 6; i++) await press("Tab");
+  expect("Tab leaves them at the end", await getFocused(), "review");
+  await evaluate("find('#ways').hidePopover(), document.activeElement.blur()");
 }
 async function checkScrolling(actions, prepare) {
   const { evaluate, mouse, open } = actions;
