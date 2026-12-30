@@ -40,7 +40,7 @@
   "moreInfo": "Więcej",
   "welcome": "Witaj na stronie testowej SmoothZoom!",
   "samePopup": "To samo okienko otwiera się po kliknięciu ikony rozszerzenia. Kliknij jego tytuł, by tu wrócić.",
-  "sync": "Ustawienia synchronizują się z kontem Twojej przeglądarki. W powiększeniu <0/> zatrzymuje widok i znów go zwalnia.",
+  "sync": "Ustawienia synchronizują się z kontem Twojej przeglądarki. W powiększeniu <0/> włącza lub wyłącza „Zawsze podążaj za kursorem”.",
   "shortcutChoice": "wybrany przez Ciebie skrót",
   "slowWebsites": "Na wolne strony, od najskuteczniejszego:",
   "slowUseScreenshot": "<0/> <1>Zaznacz <2>Używaj zrzutu ekranu</2></1>",

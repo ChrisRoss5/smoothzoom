@@ -40,7 +40,7 @@
   "moreInfo": "Mais detalhes",
   "welcome": "Boas-vindas à página de teste do SmoothZoom!",
   "samePopup": "Esta é a mesma janela que abre pelo ícone da extensão. Clique no título dela para voltar aqui.",
-  "sync": "As configurações são sincronizadas com a conta do seu navegador. Durante o zoom, <0/> congela a visualização e depois a libera.",
+  "sync": "As configurações são sincronizadas com a conta do seu navegador. Durante o zoom, <0/> ativa ou desativa “Sempre seguir o cursor”.",
   "shortcutChoice": "um atalho que você escolher",
   "slowWebsites": "Para sites lentos, o mais eficaz primeiro:",
   "slowUseScreenshot": "<0/> <1>Marque <2>Usar captura de tela</2></1>",

@@ -40,7 +40,7 @@
   "moreInfo": "Saznaj više",
   "welcome": "Dobro došli na SmoothZoom testnu stranicu!",
   "samePopup": "Ovo je isti skočni prozor koji se otvara klikom na ikonu proširenja. Klikni njegov naslov za povratak ovamo.",
-  "sync": "Postavke se sinkroniziraju s tvojim računom preglednika. Dok je zumirano, <0/> zamrzne prikaz i opet ga pusti.",
+  "sync": "Postavke se sinkroniziraju s tvojim računom preglednika. Dok je zumirano, <0/> uključuje ili isključuje „Uvijek prati kursor”.",
   "shortcutChoice": "prečac po tvom izboru",
   "slowWebsites": "Za spore web-stranice, od najjačeg:",
   "slowUseScreenshot": "<0/> <1>Označi <2>Koristi snimku zaslona</2></1>",

@@ -40,7 +40,7 @@
   "moreInfo": "Daha fazla",
   "welcome": "SmoothZoom test sayfasına hoş geldin!",
   "samePopup": "Bu, uzantı simgesinden açılan pencerenin aynısı. Buraya dönmek için başlığına tıkla.",
-  "sync": "Ayarlar tarayıcı hesabınla eşitlenir. Yakınlaştırma sırasında <0/> görünümü dondurur ve yeniden serbest bırakır.",
+  "sync": "Ayarlar tarayıcı hesabınla eşitlenir. Yakınlaştırma sırasında <0/>, “İmleci hep takip et” seçeneğini açar veya kapatır.",
   "shortcutChoice": "seçeceğin bir kısayol",
   "slowWebsites": "Yavaş siteler için, en etkilisinden başlayarak:",
   "slowUseScreenshot": "<0/> <1><2>Ekran görüntüsü kullan</2> seçeneğini işaretle</1>",

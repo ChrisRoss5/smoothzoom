@@ -40,7 +40,7 @@
   "moreInfo": "Mehr Infos",
   "welcome": "Willkommen auf der Testseite von SmoothZoom!",
   "samePopup": "Das ist das gleiche Popup, das sich über das Symbol der Erweiterung öffnet. Mit einem Klick auf seinen Titel kommst du hierher zurück.",
-  "sync": "Die Einstellungen werden mit deinem Browserkonto synchronisiert. Im Zoom friert <0/> den Ausschnitt ein und löst ihn wieder.",
+  "sync": "Die Einstellungen werden mit deinem Browserkonto synchronisiert. Im Zoom schaltet <0/> „Immer dem Cursor folgen“ ein oder aus.",
   "shortcutChoice": "eine Tastenkombination deiner Wahl",
   "slowWebsites": "Für langsame Websites, das Wirksamste zuerst:",
   "slowUseScreenshot": "<0/> <1><2>Screenshot verwenden</2> einschalten</1>",

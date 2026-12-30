@@ -40,7 +40,7 @@
   "moreInfo": "More info",
   "welcome": "Welcome to SmoothZoom test page!",
   "samePopup": "This is the same popup that opens from the extension icon. Click its title to come back here.",
-  "sync": "Settings sync to your browser account. While zoomed, <0/> freezes the view and releases it.",
+  "sync": "Settings sync to your browser account. While zoomed, <0/> turns \"Always follow cursor\" on or off.",
   "shortcutChoice": "a shortcut you choose",
   "slowWebsites": "For slow websites, the strongest first:",
   "slowUseScreenshot": "<0/> <1>Check <2>Use screenshot</2></1>",

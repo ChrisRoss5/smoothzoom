@@ -40,7 +40,7 @@
   "moreInfo": "Altre info",
   "welcome": "Ti diamo il benvenuto nella pagina di prova di SmoothZoom!",
   "samePopup": "È la stessa finestra che si apre dall’icona dell’estensione. Fai clic sul titolo per tornare qui.",
-  "sync": "Le impostazioni si sincronizzano con l’account del tuo browser. Durante lo zoom, <0/> blocca la vista e poi la sblocca.",
+  "sync": "Le impostazioni si sincronizzano con l’account del tuo browser. Durante lo zoom, <0/> attiva o disattiva “Segui sempre il cursore”.",
   "shortcutChoice": "una scorciatoia a tua scelta",
   "slowWebsites": "Per i siti lenti, dal più efficace:",
   "slowUseScreenshot": "<0/> <1>Attiva <2>Usa screenshot</2></1>",
