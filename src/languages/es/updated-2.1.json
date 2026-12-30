@@ -4,7 +4,7 @@
   "theme": "Cambiar entre claro y oscuro",
   "close": "Cerrar",
   "whatsNew": "Novedades de la 2.1",
-  "intro": "Esta vez se trata del aspecto. El zoom funciona como en la 2.0, pero si tu tecla es Mayús, ahora también puedes desplazarte de lado con zoom.",
+  "intro": "Esta vez se trata del aspecto. El zoom funciona como en la 2.0, pero si tu tecla es Mayús, ahora también puedes desplazarte de lado con zoom. Para seguir haciendo zoom, mantén pulsada entonces <0/>.",
   "logo": "Un logotipo nuevo",
   "logoInfo": "Sus oes giran hacia el cursor mientras está en la ventana de la extensión.",
   "dark": "Un tema oscuro",

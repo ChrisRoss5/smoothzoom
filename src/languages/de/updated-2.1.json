@@ -4,7 +4,7 @@
   "theme": "Zwischen hell und dunkel wechseln",
   "close": "Schließen",
   "whatsNew": "Neu in 2.1",
-  "intro": "Diesmal geht es ums Aussehen. Der Zoom funktioniert wie in 2.0, nur dass du mit der Taste Umschalt jetzt auch im Zoom seitwärts scrollen kannst.",
+  "intro": "Diesmal geht es ums Aussehen. Der Zoom funktioniert wie in 2.0, nur dass du mit der Taste Umschalt jetzt auch im Zoom seitwärts scrollen kannst. Zum Weiterzoomen hältst du dann <0/> gedrückt.",
   "logo": "Ein neues Logo",
   "logoInfo": "Seine o’s drehen sich zum Cursor, solange er im Popup ist.",
   "dark": "Ein dunkles Design",

@@ -4,7 +4,7 @@
   "theme": "Passa da chiaro a scuro e viceversa",
   "close": "Chiudi",
   "whatsNew": "Novità della 2.1",
-  "intro": "Questa volta si tratta dell’aspetto. Lo zoom funziona come nella 2.0, ma se il tuo tasto è Maiusc, ora puoi scorrere di lato anche durante lo zoom.",
+  "intro": "Questa volta si tratta dell’aspetto. Lo zoom funziona come nella 2.0, ma se il tuo tasto è Maiusc, ora puoi scorrere di lato anche durante lo zoom. Per continuare a zoomare, tieni premuto <0/>.",
   "logo": "Un nuovo logo",
   "logoInfo": "Le sue o si girano verso il cursore mentre è nella finestra dell’estensione.",
   "dark": "Un tema scuro",

@@ -4,7 +4,7 @@
   "theme": "Prebaci između svijetle i tamne teme",
   "close": "Zatvori",
   "whatsNew": "Što je novo u 2.1",
-  "intro": "Ova verzija donosi novi izgled. Zum radi kao u 2.0, ali ako ti je tipka Shift, sada i dok je zumirano možeš skrolati vodoravno.",
+  "intro": "Ova verzija donosi novi izgled. Zum radi kao u 2.0, ali ako ti je tipka Shift, sada i dok je zumirano možeš skrolati vodoravno. Za daljnje zumiranje tada drži <0/>.",
   "logo": "Novi logo",
   "logoInfo": "Njegova slova o okreću se prema kursoru dok je u skočnom prozoru.",
   "dark": "Tamna tema",
