@@ -85,6 +85,9 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let isWheelIgnored = false;
   /* Wheel steps that are still moving the page, see glide() */
   let wheelSteps: WheelStep[] = [];
+  /* Animations start this many ms ahead. Their first frame would otherwise still show
+  the page as it was, so everything would start one frame later. */
+  const headStart = 16;
   let glideFrame = 0;
   /* Updated on each wheel step and not in each frame, because it's slow */
   let scrollLimits = { x: { min: 0, max: 0 }, y: { min: 0, max: 0 } };
@@ -919,14 +922,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const zoom = 1 + zoomLevel;
       const cursorX = lastZoomOrigin.x - window.scrollX;
       const cursorY = lastZoomOrigin.y - window.scrollY;
-      const duration = storage.transition + "ms";
+      const animated = helpers.getTransition("translate", "scale");
       for (const { el, originX, originY, ...own } of topLayer) {
         const x = (zoom - 1) * (originX - cursorX) + zoom * (own.translateX + own.shiftX);
         const y = (zoom - 1) * (originY - cursorY) + zoom * (own.translateY + own.shiftY);
         const scale = own.scale.map((value) => value * zoom).join(" ");
         helpers.setStyleProperty(
           "transition",
-          transition || `translate ${duration}, scale ${duration}`,
+          transition || animated,
           el
         );
         helpers.setStyleProperty("translate", `${x}px ${y}px`, el);
@@ -1130,7 +1133,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       control.followPage(); // Can also stop it
       const delta = { x: 0, y: 0 };
       for (const step of wheelSteps) {
-        step.start = step.start ?? now;
+        step.start = step.start ?? now - headStart;
         const { start, duration } = step;
         const progress = duration ? utils.ease((now - start) / duration) : 1;
         delta.x += step.x * (progress - step.progress);
@@ -1326,7 +1329,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     transformOrigin(e: MouseEvent, zoomType: -1 | 1, started: boolean) {
       const isPage = targetEl == html;
       let [x, y] = isPage ? [e.pageX, e.pageY] : [e.clientX, e.clientY];
-      let transition = `${helpers.getZoomProperty()} ${storage.transition}ms`;
+      const property = helpers.getZoomProperty();
+      let transition = helpers.getTransition(property);
       if (!storage.alwaysFollowCursor && (zoomLevel < 0 || !started)) {
         const { clientWidth, clientHeight } = targetEl;
         // The origin doesn't depend on how far other elements are scrolled
@@ -1344,7 +1348,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           const bottom = scrollTop + clientHeight;
           x = Math.max(scrollLeft - 3, Math.min(x, right + 3));
           y = Math.max(scrollTop - 3, Math.min(y, bottom + 3));
-          transition += `, transform-origin ${storage.transition}ms`;
+          transition = helpers.getTransition(property, "transform-origin");
         }
       }
       if (storage.alwaysFollowCursor) ({ x, y } = control.getCursorOrigin(e));
@@ -1362,7 +1366,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       else if (targetEl.style.transition.includes("transform-origin"))
         helpers.setStyleProperty(
           "transition",
-          `${helpers.getZoomProperty()} ${storage.transition}ms`
+          helpers.getTransition(helpers.getZoomProperty())
         );
       if (targetEl != html) return helpers.setTransformOrigin(x, y);
       const outline = helpers.getOutlinePosition(lastScroll);
@@ -1417,7 +1421,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       helpers.addOutlineSheet();
       helpers.moveHtml(x, y, outline);
       // A zoom step could still be in progress
-      helpers.setStyleProperty("transition", `transform ${storage.transition}ms`);
+      helpers.setStyleProperty("transition", helpers.getTransition("transform"));
       if (!isScrolled) {
         control.zoomTopLayer("none");
         return;
@@ -1493,8 +1497,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (zoomLevel) control.playSound(-Math.sign(zoomLevel), 0);
       control.stopGlide();
       const property = helpers.getZoomProperty();
-      const transition = `${property} ${storage.transition}ms`;
-      helpers.setStyleProperty("transition", transition);
+      helpers.setStyleProperty("transition", helpers.getTransition(property));
       // With "none", fixed elements would be positioned in the viewport again
       // before the zoom ends, and could end up under the cursor
       const isPage = property == "transform";
@@ -1918,6 +1921,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         return false;
       return !host || (getComputedStyle(host) as any).overlay != "auto";
     },
+    getTransition(...properties: string[]) {
+      const time = `${storage.transition}ms ${-headStart}ms`;
+      return properties.map((property) => `${property} ${time}`).join(", ");
+    },
     /* Chrome ignores the transform of fullscreen elements, but not their scale */
     getZoomProperty() {
       return state.inFullscreenZoom ? "scale" : "transform";
@@ -2087,7 +2094,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const radius = helpers.getCornerRadius() + "px";
       control.updateBackdrop();
       if (targetEl == html) {
-        const transition = `border-radius ${storage.transition}ms`;
+        const transition = helpers.getTransition("border-radius");
         helpers.setOutlineProperty("outline", outline);
         helpers.setOutlineProperty("box-shadow", background);
         helpers.setOutlineProperty("border-radius", radius);
