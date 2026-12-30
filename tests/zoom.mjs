@@ -120,6 +120,7 @@ async function run(page) {
   await expectEnd("ends when hold mode gets enabled");
 
   await checkShiftScroll(page);
+  await checkScreenshot(page);
 
   await page.evaluate(`for (const view of [window, frames[0]])
     view.addEventListener("contextmenu", () => (view.hasMenu = true))`);
@@ -314,6 +315,152 @@ async function checkShiftScroll(page) {
   await setWidth("");
   await evaluate("window.focus()");
   await zoomer.setOptions({ activationKey: "rightClick", scrollInZoom: false });
+}
+/* When the wheel scrolls, the page replaces the picture */
+async function checkScreenshot(page) {
+  const { press, release, wheel, sendWheel, getState, evaluate } = page;
+  const getPicture = () =>
+    evaluate(`document.querySelector("smoothzoom-screenshot")?.style.transform || ""`);
+  const getHeader = () =>
+    evaluate(`(() => {
+      const { left, top } = document.querySelector("header").getBoundingClientRect();
+      return Math.round(left) + " " + Math.round(top);
+    })()`);
+  const start = async (point, key) => {
+    await press(point, key);
+    await wheel(point, -100, key);
+    await sleep(300); // The browser takes a while for the picture
+  };
+  const step = zoomer.isFirefox ? 102 : 100; // Three lines
+  const end = async (point, key) => {
+    await press(point, key);
+    await release(point, key);
+  };
+  const expectEnd = async (name) => {
+    const { isZoomed } = await getState();
+    expect(name, `${isZoomed} ${await getPicture()}`, "false ");
+  };
+  await evaluate("scrollTo(0, 100)");
+  await zoomer.setOptions({ useScreenshot: true });
+  for (const holdToZoom of [true, false]) {
+    await zoomer.setOptions({ holdToZoom });
+    await start(cursor);
+    expect("zooms into a screenshot", await getPicture(), "scale(2)");
+    await release(cursor);
+    if (!holdToZoom) await wheel(cursor, -100);
+    if (!holdToZoom) expect("which the wheel zooms further", await getPicture(), "scale(3)");
+    if (!holdToZoom) await end(cursor);
+    await expectEnd(`and ends, ${holdToZoom ? "with" : "without"} holdToZoom`);
+  }
+  await zoomer.setOptions({ holdToZoom: true, scrollInZoom: true });
+  // Where the zoom puts the header, which doesn't scroll
+  const header = await getHeader();
+  const [left, top] = header.split(" ");
+  const zoomedHeader = `${2 * left - cursor.x} ${2 * top - cursor.y}`;
+  for (const key of ["rightClick", "altKey", "ctrlKey", "shiftKey"]) {
+    await zoomer.setOptions({ activationKey: key });
+    await evaluate("scrollTo(0, 100)");
+    await start(cursor, key);
+    await release(cursor, key);
+    expect(`${key} shows a screenshot with scrollInZoom`, await getPicture(), "scale(2)");
+    await wheel(cursor, 100);
+    await sleep(300);
+    const { scale, scrollY } = await getState();
+    expect("the wheel scrolls the page instead", `${await getPicture()} ${scale} ${scrollY}`, ` 2 ${100 + step}`);
+    expect("which is in the same place", await getHeader(), zoomedHeader);
+    const zoomKey = key == "shiftKey" ? "altKey" : key; // See checkShiftScroll()
+    await press(cursor, zoomKey);
+    await wheel(cursor, -100, zoomKey);
+    await release(cursor, zoomKey);
+    expect("the key zooms further", (await getState()).scale, 3);
+    await end(cursor, key);
+    await expectEnd("and ends the zoom");
+    expect("the page stays there", (await getState()).scrollY, 100 + step);
+    expect("and the header too", await getHeader(), header);
+  }
+  await evaluate("document.body.style.width = '5000px'");
+  await start(cursor, "shiftKey");
+  await release(cursor, "shiftKey");
+  await press(cursor, "shiftKey");
+  await wheel(cursor, 100, "shiftKey");
+  await release(cursor, "shiftKey");
+  expect("Shift scrolls sideways from a screenshot", (await evaluate("scrollX")) > 0, true);
+  expect("and its release keeps the zoom", (await getState()).scale, 2);
+  await end(cursor, "shiftKey");
+  await expectEnd("Shift alone ends it");
+  await evaluate("document.body.style.width = ''; scrollTo(0, 0)");
+  await zoomer.setOptions({ activationKey: "rightClick" });
+
+  await start(inFrame);
+  await release(inFrame);
+  expect("shows a screenshot over an iframe", await getPicture(), "scale(2)");
+  for (let i = 0; i < 2; i++) await wheel(inFrame, 100);
+  expect("the wheel scrolls the iframe", (await evaluate("frames[0].scrollY")) > 0, true);
+  await end(inFrame);
+  await expectEnd("ends over an iframe");
+
+  await evaluate(`{
+    scrollTo(0, 0);
+    const el = document.body.appendChild(document.createElement("dialog"));
+    el.innerHTML = "<div style='height: 200px; overflow: auto'><p style='height: 900px'>Dialog";
+    el.showModal();
+  }`);
+  const inDialog = { x: 600, y: 375 };
+  await start(inDialog);
+  await release(inDialog);
+  await wheel(inDialog, 100);
+  await sleep(300);
+  const getDialog = `document.querySelector("dialog").style.scale + " " +
+    document.querySelector("dialog div").scrollTop + " " + scrollY`;
+  expect("the wheel scrolls inside of a dialog", await evaluate(getDialog), `2 ${step} 0`);
+  await end(inDialog);
+  await expectEnd("ends over a dialog");
+  await evaluate("document.querySelector('dialog').remove()");
+
+  await evaluate("document.querySelector('div').style.height = '100px'");
+  await evaluate("document.querySelector('iframe').style.display = 'none'");
+  await start(cursor);
+  await release(cursor);
+  await wheel(cursor, 100);
+  const [, movedTop] = (await getHeader()).split(" ");
+  expect("the wheel moves the view of a page that fits", movedTop < -cursor.y, true);
+  await end(cursor);
+  await expectEnd("and it ends");
+  await evaluate("document.querySelector('div').style.height = '3000px'");
+  await evaluate("document.querySelector('iframe').style.display = ''");
+
+  // Before the picture is there, and while the last step still moves it
+  for (const isMoving of [false, true]) {
+    if (isMoving) await start(cursor);
+    else await press(cursor);
+    await sendWheel(cursor, 0, -100, "rightClick");
+    await page.mouse("release", cursor, "right");
+    await sendWheel(cursor, 0, 100);
+    if (isMoving) await end(cursor);
+    else {
+      await sleep(1000);
+      // The picture could already be there. Then the wheel replaces it.
+      const expected = (await getPicture()) ? 0 : step;
+      expect("the page never scrolls behind the screenshot", (await getState()).scrollY, expected);
+      await evaluate("scrollTo(0, 0)");
+      await end(cursor);
+    }
+    await sleep(500);
+    await expectEnd(`ends if the key was released ${isMoving ? "while it moves" : "too early"}`);
+  }
+
+  await evaluate("document.querySelector('div').requestFullscreen().then(() => 1)");
+  await sleep(500);
+  const inScreen = { x: 400, y: 300 };
+  await start(inScreen);
+  await release(inScreen);
+  await wheel(inScreen, -100);
+  expect("the wheel zooms a screenshot in fullscreen", await getPicture(), "scale(3)");
+  await end(inScreen);
+  await expectEnd("and it ends there");
+  await evaluate("document.exitFullscreen().then(() => 1)");
+  await sleep(500);
+  await zoomer.setOptions({ useScreenshot: false, scrollInZoom: false });
 }
 /* They load the scripts on their own, and one of them could be missing */
 async function checkOwnPages() {

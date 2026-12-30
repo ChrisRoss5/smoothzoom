@@ -20,6 +20,7 @@ function run() {
     isExitingZoom: false,
     isRightClickPressed: false,
     inFullscreenZoom: false,
+    canScroll: true,
     isDoubleClick: false,
   };
   const topOrigin = [...location.ancestorOrigins].pop() || "";
@@ -74,7 +75,10 @@ function run() {
       if (!e.isTrusted) return; // Created by the page
       const isPressed = helpers.isZoomReady(e);
       const isReady = helpers.isGestureReady(e, isPressed);
-      if (!(isReady || state.inZoom)) return;
+      if (!(isReady || state.inZoom)) {
+        if (state.isPreparingZoom) listeners.stopEvent(e);
+        return;
+      }
       if (!isReady && helpers.isScrollMode()) return;
       listeners.stopEvent(e, true);
       const isZoomOut = helpers.isZoomOut(e);
@@ -241,8 +245,7 @@ function run() {
       return storage.holdToZoom && !storage.scrollInZoom;
     },
     isScrollMode() {
-      const { scrollInZoom, useScreenshot } = storage;
-      return scrollInZoom && !useScreenshot && !state.inFullscreenZoom;
+      return storage.scrollInZoom && state.canScroll;
     },
     updateStorage<Key extends keyof ChromeStorage>(
       key: Key,

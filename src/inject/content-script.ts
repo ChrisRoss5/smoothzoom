@@ -61,6 +61,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let screenshotEl: HTMLElement | undefined;
   /* The image inside of screenshotEl */
   let screenshotImg: HTMLElement | undefined;
+  /* The wheel turned while the picture was still moving, see scrollScreenshot() */
+  let waitingWheels: WheelEvent[] = [];
+  /* The copy of an event for the page, instead of the picture */
+  let passedWheel: WheelEvent | undefined;
   /* Filters the page around the viewport, because a box-shadow can't do it */
   let backdropEl: HTMLElement | undefined;
   /* Keeps the end of the page in reach in Firefox, see resizeSpacer() */
@@ -122,6 +126,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     isExitingZoom: false,
     isRightClickPressed: false,
     inFullscreenZoom: false,
+    /* False in fullscreen, where the wheel always zooms */
+    canScroll: true,
     /* The key was released, but the zoom stays until its next release */
     isDoubleClick: false,
   };
@@ -245,19 +251,17 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const isPressed = helpers.isZoomReady(e);
       const isReady = helpers.isGestureReady(e, isPressed);
       const isKeyPressed = isPressed && isReady;
-      if (!(isReady || state.inZoom)) return;
+      if (!(isReady || state.inZoom)) {
+        // The page would scroll away from the screenshot
+        if (state.isPreparingZoom) listeners.stopEvent(e);
+        return;
+      }
       // Chrome replaces the root of XML documents
       if (!html.isConnected || !html.style) return;
       if (helpers.isScrollMode()) {
         if (!isReady) {
-          // The page scrolls instead. Adding the listener again moves it after
-          // the ones that the page added to window.
-          window.removeEventListener("wheel", listeners.onScrollWheel);
-          window.addEventListener("wheel", listeners.onScrollWheel, {
-            passive: false,
-            signal: abandoned.signal,
-          });
-          return;
+          if (screenshotEl) return control.scrollScreenshot(e);
+          return control.listenLast(); // The page scrolls instead
         }
         // Stay in zoom when the key is released
         if (isKeyPressed && !helpers.isZoomKept()) state.isDoubleClick = false;
@@ -368,7 +372,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     onHashchange(e: Event) {
       if (!state.inZoom || state.isExitingZoom) return;
       if (e.timeStamp - lastClickTime > 500) return;
-      if (!helpers.isScrollMode()) return;
+      if (!helpers.isScrollMode() || targetEl != html) return;
       const el = document.querySelector(":target");
       if (!el || fixedElements.some((fixed) => fixed.el.contains(el))) return;
       control.followPage();
@@ -419,7 +423,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     /* Runs after listeners of the page, which can use the wheel on their own */
     onScrollWheel(e: WheelEvent) {
-      if (e.isTrusted === false) return; // Created by the page
+      const isPassed = e == passedWheel;
+      if (e.isTrusted === false && !isPassed) return; // Created by the page
       if (!state.inZoom || state.isExitingZoom || !helpers.isScrollMode())
         return;
       if (e.defaultPrevented || e.ctrlKey) return;
@@ -433,7 +438,11 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (!isSameScroll || isBodyScroller)
         lastWheel = { time, x, y, nestedEl: helpers.getNestedScroller(e) };
       lastWheel.time = time;
-      if (lastWheel.nestedEl) return;
+      if (lastWheel.nestedEl) {
+        // Browsers only do it for their own events
+        if (isPassed) control.scrollNested(e, lastWheel.nestedEl);
+        return;
+      }
       // Chrome already started to scroll the page, e.g. before the zoom
       if (!e.cancelable && !isBodyScroller) return;
       control.scrollView(e);
@@ -631,6 +640,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const hasScreenshot = storage.useScreenshot && html instanceof HTMLElement;
       if (hasScreenshot) await control.createScreenshot();
       fullscreenEl = helpers.getFullscreenEl();
+      state.canScroll = fullscreenEl == html;
       helpers.applyInteractivity();
       if (!hasScreenshot && fullscreenEl != html) {
         state.inFullscreenZoom = true;
@@ -822,7 +832,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         // Elements hidden below the viewport are parked above the page, where they
         // can't be scrolled to
         // Ones that appear while zoomed could be about to slide in
-        const isBelow = !state.inZoom && top >= window.innerHeight;
+        const isBelow = !helpers.isTransformed() && top >= window.innerHeight;
         if (isBelow && !helpers.isContentVisible(el, top))
           return { el, top: -1e5, left: 0 };
         return { el, top: 2 * top - rect.top, left: 2 * left - rect.left + gutter };
@@ -1060,6 +1070,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const { x: left, y: top } = lastScroll;
       window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
+    /* Adding the listener again moves it after the ones that the page added to window */
+    listenLast() {
+      window.removeEventListener("wheel", listeners.onScrollWheel);
+      window.addEventListener("wheel", listeners.onScrollWheel, {
+        passive: false,
+        signal: abandoned.signal,
+      });
+    },
     /* If Chrome scrolled the page, it would show some frames before the zoom
     origin and fixed elements are moved, and it wouldn't be animated the same as
     the view, or at all if animations are disabled in the system. */
@@ -1212,15 +1230,21 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
     },
     disableZoom() {
-      let { scrollX: left, scrollY: top } = window;
-      if (state.inZoom && top == scrollShift.to) top = scrollShift.from;
-      scrollShift = { from: 0, to: 0 };
+      const { scrollX: left, scrollY } = window;
+      const isShifted = state.inZoom && scrollY == scrollShift.to;
+      const top = isShifted ? scrollShift.from : scrollY;
       control.stopGlide();
       htmlAnimation.cancel();
       observer.disconnect();
       state.inZoom = false;
+      state.canScroll = true;
       zoomLevel = 0;
+      waitingWheels = [];
       html.removeAttribute("no-events");
+      control.restorePage(left, top);
+    },
+    restorePage(left: number, top: number) {
+      scrollShift = { from: 0, to: 0 };
       html.removeAttribute("in-zoom");
       html.removeAttribute("keep-scrollbars");
       const { adoptedStyleSheets = [] } = document as any;
@@ -1245,9 +1269,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     /* Exits immediately, without the animation */
     stopZoom() {
       control.disableZoom();
-      screenshotEl?.remove();
-      screenshotEl = screenshotImg = undefined;
-      targetEl = html;
+      control.removeScreenshot();
       state.inFullscreenZoom = false;
       state.isDoubleClick = false;
     },
@@ -1363,6 +1385,61 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // Popovers can be attached to the page and scroll with it
       control.remeasureTopLayer();
     },
+    /* The picture has only the visible part of the page. So when the wheel scrolls, the
+    page replaces it at the same zoom, until the zoom ends. */
+    async scrollScreenshot(e: WheelEvent) {
+      if (e.ctrlKey) return; // The zoom of the browser
+      listeners.stopEvent(e, true);
+      if (state.isExitingZoom) return;
+      waitingWheels.push(e);
+      if (waitingWheels.length > 1) return;
+      const el = screenshotEl!;
+      // The page needs a moment until it's drawn, so it would continue from a level that
+      // the picture has already passed
+      let animations;
+      while ((animations = el.getAnimations()).length)
+        // They get canceled by the next step, or by moving the mouse
+        await Promise.all(animations.map(({ finished }) => finished.catch(() => {})));
+      const wheels = waitingWheels;
+      if (screenshotEl != el || state.isExitingZoom) return;
+      waitingWheels = [];
+      if (!helpers.isScrollMode()) return; // Turned off in the meantime
+      control.replaceScreenshot(wheels[0]);
+      wheels.forEach(control.passWheel);
+    },
+    replaceScreenshot({ clientX, clientY }: WheelEvent) {
+      const { x, y } = lastZoomOrigin;
+      control.removeScreenshot();
+      // Where it was in the picture
+      control.restorePage(lastScroll.x, lastScroll.y);
+      control.enableZoom();
+      lastCursor = { x: clientX, y: clientY };
+      lastZoomOrigin = { x: x + window.scrollX, y: y + window.scrollY };
+      helpers.setStyleProperty("transition", "none");
+      helpers.setTransformOrigin(lastZoomOrigin.x, lastZoomOrigin.y);
+      helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
+      control.zoomTopLayer("none");
+      control.resizeBackdrop();
+      control.colorScrollbars();
+    },
+    removeScreenshot() {
+      screenshotEl?.remove();
+      screenshotEl = screenshotImg = undefined;
+      targetEl = html;
+    },
+    /* The browser sent it to the picture */
+    passWheel(e: WheelEvent) {
+      passedWheel = new WheelEvent(e.type, e);
+      control.listenLast();
+      utils.getElementAt(e.clientX, e.clientY).dispatchEvent(passedWheel);
+      passedWheel = undefined;
+    },
+    scrollNested(e: WheelEvent, el: Element) {
+      const { x: left, y: top } = helpers.getWheelDelta(e);
+      const isSmooth = storage.transition && Math.max(Math.abs(left), Math.abs(top)) >= 50;
+      const behavior = (isSmooth ? "smooth" : "instant") as ScrollBehavior;
+      el.scrollBy({ left, top, behavior });
+    },
     async exitZoom(force?: boolean) {
       if (state.isExitingZoom) return;
       if (!state.isDoubleClick && !helpers.isHoldMode() && !force) {
@@ -1385,9 +1462,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       control.zoomTopLayer();
       await utils.sleep(storage.transition);
       control.disableZoom();
-      screenshotEl?.remove();
-      screenshotEl = screenshotImg = undefined;
-      targetEl = html;
+      control.removeScreenshot();
       state.inFullscreenZoom = false;
       state.isExitingZoom = false;
     },
@@ -1485,9 +1560,17 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
             );
             control.exitZoom(true);
           };
-          img.onload = resolve;
+          img.onload = () => {
+            // Without its scrollbars, the page can also scroll up if it was at the end
+            scrollShift = { from: lastScroll.y, to: window.scrollY };
+            resolve(void 0);
+          };
           img.src = dataUrl;
         });
+        const { scrollX: left, scrollY: top } = window;
+        // Ends a smooth scroll, which would move the page away from the screenshot
+        window.scrollTo({ left, top, behavior: "instant" as ScrollBehavior });
+        lastScroll = { x: left, y: top };
       });
     },
   };
@@ -1679,7 +1762,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       return storage.holdToZoom && !storage.scrollInZoom;
     },
     isScrollMode() {
-      return storage.scrollInZoom && targetEl == html;
+      return storage.scrollInZoom && state.canScroll;
     },
     /* Elements that could be fixed. Reading rules is faster, but checking each
     element always works. */
@@ -1967,6 +2050,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     setTargetEl(el: HTMLElement) {
       targetEl = el;
+      // Keeps the layout of the page, which would otherwise get wider
+      this.setStyleProperty("width", getComputedStyle(html).width, html);
       this.setStyleProperty("scrollbar-width", "none", html);
       this.setStyleProperty("position", "fixed");
       this.setStyleProperty("top", "0");
@@ -2165,6 +2250,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     ease(progress: number) {
       easing.currentTime = Math.max(0, Math.min(progress, 1));
       return easing.effect!.getComputedTiming().progress!;
+    },
+    /* If it's in a shadow root, the document only returns the host */
+    getElementAt(x: number, y: number) {
+      let el = document.elementFromPoint(x, y) || html;
+      let inner: Element | null | undefined = el;
+      while ((inner = utils.getShadowRoot(el)?.elementFromPoint(x, y)) && inner != el)
+        el = inner;
+      return el;
     },
     getHTMLScrollbarsWidth() {
       const { clientWidth, clientHeight } = html;

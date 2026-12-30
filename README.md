@@ -53,7 +53,7 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Q.<br>*When disabled, the view stays where it is.* |
 | **Scroll while zoomed** | The wheel scrolls (sideways with Shift), and zooms while the chosen key is pressed. If it's Shift, Alt zooms further.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
 | **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
-| **Use screenshot** | Takes a screenshot of the page right before zooming, and zooms into that.<br>*Helps the most if a website is slow. It gets blurry sooner, videos stand still, and "Scroll while zoomed" doesn't work with it.* |
+| **Use screenshot** | Takes a screenshot of the page right before zooming, and zooms into that.<br>*Helps the most if a website is slow. It gets blurry sooner, and videos stand still. When you scroll while zoomed, the real page replaces it.* |
 | **Strength** | How much each step of the wheel zooms in. Below 100%, the steps are 10 times smaller. |
 | **Smoothness** | How long each step takes. At 0ms, it jumps right away, which helps if a website is slow. |
 | **Don't zoom out below 100%** | Zooming out stops at the original size of the page.<br>*Outline and Custom background are hidden then, because they can only be seen when zooming out.* |
