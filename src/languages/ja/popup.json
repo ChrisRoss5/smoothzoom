@@ -26,6 +26,8 @@
   "strengthInfo": "ホイール1段ごとの拡大の大きさです。100%未満では、1段が10分の1になります。",
   "transition": "滑らかさ：",
   "transitionInfo": "1段にかかる時間です。0msにするとすぐ切り替わるので、重いサイトで役立ちます。",
+  "exitTransition": "終了時：",
+  "exitTransitionInfo": "ズームの終了時に元に戻るまでの時間です。変更するまでは「滑らかさ」と同じです。",
   "noZoomOut": "100%未満に縮小しない：",
   "noZoomOutInfo": "縮小はページの元の大きさで止まります。",
   "showOutline": "枠線：",

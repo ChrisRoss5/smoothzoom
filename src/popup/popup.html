@@ -149,12 +149,28 @@
                   min="0"
                   max="800"
                   value="200"
-                  step="10"
+                  step="20"
                   key="transition"
                 />
                 <div class="info" data-text="transitionInfo">
                   How long each step takes. At 0ms, it jumps right away, which helps
                   if a website is slow.
+                </div>
+              </label>
+              <label id="exit-transition">
+                <div data-text="exitTransition">On exit:</div>
+                <input
+                  tabindex="-1"
+                  type="range"
+                  min="0"
+                  max="800"
+                  value="200"
+                  step="20"
+                  key="exitTransition"
+                />
+                <div class="info" data-text="exitTransitionInfo">
+                  How long it takes to go back when you exit the zoom. Follows
+                  Smoothness until you change it.
                 </div>
               </label>
               <div class="line"></div>

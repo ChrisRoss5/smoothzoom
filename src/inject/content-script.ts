@@ -228,6 +228,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     disabledSites: [],
     strength: 0.5,
     transition: 200,
+    exitTransition: null,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {
@@ -1041,7 +1042,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const bottom = maxScroll.y + window.innerHeight;
       const scale = htmlZoom * Math.min(1, 1 + zoomLevel);
       // Until the page stops moving, the old size is still needed
-      const delay = isZoomingIn ? storage.transition : 0;
+      const delay = isZoomingIn ? helpers.getDuration() : 0;
       style.setProperty("transition", `height 0s ${delay}ms`, "important");
       style.setProperty("height", bottom / scale + "px", "important");
     },
@@ -1055,7 +1056,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (!backdropEl) return;
       const { style } = backdropEl.shadowRoot!.firstChild as HTMLElement;
       // Until the page stops moving, the old size is still needed
-      const transition = `all 0s ${storage.transition}ms`;
+      const transition = `all 0s ${helpers.getDuration()}ms`;
       style.transition = isZoomingIn ? transition : "none";
       style.visibility = zoomLevel < 0 ? "visible" : "hidden";
       if (zoomLevel >= 0) return;
@@ -1481,9 +1482,9 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       while ((animations = el.getAnimations()).length)
         // They get canceled by the next step, or by moving the mouse
         await Promise.all(animations.map(({ finished }) => finished.catch(() => {})));
-      if (screenshotEl != el) return;
       // Without a transition, the picture has to be shown before the page is measured
       if (!storage.transition) await utils.nextPaint();
+      if (screenshotEl != el) return;
       leavingEl = undefined;
       const wheels = waitingWheels;
       const isStillNeeded = isNeeded(); // The options can change in the meantime
@@ -1548,7 +1549,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       helpers.setStyleProperty(property, isPage ? "scale(1)" : "none");
       control.changeZoomLevel(0);
       control.zoomTopLayer();
-      await utils.sleep(storage.transition);
+      await utils.sleep(helpers.getDuration());
       control.disableZoom();
       control.removeScreenshot();
       state.inFullscreenZoom = false;
@@ -1990,8 +1991,12 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         return false;
       return !host || (getComputedStyle(host) as any).overlay != "auto";
     },
+    getDuration() {
+      const { transition, exitTransition } = storage;
+      return state.isExitingZoom ? exitTransition ?? transition : transition;
+    },
     getTransition(...properties: string[]) {
-      const time = `${storage.transition}ms ${-headStart}ms`;
+      const time = `${helpers.getDuration()}ms ${-headStart}ms`;
       return properties.map((property) => `${property} ${time}`).join(", ");
     },
     /* Chrome ignores the transform of fullscreen elements, but not their scale */
@@ -2369,16 +2374,16 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
   };
   const utils = {
-    /* Works in SVG documents too, unlike document.createElement() */
-    createStyle() {
-      const namespace = "http://www.w3.org/1999/xhtml";
-      return document.createElementNS(namespace, "p").style;
-    },
     /* In the second callback, the first frame is already on its way to the screen */
     nextPaint() {
       return new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve))
       );
+    },
+    /* Works in SVG documents too, unlike document.createElement() */
+    createStyle() {
+      const namespace = "http://www.w3.org/1999/xhtml";
+      return document.createElementNS(namespace, "p").style;
     },
     /* Some selectors are only valid in stylesheets, e.g. with a namespace */
     queryAll(root: ParentNode, selectors: string): HTMLElement[] {

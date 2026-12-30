@@ -26,6 +26,8 @@
   "strengthInfo": "滚轮每一格放大多少。低于 100% 时，每一格的幅度只有十分之一。",
   "transition": "平滑度：",
   "transitionInfo": "每一格持续多久。设为 0ms 时会立即跳转，适合较慢的网站。",
+  "exitTransition": "退出时：",
+  "exitTransitionInfo": "退出缩放时恢复原状所需的时间。在你更改之前，与“平滑度”相同。",
   "noZoomOut": "不缩小到 100% 以下：",
   "noZoomOutInfo": "缩小到页面原始大小时停止。",
   "showOutline": "边框：",

@@ -26,6 +26,8 @@
   "strengthInfo": "Koliko zumira svaki korak kotačića. Ispod 100% koraci su 10 puta manji.",
   "transition": "Glatkoća:",
   "transitionInfo": "Koliko traje svaki korak. Na 0 ms skoči odmah, što pomaže ako je web-stranica spora.",
+  "exitTransition": "Pri izlasku:",
+  "exitTransitionInfo": "Koliko traje povratak pri izlasku iz zuma. Prati glatkoću dok ga ne promijeniš.",
   "noZoomOut": "Ne umanjuj ispod 100%:",
   "noZoomOutInfo": "Umanjivanje staje na izvornoj veličini stranice.",
   "showOutline": "Obrub:",

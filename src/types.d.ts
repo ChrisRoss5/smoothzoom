@@ -27,6 +27,7 @@ interface ChromeStorage {
   disabledSites: string[]; // hostnames
   strength: number;
   transition: number;
+  exitTransition: number | null; // the same as transition until the user changes it
 }
 
 interface DefaultStorage {
@@ -54,6 +55,7 @@ interface DefaultStorage {
   disabledSites: [];
   strength: 0.5;
   transition: 200;
+  exitTransition: null;
 }
 
 /* Not synced, and pages only read it if they play it */

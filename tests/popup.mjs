@@ -129,7 +129,7 @@ async function run(actions) {
       await evaluate("finish().then(settle)");
       const name = JSON.stringify({ ...options, isSite, hasError });
       const height = await getHeight();
-      if (height != 455) problems.add(`${height}px high: ${name}`);
+      if (height != 487) problems.add(`${height}px high: ${name}`);
       const missed = await getMissed(controls);
       if (missed) problems.add(`${missed}: ${name}`);
       const isHintRight = await evaluate(`(async () => {
@@ -242,7 +242,7 @@ async function checkSteps({ evaluate, mouse, key }) {
   };
   await press("strength", "ArrowRight");
   await press("transition", "ArrowRight");
-  expect("the arrow keys go to the next step", await get(), "+120% 140ms");
+  expect("the arrow keys go to the next step", await get(), "+120% 160ms");
   const values = { strength: new Set(), transition: new Set() };
   for (const id of ["strength", "transition"]) {
     const { left, y, width } = await evaluate(`(() => {
@@ -259,8 +259,11 @@ async function checkSteps({ evaluate, mouse, key }) {
     await drag("release", left + width * 0.3);
     await sleep(100);
   }
-  const wrong = [...values.strength, ...values.transition].filter((x) => x % 10 && x != 5);
-  expect("sliders go in steps of 10", wrong.join(), "");
+  const wrong = [
+    ...[...values.strength].filter((x) => x % 10 && x != 5),
+    ...[...values.transition].filter((x) => x % 20),
+  ];
+  expect("sliders go in steps of 10 and 20", wrong.join(), "");
   const range = ({ strength, transition }) =>
     [strength, transition].map((all) => Math.min(...all) + "-" + Math.max(...all)).join();
   expect("from the lowest to the highest value", range(values), "5-400,0-800");
@@ -269,6 +272,26 @@ async function checkSteps({ evaluate, mouse, key }) {
     `+${Math.round((strength < 0.5 ? 0.25 + 1.5 * strength : 6 * strength - 2) * 100)}% ${transition}ms`);
   await press("strength", "ArrowLeft");
   expect("also with the keys", parseInt(await getValue("strength")) % 10, 0);
+  const getBoth = async () => (await getValue("transition")) + " " + (await getValue("exit-transition"));
+  const getExit = () => evaluate("chrome.storage.sync.get('exitTransition').then((saved) => String(saved.exitTransition ?? null))");
+  await save({ transition: 200 });
+  await evaluate(`(() => {
+    const el = find("#transition input");
+    el.value = 300;
+    el.dispatchEvent(new Event("input"));
+  })()`);
+  expect("On exit moves along while Smoothness is dragged", await getBoth(), "300ms 300ms");
+  await save({ transition: 220 });
+  expect("and when it's saved", await getBoth(), "220ms 220ms");
+  await press("exit-transition", "ArrowLeft");
+  expect("it can have its own value", (await getBoth()) + " " + (await getExit()), "220ms 200ms 200");
+  await press("transition", "ArrowRight");
+  expect("which stays", await getBoth(), "240ms 200ms");
+  await press("exit-transition", "ArrowRight");
+  await press("exit-transition", "ArrowRight");
+  expect("until both are the same", (await getBoth()) + " " + (await getExit()), "240ms 240ms null");
+  await press("transition", "ArrowRight");
+  expect("then it moves along again", await getBoth(), "260ms 260ms");
 }
 async function checkDisabled({ evaluate }) {
   const save = (values) =>
@@ -445,6 +468,7 @@ async function checkScrolling(actions, prepare) {
   };
   const getOptions = () => evaluate("chrome.storage.sync.get().then(JSON.stringify)");
   const optionsBefore = await getOptions();
+  await wheel(-100, 14);
   const down = await clickArrow("down");
   expect("the arrow down goes one option on", down > 0 && down < 60, true);
   expect("and the arrow up goes back", await clickArrow("up"), 0);

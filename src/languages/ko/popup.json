@@ -26,6 +26,8 @@
   "strengthInfo": "휠 한 칸마다 얼마나 확대할지 정해요. 100% 아래에서는 한 칸이 10배 더 작아요.",
   "transition": "부드러움:",
   "transitionInfo": "한 칸에 걸리는 시간이에요. 0ms면 바로 바뀌어서, 느린 사이트에서 도움이 돼요.",
+  "exitTransition": "끝낼 때:",
+  "exitTransitionInfo": "확대를 끝낼 때 원래대로 돌아가는 시간이에요. 바꾸기 전까지는 '부드러움'과 같아요.",
   "noZoomOut": "100% 아래로 축소 안 함:",
   "noZoomOutInfo": "페이지의 원래 크기에서 축소가 멈춰요.",
   "showOutline": "테두리:",

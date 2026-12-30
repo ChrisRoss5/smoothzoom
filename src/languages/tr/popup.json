@@ -26,6 +26,8 @@
   "strengthInfo": "Tekerleğin her adımının ne kadar yakınlaştırdığı. %100’ün altında adımlar 10 kat küçüktür.",
   "transition": "Yumuşaklık:",
   "transitionInfo": "Her adımın ne kadar sürdüğü. 0 ms’de hemen geçer; bu, site yavaşsa işe yarar.",
+  "exitTransition": "Çıkışta:",
+  "exitTransitionInfo": "Yakınlaştırmadan çıkarken geri dönüşün süresi. Sen değiştirene kadar yumuşaklıkla aynıdır.",
   "noZoomOut": "%100’ün altına inme:",
   "noZoomOutInfo": "Uzaklaştırma, sayfanın özgün boyutunda durur.",
   "showOutline": "Çerçeve:",

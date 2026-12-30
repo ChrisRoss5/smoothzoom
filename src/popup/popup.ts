@@ -37,7 +37,10 @@ if (isPresentation) {
       inputEl.addEventListener("change", valueChanged);
     } else if (inputEl.type == "range") {
       const isStrength = inputEl.getAttribute("key") == "strength";
-      inputEl.addEventListener("input", () => showValue(inputEl, undefined, isStrength));
+      inputEl.addEventListener("input", () => {
+        showValue(inputEl, undefined, isStrength);
+        if (inputEl.getAttribute("key") == "transition") showExitTransition(+inputEl.value);
+      });
       inputEl.addEventListener("change", inputClicked); // Includes arrow keys
       if (isStrength) inputEl.addEventListener("keydown", strengthKeyPressed);
     } else inputEl.addEventListener("click", inputClicked);
@@ -168,6 +171,7 @@ if (isPresentation) {
     disabledSites: [],
     strength: 0.5,
     transition: 200,
+    exitTransition: null,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
   const loaded = new Promise<void>((resolve) =>
@@ -289,6 +293,8 @@ if (isPresentation) {
         showValue(inputEl, strength);
       } else if (key == "transition") {
         showValue(inputEl, transition);
+      } else if (key == "exitTransition") {
+        showExitTransition(transition);
       }
     }
     const { noZoomOut, customBackground, disabledSites, useScreenshot } = storage;
@@ -394,6 +400,11 @@ if (isPresentation) {
     } else inputEl.click();
     updateSteps(); // The option can also refuse to change
   }
+  /* It moves along with the other one until the user changes it */
+  function showExitTransition(transition: number) {
+    const inputEl = document.querySelector<HTMLInputElement>("[key='exitTransition']")!;
+    showValue(inputEl, storage.exitTransition ?? transition);
+  }
   function showValue(
     inputEl: HTMLInputElement, value = parseFloat(inputEl.value), isRounded = false
   ) {
@@ -402,7 +413,7 @@ if (isPresentation) {
     if (parseFloat(inputEl.value) != value) inputEl.value = String(value);
     let text = value + "px";
     if (key == "strength") text = pageLanguage.getPercent(getPercent(value, isRounded), true);
-    else if (key == "transition") text = Math.round(value) + "ms";
+    else if (/transition$/i.test(key!)) text = Math.round(value) + "ms";
     else if (inputEl.max == "1") text = pageLanguage.getPercent(Math.round(value * 100));
     inputEl.parentElement!.dataset.value = text;
   }
@@ -465,6 +476,12 @@ if (isPresentation) {
       saveStrength(this, getPercent(parseFloat(this.value), true));
     } else if (key == "transition") {
       chrome.storage.sync.set({ transition: Math.round(parseFloat(this.value)) });
+    } else if (key == "exitTransition") {
+      const value = Math.round(parseFloat(this.value));
+      // With the same value, it moves along again. Compared with the slider, because older
+      // versions had other steps.
+      const { value: transition } = document.querySelector<HTMLInputElement>("[key='transition']")!;
+      chrome.storage.sync.set({ exitTransition: value == +transition ? null : value });
     } else {
       if (key == "useScreenshot" && isPresentation) {
         this.checked = false;

@@ -26,6 +26,8 @@
   "strengthInfo": "Quanto cada passo da rodinha aproxima. Abaixo de 100%, os passos são 10 vezes menores.",
   "transition": "Suavidade:",
   "transitionInfo": "Quanto dura cada passo. Em 0 ms, o zoom é imediato, o que ajuda se o site for lento.",
+  "exitTransition": "Ao sair:",
+  "exitTransitionInfo": "Quanto dura a volta ao sair do zoom. Segue a suavidade até você mudar.",
   "noZoomOut": "Não afastar além de 100%:",
   "noZoomOutInfo": "Ao afastar, para no tamanho original da página.",
   "showOutline": "Contorno:",

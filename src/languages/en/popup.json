@@ -26,6 +26,8 @@
   "strengthInfo": "How much each step of the wheel zooms in. Below 100%, the steps are 10 times smaller.",
   "transition": "Smoothness:",
   "transitionInfo": "How long each step takes. At 0ms, it jumps right away, which helps if a website is slow.",
+  "exitTransition": "On exit:",
+  "exitTransitionInfo": "How long it takes to go back when you exit the zoom. Follows Smoothness until you change it.",
   "noZoomOut": "Don't zoom out below 100%:",
   "noZoomOutInfo": "Zooming out stops at the original size of the page.",
   "showOutline": "Outline:",

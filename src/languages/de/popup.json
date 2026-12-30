@@ -26,6 +26,8 @@
   "strengthInfo": "Wie stark jeder Schritt des Mausrads zoomt. Unter 100 % sind die Schritte 10-mal kleiner.",
   "transition": "Sanftheit:",
   "transitionInfo": "Wie lange jeder Schritt dauert. Bei 0 ms springt der Zoom sofort, was bei langsamen Websites hilft.",
+  "exitTransition": "Am Ende:",
+  "exitTransitionInfo": "Wie lange es dauert, bis der Zoom beendet ist. Folgt der Sanftheit, bis du es änderst.",
   "noZoomOut": "Nicht unter 100 % zoomen:",
   "noZoomOutInfo": "Beim Rauszoomen ist bei der Originalgröße der Seite Schluss.",
   "showOutline": "Umrandung:",

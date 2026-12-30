@@ -26,6 +26,8 @@
   "strengthInfo": "Jak mocno powiększa każdy krok kółka. Poniżej 100% kroki są 10 razy mniejsze.",
   "transition": "Płynność:",
   "transitionInfo": "Jak długo trwa każdy krok. Przy 0 ms przeskakuje od razu, co pomaga, gdy strona działa wolno.",
+  "exitTransition": "Przy wyjściu:",
+  "exitTransitionInfo": "Jak długo trwa powrót przy wyjściu z powiększenia. Podąża za płynnością, dopóki tego nie zmienisz.",
   "noZoomOut": "Nie schodź poniżej 100%:",
   "noZoomOutInfo": "Pomniejszanie kończy się na oryginalnym rozmiarze strony.",
   "showOutline": "Ramka:",

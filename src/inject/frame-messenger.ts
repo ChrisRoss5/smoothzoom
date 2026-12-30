@@ -60,6 +60,7 @@ function run() {
     disabledSites: [],
     strength: 0.5,
     transition: 200,
+    exitTransition: null,
   } as DefaultStorage as ChromeStorage;
   let storage = { ...defaultStorage };
   chrome.storage.sync.get(null, (response) => {

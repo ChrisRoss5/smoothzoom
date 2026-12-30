@@ -26,6 +26,8 @@
   "strengthInfo": "L’ampleur du zoom à chaque cran de la molette. En dessous de 100 %, les crans sont 10 fois plus petits.",
   "transition": "Fluidité :",
   "transitionInfo": "La durée de chaque cran. À 0 ms, le zoom est immédiat, ce qui aide si un site est lent.",
+  "exitTransition": "En sortant :",
+  "exitTransitionInfo": "La durée du retour quand vous quittez le zoom. Suit la fluidité tant que vous n’y touchez pas.",
   "noZoomOut": "Ne pas dézoomer sous 100 % :",
   "noZoomOutInfo": "Le zoom arrière s’arrête à la taille d’origine de la page.",
   "showOutline": "Contour :",

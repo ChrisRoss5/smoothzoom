@@ -149,7 +149,20 @@ async function run(page) {
     await expectEnd(`ends with a transition of ${transition} ms`);
     expect("doesn't open the context menu", await page.evaluate("!!window.hasMenu"), false);
   }
-  await zoomer.setOptions({ transition: 200 });
+  // Its own duration, or the same one
+  for (const [transition, exitTransition, isSlow] of [[100, 800, true], [800, 0, false], [800, null, true]]) {
+    await zoomer.setOptions({ transition, exitTransition });
+    await press(cursor);
+    await wheel(cursor, -100);
+    await sleep(600);
+    await page.mouse("release", cursor, "right");
+    await sleep(350);
+    const name = `with ${transition} ms and ${exitTransition} ms on exit, it ${isSlow ? "still ends" : "ended"} after 350 ms`;
+    expect(name, (await getState()).isZoomed, isSlow);
+    await sleep(750);
+    await expectEnd("and it ends");
+  }
+  await zoomer.setOptions({ transition: 200, exitTransition: null });
 
   await zoomer.setOptions({ noZoomOut: true });
   await press(cursor);
@@ -751,6 +764,7 @@ async function checkBriefScreenshot(page) {
   await expectEnd("and it ends");
 
   await zoomer.setOptions({ transition: 0 });
+  await evaluate("record()");
   await start(cursor, -100);
   const states = await evaluate("window.recording = null, frameStates");
   expect("without a transition, the picture is shown at once",
@@ -764,7 +778,6 @@ async function checkBriefScreenshot(page) {
   await start(cursor, -100);
   await release(cursor);
   await expectPage("the page stays zoomed without holdToZoom", 2);
-  await evaluate("record()");
   await press(cursor);
   await release(cursor);
   await expectEnd("until the key is pressed again");

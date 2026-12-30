@@ -26,6 +26,8 @@
   "strengthInfo": "Cuánto acerca cada paso de la rueda. Por debajo del 100 %, los pasos son 10 veces más pequeños.",
   "transition": "Suavidad:",
   "transitionInfo": "Cuánto dura cada paso. Con 0 ms, salta al instante, lo que ayuda si un sitio va lento.",
+  "exitTransition": "Al salir:",
+  "exitTransitionInfo": "Cuánto tarda en volver al salir del zoom. Sigue a Suavidad hasta que lo cambies.",
   "noZoomOut": "No alejar a menos del 100 %:",
   "noZoomOutInfo": "Al alejar, se detiene en el tamaño original de la página.",
   "showOutline": "Contorno:",

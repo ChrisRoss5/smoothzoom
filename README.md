@@ -57,6 +57,7 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Only on start** | The real page replaces the screenshot once the zoom stands still, so text gets sharp.<br>*Belongs to "Use screenshot". The picture is only there for a quick and smooth start. When you start by zooming out, the page is used right away.* |
 | **Strength** | How much each step of the wheel zooms in. Below 100%, the steps are 10 times smaller. |
 | **Smoothness** | How long each step takes. At 0ms, it jumps right away, which helps if a website is slow. |
+| **On exit** | How long it takes to go back when you exit the zoom. Follows Smoothness until you change it.<br>*Move it back to the same value, and it follows again.* |
 | **Don't zoom out below 100%** | Zooming out stops at the original size of the page.<br>*Outline and Custom background are hidden then, because they can only be seen when zooming out.* |
 | **Outline** | Outlines the original viewport when zooming out.<br>*Click the color to change it.* |
 | **Custom background** | Fills everything outside the original viewport when zooming out.<br>*Click the color to change it.* |
