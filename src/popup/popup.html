@@ -101,7 +101,7 @@
                   <input tabindex="-1" type="checkbox" key="disableInteractivity" />
                   <div class="info" data-text="disableInteractivityInfo">
                     Disables website interactivity (CSS pointer-events) while in
-                    zoom. Always on with "Use screenshot" if scrolling is off.
+                    zoom. Always on while a screenshot covers the page.
                   </div>
                 </label>
                 <label>
@@ -112,6 +112,18 @@
                     into that.
                   </div>
                 </label>
+                <div id="screenshot-settings" class="settings">
+                  <div>
+                    <label>
+                      <span data-text="screenshotOnlyMoving">During transition only:</span>
+                      <input tabindex="-1" type="checkbox" key="screenshotOnlyMoving" />
+                    </label>
+                    <div class="info" data-text="screenshotOnlyMovingInfo">
+                      The real page replaces the screenshot once the zoom stands
+                      still, so text gets sharp. Needs Smoothness above 0ms.
+                    </div>
+                  </div>
+                </div>
               </div>
               <label id="strength">
                 <div data-text="strength">Strength:</div>

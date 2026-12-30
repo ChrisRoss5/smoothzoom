@@ -32,7 +32,7 @@ if (isPresentation) {
   const hasCrypto = donation.crypto.some(({ address }) => address);
   donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
   for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))
-    if (inputEl.matches("[type='color'], .settings input")) {
+    if (inputEl.matches("[type='color'], .settings [type='range']")) {
       inputEl.addEventListener("input", valuePicked);
       inputEl.addEventListener("change", valueChanged);
     } else if (inputEl.type == "range") {
@@ -151,6 +151,7 @@ if (isPresentation) {
     noZoomOut: false,
     disableInteractivity: false,
     useScreenshot: false,
+    screenshotOnlyMoving: false,
     showOutline: true,
     outlineColor: "#ff0000",
     customBackground: false,
@@ -273,10 +274,15 @@ if (isPresentation) {
         inputEl.disabled = storage.scrollInZoom;
         inputEl.checked = storage.holdToZoom && !storage.scrollInZoom;
       } else if (key == "disableInteractivity") {
-        // The picture covers the page, until scrolling brings the page back
-        const isCovered = storage.useScreenshot && !storage.scrollInZoom;
+        // The picture covers the page, until something brings the page back
+        const isTemporary = storage.scrollInZoom || (storage.screenshotOnlyMoving && transition > 0);
+        const isCovered = storage.useScreenshot && !isTemporary;
         inputEl.disabled = isCovered;
         inputEl.checked = storage.disableInteractivity || isCovered;
+      } else if (key == "screenshotOnlyMoving") {
+        // Without a transition, nothing moves
+        inputEl.disabled = !transition;
+        inputEl.checked = storage.screenshotOnlyMoving && transition > 0;
       } else if (typeof value == "boolean") {
         inputEl.checked = value;
       } else if (inputEl.type == "color") {
@@ -289,13 +295,14 @@ if (isPresentation) {
         showValue(inputEl, transition);
       }
     }
-    const { noZoomOut, customBackground, disabledSites } = storage;
+    const { noZoomOut, customBackground, disabledSites, useScreenshot } = storage;
     const { sound, playSounds } = storage;
     soundEl.value = sound.startsWith("own") ? "own" : sound;
     // The file is on another computer, so this one plays the default
     if (!soundEl.value) soundEl.value = defaultStorage.sound;
     contentEl.classList.toggle("no-zoom-out", noZoomOut);
     contentEl.classList.toggle("has-background", customBackground);
+    contentEl.classList.toggle("has-screenshot", useScreenshot);
     contentEl.classList.toggle("has-sounds", playSounds);
     // The others can be picked again once it's removed
     const isOwn = soundEl.value == "own" && ownSoundEl.classList.contains("has-file");

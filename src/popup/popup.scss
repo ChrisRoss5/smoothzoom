@@ -460,6 +460,7 @@ nothing moves. */
 /* The outline and the background can only be seen when zooming out */
 #content:not(.no-zoom-out) #outside,
 .has-background:not(.no-zoom-out) #background,
+.has-screenshot #screenshot-settings,
 .has-sounds #sound-settings,
 .has-sounds #sound-error.shown {
   grid-template-rows: 1fr;
@@ -502,10 +503,24 @@ nothing moves. */
     }
   }
 }
-.settings input {
+.settings [type="range"] {
   zoom: 0.75;
   width: 100%;
   margin: 0;
+}
+/* A normal option, only smaller */
+#screenshot-settings label {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 14px;
+  font-size: 15px;
+  &::before {
+    content: none;
+  }
+  span {
+    display: block;
+  }
 }
 #sound-settings {
   > div {

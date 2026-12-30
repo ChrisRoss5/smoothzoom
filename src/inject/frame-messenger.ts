@@ -41,6 +41,7 @@ function run() {
     noZoomOut: false,
     disableInteractivity: false,
     useScreenshot: false,
+    screenshotOnlyMoving: false,
     showOutline: true,
     outlineColor: "#ff0000",
     customBackground: false,

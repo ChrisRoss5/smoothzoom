@@ -62,6 +62,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let screenshotEl: HTMLElement | undefined;
   /* The image inside of screenshotEl */
   let screenshotImg: HTMLElement | undefined;
+  /* The one that the page will replace when it stands still, see leaveScreenshot() */
+  let leavingEl: HTMLElement | undefined;
   /* The wheel turned while the picture was still moving, see scrollScreenshot() */
   let waitingWheels: WheelEvent[] = [];
   /* The copy of an event for the page, instead of the picture */
@@ -205,6 +207,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     noZoomOut: false,
     disableInteractivity: false,
     useScreenshot: false,
+    screenshotOnlyMoving: false,
     showOutline: true,
     outlineColor: "#ff0000",
     customBackground: false,
@@ -238,6 +241,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     // No key is held, so there is no release that would exit the zoom
     if (state.inZoom && !wasHoldMode && helpers.isHoldMode())
       control.exitZoom(true);
+    // It could already stand still
+    else if (state.inZoom) control.leaveScreenshot();
   });
   // In our own pages, the popup is in the same document
   const isOwnPage = /-extension:$/.test(location.protocol);
@@ -292,7 +297,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         // Before the page is measured, which can take a while
         control.playSound(helpers.getSoundSteps(e), helpers.getNextLevel(e));
         try {
-          await control.prepareZoom();
+          await control.prepareZoom(zoomDelta > 0);
         } catch (error) {
           // Zoom and the context menu would otherwise stay blocked
           control.disableZoom();
@@ -304,6 +309,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           return control.exitZoom(true);
       }
       control.scale(e, isStart);
+      control.leaveScreenshot();
     },
     onMousemove(e: MouseEvent) {
       if ((e as PointerEvent).pointerType == "touch") return;
@@ -643,23 +649,28 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
   };
   const control = {
-    async prepareZoom() {
+    async prepareZoom(isZoomOut: boolean) {
       state.isPreparingZoom = true;
+      // Around a smaller picture, the page would change when it replaces the picture
+      const isUseful = !(isZoomOut && helpers.isScreenshotBrief());
       // SVG documents can't contain it
-      const hasScreenshot = storage.useScreenshot && html instanceof HTMLElement;
+      const hasScreenshot =
+        storage.useScreenshot && isUseful && html instanceof HTMLElement;
       if (hasScreenshot) await control.createScreenshot();
       fullscreenEl = helpers.getFullscreenEl();
       state.canScroll = fullscreenEl == html;
       helpers.applyInteractivity();
-      if (!hasScreenshot && fullscreenEl != html) {
-        state.inFullscreenZoom = true;
-        targetEl = fullscreenEl;
-        helpers.applyOutline();
-      } else if (!hasScreenshot) await control.enableZoom();
+      if (!hasScreenshot) control.enableZoom();
       state.isPreparingZoom = false;
       state.inZoom = true;
     },
-    async enableZoom() {
+    enableZoom() {
+      if (fullscreenEl == html) return control.enablePageZoom();
+      state.inFullscreenZoom = true;
+      targetEl = fullscreenEl;
+      helpers.applyOutline();
+    },
+    enablePageZoom() {
       // Measured before the scrollbars get hidden, because that moves elements
       scrollRest = { x: 0, y: 0 };
       viewOffset = { x: 0, y: 0 };
@@ -1305,9 +1316,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (isChanged && !isStart) control.playSound(helpers.getSoundSteps(e), newLevel);
       control.changeZoomLevel(newLevel);
       this.transformOrigin(e, zoomType, started);
-      const isFullscreen = state.inFullscreenZoom;
-      const value = isFullscreen ? `${1 + zoomLevel}` : `scale(${1 + zoomLevel})`;
-      helpers.setStyleProperty(helpers.getZoomProperty(), value);
+      control.applyZoomLevel();
       control.zoomTopLayer();
       // The page could have replaced its stylesheets, including ours
       if (outline) control.moveOutline(outline);
@@ -1316,6 +1325,11 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // would be too late for onScroll() to hide it from the page.
       if (isFirefox && isStart && isPage) html.getBoundingClientRect();
       if (isChanged) control.turnIcon(zoomType * helpers.getStepSize(e));
+    },
+    applyZoomLevel() {
+      const zoom = 1 + zoomLevel;
+      const value = state.inFullscreenZoom ? `${zoom}` : `scale(${zoom})`;
+      helpers.setStyleProperty(helpers.getZoomProperty(), value);
     },
     changeZoomLevel(level: number) {
       const lastLevel = zoomLevel;
@@ -1430,42 +1444,55 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // Popovers can be attached to the page and scroll with it
       control.remeasureTopLayer();
     },
-    /* The picture has only the visible part of the page. So when the wheel scrolls, the
-    page replaces it at the same zoom, until the zoom ends. */
-    async scrollScreenshot(e: WheelEvent) {
+    /* The picture has only the visible part of the page, so the wheel can't scroll it */
+    scrollScreenshot(e: WheelEvent) {
       if (e.ctrlKey) return; // The zoom of the browser
       listeners.stopEvent(e, true);
       if (state.isExitingZoom) return;
       waitingWheels.push(e);
-      if (waitingWheels.length > 1) return;
-      const el = screenshotEl!;
+      control.leaveScreenshot();
+    },
+    /* The page replaces the picture at the same zoom, until the zoom ends. That's when the
+    wheel scrolls, or as soon as nothing moves with "During transition only". */
+    async leaveScreenshot() {
+      const isNeeded = () =>
+        (waitingWheels.length && helpers.isScrollMode()) || helpers.isScreenshotBrief();
+      const el = screenshotEl;
+      if (!el || el == leavingEl || !isNeeded()) return;
+      leavingEl = el;
       // The page needs a moment until it's drawn, so it would continue from a level that
       // the picture has already passed
       let animations;
       while ((animations = el.getAnimations()).length)
         // They get canceled by the next step, or by moving the mouse
         await Promise.all(animations.map(({ finished }) => finished.catch(() => {})));
+      if (screenshotEl != el) return;
+      leavingEl = undefined;
       const wheels = waitingWheels;
-      if (screenshotEl != el || state.isExitingZoom) return;
+      const isStillNeeded = isNeeded(); // The options can change in the meantime
       waitingWheels = [];
-      if (!helpers.isScrollMode()) return; // Turned off in the meantime
+      if (state.isExitingZoom || !isStillNeeded) return;
       control.replaceScreenshot(wheels[0]);
-      wheels.forEach(control.passWheel);
+      if (helpers.isScrollMode()) wheels.forEach(control.passWheel);
     },
-    replaceScreenshot({ clientX, clientY }: WheelEvent) {
+    replaceScreenshot(e?: WheelEvent) {
       const { x, y } = lastZoomOrigin;
+      const { clientX, clientY } = e || { clientX: x, clientY: y };
       control.removeScreenshot();
       // Where it was in the picture
       control.restorePage(lastScroll.x, lastScroll.y);
       control.enableZoom();
       lastCursor = { x: clientX, y: clientY };
-      lastZoomOrigin = { x: x + window.scrollX, y: y + window.scrollY };
+      if (targetEl == html)
+        lastZoomOrigin = { x: x + window.scrollX, y: y + window.scrollY };
       helpers.setStyleProperty("transition", "none");
       helpers.setTransformOrigin(lastZoomOrigin.x, lastZoomOrigin.y);
-      helpers.setStyleProperty("transform", `scale(${1 + zoomLevel})`);
+      control.applyZoomLevel();
       control.zoomTopLayer("none");
       control.resizeBackdrop();
       control.colorScrollbars();
+      // Applies the styles, or the next step would start at the original size
+      targetEl.getBoundingClientRect();
     },
     removeScreenshot() {
       screenshotEl?.remove();
@@ -1813,6 +1840,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     isScrollMode() {
       return storage.scrollInZoom && state.canScroll;
+    },
+    /* "During transition only". Without a transition, the picture stays. */
+    isScreenshotBrief() {
+      return storage.screenshotOnlyMoving && storage.transition > 0;
     },
     /* Elements that could be fixed */
     queryFixed(root: Document | ShadowRoot, parent: ParentNode = root) {

@@ -52,8 +52,9 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Hold to zoom** | When disabled, use the chosen key again to exit zoom. It can't work with "Scroll while zoomed". |
 | **Always follow cursor** | Allows a viewport to always follow the mouse cursor while in zoom. Shortcut: Alt+Q.<br>*When disabled, the view stays where it is.* |
 | **Scroll while zoomed** | The wheel scrolls (sideways with Shift), and zooms while the chosen key is pressed. If it's Shift, Alt zooms further.<br>*It also stays zoomed after you let go. Press the key again to go back.* |
-| **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom. Always on with "Use screenshot" if scrolling is off.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
+| **Disable interactivity** | Disables website interactivity (CSS pointer-events) while in zoom. Always on while a screenshot covers the page.<br>*Nothing on the page reacts to the mouse then, so you can't click a link by accident.* |
 | **Use screenshot** | Takes a screenshot of the page right before zooming, and zooms into that.<br>*Helps the most if a website is slow. It gets blurry sooner, and videos stand still. When you scroll while zoomed, the real page replaces it.* |
+| **During transition only** | The real page replaces the screenshot once the zoom stands still, so text gets sharp. Needs Smoothness above 0ms.<br>*Belongs to "Use screenshot". The picture is only there for the smooth movement at the start. When you start by zooming out, the page is used right away.* |
 | **Strength** | How much each step of the wheel zooms in. Below 100%, the steps are 10 times smaller. |
 | **Smoothness** | How long each step takes. At 0ms, it jumps right away, which helps if a website is slow. |
 | **Don't zoom out below 100%** | Zooming out stops at the original size of the page.<br>*Outline and Custom background are hidden then, because they can only be seen when zooming out.* |

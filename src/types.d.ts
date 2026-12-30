@@ -8,6 +8,7 @@ interface ChromeStorage {
   noZoomOut: boolean; // below the original size
   disableInteractivity: boolean;
   useScreenshot: boolean;
+  screenshotOnlyMoving: boolean; // the page replaces it when the zoom stands still
   showOutline: boolean;
   outlineColor: string;
   customBackground: boolean;
@@ -36,6 +37,7 @@ interface DefaultStorage {
   noZoomOut: false;
   disableInteractivity: false;
   useScreenshot: false;
+  screenshotOnlyMoving: false;
   showOutline: true;
   outlineColor: "#ff0000";
   customBackground: false;

@@ -117,7 +117,7 @@ async function run(actions) {
   const warnings = await evaluate("document.querySelectorAll('.warning').length");
   let checked = 0;
   const problems = new Set();
-  for (const options of combine(["noZoomOut", "customBackground", "playSounds"]))
+  for (const options of combine(["useScreenshot", "noZoomOut", "customBackground", "playSounds"]))
     for (const { isSite, hasError } of combine(["isSite", "hasError"])) {
       await evaluate(`{
         find("#site").style.display = ${isSite} ? "" : "none";
@@ -152,7 +152,7 @@ async function run(actions) {
     }
   expect(`${checked} combinations of options`, [...problems].join("; "), "");
 
-  await zoomer.setOptions({ noZoomOut: false, customBackground: true, playSounds: true });
+  await zoomer.setOptions({ useScreenshot: true, noZoomOut: false, customBackground: true, playSounds: true });
   for (let i = 1; i <= warnings; i++) {
     await evaluate(`document.querySelectorAll(".warning")[${i - 1}].hidden = false`);
     await evaluate("finish()");
@@ -273,8 +273,8 @@ async function checkSteps({ evaluate, mouse, key }) {
 async function checkDisabled({ evaluate }) {
   const save = (values) =>
     evaluate(`chrome.storage.sync.set(${JSON.stringify(values)}).then(() => new Promise((resolve) => setTimeout(resolve, 100)))`);
-  const get = () => evaluate(`(() => {
-    const { checked, disabled } = find("[key=disableInteractivity]");
+  const get = (key = "disableInteractivity") => evaluate(`(() => {
+    const { checked, disabled } = find("[key=${key}]");
     return (checked ? "on" : "off") + (disabled ? " and gray" : "");
   })()`);
   const states = [];
@@ -285,6 +285,22 @@ async function checkDisabled({ evaluate }) {
   expect("a screenshot turns interactivity off, unless it can scroll", states.join(), "off,on and gray,off,off");
   expect("without changing the option",
     await evaluate("chrome.storage.sync.get('disableInteractivity').then((saved) => !saved.disableInteractivity)"), true);
+  const isShown = () =>
+    evaluate(`finish().then(() => find("[key=screenshotOnlyMoving]").checkVisibility({ visibilityProperty: true }))`);
+  expect("the option for the transition is hidden without a screenshot", await isShown(), false);
+  await save({ useScreenshot: true });
+  expect("and appears with it", await isShown(), true);
+  expect("it's off at first", await get("screenshotOnlyMoving"), "off");
+  await evaluate("find('[key=screenshotOnlyMoving]').click(), new Promise((resolve) => setTimeout(resolve, 100))");
+  expect("a click saves it",
+    await evaluate("chrome.storage.sync.get('screenshotOnlyMoving').then((saved) => saved.screenshotOnlyMoving)"), true);
+  expect("then interactivity stays available", await get(), "off");
+  await save({ transition: 0 });
+  expect("without a transition, it's off and gray", await get("screenshotOnlyMoving"), "off and gray");
+  expect("and the picture turns interactivity off again", await get(), "on and gray");
+  await save({ transition: 200 });
+  expect("and it comes back", await get("screenshotOnlyMoving"), "on");
+  await save({ useScreenshot: false, screenshotOnlyMoving: false });
 }
 async function checkSharing({ evaluate, mouse, key }, getMissed) {
   const press = async (name) => {
