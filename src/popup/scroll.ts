@@ -47,6 +47,7 @@ animations are off in Windows, it never moves smoothly. So this follows the whee
     });
   });
   optionsEl.addEventListener("scroll", updateFade);
+  for (const el of arrows) el.addEventListener("click", () => go(el.id == "up" ? -1 : 1));
   const observer = new ResizeObserver(resized);
   observer.observe(optionsEl);
   observer.observe(optionsEl.firstElementChild!);

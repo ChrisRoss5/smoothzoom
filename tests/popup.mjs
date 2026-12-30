@@ -402,11 +402,28 @@ async function checkScrolling(actions, prepare) {
   expect("the value changes while a slider is dragged", await evaluate(getValue), '"400ms"0');
   await drag("release", middle.x + 200);
   await checkSteps(actions);
-  const isArrowClicked = `(() => {
-    const { left, bottom } = find("#down").getBoundingClientRect();
-    return !!document.elementFromPoint(left + 18, bottom - 8)?.closest(".arrow");
-  })()`;
-  expect("clicks go through the arrow", await evaluate(isArrowClicked), false);
+  const clickArrow = async (id) => {
+    const point = await evaluate(`(() => {
+      const { left, top } = find("#${id}").getBoundingClientRect();
+      return { x: left + 18, y: top + 9 };
+    })()`);
+    await mouse("move", point);
+    for (const type of ["press", "release"]) await mouse(type, point, "left");
+    await evaluate("settle()");
+    return evaluate("Math.round(list.scrollTop)");
+  };
+  const getOptions = () => evaluate("chrome.storage.sync.get().then(JSON.stringify)");
+  const optionsBefore = await getOptions();
+  const down = await clickArrow("down");
+  expect("the arrow down goes one option on", down > 0 && down < 60, true);
+  expect("and the arrow up goes back", await clickArrow("up"), 0);
+  let last = 0;
+  for (let i = 0; i < 30; i++) last = await clickArrow("down");
+  const end = await evaluate("list.scrollHeight - list.clientHeight");
+  expect("the arrow goes to the end", Math.abs(last - end) <= 1, true);
+  expect("and more clicks there don't change an option", await getOptions(), optionsBefore);
+  await mouse("move", { x: 5, y: 5 });
+  await wheel(-100, 30);
   await evaluate("find('[key=playSounds]').click(), new Promise((resolve) => setTimeout(resolve, 100)).then(settle)");
   const isVisible = `find("#sound-settings").getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom`;
   expect("settings scroll into view when they open", await evaluate(isVisible), true);

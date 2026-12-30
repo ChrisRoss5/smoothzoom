@@ -281,7 +281,14 @@ label {
   height: 18px;
   /* Hides the letters behind it */
   background: radial-gradient(closest-side, rgb(var(--background)) 40%, transparent);
-  pointer-events: none;
+  cursor: pointer;
+  /* Stays below the cursor at the end of the list, or fast clicks would hit an option */
+  &:hover {
+    visibility: visible !important;
+    &::before {
+      filter: brightness(1.4);
+    }
+  }
   &::before {
     content: "";
     position: absolute;
