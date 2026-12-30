@@ -8,7 +8,7 @@ import { openChrome } from "../../../scripts/chrome.mjs";
 import { createStage, startServer } from "../../stage.mjs";
 
 const size = { width: 1280, height: 720 };
-const zoom = 8.8;
+const zoom = 4.5;
 const [theme = "navy", font = "rubik"] = process.argv.slice(2);
 const folder = process.argv.length > 2 ? `store/preview/${theme}-${font}/` : "store/images/";
 
@@ -19,7 +19,7 @@ const source = server.url + "store/source-images/";
 mkdirSync(captures);
 
 try {
-  const portrait = await chrome.createPage({ width: 560, height: 400, deviceScaleFactor: 3 });
+  const portrait = await chrome.createPage({ width: 420, height: 400, deviceScaleFactor: 3 });
   await portrait.activate();
   await portrait.open(source + "portrait.html?version=angler");
   await portrait.evaluate("ready");

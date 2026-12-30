@@ -43,15 +43,15 @@ function getWindow(page, file, { x, y, width }, view, isZoomed) {
     </div>`;
 }
 
-/* The others in the call. They are a real team, all in the same photo. */
+/* The others in the call. All are in the same picture, from an AI. */
 function getCall({ x, y, width }, view) {
   const scale = width / field.width;
   const stage = 980 / field.width;
-  // Where they are in the photo: x, y, width. The height is the one of the tiles.
-  const team = [[575, 190, 385], [110, 30, 520], [845, 203, 380], [1172, 90, 400]];
+  // Where they are in the picture: x, y, width. The height is the one of the tiles.
+  const team = [[18, 3, 730], [790, 3, 730], [20, 518, 730], [790, 518, 730]];
   const tiles = team.map(([x, y, width]) => {
-    const [right, bottom] = [1920 - x - width, 1080 - y - (width * 168) / 244];
-    return `<img src="photos/e6rPqzAteII.jpg" alt="" style="object-view-box: inset(${y}px ${right}px ${bottom}px ${x}px)" />`;
+    const [right, bottom] = [1536 - x - width, 1024 - y - (width * 168) / 244];
+    return `<img src="photos/call.jpg" alt="" style="object-view-box: inset(${y}px ${right}px ${bottom}px ${x}px)" />`;
   });
   const buttons = [
     "M37 26a7 7 0 0 1 14 0V38a7 7 0 0 1-14 0ZM31 36a13 13 0 0 0 26 0M44 50V57",

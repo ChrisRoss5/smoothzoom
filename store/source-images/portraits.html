@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- The page with the small pictures. The people don't know each other, so it's a photo
-site, with the name of the photographer below each one. -->
+<!-- The page with the small pictures. None of the people are real, so the names below them
+aren't either. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -63,33 +63,18 @@ site, with the name of the photographer below each one. -->
       #photos {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 14px;
-      }
-      #photos div {
-        overflow: hidden;
-        padding: 16px 6px 14px;
-        border-radius: 8px;
-        background: #ebe7ef;
+        gap: 12px 16px;
         text-align: center;
-        white-space: nowrap;
-        font-size: 10.5px;
+        font-size: 11px;
         line-height: 14px;
-        color: #6b6872;
       }
       #photos img {
         display: block;
-        width: 60px;
-        height: 60px;
-        margin: 0 auto 9px;
-        border-radius: 50%;
+        width: 100%;
+        height: 150px;
+        margin-bottom: 5px;
+        border-radius: 8px;
         object-fit: cover;
-      }
-      #photos b {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: #26272b;
-        font-size: 12px;
       }
     </style>
   </head>
@@ -109,18 +94,16 @@ site, with the name of the photographer below each one. -->
     <script src="photos/photos.js"></script>
     <script src="versions.js"></script>
     <script>
-      const grid = Object.keys(photos).filter((id) => photos[id].folder == "small/");
-      grid.splice(11, 0, versions.photo);
-      const photographers = new Set(grid.filter((id) => !photos[id].isGenerated).map((id) => photos[id].by));
-      document.querySelector("#count").textContent = `${grid.length} portraits by ${photographers.size} photographers`;
-      document.querySelector("#photos").innerHTML = grid
-        .map((id) => {
-          const name = `${photos[id].isGenerated ? "Made with" : "Photo by"}<b>${photos[id].by}</b>`;
-          if (photos[id].folder) return `<div><img src="photos/small/${id}.jpg" alt="" />${name}</div>`;
-          // The scripts put portrait.html there
-          return `<div data-zoom="6.9"><img src="/captures/portrait.png" alt="" data-zoom="8.8" data-view="closer" />${name}</div>`;
-        })
-        .join("");
+      const cells = grid.people.map(([column, row, name]) => {
+        const [x, y] = [grid.x[column], grid.y[row]];
+        const [right, bottom] = [1536 - x - grid.width, 1024 - y - grid.height];
+        return `<div><img src="photos/grid.jpg" alt="" style="object-view-box: inset(${y}px ${right}px ${bottom}px ${x}px)" />${name}</div>`;
+      });
+      // The scripts put portrait.html there
+      const { name } = photos[versions.photo];
+      cells.splice(11, 0, `<div data-zoom="4.1"><img src="/captures/portrait.png" alt="" data-view="closer" />${name}</div>`);
+      document.querySelector("#count").textContent = `${cells.length} portraits`;
+      document.querySelector("#photos").innerHTML = cells.join("");
       globalThis.ready = Promise.all([...document.images].map((image) => image.decode())).then(() => {});
     </script>
   </body>

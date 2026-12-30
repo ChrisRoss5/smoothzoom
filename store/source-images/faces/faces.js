@@ -8,7 +8,7 @@ const files = { tile: "tile-small", marquee: "tile-marquee" };
 const getDesign = (headline, [x, y, width], [left, top, size], [middle, up, height]) => ({
   headline,
   before: { x, y, width },
-  after: { x: left, y: top, width: size, height: size, wide: 60, isRound: true },
+  after: { x: left, y: top, width: size, height: size, wide: 150, isRound: true },
   face: { name: "glance", x: middle, y: up, height },
 });
 const designs = {

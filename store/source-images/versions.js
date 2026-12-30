@@ -2,6 +2,6 @@
 (faces/render.mjs passes his name in the address). See photos/photos.js. */
 
 const versions = (() => {
-  const list = { ponytail: "4mUk_DFImbI", angler: "angler" };
+  const list = { ponytail: "ponytail", angler: "angler" };
   return { photo: list[new URLSearchParams(location.search).get("version") || "ponytail"] };
 })();

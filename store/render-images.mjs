@@ -23,7 +23,7 @@ const getUrl = (name) => `${source}${name}.html`;
 mkdirSync(captures);
 
 try {
-  const portrait = await chrome.createPage({ width: 560, height: 400, deviceScaleFactor: 3 });
+  const portrait = await chrome.createPage({ width: 420, height: 400, deviceScaleFactor: 3 });
   await portrait.activate();
   await portrait.open(getUrl("portrait"));
   await portrait.evaluate("ready");
