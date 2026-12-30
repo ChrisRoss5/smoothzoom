@@ -44,14 +44,17 @@ can't show the flags. */
     openedEl = buttonEl;
     buttonEl.setAttribute("aria-expanded", "true");
     (menuEl as any).showPopover();
-    // Below the button, or above it if there's no space, e.g. in the popup
+    place(menuEl, buttonEl);
+    menuEl.querySelector<HTMLElement>("[aria-checked=true]")!.focus();
+  }
+  /* Below the button, or above it if there's no space, e.g. in the popup */
+  function place(menuEl: HTMLElement, buttonEl: HTMLElement) {
     const { offsetWidth, offsetHeight } = menuEl;
     const { top, bottom, right } = buttonEl.getBoundingClientRect();
     const isBelow = bottom + offsetHeight + 8 < innerHeight;
     menuEl.style.top = Math.max(4, isBelow ? bottom + 4 : top - offsetHeight - 4) + "px";
     const left = Math.min(right - offsetWidth, html.clientWidth - offsetWidth - 4);
     menuEl.style.left = Math.max(4, left) + "px";
-    menuEl.querySelector<HTMLElement>("[aria-checked=true]")!.focus();
   }
   function createMenu() {
     const el = document.createElement("div");
@@ -80,7 +83,8 @@ can't show the flags. */
     // It would stay where it is, and the button would move away
     const hide = ({ target }: Event) => target != el && openedEl && (el as any).hidePopover();
     window.addEventListener("scroll", hide, { capture: true, passive: true });
-    window.addEventListener("resize", hide);
+    // Firefox also sends this when the menu opens in the popup, without another size
+    window.addEventListener("resize", () => openedEl && place(el, openedEl));
     document.body.append(el);
     return el;
   }

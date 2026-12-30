@@ -112,6 +112,7 @@ async function run(actions) {
   await evaluate("finish()");
   await checkScrolling(actions, prepare);
   await checkSharing(actions, getMissed);
+  await checkLanguages(actions);
 
   const warnings = await evaluate("document.querySelectorAll('.warning').length");
   let checked = 0;
@@ -318,6 +319,22 @@ async function checkSharing({ evaluate, mouse, key }, getMissed) {
   for (let i = 0; i < 6; i++) await press("Tab");
   expect("Tab leaves them at the end", await getFocused(), "review");
   await evaluate("find('#ways').hidePopover(), document.activeElement.blur()");
+}
+async function checkLanguages({ evaluate }) {
+  const isOpen = () => evaluate("find('#languages').matches(':popover-open')");
+  const open = "find('button.language').click()";
+  await evaluate(open);
+  expect("the languages open", await isOpen(), true);
+  // Firefox sends this in the real popup as soon as they open
+  await evaluate("window.dispatchEvent(new Event('resize'))");
+  expect("and they stay open", await isOpen(), true);
+  if (!(await isOpen())) await evaluate(open);
+  await evaluate("find('#languages [lang=de]').click()");
+  await sleep(300);
+  expect("one of them can be picked", await evaluate("document.documentElement.lang"), "de");
+  expect("which closes them", await isOpen(), false);
+  await evaluate("chrome.storage.local.remove('language')");
+  await sleep(300);
 }
 async function checkScrolling(actions, prepare) {
   const { evaluate, mouse, open } = actions;
