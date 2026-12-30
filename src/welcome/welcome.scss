@@ -823,20 +823,11 @@ body.phone {
       margin: 0 auto 2px;
     }
   }
-  summary,
   a {
     border-top: 1px solid var(--line, #dbe4f1);
     color: $link;
     line-height: 48px;
     cursor: pointer;
-  }
-  details ul {
-    margin: 0;
-    padding: 4px 0 14px 20px;
-    text-align: left;
-  }
-  details li {
-    margin: 6px 0;
   }
 }
 @media (orientation: landscape) and (max-height: 600px) {
