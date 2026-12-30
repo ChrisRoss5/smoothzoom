@@ -418,24 +418,11 @@ header {
   img {
     height: 2.2em;
   }
-  span {
+  .version {
     margin-right: auto;
   }
-  @media (max-width: 1100px) {
-    time {
-      display: none;
-    }
-  }
-  @media (max-width: 850px) {
-    img {
-      margin-right: auto;
-    }
-    span {
-      display: none;
-    }
-  }
-  /* Two lines there, and the links are in the second one */
-  @media (max-width: 700px) {
+  /* Two lines there, and these are in the second one */
+  @media (max-width: 600px) {
     flex-wrap: wrap;
     gap: 0.6em 0.9em;
     &::before {
@@ -443,12 +430,13 @@ header {
       flex-basis: 100%;
       order: 1;
     }
-    a {
+    > a,
+    > [data-close] {
       order: 1;
     }
   }
-  a,
-  button {
+  > a,
+  > button {
     padding: 4px 0;
     border: none;
     background: none;
@@ -457,16 +445,6 @@ header {
     &:hover {
       text-decoration: underline;
       text-underline-offset: 0.25em;
-    }
-  }
-  #current {
-    padding: 0.25em 0.8em;
-    border-radius: 4px;
-    background: $blue;
-    color: #04223c;
-    font-weight: 600;
-    .light & {
-      background: white;
     }
   }
 }

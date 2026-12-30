@@ -14,5 +14,7 @@
   "list": "A lista de opções está um pouco mais alta.",
   "hold": "“Segurar para dar zoom” não pode ser alterado enquanto “Rolar com zoom” está ativado. O “?” ao lado agora explica o motivo.",
   "pictures": "A janela da extensão no tema claro em inglês e no tema escuro em japonês",
-  "before": "Novidades da 2.0"
+  "before": "Novidades da 2.0",
+  "latest": "Mais recente",
+  "version": "Versão"
 }

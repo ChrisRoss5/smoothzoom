@@ -14,5 +14,7 @@
   "list": "La lista de opciones es un poco más alta.",
   "hold": "«Mantener para hacer zoom» no se puede cambiar mientras «Desplazarse con zoom» está activado. El «?» de al lado ahora explica por qué.",
   "pictures": "La ventana de la extensión con el tema claro en inglés y con el tema oscuro en japonés",
-  "before": "Novedades de la 2.0"
+  "before": "Novedades de la 2.0",
+  "latest": "Última",
+  "version": "Versión"
 }

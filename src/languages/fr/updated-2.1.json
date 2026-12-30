@@ -14,5 +14,7 @@
   "list": "La liste des options est un peu plus haute.",
   "hold": "« Maintenir pour zoomer » ne peut pas être modifié tant que « Défiler pendant le zoom » est activé. Le « ? » à côté explique maintenant pourquoi.",
   "pictures": "La fenêtre de l’extension avec le thème clair en anglais, et avec le thème sombre en japonais",
-  "before": "Nouveautés de la 2.0"
+  "before": "Nouveautés de la 2.0",
+  "latest": "Dernière",
+  "version": "Version"
 }

@@ -12,10 +12,10 @@ const pages = {
   welcome: { html: "index.html", scripts: ["welcome/welcome"] },
   "updated-2.0": {
     html: "updated/2.0/updated.html",
-    scripts: ["updated/2.0/updated", "updated/2.0/scenes", "updated/2.0/share"],
+    scripts: ["updated/2.0/updated", "updated/2.0/scenes", "updated/2.0/share", "updated/versions"],
     hasSounds: true,
   },
-  "updated-2.1": { html: "updated/2.1/updated.html", scripts: ["updated/2.1/updated"] },
+  "updated-2.1": { html: "updated/2.1/updated.html", scripts: ["updated/versions"] },
   donate: { html: "donate/index.html", scripts: ["donate/donate", "donate/methods"] },
 };
 const read = (path) => readFileSync(path, "utf8").replaceAll("\r\n", "\n");

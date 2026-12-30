@@ -14,5 +14,7 @@
   "list": "Lista opcji jest trochę wyższa.",
   "hold": "„Zoom po przytrzymaniu” nie można zmienić, gdy włączone jest „Przewijaj w powiększeniu”. Znak „?” obok wyjaśnia teraz dlaczego.",
   "pictures": "Okienko rozszerzenia w jasnym motywie po angielsku i w ciemnym motywie po japońsku",
-  "before": "Co nowego w 2.0"
+  "before": "Co nowego w 2.0",
+  "latest": "Najnowsza",
+  "version": "Wersja"
 }

@@ -14,5 +14,7 @@
   "list": "The list of options is a bit taller.",
   "hold": "\"Hold to zoom\" can't be changed while \"Scroll while zoomed\" is on. The \"?\" next to it now says why.",
   "pictures": "The popup in the light theme in English, and in the dark theme in Japanese",
-  "before": "What's new in 2.0"
+  "before": "What's new in 2.0",
+  "latest": "Latest",
+  "version": "Version"
 }

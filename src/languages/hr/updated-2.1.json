@@ -14,5 +14,7 @@
   "list": "Popis opcija malo je viši.",
   "hold": "Opciju „Drži za zumiranje” ne možeš mijenjati dok je uključena „Skrolaj dok je zumirano”. Upitnik pokraj nje sada kaže zašto.",
   "pictures": "Skočni prozor u svijetloj temi na engleskom i u tamnoj temi na japanskom",
-  "before": "Što je novo u 2.0"
+  "before": "Što je novo u 2.0",
+  "latest": "Najnovija",
+  "version": "Verzija"
 }

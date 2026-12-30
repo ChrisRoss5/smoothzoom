@@ -14,9 +14,43 @@ html:lang(ja) {
 html:lang(ko) {
   word-break: keep-all;
 }
-/* Behind a version, see updated/dates.ts */
+/* Behind a version, see updated/versions.ts */
 time {
   opacity: 0.6;
+}
+.version {
+  white-space: nowrap;
+}
+.version::after {
+  content: "";
+  display: inline-block;
+  width: 0.35em;
+  height: 0.35em;
+  margin-left: 0.6em;
+  border: solid;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  translate: 0 -0.2em;
+}
+.latest {
+  margin-left: 0.6em;
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+  background: $blue;
+  color: #04223c;
+  font-size: 0.85em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  .version time {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .version .latest {
+    display: none;
+  }
 }
 .language {
   display: inline-flex;
@@ -34,9 +68,16 @@ time {
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgb(128 128 128 / 0.4); // Some of them are white
 }
-#languages {
+#version-menu {
+  left: var(--left);
+  /* Not over the edge of narrow windows, or behind the scrollbar */
+  translate: min(0px, 100vw - var(--left) - 100% - 20px);
+}
+#languages,
+#version-menu {
   position: fixed;
-  inset: auto;
+  right: auto;
+  bottom: auto;
   box-sizing: border-box;
   max-height: calc(100vh - 8px);
   margin: 0;
@@ -47,9 +88,13 @@ time {
   background: rgb(var(--background));
   box-shadow: 0 4px 16px var(--shade, rgb(31 45 61 / 0.25));
   button {
+    gap: 9px;
+  }
+  button,
+  a {
     display: flex;
     align-items: center;
-    gap: 9px;
+    box-sizing: border-box;
     width: 100%;
     padding: 0 12px 0 8px;
     border: none;
@@ -58,7 +103,8 @@ time {
     color: rgb(var(--text));
     font: 13px/25px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     text-align: left;
-    white-space: nowrap;
+    text-decoration: none;
+    white-space: pre;
     cursor: pointer;
     &:hover,
     &:focus-visible {
@@ -68,7 +114,8 @@ time {
       outline: 2px solid $blue;
       outline-offset: -2px;
     }
-    &[aria-checked="true"] {
+    &[aria-checked="true"],
+    &[aria-current] {
       color: var(--blue-text);
       font-weight: 600;
     }

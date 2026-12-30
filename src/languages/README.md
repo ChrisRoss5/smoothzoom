@@ -83,7 +83,7 @@ About how many characters fit in Latin letters. Take 10% less for Cyrillic, and 
 | `frozen` | instead of it, after pressing the button | 50 |
 | `fullscreenTry`, `fullscreenLeave` | link after the text | 12 |
 | `plainList`, `close` | in the header, next to the language | 14, 10 |
-| `newIn`, `current` | in the header, after the logo | 24 |
+| `latest` | in the header, behind the version | 12 |
 | `nav...` | names of the scenes at the right edge | 20 |
 
 `updated-2.1`:

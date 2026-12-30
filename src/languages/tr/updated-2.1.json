@@ -14,5 +14,7 @@
   "list": "Seçenek listesi biraz daha uzun.",
   "hold": "“Yakınlaştırınca kaydır” açıkken “Basılı tutunca yakınlaştır” değiştirilemez. Yanındaki “?” artık nedenini söylüyor.",
   "pictures": "Uzantı penceresi: açık temada İngilizce, koyu temada Japonca",
-  "before": "2.0’daki yenilikler"
+  "before": "2.0’daki yenilikler",
+  "latest": "En yeni",
+  "version": "Sürüm"
 }

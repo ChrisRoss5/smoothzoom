@@ -14,5 +14,7 @@
   "list": "Die Liste der Optionen ist etwas höher.",
   "hold": "„Halten zum Zoomen“ lässt sich nicht ändern, solange „Im Zoom scrollen“ an ist. Das „?“ daneben sagt jetzt, warum.",
   "pictures": "Das Popup im hellen Design auf Englisch und im dunklen Design auf Japanisch",
-  "before": "Neu in 2.0"
+  "before": "Neu in 2.0",
+  "latest": "Neueste",
+  "version": "Version"
 }

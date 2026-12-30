@@ -56,15 +56,18 @@ header {
   display: flex;
   align-items: center;
   gap: 1.6em;
+  @media (max-width: 600px) {
+    gap: 0.9em;
+  }
   font-size: clamp(15px, 0.85vw, 20px);
-  a {
+  .version {
     margin-right: auto;
   }
   img {
     display: block;
     height: 2.2em;
   }
-  button {
+  > button {
     padding: 4px 0;
     border: none;
     background: none;
