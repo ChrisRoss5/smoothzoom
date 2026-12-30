@@ -64,9 +64,9 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   let screenshotImg: HTMLElement | undefined;
   /* The one that the page will replace when it stands still, see leaveScreenshot() */
   let leavingEl: HTMLElement | undefined;
-  /* The wheel turned while the picture was still moving, see scrollScreenshot() */
+  /* Copies of the events while the picture was still moving, see scrollScreenshot() */
   let waitingWheels: WheelEvent[] = [];
-  /* The copy of an event for the page, instead of the picture */
+  /* One of them, while the page gets it instead of the picture */
   let passedWheel: WheelEvent | undefined;
   /* Filters the page around the viewport, because a box-shadow can't do it */
   let backdropEl: HTMLElement | undefined;
@@ -1449,7 +1449,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (e.ctrlKey) return; // The zoom of the browser
       listeners.stopEvent(e, true);
       if (state.isExitingZoom) return;
-      waitingWheels.push(e);
+      // Copied right away, because Firefox turns its pixels into lines later
+      waitingWheels.push(new WheelEvent(e.type, e));
       control.leaveScreenshot();
     },
     /* The page replaces the picture at the same zoom, until the zoom ends. That's when the
@@ -1501,7 +1502,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     /* The browser sent it to the picture */
     passWheel(e: WheelEvent) {
-      passedWheel = new WheelEvent(e.type, e);
+      passedWheel = e;
       control.listenLast();
       utils.getElementAt(e.clientX, e.clientY).dispatchEvent(passedWheel);
       passedWheel = undefined;
