@@ -5,6 +5,13 @@ the Chrome Web Store. Without a date, the pages show none. */
     "2.1": "",
     "2.0": "2026-12-28",
   };
+  // They have no page, only their notes on GitHub, which tell the month
+  const older: { [version: string]: string } = {
+    "1.2": "2023-06",
+    "1.1.1": "2022-04",
+    "1.1": "2022-04",
+    "1.0": "2022-03",
+  };
   const { getText } = pageLanguage;
   const buttonEl = document.querySelector<HTMLElement>("button.version");
   let menuEl: HTMLElement | undefined;
@@ -43,8 +50,10 @@ the Chrome Web Store. Without a date, the pages show none. */
   }
   function format(date: string) {
     const { lang } = document.documentElement;
-    const options = { day: "numeric", month: "long", year: "numeric" } as const;
-    const text = new Date(date + "T00:00").toLocaleDateString(lang, options);
+    const [year, month, day] = date.split("-").map(Number);
+    const options = { day: day ? "numeric" : undefined, month: "long", year: "numeric" } as const;
+    const text = new Date(year, month - 1, day || 1).toLocaleDateString(lang, options);
+    if (!day) return text;
     return text.replace(/(\d\.?) /, "$1\u00a0"); // No new line after the day, e.g. in "28. Dezember"
   }
 
@@ -65,9 +74,14 @@ the Chrome Web Store. Without a date, the pages show none. */
     const hide = () => el.matches(":popover-open") && (el as any).hidePopover();
     window.addEventListener("scroll", hide, { passive: true });
     window.addEventListener("resize", hide);
-    for (const version of Object.keys(versions)) {
+    for (const version of [...Object.keys(versions), ...Object.keys(older)]) {
       const linkEl = document.createElement("a");
       linkEl.href = `../${version}/updated.html`;
+      if (version in older) {
+        linkEl.href = `https://github.com/ChrisRoss5/smoothzoom/releases/tag/v${version}`;
+        linkEl.target = "_blank";
+        linkEl.rel = "noreferrer";
+      }
       linkEl.dataset.version = version;
       if (version == buttonEl.dataset.version) linkEl.setAttribute("aria-current", "page");
       el.append(linkEl);
@@ -78,7 +92,9 @@ the Chrome Web Store. Without a date, the pages show none. */
     for (const el of [buttonEl, ...menuEl!.children] as HTMLElement[]) {
       const version = el.dataset.version!;
       el.replaceChildren(version);
-      if (versions[version]) el.append(createDate(versions[version]));
+      const date = versions[version] || older[version];
+      if (date) el.append(createDate(date));
+      if (version in older) el.append(createSource());
       if (version != Object.keys(versions)[0]) continue;
       const tagEl = document.createElement("span");
       tagEl.className = "latest";
@@ -86,5 +102,13 @@ the Chrome Web Store. Without a date, the pages show none. */
       el.append(tagEl);
     }
     buttonEl.title = getText("version", "Version");
+  }
+  /* "GitHub", with an arrow because it opens a new tab */
+  function createSource() {
+    const sourceEl = document.createElement("span");
+    sourceEl.className = "source";
+    sourceEl.translate = false;
+    sourceEl.innerHTML = `GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5V19H19V14M14 4H20V10M20 4L11 13" /></svg>`;
+    return sourceEl;
   }
 })();

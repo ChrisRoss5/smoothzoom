@@ -43,6 +43,20 @@ header > .version {
   font-weight: 600;
   line-height: 1.5;
 }
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-left: auto;
+  padding-left: 1.4em;
+  font-size: 0.9em;
+  svg {
+    width: 1.05em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+}
 @media (max-width: 800px) {
   .version time {
     display: none;
