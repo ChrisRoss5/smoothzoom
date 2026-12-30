@@ -666,7 +666,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     async prepareZoom(isZoomOut: boolean) {
       state.isPreparingZoom = true;
       // Around a smaller picture, the page would change when it replaces the picture
-      const isUseful = !(isZoomOut && helpers.isScreenshotBrief());
+      const isUseful = !(isZoomOut && storage.screenshotOnlyMoving);
       // SVG documents can't contain it
       const hasScreenshot =
         storage.useScreenshot && isUseful && html instanceof HTMLElement;
@@ -1468,10 +1468,10 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       control.leaveScreenshot();
     },
     /* The page replaces the picture at the same zoom, until the zoom ends. That's when the
-    wheel scrolls, or as soon as nothing moves with "During transition only". */
+    wheel scrolls, or as soon as nothing moves with "Only on start". */
     async leaveScreenshot() {
       const isNeeded = () =>
-        (waitingWheels.length && helpers.isScrollMode()) || helpers.isScreenshotBrief();
+        (waitingWheels.length && helpers.isScrollMode()) || storage.screenshotOnlyMoving;
       const el = screenshotEl;
       if (!el || el == leavingEl || !isNeeded()) return;
       leavingEl = el;
@@ -1482,6 +1482,8 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         // They get canceled by the next step, or by moving the mouse
         await Promise.all(animations.map(({ finished }) => finished.catch(() => {})));
       if (screenshotEl != el) return;
+      // Without a transition, the picture has to be shown before the page is measured
+      if (!storage.transition) await utils.nextPaint();
       leavingEl = undefined;
       const wheels = waitingWheels;
       const isStillNeeded = isNeeded(); // The options can change in the meantime
@@ -1880,10 +1882,6 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     },
     isScrollMode() {
       return storage.scrollInZoom && state.canScroll;
-    },
-    /* "During transition only". Without a transition, the picture stays. */
-    isScreenshotBrief() {
-      return storage.screenshotOnlyMoving && storage.transition > 0;
     },
     /* Elements that could be fixed */
     queryFixed(root: Document | ShadowRoot, parent: ParentNode = root) {
@@ -2375,6 +2373,12 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
     createStyle() {
       const namespace = "http://www.w3.org/1999/xhtml";
       return document.createElementNS(namespace, "p").style;
+    },
+    /* In the second callback, the first frame is already on its way to the screen */
+    nextPaint() {
+      return new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      );
     },
     /* Some selectors are only valid in stylesheets, e.g. with a namespace */
     queryAll(root: ParentNode, selectors: string): HTMLElement[] {

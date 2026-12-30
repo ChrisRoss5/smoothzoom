@@ -275,14 +275,10 @@ if (isPresentation) {
         inputEl.checked = storage.holdToZoom && !storage.scrollInZoom;
       } else if (key == "disableInteractivity") {
         // The picture covers the page, until something brings the page back
-        const isTemporary = storage.scrollInZoom || (storage.screenshotOnlyMoving && transition > 0);
+        const isTemporary = storage.scrollInZoom || storage.screenshotOnlyMoving;
         const isCovered = storage.useScreenshot && !isTemporary;
         inputEl.disabled = isCovered;
         inputEl.checked = storage.disableInteractivity || isCovered;
-      } else if (key == "screenshotOnlyMoving") {
-        // Without a transition, nothing moves
-        inputEl.disabled = !transition;
-        inputEl.checked = storage.screenshotOnlyMoving && transition > 0;
       } else if (typeof value == "boolean") {
         inputEl.checked = value;
       } else if (inputEl.type == "color") {

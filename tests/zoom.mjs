@@ -634,7 +634,7 @@ async function checkScreenshot(page) {
   await sleep(500);
   await zoomer.setOptions({ useScreenshot: false, scrollInZoom: false });
 }
-/* "During transition only": the page replaces the picture as soon as it stands still */
+/* "Only on start": the page replaces the picture as soon as it stands still */
 async function checkBriefScreenshot(page) {
   const { press, release, wheel, sendWheel, getState, evaluate } = page;
   // The picture and the page in each frame, and what they do with the header
@@ -752,13 +752,19 @@ async function checkBriefScreenshot(page) {
 
   await zoomer.setOptions({ transition: 0 });
   await start(cursor, -100);
-  expect("without a transition, the picture stays", await getPicture(), "scale(2)");
+  const states = await evaluate("window.recording = null, frameStates");
+  expect("without a transition, the picture is shown at once",
+    states.some(({ picture }) => picture == 2) && !states.some(({ picture }) => picture > 1 && picture < 2), true);
+  expect("and never the page without zoom after it",
+    states.slice(states.findIndex(({ picture }) => picture == 2)).every(({ picture, page }) => picture == 2 || page == 2), true);
+  await expectPage("then the page replaces it", 2);
   await release(cursor);
   await expectEnd("and it ends");
   await zoomer.setOptions({ transition: 200, holdToZoom: false });
   await start(cursor, -100);
   await release(cursor);
   await expectPage("the page stays zoomed without holdToZoom", 2);
+  await evaluate("record()");
   await press(cursor);
   await release(cursor);
   await expectEnd("until the key is pressed again");

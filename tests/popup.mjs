@@ -296,10 +296,8 @@ async function checkDisabled({ evaluate }) {
     await evaluate("chrome.storage.sync.get('screenshotOnlyMoving').then((saved) => saved.screenshotOnlyMoving)"), true);
   expect("then interactivity stays available", await get(), "off");
   await save({ transition: 0 });
-  expect("without a transition, it's off and gray", await get("screenshotOnlyMoving"), "off and gray");
-  expect("and the picture turns interactivity off again", await get(), "on and gray");
+  expect("also without a transition", (await get("screenshotOnlyMoving")) + " " + (await get()), "on off");
   await save({ transition: 200 });
-  expect("and it comes back", await get("screenshotOnlyMoving"), "on");
   await save({ useScreenshot: false, screenshotOnlyMoving: false });
 }
 async function checkSharing({ evaluate, mouse, key }, getMissed) {
