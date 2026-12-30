@@ -824,6 +824,7 @@ interface Stop {
   zoomObserver.observe(html, { attributeFilter: ["style", "in-zoom"] });
   zoomObserver.observe(stageEl, { attributeFilter: ["style"] });
 
+  for (const el of findAll<HTMLElement>(".theme")) el.onclick = pageTheme.toggle;
   new MutationObserver(updateTheme).observe(html, { attributeFilter: ["data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateTheme);
 

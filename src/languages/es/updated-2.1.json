@@ -1,6 +1,7 @@
 {
   "title": "Novedades de SmoothZoom 2.1",
   "language": "Idioma",
+  "theme": "Cambiar entre claro y oscuro",
   "close": "Cerrar",
   "whatsNew": "Novedades de la 2.1",
   "intro": "Esta vez se trata del aspecto. El zoom funciona como en la 2.0, pero si tu tecla es Mayús, ahora también puedes desplazarte de lado con zoom.",

@@ -1,6 +1,7 @@
 {
   "title": "SmoothZoom 2.1’deki yenilikler",
   "language": "Dil",
+  "theme": "Açık ve koyu tema arasında geçiş yap",
   "close": "Kapat",
   "whatsNew": "2.1’deki yenilikler",
   "intro": "Bu sürüm görünümle ilgili. Yakınlaştırma 2.0’daki gibi çalışıyor, ama tuşun Shift ise artık yakınlaştırılmışken yana da kaydırabilirsin.",

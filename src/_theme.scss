@@ -68,3 +68,16 @@
     @include dark;
   }
 }
+
+/* The icon of the button that switches it is the one that it changes to */
+.moon {
+  display: var(--moon);
+  fill: currentColor;
+}
+.sun {
+  display: var(--sun);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}

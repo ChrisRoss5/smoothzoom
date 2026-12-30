@@ -422,9 +422,12 @@ header {
     margin-right: auto;
   }
   /* Two lines there, and these are in the second one */
-  @media (max-width: 600px) {
+  @media (max-width: 650px) {
     flex-wrap: wrap;
     gap: 0.6em 0.9em;
+    img {
+      height: 1.8em;
+    }
     &::before {
       content: "";
       flex-basis: 100%;
@@ -512,6 +515,16 @@ nav,
   }
   .caption {
     visibility: hidden;
+  }
+}
+
+.theme {
+  padding: 0;
+  border: none;
+  background: none;
+  svg {
+    display: block;
+    width: 1.3em;
   }
 }
 

@@ -348,8 +348,8 @@ label {
 }
 #end {
   display: flex;
-  gap: 8px;
-  width: fit-content;
+  gap: 5px; // More wouldn't fit while "Reset all" asks again
+  width: 316px;
   margin: 8px auto 14px;
   translate: math.div($tabs, 2);
 }
@@ -383,6 +383,8 @@ label {
   padding: 3px 11px 4px 9px;
 }
 #reset {
+  /* As far from the edge as from the bottom */
+  margin: 0 -6px 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -413,18 +415,6 @@ label {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-/* The one that it changes to */
-#moon {
-  display: var(--moon);
-  fill: currentColor;
-}
-#sun {
-  display: var(--sun);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 /* The option itself is at the end of the list. This takes the place of the line, so
 nothing moves. */

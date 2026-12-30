@@ -18,8 +18,9 @@ html:lang(ko) {
 time {
   opacity: 0.6;
 }
-.version {
+header > .version {
   white-space: nowrap;
+  text-decoration: none !important; // Also while hovering
 }
 .version::after {
   content: "";
@@ -69,6 +70,7 @@ time {
   box-shadow: 0 0 0 1px rgb(128 128 128 / 0.4); // Some of them are white
 }
 #version-menu {
+  pointer-events: auto; // The header of 2.0 has none
   left: var(--left);
   /* Not over the edge of narrow windows, or behind the scrollbar */
   translate: min(0px, 100vw - var(--left) - 100% - 20px);

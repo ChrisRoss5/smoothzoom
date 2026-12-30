@@ -66,6 +66,16 @@ header {
   img {
     display: block;
     height: 2.2em;
+    @media (max-width: 600px) {
+      height: 1.8em;
+    }
+    @media (max-width: 380px) {
+      height: 1.4em;
+    }
+  }
+  .theme svg {
+    display: block;
+    width: 1.3em;
   }
   > button {
     padding: 4px 0;

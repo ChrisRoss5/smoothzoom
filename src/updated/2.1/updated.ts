@@ -2,6 +2,7 @@
 
 (() => {
   pageLanguage.start();
+  document.querySelector<HTMLElement>(".theme")!.onclick = pageTheme.toggle;
   if (!window.chrome?.tabs) return; // At zoom.k1k1.dev
   const closeEl = document.querySelector("#close") as HTMLElement;
   closeEl.hidden = false;

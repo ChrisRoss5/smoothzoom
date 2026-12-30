@@ -1,6 +1,7 @@
 {
   "title": "Les nouveautés de SmoothZoom 2.1",
   "language": "Langue",
+  "theme": "Basculer entre clair et sombre",
   "close": "Fermer",
   "whatsNew": "Nouveautés de la 2.1",
   "intro": "Cette version concerne l’apparence. Le zoom fonctionne comme dans la 2.0, mais si votre touche est Maj, vous pouvez maintenant aussi défiler de côté pendant le zoom.",
