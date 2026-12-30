@@ -119,6 +119,21 @@ async function run(page) {
   await sleep(600);
   await expectEnd("ends when hold mode gets enabled");
 
+  await press(cursor);
+  await wheel(cursor, -100);
+  await page.evaluate(`{
+    document.body.appendChild(document.createElement("p")).remove();
+    const el = document.body.appendChild(document.createElement("p"));
+    el.id = "appeared";
+    el.style.cssText = "position: fixed; top: 10px; left: 10px; margin: 0";
+  }`);
+  await sleep(100);
+  const getAppeared = "document.querySelector('#appeared').getBoundingClientRect().top";
+  expect("a fixed element appears in its place, next to one that's already gone",
+    await page.evaluate(getAppeared), 2 * 10 - cursor.y);
+  await release(cursor);
+  await page.evaluate("document.querySelector('#appeared').remove()");
+
   await checkShiftScroll(page);
   await checkScreenshot(page);
   await checkBriefScreenshot(page);

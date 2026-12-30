@@ -540,6 +540,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         }
       }
       for (const el of trees) {
+        if (!el.isConnected) continue; // Already removed again
         let parent = el.parentElement;
         while (parent && !trees.has(parent)) parent = parent.parentElement;
         if (parent) continue; // Already included
