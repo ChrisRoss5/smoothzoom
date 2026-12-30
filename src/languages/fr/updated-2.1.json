@@ -3,7 +3,7 @@
   "language": "Langue",
   "close": "Fermer",
   "whatsNew": "Nouveautés de la 2.1",
-  "intro": "Cette version concerne l’apparence. Le zoom fonctionne comme dans la 2.0.",
+  "intro": "Cette version concerne l’apparence. Le zoom fonctionne comme dans la 2.0, mais si votre touche est Maj, vous pouvez maintenant aussi défiler de côté pendant le zoom.",
   "logo": "Un nouveau logo",
   "logoInfo": "Ses o se tournent vers le curseur tant qu’il est dans la fenêtre de l’extension.",
   "dark": "Un thème sombre",
