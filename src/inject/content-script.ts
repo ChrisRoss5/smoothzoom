@@ -177,9 +177,9 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
   // For the pseudo-elements of body, see freezePseudoElements()
   outlineSheet.insertRule(`:root[in-zoom][in-zoom] > body { ${inherited} }`, 1);
 
-  /* Moves html while it scrolls. It's paused and only holds the last values.
-  Changing the style attribute in each frame instead would take 50 ms on pages
-  with selectors like [style*="color"], e.g. on Wikipedia. */
+  /* Moves html while it scrolls, or while the zoom follows the cursor. It's paused and
+  only holds the last values. Changing the style attribute in each frame instead would
+  take 50 ms on pages with selectors like [style*="color"], e.g. on Wikipedia. */
   const htmlAnimation = new Animation(
     new KeyframeEffect(html, null, { duration: 1, fill: "both" })
   );
@@ -313,7 +313,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       // After a pause, the wheel often turns after the cursor moved
       if (performance.now() - lastSoundTime > 5000) control.prepareSound(10);
       if (!storage.alwaysFollowCursor) return;
-      control.transformOrigin(e, 0);
+      control.followCursor(e);
       control.zoomTopLayer("none");
     },
     onMousedown(e: MouseEvent) {
@@ -1315,7 +1315,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       control.resizeBackdrop(level > lastLevel);
       control.resizeSpacer(level > lastLevel);
     },
-    transformOrigin(e: MouseEvent, zoomType: -1 | 1 | 0, started?: boolean) {
+    transformOrigin(e: MouseEvent, zoomType: -1 | 1, started: boolean) {
       const isPage = targetEl == html;
       let [x, y] = isPage ? [e.pageX, e.pageY] : [e.clientX, e.clientY];
       let transition = `${helpers.getZoomProperty()} ${storage.transition}ms`;
@@ -1339,14 +1339,37 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
           transition += `, transform-origin ${storage.transition}ms`;
         }
       }
-      if (storage.alwaysFollowCursor && isPage) {
-        control.moveViewOffset(e);
-        x += viewOffset.x;
-        y += viewOffset.y;
-      }
+      if (storage.alwaysFollowCursor) ({ x, y } = control.getCursorOrigin(e));
       lastZoomOrigin = { x, y };
-      helpers.setStyleProperty("transition", zoomType ? transition : "none");
+      helpers.setStyleProperty("transition", transition);
       helpers.setTransformOrigin(x, y);
+    },
+    /* The last zoom step continues in the meantime. This runs in each frame, so it
+    doesn't measure anything. */
+    followCursor(e: MouseEvent) {
+      const { x, y } = (lastZoomOrigin = control.getCursorOrigin(e));
+      // Open dialogs can't do that, and the page has to move along with them
+      if (topLayer.length) helpers.setStyleProperty("transition", "none");
+      // It's also animated if the option was off in the last zoom step
+      else if (targetEl.style.transition.includes("transform-origin"))
+        helpers.setStyleProperty(
+          "transition",
+          `${helpers.getZoomProperty()} ${storage.transition}ms`
+        );
+      if (targetEl != html) return helpers.setTransformOrigin(x, y);
+      const outline = helpers.getOutlinePosition(lastScroll);
+      if (glideFrame) return helpers.moveHtml(x, y, outline);
+      // Animating the outline too would take longer. It only moved if the page scrolled.
+      const top = html.style.getPropertyValue("--smoothzoom-top");
+      const left = html.style.getPropertyValue("--smoothzoom-left");
+      if (top != outline.top + "px" || left != outline.left + "px")
+        control.moveOutline(outline);
+      helpers.moveHtml(x, y);
+    },
+    getCursorOrigin(e: MouseEvent) {
+      if (targetEl != html) return { x: e.clientX, y: e.clientY };
+      control.moveViewOffset(e);
+      return { x: e.pageX + viewOffset.x, y: e.pageY + viewOffset.y };
     },
     /* If the wheel moved the view, it doesn't jump back to the cursor. They get
     closer as the cursor moves, so that it still reaches all edges. */
@@ -1384,11 +1407,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       const outline = helpers.getOutlinePosition();
       const positions = isScrolled ? helpers.getFixedPositions() : [];
       helpers.addOutlineSheet();
-      helpers.animateHtml({
-        transformOrigin: helpers.getTransformOrigin(x, y),
-        "--smoothzoom-top": outline.top + "px",
-        "--smoothzoom-left": outline.left + "px",
-      });
+      helpers.moveHtml(x, y, outline);
       // A zoom step could still be in progress
       helpers.setStyleProperty("transition", `transform ${storage.transition}ms`);
       if (!isScrolled) {
@@ -1916,12 +1935,14 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
         left: (left - page.left) / scale - htmlBorder.x,
       };
     },
-    /* Positions that keep these in the same place of the viewport */
-    getOutlinePosition() {
-      htmlZoom = utils.getCSSZoom(html);
+    /* Positions that keep these in the same place of the viewport. Without a known
+    scroll position, it's measured. */
+    getOutlinePosition(scroll?: { x: number; y: number }) {
+      if (!scroll) htmlZoom = utils.getCSSZoom(html);
+      const { x, y } = scroll || { x: window.scrollX, y: window.scrollY };
       return {
-        top: (window.scrollY - htmlOffset.y) / htmlZoom,
-        left: (window.scrollX - htmlOffset.x + leftGutter) / htmlZoom,
+        top: (y - htmlOffset.y) / htmlZoom,
+        left: (x - htmlOffset.x + leftGutter) / htmlZoom,
       };
     },
     getFixedPositions(): FixedElement[] {
@@ -2140,6 +2161,15 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       helpers.stopHtmlAnimation();
       this.setStyleProperty("transform-origin", origin);
     },
+    moveHtml(x: number, y: number, outline?: { top: number; left: number }) {
+      helpers.animateHtml({
+        transformOrigin: helpers.getTransformOrigin(x, y),
+        ...(outline && {
+          "--smoothzoom-top": outline.top + "px",
+          "--smoothzoom-left": outline.left + "px",
+        }),
+      });
+    },
     animateHtml(values: { [key: string]: string }) {
       const keyframes: PropertyIndexedKeyframes = {};
       for (const key of Object.keys(values))
@@ -2152,7 +2182,7 @@ if (typeof chrome != "undefined" && chrome.runtime?.id && location.hostname == "
       if (htmlAnimation.playState == "idle") return;
       const { x, y } = lastZoomOrigin;
       const origin = helpers.getTransformOrigin(x, y);
-      control.moveOutline();
+      control.moveOutline(helpers.getOutlinePosition(lastScroll));
       helpers.setStyleProperty("transform-origin", origin, html);
       htmlAnimation.cancel();
     },
