@@ -355,8 +355,10 @@ label {
 }
 #reset,
 #theme,
+#changelog,
 #end .language {
   display: block;
+  box-sizing: border-box;
   border: 1px solid rgb(var(--text) / 0.35);
   border-radius: 13px;
   background: rgb(var(--background) / 0.7);
@@ -395,13 +397,22 @@ label {
     stroke-linejoin: round;
   }
 }
-#theme {
+#theme,
+#changelog {
+  flex: none;
   width: 26px;
   height: 26px;
   padding: 4px;
   svg {
     display: block;
   }
+}
+#changelog svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* The one that it changes to */
 #moon {
@@ -582,7 +593,7 @@ nothing moves. */
 }
 /* Until the saved options are loaded. Only the ones that these change, because with "*",
 all styles would be calculated again. */
-#content:not(.ready) :is(#outside, .settings, #sound-error, #sound, #reset, #theme, .language) {
+#content:not(.ready) :is(#outside, .settings, #sound-error, #sound, #reset, #theme, #changelog, .language) {
   transition: none;
 }
 /* Review on the left, donation on the right. Together as high as one line of the

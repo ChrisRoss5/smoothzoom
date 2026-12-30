@@ -10,7 +10,7 @@ Lessons that aren't obvious from the code. Setup, structure and releases are in 
 - All browsers cut off popups above 600px. Ours has 455px, and 597px with all three warnings of Opera. The options scroll, so more of them don't make it higher, but another warning would make the list shorter.
 - No new permissions that users would notice: no warning or question when they install, update or use it, in any of the browsers. Prove it before you add one. No network requests or remote files. If the handling of data changes, update `store/privacy.md` and the privacy part of `store/listing.md`.
 - After a visible change in the popup, the store images need `npm run store`.
-- A new version gets its own folder in `src/updated/` and a link in `src/index.html`.
+- A new version gets its own folder in `src/updated/` and a line in `src/updated/versions.ts`. The link `#changelog` in the popup goes to the newest one.
 - `feedback/` is private: never commit it, and never copy personal details from it. It's the best source for what to fix next.
 
 ## The zoom

@@ -107,7 +107,7 @@ async function run(actions) {
   const getHeight = () => evaluate("Math.round(find('#popup').getBoundingClientRect().height)");
   const getMissed = (selector) => evaluate(`getMissed("${selector}").join()`);
   await prepare();
-  const controls = "input[key], select, #own-sound button, #theme, #reset, #review, #donate, .info";
+  const controls = "input[key], select, #own-sound button, #theme, #reset, #changelog, #review, #donate, .info";
 
   await evaluate("finish()");
   await checkScrolling(actions, prepare);

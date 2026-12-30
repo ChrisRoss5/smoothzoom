@@ -17,7 +17,6 @@ pageLanguage.onChange(showDates);
 moreInfo.onclick = showMoreInfo;
 // Not at zoom.k1k1.dev
 if (window.chrome?.tabs) {
-  document.querySelector<HTMLElement>("#versions")!.hidden = false;
   shortcutEl.disabled = false;
   // Pages can't link to it, and only Firefox has a method for it
   shortcutEl.onclick = () =>

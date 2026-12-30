@@ -49,6 +49,7 @@
   "theme": "Switch between light and dark",
   "language": "Language",
   "reset": "Reset all",
+  "whatsNew": "What's new in 2.1",
   "review": "Write a review <0/>",
   "donate": "Donate",
   "opensInTab": "Opens in a tab, because {browser} would close this popup",

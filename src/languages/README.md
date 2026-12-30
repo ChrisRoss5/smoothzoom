@@ -66,7 +66,6 @@ About how many characters fit in Latin letters. Take 10% less for Cyrillic, and 
 | `zoomBackOut`, `stayZoomedIn` | headlines of two cards | 20 |
 | `moreInfo` | on a circle, letter by letter | 14 |
 | `install`, `send` | buttons | 28 |
-| `whatsNew` | link | 25 |
 
 `updated-2.0`:
 

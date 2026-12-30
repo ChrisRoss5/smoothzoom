@@ -305,19 +305,6 @@ svg#paws {
     padding: 0;
     list-style: none;
   }
-  #versions {
-    margin-top: 10px;
-    a {
-      display: inline;
-      color: var(--quiet, #8a94a3);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-      transition: color 150ms;
-      &:hover {
-        color: $blue;
-      }
-    }
-  }
   li {
     margin: 4px 0;
     user-select: none;
@@ -332,7 +319,10 @@ svg#paws {
     0 6px 24px var(--shade, rgba(#1f2d3d, 0.22));
   z-index: 1;
 }
-/* In the corner, also above the windows that cover the page */
+/* In the corner, only on phones. Otherwise, the popup has it. */
+body:not(.phone) > #language {
+  display: none;
+}
 #language {
   position: absolute;
   top: 12px;
