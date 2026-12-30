@@ -2,7 +2,7 @@
 the Chrome Web Store. Without a date, the pages show none. */
 (() => {
   const versions: { [version: string]: string } = {
-    "2.1": "",
+    "2.1": "2026-12-30",
     "2.0": "2026-12-28",
   };
   // They have no page, only their notes on GitHub, which tell the month
