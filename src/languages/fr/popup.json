@@ -41,7 +41,7 @@
   "glow": "Lueur",
   "backgroundInfo": "Flou et gris demandent une opacité sous 100 %. La lueur prend la couleur du contour. Si c’est lent, retirez le flou.",
   "animateIcon": "Animer l’icône :",
-  "animateIconInfo": "L’icône de la barre d’outils tourne et change de couleurs pendant le zoom, ce qui utilise un peu le processeur.",
+  "animateIconInfo": "L’icône de la barre d’outils tourne et change de couleurs pendant le zoom.",
   "playSounds": "Jouer des sons :",
   "playSoundsInfo": "Un son à chaque cran de la molette, et un autre à la fin du zoom.",
   "sound": "Son",

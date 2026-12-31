@@ -41,7 +41,7 @@
   "glow": "Brillo",
   "backgroundInfo": "Desenfoque y gris piden menos del 100 % de opacidad. El brillo usa el color del contorno. ¿Va lento? Quita el desenfoque.",
   "animateIcon": "Animar el icono:",
-  "animateIconInfo": "El icono de la barra de herramientas gira y cambia de color durante el zoom, lo que usa algo de CPU.",
+  "animateIconInfo": "El icono de la barra de herramientas gira y cambia de color durante el zoom.",
   "playSounds": "Reproducir sonidos:",
   "playSoundsInfo": "Un sonido por cada paso de la rueda, y otro cuando termina el zoom.",
   "sound": "Sonido",

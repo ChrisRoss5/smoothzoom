@@ -41,7 +41,7 @@
   "glow": "Poświata",
   "backgroundInfo": "Rozmycie i szarość wymagają krycia poniżej 100%. Poświata ma kolor ramki. Gdy pomniejszanie zwalnia, wyłącz rozmycie.",
   "animateIcon": "Animuj ikonę:",
-  "animateIconInfo": "Ikona na pasku narzędzi obraca się i zmienia kolory w powiększeniu, co trochę obciąża procesor.",
+  "animateIconInfo": "Ikona na pasku narzędzi obraca się i zmienia kolory w powiększeniu.",
   "playSounds": "Odtwarzaj dźwięki:",
   "playSoundsInfo": "Dźwięk przy każdym kroku kółka i jeszcze jeden na końcu powiększenia.",
   "sound": "Dźwięk",

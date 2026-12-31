@@ -41,7 +41,7 @@
   "glow": "Glow",
   "backgroundInfo": "Blur and gray need opacity below 100%. Glow uses the outline color. If zooming out is slow, turn off blur.",
   "animateIcon": "Animate the icon:",
-  "animateIconInfo": "The icon in the toolbar turns and changes its colors while zoomed, which uses some CPU.",
+  "animateIconInfo": "The icon in the toolbar turns and changes its colors while zoomed.",
   "playSounds": "Play sounds:",
   "playSoundsInfo": "A sound for each step of the wheel, and one when the zoom ends.",
   "sound": "Sound",

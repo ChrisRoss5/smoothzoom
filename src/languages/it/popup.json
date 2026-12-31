@@ -41,7 +41,7 @@
   "glow": "Bagliore",
   "backgroundInfo": "Sfocatura e grigio richiedono opacità sotto il 100%. Il bagliore usa il colore del contorno. Se è lento, togli la sfocatura.",
   "animateIcon": "Anima l’icona:",
-  "animateIconInfo": "L’icona nella barra degli strumenti gira e cambia colore durante lo zoom, usando un po’ di CPU.",
+  "animateIconInfo": "L’icona nella barra degli strumenti gira e cambia colore durante lo zoom.",
   "playSounds": "Riproduci suoni:",
   "playSoundsInfo": "Un suono per ogni scatto della rotellina, e uno quando finisce lo zoom.",
   "sound": "Suono",

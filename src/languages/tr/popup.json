@@ -41,7 +41,7 @@
   "glow": "Parıltı",
   "backgroundInfo": "Bulanıklık ve gri için opaklık %100’ün altında olmalı. Parıltı, çerçevenin rengini alır. Yavaşsa bulanıklığı kapat.",
   "animateIcon": "Simgeyi canlandır:",
-  "animateIconInfo": "Araç çubuğundaki simge yakınlaştırma sırasında döner ve renk değiştirir; bu biraz işlemci gücü kullanır.",
+  "animateIconInfo": "Araç çubuğundaki simge yakınlaştırma sırasında döner ve renk değiştirir.",
   "playSounds": "Ses çal:",
   "playSoundsInfo": "Tekerleğin her adımı için bir ses, yakınlaştırma bitince bir ses daha.",
   "sound": "Ses",

@@ -41,7 +41,7 @@
   "glow": "Leuchten",
   "backgroundInfo": "Unschärfe und Grau brauchen unter 100 % Deckkraft. Leuchten nimmt die Farbe der Umrandung. Zu langsam? Unschärfe aus.",
   "animateIcon": "Symbol animieren:",
-  "animateIconInfo": "Das Symbol in der Symbolleiste dreht sich im Zoom und wechselt die Farben. Das kostet etwas CPU.",
+  "animateIconInfo": "Das Symbol in der Symbolleiste dreht sich im Zoom und wechselt die Farben.",
   "playSounds": "Töne abspielen:",
   "playSoundsInfo": "Ein Ton für jeden Schritt des Mausrads und einer, wenn der Zoom endet.",
   "sound": "Ton",

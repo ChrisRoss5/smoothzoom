@@ -41,7 +41,7 @@
   "glow": "Brilho",
   "backgroundInfo": "Desfoque e cinza precisam de opacidade abaixo de 100%. O brilho usa a cor do contorno. Se ficar lento, tire o desfoque.",
   "animateIcon": "Animar o ícone:",
-  "animateIconInfo": "O ícone na barra de ferramentas gira e muda de cor durante o zoom, o que usa um pouco de CPU.",
+  "animateIconInfo": "O ícone na barra de ferramentas gira e muda de cor durante o zoom.",
   "playSounds": "Tocar sons:",
   "playSoundsInfo": "Um som para cada passo da rodinha, e outro quando o zoom termina.",
   "sound": "Som",

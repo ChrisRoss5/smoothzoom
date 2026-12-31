@@ -62,7 +62,7 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Outline** | Outlines the original viewport when zooming out.<br>*Click the color to change it.* |
 | **Custom background** | Fills everything outside the original viewport when zooming out.<br>*Click the color to change it.* |
 | **Opacity, Blur, Gray, Corners, Glow** | Blur and gray need opacity below 100%. Glow uses the outline color. If zooming out is slow, turn off blur.<br>*They belong to Custom background.* |
-| **Animate the icon** | The icon in the toolbar turns and changes its colors while zoomed, which uses some CPU. |
+| **Animate the icon** | The icon in the toolbar turns and changes its colors while zoomed. |
 | **Play sounds** | A sound for each step of the wheel, and one when the zoom ends.<br>*There are 6 to pick from. The deeper you zoom, the higher they get.* |
 | **Volume, Your own sound** | Your own sound can be up to 10 seconds long. It stays on this computer.<br>*It replaces the 6 sounds until you remove it.* |
 | **Disable on this site** | Turns SmoothZoom off for the current website.<br>*The popup then says "Off on this site".* |

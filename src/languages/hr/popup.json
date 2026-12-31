@@ -41,7 +41,7 @@
   "glow": "Sjaj",
   "backgroundInfo": "Zamućenje i sivilo traže pokrivnost ispod 100%. Sjaj ima boju obruba. Ako je umanjivanje sporo, isključi zamućenje.",
   "animateIcon": "Animiraj ikonu:",
-  "animateIconInfo": "Ikona u alatnoj traci okreće se i mijenja boje dok je zumirano, što malo troši procesor.",
+  "animateIconInfo": "Ikona u alatnoj traci okreće se i mijenja boje dok je zumirano.",
   "playSounds": "Reproduciraj zvukove:",
   "playSoundsInfo": "Zvuk za svaki korak kotačića i još jedan na kraju zumiranja.",
   "sound": "Zvuk",

@@ -41,7 +41,7 @@
   "glow": "글로우",
   "backgroundInfo": "흐림과 회색은 불투명도가 100%보다 낮아야 보여요. 글로우는 테두리 색을 써요. 축소가 느리면 흐림을 끄세요.",
   "animateIcon": "아이콘 애니메이션:",
-  "animateIconInfo": "확대 중에 툴바의 아이콘이 돌면서 색이 바뀌어요. CPU를 조금 써요.",
+  "animateIconInfo": "확대 중에 툴바의 아이콘이 돌면서 색이 바뀌어요.",
   "playSounds": "소리 재생:",
   "playSoundsInfo": "휠 한 칸마다 소리가 나고, 확대가 끝날 때도 나요.",
   "sound": "소리",

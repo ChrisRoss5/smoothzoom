@@ -41,7 +41,7 @@
   "glow": "发光",
   "backgroundInfo": "模糊和灰度需要不透明度低于 100%。发光使用边框的颜色。如果缩小时卡顿，请关闭模糊。",
   "animateIcon": "图标动画：",
-  "animateIconInfo": "缩放时，工具栏中的图标会转动并变色，会占用少量 CPU。",
+  "animateIconInfo": "缩放时，工具栏中的图标会转动并变色。",
   "playSounds": "播放声音：",
   "playSoundsInfo": "滚轮每一格响一声，缩放结束时再响一声。",
   "sound": "声音",
