@@ -4,6 +4,9 @@
 $blue: #21a0ff;
 $ink: var(--heading, #1f2d3d);
 
+html {
+  scrollbar-gutter: stable; // Nothing moves if a title makes the page higher than the window
+}
 body {
   display: flex;
   flex-direction: column;
@@ -17,14 +20,15 @@ body {
   font-size-adjust: 0.5;
 }
 h1 {
-  margin: 0 0 0.3em;
+  grid-area: title;
+  margin: 0;
   color: $ink;
   font: 300 clamp(38px, 4.4vw, 80px) / 1.08 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h2 {
-  margin: 1.3em 0 0.2em;
+  margin: 0;
   color: $ink;
   font-size: 1.1em;
   font-weight: 600;
@@ -36,8 +40,8 @@ ul {
 ul {
   padding-left: 1.1em;
 }
-li {
-  margin-bottom: 0.3em;
+li + li {
+  margin-top: 0.3em;
 }
 a,
 button {
@@ -87,18 +91,80 @@ header {
     }
   }
 }
+/* Everything starts at the top, so that nothing else moves when a title opens. The pictures
+are above the titles on small screens for the same reason. */
 main {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: center;
-  gap: 40px 5vw;
-  padding: 40px 0;
+  grid-template: "title pictures" auto "changes pictures" 1fr / minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 28px 5vw;
+  padding: clamp(32px, 11vh, 160px) 0 40px;
   @media (max-width: 950px) {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: "title" auto "pictures" auto "changes" 1fr / minmax(0, 1fr);
+    padding-top: 32px;
+    #pictures {
+      margin-bottom: 32px; // The second one is lower
+    }
+  }
+}
+#changes {
+  grid-area: changes;
+}
+summary {
+  display: flex;
+  align-items: baseline;
+  padding: 0.45em 0;
+  cursor: pointer;
+  &::before {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    width: 0.5em;
+    height: 0.5em;
+    margin: 0 0.95em 0 0.15em;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    rotate: -45deg;
+    translate: 0 -0.1em;
+    transition: rotate 0.2s;
+  }
+  [open] > &::before {
+    rotate: 45deg;
+    translate: 0 -0.2em;
+  }
+  &:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+}
+details > :not(summary) {
+  margin-left: 1.6em; // Below the title
+  padding-bottom: 0.7em;
+}
+/* Other browsers open them right away */
+@supports (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.2s, content-visibility 0.2s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion) {
+  summary::before,
+  details::details-content {
+    transition: none !important;
   }
 }
 #pictures {
+  grid-area: pictures;
   display: flex;
   gap: 4%;
   max-width: 740px;

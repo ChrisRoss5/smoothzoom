@@ -1,4 +1,4 @@
-/* What's new in 2.1. It doesn't open by itself, only from the test page. */
+/* What's new in 2.1. It doesn't open by itself, only from its link in the popup and the version menu. */
 
 (() => {
   pageLanguage.start();

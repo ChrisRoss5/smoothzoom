@@ -25,27 +25,7 @@
       <button id="close" data-text="close" hidden>Close</button>
     </header>
     <main>
-      <div>
-        <h1 data-text="whatsNew">What's new in 2.1</h1>
-        <p data-text="intro">This one is about the looks. The zoom also starts faster now.</p>
-        <h2 data-text="logo">A new logo</h2>
-        <p data-text="logoInfo">Its o's turn to your cursor while it's in the popup.</p>
-        <h2 data-text="dark">A dark theme</h2>
-        <p data-text="darkInfo">
-          The popup and all pages of SmoothZoom are light or dark like your system.
-          To switch, click the moon or the sun at the end of the options.
-        </p>
-        <h2 data-text="languages">13 languages</h2>
-        <p data-text="languagesInfo">Pick yours with the flag, next to the moon or the sun.</p>
-        <h2 data-text="small">Small changes in the popup</h2>
-        <ul>
-          <li data-text="share">You can share SmoothZoom, with the icon at the bottom left.</li>
-          <li data-text="hold">
-            "Hold to zoom" can't be changed while "Scroll while zoomed" is on. The "?"
-            next to it now says why.
-          </li>
-        </ul>
-      </div>
+      <h1 data-text="whatsNew">What's new in 2.1</h1>
       <!-- The real popup -->
       <div
         id="pictures"
@@ -55,6 +35,57 @@
       >
         <img src="popup-light.webp" width="356" height="444" alt="" />
         <img src="popup-dark.webp" width="356" height="444" alt="" />
+      </div>
+      <!-- With the same name, only one of them is open -->
+      <div id="changes">
+        <details name="changes" open>
+          <summary><h2 data-text="fast">Faster and smoother</h2></summary>
+          <p data-text="fastInfo">
+            In our tests, the zoom starts 18 to 47% sooner than in 2.0, depending on
+            the page. It also stays smooth while you move the mouse, instead of jumping.
+          </p>
+        </details>
+        <details name="changes">
+          <summary><h2 data-text="exit">Choose how fast the zoom ends</h2></summary>
+          <p data-text="exitInfo">
+            With the new slider "On exit". Until you change it, it follows "Smoothness",
+            which now goes up to 800ms.
+          </p>
+        </details>
+        <details name="changes">
+          <summary><h2 data-text="screenshot">"Use screenshot" can do more</h2></summary>
+          <p data-text="screenshotInfo">
+            It now works together with "Scroll while zoomed". And with the new option
+            "Only on start", the real page comes back once the zoom stands still, so text
+            gets sharp.
+          </p>
+        </details>
+        <details name="changes">
+          <summary><h2 data-text="looks">A dark theme and a new logo</h2></summary>
+          <p data-text="looksInfo">
+            The popup and all pages of SmoothZoom are light or dark like your system. To
+            switch, click the moon or the sun at the end of the options. The o's in the
+            logo turn to your cursor while it's in the popup.
+          </p>
+        </details>
+        <details name="changes">
+          <summary><h2 data-text="languages">13 languages</h2></summary>
+          <p data-text="languagesInfo">Pick yours with the flag, next to the moon or the sun.</p>
+        </details>
+        <details name="changes">
+          <summary><h2 data-text="small">Small changes</h2></summary>
+          <ul>
+            <li data-text="share">You can share SmoothZoom, with the icon at the bottom left of the popup.</li>
+            <li data-text="hold">
+              "Hold to zoom" can't be changed while "Scroll while zoomed" is on. The "?"
+              next to it now says why.
+            </li>
+            <li data-text="shortcut">
+              The shortcut of "Always follow cursor" now also works while you hold Ctrl or
+              Shift to zoom.
+            </li>
+          </ul>
+        </details>
       </div>
     </main>
     <footer>

@@ -90,6 +90,7 @@ About how many characters fit in Latin letters. Take 10% less for Cyrillic, and 
 | Keys | Where | Characters |
 | --- | --- | --- |
 | `whatsNew` | headline, two lines | 40 |
+| `fast`, `exit`, `screenshot`, `looks`, `languages`, `small` | titles that open the text below them, best in one line | 45 |
 | `close` | in the header, next to the language | 10 |
 
 `donate`:
