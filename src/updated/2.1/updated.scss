@@ -157,12 +157,6 @@ details > :not(summary) {
     height: auto;
   }
 }
-@media (prefers-reduced-motion) {
-  summary::before,
-  details::details-content {
-    transition: none !important;
-  }
-}
 #pictures {
   grid-area: pictures;
   display: flex;
