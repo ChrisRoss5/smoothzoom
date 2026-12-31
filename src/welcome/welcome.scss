@@ -72,9 +72,9 @@ body {
     width: auto;
     margin: 0;
     border-radius: 6px;
-    background: var(--badge); // Its letters are dark
     /* The drawing around the popup starts right below it */
     img {
+      content: var(--badge); // Only in the dark theme
       width: auto;
       height: min(15vw, clamp(56px, 50vh - 270px, 96px));
     }
