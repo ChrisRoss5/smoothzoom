@@ -109,6 +109,7 @@ function startTour(installedEl: HTMLElement, onEnd: () => void) {
       showStep("#find");
       showPin();
     };
+  find(".theme").onclick = pageTheme.toggle;
   for (const el of installedEl.querySelectorAll<HTMLElement>(".skip, .done"))
     el.onclick = () => {
       observer.disconnect();

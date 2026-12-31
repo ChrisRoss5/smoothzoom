@@ -387,7 +387,7 @@ body:not(.phone) > #language {
     &:lang(ja) {
       gap: 0;
     }
-    img {
+    > img {
       height: 28px;
     }
   }
@@ -426,14 +426,26 @@ body:not(.phone) > #language {
       outline-offset: 3px;
     }
   }
+  .language {
+    margin-left: auto;
+  }
+  .theme svg {
+    display: block;
+    width: 20px;
+  }
+  .language,
+  .theme,
   .skip {
     white-space: nowrap;
-    margin-left: auto;
     opacity: 0.75;
     &:hover {
       text-decoration: underline;
       opacity: 1;
     }
+  }
+  .theme,
+  .skip {
+    margin-left: 14px;
   }
   .done {
     align-self: flex-start;
@@ -627,7 +639,7 @@ body:not(.phone) > #language {
 }
 /* The last step has its own button */
 #installed:has(#find:not([hidden])) .skip {
-  visibility: hidden;
+  display: none;
 }
 #find {
   .toolbar {
