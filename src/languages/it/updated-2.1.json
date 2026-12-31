@@ -10,7 +10,7 @@
   "exit": "Scegli quanto velocemente finisce lo zoom",
   "exitInfo": "Con il nuovo cursore “All’uscita”. Finché non lo cambi, segue “Fluidità”, che ora arriva fino a 800 ms.",
   "screenshot": "“Usa screenshot” può fare di più",
-  "screenshotInfo": "Ora funziona insieme a “Scorri durante lo zoom”. E con la nuova opzione “Solo all’inizio”, la pagina vera ritorna quando lo zoom si ferma e il testo torna nitido.",
+  "screenshotInfo": "Per le pagine enormi in cui lo zoom ci mette troppo a partire: al loro posto ingrandisce un’immagine della pagina. Con la nuova opzione “Solo all’inizio”, poi ritorna la pagina vera e il testo torna nitido. Ora funziona anche con “Scorri durante lo zoom”.",
   "looks": "Un tema scuro e un nuovo logo",
   "looksInfo": "La finestra dell’estensione e tutte le pagine di SmoothZoom sono chiare o scure come il tuo sistema. Per cambiare, fai clic sulla luna o sul sole alla fine delle opzioni. Le o del logo si girano verso il cursore mentre è nella finestra.",
   "languages": "13 lingue",

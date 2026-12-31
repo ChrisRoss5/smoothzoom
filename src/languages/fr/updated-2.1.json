@@ -10,7 +10,7 @@
   "exit": "Choisissez la vitesse de fin du zoom",
   "exitInfo": "Avec le nouveau curseur « En sortant ». Tant que vous n’y touchez pas, il suit « Fluidité », qui va maintenant jusqu’à 800 ms.",
   "screenshot": "« Utiliser une capture » en fait plus",
-  "screenshotInfo": "Cette option fonctionne maintenant avec « Défiler pendant le zoom ». Et avec la nouvelle option « Seulement au début », la vraie page revient dès que le zoom s’arrête et le texte devient net.",
+  "screenshotInfo": "Pour les pages immenses où le zoom met trop de temps à démarrer : il agrandit alors une image de la page. Avec la nouvelle option « Seulement au début », la vraie page revient ensuite et le texte devient net. Cela fonctionne maintenant aussi avec « Défiler pendant le zoom ».",
   "looks": "Un thème sombre et un nouveau logo",
   "looksInfo": "La fenêtre de l’extension et toutes les pages de SmoothZoom sont claires ou sombres, comme votre système. Pour changer, cliquez sur la lune ou le soleil à la fin des options. Les o du logo se tournent vers le curseur tant qu’il est dans la fenêtre.",
   "languages": "13 langues",

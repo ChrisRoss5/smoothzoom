@@ -10,7 +10,7 @@
   "exit": "Choose how fast the zoom ends",
   "exitInfo": "With the new slider \"On exit\". Until you change it, it follows \"Smoothness\", which now goes up to 800ms.",
   "screenshot": "\"Use screenshot\" can do more",
-  "screenshotInfo": "It now works together with \"Scroll while zoomed\". And with the new option \"Only on start\", the real page comes back once the zoom stands still, so text gets sharp.",
+  "screenshotInfo": "For huge pages where the zoom takes too long to start: it zooms a picture of the page instead. With the new option \"Only on start\", the real page then comes back, so text gets sharp. It also works with \"Scroll while zoomed\" now.",
   "looks": "A dark theme and a new logo",
   "looksInfo": "The popup and all pages of SmoothZoom are light or dark like your system. To switch, click the moon or the sun at the end of the options. The o's in the logo turn to your cursor while it's in the popup.",
   "languages": "13 languages",

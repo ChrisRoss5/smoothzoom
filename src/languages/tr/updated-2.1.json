@@ -10,7 +10,7 @@
   "exit": "Yakınlaştırmanın ne kadar hızlı biteceğini seç",
   "exitInfo": "Bunun için yeni “Çıkışta” kaydırıcısı var. Sen değiştirene kadar, artık 800 ms’ye kadar çıkan “Yumuşaklık” ile aynıdır.",
   "screenshot": "“Ekran görüntüsü kullan” artık daha yetenekli",
-  "screenshotInfo": "Artık “Yakınlaştırınca kaydır” ile birlikte çalışıyor. Yeni “Yalnızca başlangıçta” seçeneğiyle de yakınlaştırma durunca gerçek sayfa geri gelir ve yazılar netleşir.",
+  "screenshotInfo": "Yakınlaştırmanın başlamasının çok uzun sürdüğü dev sayfalar için: sayfanın kendisi yerine bir görüntüsünü yakınlaştırır. Yeni “Yalnızca başlangıçta” seçeneğiyle ardından gerçek sayfa geri gelir ve yazılar netleşir. Artık “Yakınlaştırınca kaydır” ile de çalışıyor.",
   "looks": "Koyu tema ve yeni bir logo",
   "looksInfo": "Uzantı penceresi ve tüm SmoothZoom sayfaları, sistemin gibi açık veya koyu olur. Değiştirmek için seçeneklerin sonundaki aya veya güneşe tıkla. İmleç uzantı penceresindeyken logodaki o harfleri ona doğru döner.",
   "languages": "13 dil",

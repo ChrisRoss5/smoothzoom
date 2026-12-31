@@ -10,7 +10,7 @@
   "exit": "Bestimme, wie schnell der Zoom endet",
   "exitInfo": "Mit dem neuen Regler „Am Ende“. Bis du ihn änderst, folgt er der „Sanftheit“, die jetzt bis 800 ms geht.",
   "screenshot": "„Screenshot verwenden“ kann mehr",
-  "screenshotInfo": "Es geht jetzt zusammen mit „Im Zoom scrollen“. Und mit der neuen Option „Nur am Anfang“ kommt die echte Seite zurück, sobald der Zoom stillsteht, und Text wird scharf.",
+  "screenshotInfo": "Für riesige Seiten, auf denen der Zoom zu lange zum Starten braucht: Stattdessen wird ein Bild der Seite gezoomt. Mit der neuen Option „Nur am Anfang“ kommt danach die echte Seite zurück, und Text wird scharf. Es geht jetzt auch zusammen mit „Im Zoom scrollen“.",
   "looks": "Ein dunkles Design und ein neues Logo",
   "looksInfo": "Das Popup und alle Seiten von SmoothZoom sind hell oder dunkel wie dein System. Zum Wechseln klickst du auf den Mond oder die Sonne am Ende der Optionen. Die o’s im Logo drehen sich zum Cursor, solange er im Popup ist.",
   "languages": "13 Sprachen",

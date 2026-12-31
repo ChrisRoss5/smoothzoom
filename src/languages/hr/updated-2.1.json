@@ -10,7 +10,7 @@
   "exit": "Odaberi koliko brzo zum završava",
   "exitInfo": "Novim klizačem „Pri izlasku”. Dok ga ne promijeniš, prati opciju „Glatkoća”, koja sada ide do 800 ms.",
   "screenshot": "„Koristi snimku zaslona” može više",
-  "screenshotInfo": "Sada radi zajedno s opcijom „Skrolaj dok je zumirano”. A uz novu opciju „Samo na početku” prava se stranica vrati čim se zum zaustavi pa tekst postane oštar.",
+  "screenshotInfo": "Za ogromne stranice na kojima zumiranje predugo počinje: umjesto same stranice zumira se njezina slika. Uz novu opciju „Samo na početku” zatim se vrati prava stranica pa tekst postane oštar. Sada radi i s opcijom „Skrolaj dok je zumirano”.",
   "looks": "Tamna tema i novi logo",
   "looksInfo": "Skočni prozor i sve stranice SmoothZooma svijetli su ili tamni kao tvoj sustav. Za promjenu klikni mjesec ili sunce na kraju opcija. Slova o u logu okreću se prema kursoru dok je u skočnom prozoru.",
   "languages": "13 jezika",

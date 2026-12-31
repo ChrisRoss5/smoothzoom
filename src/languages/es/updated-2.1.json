@@ -10,7 +10,7 @@
   "exit": "Elige lo rápido que termina el zoom",
   "exitInfo": "Con el nuevo control «Al salir». Hasta que lo cambies, sigue a «Suavidad», que ahora llega hasta 800 ms.",
   "screenshot": "«Usar captura» puede hacer más",
-  "screenshotInfo": "Ahora funciona junto con «Desplazarse con zoom». Y con la nueva opción «Solo al empezar», la página real vuelve cuando el zoom se detiene y el texto se ve nítido.",
+  "screenshotInfo": "Para páginas enormes en las que el zoom tarda demasiado en empezar: en su lugar, amplía una imagen de la página. Con la nueva opción «Solo al empezar», después vuelve la página real y el texto se ve nítido. Ahora también funciona con «Desplazarse con zoom».",
   "looks": "Un tema oscuro y un logotipo nuevo",
   "looksInfo": "La ventana de la extensión y todas las páginas de SmoothZoom son claras u oscuras, como tu sistema. Para cambiarlo, haz clic en la luna o el sol al final de las opciones. Las oes del logotipo giran hacia el cursor mientras está en la ventana.",
   "languages": "13 idiomas",

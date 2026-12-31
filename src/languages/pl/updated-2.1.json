@@ -10,7 +10,7 @@
   "exit": "Wybierz, jak szybko kończy się powiększenie",
   "exitInfo": "Służy do tego nowy suwak „Przy wyjściu”. Dopóki go nie zmienisz, podąża za opcją „Płynność”, która sięga teraz 800 ms.",
   "screenshot": "„Używaj zrzutu ekranu” potrafi więcej",
-  "screenshotInfo": "Działa teraz razem z „Przewijaj w powiększeniu”. A z nową opcją „Tylko na początku” prawdziwa strona wraca, gdy powiększenie się zatrzyma, i tekst jest ostry.",
+  "screenshotInfo": "Dla ogromnych stron, na których powiększanie zbyt długo się zaczyna: zamiast samej strony powiększa jej obraz. Z nową opcją „Tylko na początku” potem wraca prawdziwa strona i tekst jest ostry. Działa teraz także z „Przewijaj w powiększeniu”.",
   "looks": "Ciemny motyw i nowe logo",
   "looksInfo": "Okienko rozszerzenia i wszystkie strony SmoothZoom są jasne lub ciemne, tak jak twój system. Aby to zmienić, kliknij księżyc lub słońce na końcu opcji. Litery o w logo obracają się w stronę kursora, gdy jest on w okienku.",
   "languages": "13 języków",
