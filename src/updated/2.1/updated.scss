@@ -3,21 +3,107 @@
 
 $blue: #21a0ff;
 $ink: var(--heading, #1f2d3d);
+/* The colors of the moving icon in the toolbar, see background/icon.ts */
+$palette: #9266fa, #b259e3, #cb4cc4, #de429d, #e93d72, #ed403f;
+$purple: nth($palette, 1);
+$red: nth($palette, 6);
+/* What moves gets these numbers from updated.ts, all from 0 to 1. They aren't on <html>,
+because that would update the whole page in each frame, also while it's zoomed.
+--at: how far the page is scrolled
+--tone: where the colors are, from blue to red
+--strength: how strong the glow is, 1 while the page is zoomed
+--filled: how far the open title is scrolled */
 
-html {
+html:not(.pinned) {
   scrollbar-gutter: stable; // Nothing moves if a title makes the page higher than the window
 }
 body {
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  min-height: 100vh;
+  position: relative; // For the sky
   margin: 0;
-  padding: 18px max(28px, 5vw) 28px;
   color: var(--page-text, #4a5a70);
   background: rgb(var(--page));
   font: clamp(17px, 1.05vw, 24px) / 1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size-adjust: 0.5;
+}
+/* While scrolling opens the titles, the page is higher, but everything stays in place */
+.pinned {
+  body {
+    min-height: calc(100vh + 1800px);
+  }
+  #stage {
+    position: sticky;
+    top: 0;
+  }
+}
+#stage {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 18px max(28px, 5vw) clamp(14px, 3.5vh, 28px);
+  overflow-anchor: none;
+  .measuring & {
+    min-height: 0;
+  }
+}
+#sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  .tones {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    /* Noise that can't be seen, but it hides the edges between two almost equal colors */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.025;
+    }
+  }
+  i {
+    background: radial-gradient(ellipse 75% 95% at 88% 12%, rgba($blue, 0.26), transparent);
+  }
+  i:nth-child(2) {
+    background: radial-gradient(ellipse 80% 95% at 65% 100%, rgba($purple, 0.3), transparent);
+  }
+  i:nth-child(3) {
+    background: radial-gradient(ellipse 75% 95% at 8% 88%, rgba($red, 0.26), transparent);
+  }
+}
+/* Three layers that only change their opacity, which is cheaper than changing colors.
+Purple in between, because blue mixed with red would look gray. */
+.tones i {
+  position: absolute;
+  inset: 0;
+  will-change: opacity;
+  --red: clamp(0, (var(--tone, 0) - 0.4) / 0.6, 1);
+  --blue: clamp(0, 1 - var(--tone, 0) / 0.4, 1);
+  opacity: calc(var(--blue) * var(--power, 1));
+  &:nth-child(2) {
+    opacity: calc((1 - var(--red) - var(--blue)) * var(--power, 1));
+  }
+  &:nth-child(3) {
+    opacity: calc(var(--red) * var(--power, 1));
+  }
+}
+/* For single elements in the current color */
+@keyframes palette {
+  0% {
+    color: $blue;
+  }
+  @each $color in $palette {
+    #{40% + 12% * (index($palette, $color) - 1)} {
+      color: $color;
+    }
+  }
+}
+@mixin toned {
+  animation: palette 1s linear calc(var(--tone, 0) * -1s) both paused;
 }
 h1 {
   grid-area: title;
@@ -56,12 +142,18 @@ button {
 [hidden] {
   display: none !important;
 }
+time {
+  opacity: 1; // Easy to read in front of all colors
+}
 header {
   display: flex;
   align-items: center;
   gap: 1.6em;
   @media (max-width: 600px) {
     gap: 0.9em;
+  }
+  @media (max-width: 400px) {
+    gap: 0.6em; // Or it's too wide in German
   }
   font-size: clamp(15px, 0.85vw, 20px);
   .version {
@@ -98,13 +190,13 @@ main {
   display: grid;
   grid-template: "title pictures" auto "changes pictures" 1fr / minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: start;
-  gap: 28px 5vw;
-  padding: clamp(32px, 11vh, 160px) 0 40px;
+  gap: clamp(12px, 3.5vh, 36px) 5vw;
+  padding: clamp(20px, 34vh - 190px, 160px) 0 16px; // Low windows need the space
   @media (max-width: 950px) {
     grid-template: "title" auto "pictures" auto "changes" 1fr / minmax(0, 1fr);
     padding-top: 32px;
     #pictures {
-      margin-bottom: 32px; // The second one is lower
+      margin-bottom: 40px; // The second one is lower
     }
   }
 }
@@ -125,6 +217,7 @@ summary {
     margin: 0 0.95em 0 0.15em;
     border: solid;
     border-width: 0 2px 2px 0;
+    @include toned;
     rotate: -45deg;
     translate: 0 -0.1em;
     transition: rotate 0.2s;
@@ -137,6 +230,28 @@ summary {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
+  }
+}
+/* A line next to the open title, which fills up until the next one opens */
+.pinned details[open] {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 2.5em;
+    bottom: 0.9em;
+    left: 0.36em;
+    width: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.2;
+    @include toned;
+  }
+  &::after {
+    opacity: 1;
+    transform: scaleY(var(--filled, 0));
+    transform-origin: top;
   }
 }
 details > :not(summary) {
@@ -156,21 +271,66 @@ details > :not(summary) {
   details[open]::details-content {
     height: auto;
   }
+  .measuring details::details-content {
+    transition: none;
+  }
 }
+/* Around a card, like a box-shadow, but Firefox takes much longer to draw a big one of these
+in each frame. The corners are quarters of the gradient, and its middle fills the sides. */
+@mixin glow($color) {
+  border: 1px solid transparent;
+  border-image: radial-gradient(
+      closest-side,
+      rgba($color, 0.8) 20%,
+      rgba($color, 0.45) 36%,
+      rgba($color, 0.21) 53%,
+      rgba($color, 0.08) 72%,
+      rgba($color, 0.02) 88%,
+      transparent
+    )
+    49% / 125px / 95px;
+}
+/* Two cards that turn a bit while scrolling. No will-change here, because browsers would
+then keep their size when the page is zoomed, and they'd get blurry. */
 #pictures {
   grid-area: pictures;
-  display: flex;
-  gap: 4%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
   max-width: 740px;
+  perspective: 1100px;
+  .left {
+    grid-area: 1 / 1;
+  }
+  .right {
+    grid-area: 1 / 2;
+    top: 32px;
+  }
+  /* It doesn't turn, because that's slow too, and nobody can see it */
+  .tones {
+    position: relative;
+    --power: calc(0.7 + 0.3 * var(--strength, 0));
+  }
   img {
-    width: 48%;
+    position: relative;
+    display: block;
+    width: 100%;
     height: auto;
     border-radius: 8px;
-    box-shadow: 0 0 0 1px var(--line, rgba(#1f2d3d, 0.12)),
-      0 6px 24px var(--shade, rgba(#1f2d3d, 0.22));
+    transform: rotateY(calc(4deg + 14deg * var(--at, 0)));
+    box-shadow: 0 0 0 1px var(--line, rgba(#1f2d3d, 0.12));
   }
-  img + img {
-    translate: 0 32px;
+  img.right {
+    transform: rotateY(calc(-18deg + 14deg * var(--at, 0)));
+  }
+  i {
+    @include glow($blue);
+  }
+  i:nth-child(2) {
+    @include glow($purple);
+  }
+  i:nth-child(3) {
+    @include glow($red);
   }
 }
 footer a {
@@ -178,5 +338,26 @@ footer a {
   text-underline-offset: 0.2em;
   &:hover {
     text-decoration-thickness: 2px;
+  }
+}
+/* On most laptops, everything has to be a bit smaller to fit in all languages */
+@media (min-width: 951px) and (max-height: 760px),
+  (min-width: 951px) and (max-width: 1200px) and (max-height: 850px),
+  (min-width: 1500px) and (max-height: 880px) {
+  body {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  h1 {
+    font-size: 44px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  summary {
+    padding: 0.35em 0;
+  }
+  details > :not(summary) {
+    padding-bottom: 0.5em;
   }
 }
