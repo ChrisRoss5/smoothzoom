@@ -56,6 +56,7 @@
   "browsers": "Działa w tych przeglądarkach",
   "seeStore": "Zobacz w Chrome Web Store",
   "seeAddons": "Zobacz w dodatkach Mozilli",
+  "before": "Co nowego w 2.0",
   "keepKey": "Trzymaj wciśnięty {key}, gdy kręcisz kółkiem.",
   "keepRightClick": "Trzymaj wciśnięty prawy przycisk, gdy kręcisz kółkiem.",
   "holdKey": "Trzymaj {key} i kręć kółkiem w górę",

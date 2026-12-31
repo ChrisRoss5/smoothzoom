@@ -56,6 +56,7 @@
   "browsers": "지원하는 브라우저",
   "seeStore": "Chrome 웹 스토어에서 보기",
   "seeAddons": "Mozilla 부가 기능 스토어에서 보기",
+  "before": "2.0의 새로운 점",
   "keepKey": "{key} 키를 누른 채 휠을 돌리세요.",
   "keepRightClick": "마우스 오른쪽 버튼을 누른 채 휠을 돌리세요.",
   "holdKey": "{key} 키를 누른 채 휠을 위로 돌리세요",

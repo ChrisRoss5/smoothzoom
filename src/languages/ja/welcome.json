@@ -56,6 +56,7 @@
   "browsers": "対応ブラウザ",
   "seeStore": "Chrome ウェブストアで見る",
   "seeAddons": "Mozillaのアドオンストアで見る",
+  "before": "2.0の新機能",
   "keepKey": "{key}を押したまま、ホイールを回してください。",
   "keepRightClick": "右ボタンを押したまま、ホイールを回してください。",
   "holdKey": "{key}を押したままホイールを上へ",

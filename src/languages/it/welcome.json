@@ -56,6 +56,7 @@
   "browsers": "Funziona in questi browser",
   "seeStore": "Guardalo sul Chrome Web Store",
   "seeAddons": "Guardalo nei componenti aggiuntivi di Mozilla",
+  "before": "Novità della 2.0",
   "keepKey": "Tieni premuto {key} mentre giri la rotellina.",
   "keepRightClick": "Tieni premuto il tasto destro mentre giri la rotellina.",
   "holdKey": "{key} premuto, rotellina in su",

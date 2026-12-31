@@ -56,6 +56,7 @@
   "browsers": "Funciona en estos navegadores",
   "seeStore": "Ver en Chrome Web Store",
   "seeAddons": "Ver en los complementos de Mozilla",
+  "before": "Novedades de la 2.0",
   "keepKey": "Mantén pulsado {key} mientras giras la rueda.",
   "keepRightClick": "Mantén pulsado el botón derecho mientras giras la rueda.",
   "holdKey": "Mantén {key} y sube la rueda",

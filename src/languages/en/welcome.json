@@ -56,6 +56,7 @@
   "browsers": "Works in these browsers",
   "seeStore": "See it in the Chrome Web Store",
   "seeAddons": "See it in the Mozilla add-ons store",
+  "before": "What's new in 2.0",
   "keepKey": "Keep {key} pressed while you spin the wheel.",
   "keepRightClick": "Keep right click pressed while you spin the wheel.",
   "holdKey": "Hold {key} and spin the wheel up",

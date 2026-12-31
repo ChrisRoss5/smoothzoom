@@ -56,6 +56,7 @@
   "browsers": "Funciona nestes navegadores",
   "seeStore": "Ver na Chrome Web Store",
   "seeAddons": "Ver na loja de extensões da Mozilla",
+  "before": "Novidades da 2.0",
   "keepKey": "Mantenha {key} pressionado enquanto gira a rodinha.",
   "keepRightClick": "Mantenha o botão direito pressionado enquanto gira a rodinha.",
   "holdKey": "Segure {key} e gire a rodinha para cima",

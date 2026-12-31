@@ -56,6 +56,7 @@
   "browsers": "Fonctionne dans ces navigateurs",
   "seeStore": "Voir sur le Chrome Web Store",
   "seeAddons": "Voir sur les modules de Mozilla",
+  "before": "Nouveautés de la 2.0",
   "keepKey": "Gardez {key} enfoncé pendant que vous tournez la molette.",
   "keepRightClick": "Gardez le bouton droit enfoncé pendant que vous tournez la molette.",
   "holdKey": "Maintenez {key}, molette vers le haut",
