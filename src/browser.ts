@@ -18,14 +18,27 @@ const thisBrowser = (() => {
   const name = brand
     .replace(/^(Google|Microsoft) /, "")
     .replace("YaBrowser", "Yandex");
+  /* Its user agent can be changed in about:config. Chrome's service worker has no CSS. */
+  const isFirefox = typeof CSS != "undefined" && CSS.supports("-moz-appearance", "none");
+  /* Edge also installs from the Chrome Web Store, and its own store gives us another ID */
+  const id: string | undefined = (globalThis as any).chrome?.runtime?.id;
+  const chromeID = "nlloamlgdioincflcopfgkbikjgaiihg";
+  const isFromEdge = name == "Edge" && !!id && id != chromeID;
   return {
     /* E.g. "Edge" or "Opera GX", and empty if it isn't known */
     name,
     version,
     chromiumVersion: chromium?.version,
     isOpera: name.startsWith("Opera"),
-    /* Its user agent can be changed in about:config. Chrome's service worker has no CSS. */
-    isFirefox: typeof CSS != "undefined" && CSS.supports("-moz-appearance", "none"),
+    isFirefox,
+    isFromEdge,
+    /* Our page in the store. Only Chrome's has a separate one for reviews. */
+    storeURL: isFirefox
+      ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
+      : isFromEdge
+      ? "https://microsoftedge.microsoft.com/addons/detail/" + id
+      : "https://chromewebstore.google.com/detail/" + chromeID,
+    reviewPath: isFirefox || isFromEdge ? "" : "/reviews",
   };
 
   /* Others can't be told apart from Chrome, e.g. Brave */

@@ -1,11 +1,5 @@
 const { isFirefox } = thisBrowser;
 const isPresentation = !chrome.runtime?.id;
-const extensionID = isPresentation
-  ? "nlloamlgdioincflcopfgkbikjgaiihg"
-  : chrome.runtime.id;
-const webstoreURL = isFirefox
-  ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
-  : "https://chromewebstore.google.com/detail/" + extensionID;
 
 // For presentation at zoom.k1k1.dev
 if (isPresentation) {
@@ -25,10 +19,13 @@ if (isPresentation) {
   const donateEl = document.querySelector("#donate") as HTMLElement;
   titleEl.onclick = () =>
     isPresentation
-      ? location.assign(webstoreURL)
+      ? location.assign(thisBrowser.storeURL)
       : chrome.tabs.create({ url: "../index.html" });
-  // In Firefox's store, reviews are written on the page of the add-on itself
-  reviewEl.href = isFirefox ? webstoreURL : webstoreURL + "/reviews";
+  reviewEl.href = thisBrowser.storeURL + thisBrowser.reviewPath;
+  if (thisBrowser.isFromEdge) {
+    const logoEl = reviewEl.querySelector("img")!;
+    logoEl.src = logoEl.src.replace("cws-logo", "browsers/edge");
+  }
   const hasCrypto = donation.crypto.some(({ address }) => address);
   donateEl.hidden = !(donation.kofi || donation.iban || hasCrypto);
   for (const inputEl of document.querySelectorAll<HTMLInputElement>("input[key]"))

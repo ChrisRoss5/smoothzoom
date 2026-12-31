@@ -14,9 +14,7 @@
   const catEl = find("#cat");
   const cardEls = findAll(".card");
   const methodEls = findAll(".method");
-  const reviewURL = thisBrowser.isFirefox
-    ? "https://addons.mozilla.org/firefox/addon/smoothzoom-quick-page-zoom/"
-    : "https://chromewebstore.google.com/detail/nlloamlgdioincflcopfgkbikjgaiihg/reviews";
+  const reviewURL = thisBrowser.storeURL + thisBrowser.reviewPath;
   /* Can't be used while a panel is open */
   const outsideSelector = "header, #text, #kofi, .open";
   let currentEl: HTMLElement | undefined;
