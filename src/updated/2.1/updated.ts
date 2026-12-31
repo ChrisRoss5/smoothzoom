@@ -1,4 +1,4 @@
-/* What's new in 2.1. It doesn't open by itself, only from its link in the popup and the version menu. */
+/* What's new in 2.1. It opens in the background after an update from 2.0. */
 
 (() => {
   const html = document.documentElement;

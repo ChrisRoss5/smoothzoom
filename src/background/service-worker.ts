@@ -29,6 +29,12 @@ const listeners = {
       if (isBefore && utils.cmpVersions(version, "2.0") >= 0) {
         control.keepActivationKey();
         chrome.tabs.create({ url: "../updated/2.0/updated.html" });
+      } else if (
+        utils.cmpVersions(previousVersion, "2.1") < 0 &&
+        utils.cmpVersions(version, "2.1") >= 0
+      ) {
+        // In the background, because 2.0 opened its page only a few days earlier
+        chrome.tabs.create({ url: "../updated/2.1/updated.html", active: false });
       }
       // Before 2.0, the old scripts don't stop, and both would zoom
       if (!isBefore) control.injectIntoOpenTabs();
