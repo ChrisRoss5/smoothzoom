@@ -68,7 +68,7 @@ Click the icon of the extension to change them. The texts are the same as behind
 | **Disable on this site** | Turns SmoothZoom off for the current website.<br>*The popup then says "Off on this site".* |
 | **Reset all** | Click again to reset<br>*Brings back the default settings. It asks because it also clears the list of disabled sites and your own sound. The language stays.* |
 
-The popup and all other pages of SmoothZoom are light or dark like your system, until you click the moon or the sun next to "Reset all". They speak 13 languages: English, German, Spanish, French, Croatian, Italian, Polish, Portuguese (Brazil), Turkish, Russian, Japanese, Korean and Chinese. After installing, it's the one of your browser. The button with the flag changes it.
+The popup and all other pages of SmoothZoom are light or dark like your system, until you click the moon or the sun at the end of the options. They speak 13 languages: English, German, Spanish, French, Croatian, Italian, Polish, Portuguese (Brazil), Turkish, Russian, Japanese, Korean and Chinese. After installing, it's the one of your browser. The button with the flag changes it.
 
 ## Warnings and limits
 
@@ -138,7 +138,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox` → Load Temporary Add-
 | `scripts/chrome.mjs`, `scripts/firefox.mjs` | Start a browser with the extension, for the tests and the store images |
 | `tests/` | `npm test` starts and ends the zoom in every way, measures the sounds, and tries all options of the popup. It also checks that no language has a missing text, or one that doesn't fit into the popup. `npm run check [url...]` checks on real sites that nothing moves. Both need a build and the installed Chrome. `npm run test:firefox` and `npm run check:firefox` do the same in Firefox. `sounds.html` plays the sounds at different speeds. `icon.html` shows the icon in all sizes, at rest and moving. `more-options.html` shows the popup, and other ways to fit all options into it. `logos/index.html` compares the current logo with the next one and all other designs, in a copy of the popup. After a change in `popup.html`, run `node tests/popup.mjs --update` to copy the markup there. Open them in a browser after a build. |
 | `store/listing.md`, `store/privacy.md` | Texts for the Chrome Web Store and for Firefox's store |
-| `store/images/` | Images for both stores. The marquee is also at the top of this readme. `node store/render-images.mjs` renders the screenshots from `store/source-images/`, and `node store/source-images/faces/render.mjs` the tiles. The photos in them are from Unsplash, and the fisherman is from an AI, see `store/source-images/photos/photos.md`. |
+| `store/images/` | Images for both stores. The marquee is also at the top of this readme. `node store/render-images.mjs` renders the screenshots from `store/source-images/`, and `node store/source-images/faces/render.mjs` the tiles. The woman in the tiles is a photo from Unsplash, and all other people are from an AI, see `store/source-images/photos/photos.md`. |
 | `store/preview/` | `index.html` shows these images in every place of the Chrome Web Store, in light and dark, and next to the other colors and fonts we tried. |
 | `store/readme/` | The other images of this readme. They are rendered too. |
 | `store/source-readme/`, `store/render-readme.mjs` | The page in the animation, and the script that renders it, the picture of the popup and `src/img/share.jpg` |
