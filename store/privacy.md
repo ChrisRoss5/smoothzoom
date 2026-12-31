@@ -1,6 +1,6 @@
 # Privacy policy of SmoothZoom
 
-Last updated: December 29, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
+Last updated: December 31, 2026. It applies to version 2.0 and later of the browser extension SmoothZoom.
 
 **In short: SmoothZoom doesn't collect anything about you. It has no server, no account, no ads and no analytics. Only when you remove it, a feedback form opens, with the versions of SmoothZoom, your system and your browser filled in. In Firefox, nothing is filled in.**
 
@@ -10,7 +10,7 @@ Last updated: December 29, 2026. It applies to version 2.0 and later of the brow
 - The addresses of the sites where you checked "Disable on this site", e.g. `example.com`. Only the name of the site, never a full link or anything else that you visit.
 - Your own sound for "Play sounds", if you choose a file. Only the sound itself and the name of the file.
 
-The first two are stored with the browser's storage for extensions (`chrome.storage.sync`). If you use its sync, Google copies them to your other devices, or Mozilla in Firefox. The developer of SmoothZoom can't see them.
+The first two are stored with the browser's storage for extensions (`chrome.storage.sync`). If you use its sync, the maker of your browser copies them to your other devices, e.g. Google in Chrome, Microsoft in Edge and Mozilla in Firefox. The developer of SmoothZoom can't see them.
 
 Your own sound stays on your computer (`chrome.storage.local`). It isn't synced or sent anywhere. "Remove" next to it deletes it.
 
@@ -39,7 +39,7 @@ Google receives that line as soon as the form opens ([Google's privacy policy](h
 
 ## Limited use
 
-SmoothZoom uses the data above only for zooming and for its settings. It is not sold, not shared with anyone except Google as described above, and not used for ads, for credit checks or for anything else. This follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
+SmoothZoom uses the data above only for zooming and for its settings. It is not sold, not shared with anyone except as described above, and not used for ads, for credit checks or for anything else. This follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements, and the [policies of Microsoft Edge Add-ons](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies).
 
 ## Changes and questions
 

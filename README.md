@@ -170,7 +170,7 @@ On Windows, the tests use a copy of the installed Firefox in the temporary folde
 
 1. Raise `version` in `src/manifest.json` and commit it.
 2. Push a tag with the same version, e.g. `git tag v2.1 && git push origin tag v2.1`.
-3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with a zip for each browser. Publish it, and upload `smoothzoom-v2.1.zip` to the Chrome Web Store.
+3. GitHub Actions builds it and creates a draft [release](https://github.com/ChrisRoss5/smoothzoom/releases) with a zip for each browser. Publish it, and upload `smoothzoom-v2.1.zip` to the Chrome Web Store and to [Edge's store](https://partner.microsoft.com/dashboard/microsoftedge/overview).
 4. Upload `smoothzoom-v2.1-firefox.zip` to [Firefox's store](https://addons.mozilla.org/developers/addon/smoothzoom-quick-page-zoom/versions/submit/). Mozilla also [requires the source code](https://extensionworkshop.com/documentation/publish/source-code-submission/), because TypeScript and Sass get compiled: answer "Yes" there, and upload "Source code (zip)" of the same release.
 5. Once it's in the Chrome Web Store, add the date of that day to `src/updated/versions.ts` and push it. The website shows it right away, and the extension from its next version on.
 

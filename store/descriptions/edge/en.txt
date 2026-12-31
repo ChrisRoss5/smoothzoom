@@ -1,0 +1,33 @@
+SmoothZoom is a browser extension that zooms into any page, right where your cursor is. Hold right click, spin the wheel, and look around. Let go, and you're back where you were.
+
+Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu. On Mac and Linux, hold Option or Alt instead.
+
+GOOD FOR
+• Reading small text, like with a magnifier that covers the whole page
+• Small print, charts, maps and pictures
+• Videos, also in fullscreen
+• Showing details while you teach or share your screen
+• Checking every pixel of a page that you build
+
+MAKE IT YOURS
+• Pick the key: right click, Alt, Ctrl or Shift. With Ctrl, it also works with pinching on many touchpads.
+• Stay close after you let go, and scroll on.
+• Freeze the view with Alt+Q (Option+Q on Mac). Press it again, and it follows your cursor.
+• Set how far each step of the wheel goes, and how smooth it is.
+• Choose the colors of the outline and the background, with blur, round corners and glow.
+• Stop zooming out at the original size of the page.
+• Let it tick, knock or bubble while you zoom, or use your own sound.
+• Light or dark like your system, and in 13 languages.
+• Turn it off on the sites where you don't need it.
+
+NO ADS, NO ACCOUNT, NO TRACKING
+SmoothZoom doesn't collect anything and makes no network requests. Your settings are saved in Edge's own storage, and Edge syncs them if you use its sync. Your own sound never leaves your computer. If you remove SmoothZoom, an optional feedback form opens, with the versions of SmoothZoom, your system and your browser filled in.
+
+WHY IT ASKS FOR ACCESS TO ALL SITES
+Because it works on all of them. It has to change how a page is shown, and it can't know in advance where you will need it.
+
+WHERE IT DOESN'T WORK
+Edge doesn't let extensions run on its own pages, in its PDF viewer and here in the store. So try it in any other tab.
+
+Try it without installing: https://zoom.k1k1.dev
+Code, questions and ideas: https://github.com/ChrisRoss5/smoothzoom

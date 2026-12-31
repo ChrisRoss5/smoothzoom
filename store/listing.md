@@ -1,8 +1,8 @@
 # Chrome Web Store listing
 
-The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in Firefox's store is at the end. The images are in `images/`, and `node store/render-images.mjs` (screenshots) and `node store/source-images/faces/render.mjs` (tiles) render them again.
+The texts for the [developer dashboard](https://chrome.google.com/webstore/devconsole), ready to copy. What's different in the stores of Edge and Firefox is at the end. The images are in `images/`, and `node store/render-images.mjs` (screenshots) and `node store/source-images/faces/render.mjs` (tiles) render them again.
 
-The store shows visitors the texts in their language. Titles and summaries are in `src/_locales/`, and come with the zip. The translated descriptions are in `descriptions/chrome/` and `descriptions/firefox/`, one file per language to paste. If the English description changes, they need the same change.
+The store shows visitors the texts in their language. Titles and summaries are in `src/_locales/`, and come with the zip. The translated descriptions are in `descriptions/chrome/`, `descriptions/edge/` and `descriptions/firefox/`, one file per language to paste. If the English description changes, they need the same change.
 
 ## Title
 
@@ -130,6 +130,41 @@ Users can zoom into any page, so the content script has to run on every page: it
 
 ```text
 https://github.com/ChrisRoss5/smoothzoom/blob/master/store/privacy.md
+```
+
+# Microsoft Edge
+
+For [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview). It gets the same zip as Chrome. The title and the summary come from the zip. [Microsoft's rules](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies) don't allow other browsers in the listing, so nothing here names them.
+
+**Description:** `descriptions/edge/`, also in English. It's the one for Chrome with "Edge" and "the store" instead.
+
+| Field | Value |
+| --- | --- |
+| Visibility, markets | Public, all |
+| Category | Accessibility |
+| Website | https://zoom.k1k1.dev |
+| Support contact | https://github.com/ChrisRoss5/smoothzoom/issues |
+| Mature content | No |
+| Logo | `images/logo-300.png`, then "Duplicate" for all languages |
+| Tiles and screenshots | The same as in Chrome, then "Duplicate" |
+| Search terms | zoom, page zoom, magnifier, mouse wheel, accessibility, low vision, screen share |
+| Remote code, privacy policy | The same as in Chrome |
+| Data usage | Check nothing in the list of collected data, and check the certifications |
+
+**Single purpose, scripting, host permissions:** the same as in Chrome, but without the sentence about Opera in "scripting".
+
+**Permission justification: storage**
+
+```text
+Saves the user's settings from the popup (e.g. the activation key, strength and colors), the list of sites where the user turned the extension off, a sound file if the user chooses an own one for the zoom, and the light or dark theme and the language of the extension's own pages. The sound, the theme and the language stay on the computer. Until the browser closes, it also keeps the IDs of zoomed tabs, to bring back their normal icon. The popup remembers how far its options are scrolled. Nothing else is stored in Edge.
+```
+
+**Permission justification: offscreen:** the same as in Chrome, with "the browser closes it" instead of "Chrome closes it".
+
+**Notes for certification**
+
+```text
+To try it: open any website, hold right click and spin the mouse wheel. On Mac and Linux, hold Option or Alt instead. No account is needed. The extension makes no network requests.
 ```
 
 # Firefox
