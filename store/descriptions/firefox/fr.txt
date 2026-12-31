@@ -1,5 +1,7 @@
 SmoothZoom est une extension de navigateur qui zoome sur n’importe quelle page, juste là où se trouve votre curseur. Maintenez le clic droit, tournez la molette et regardez autour. Relâchez, et vous revenez où vous étiez.
 
+Essayer sans installer : https://zoom.k1k1.dev
+
 Rien ne saute. Les lignes ne se réorganisent pas, les menus restent en place et le texte reste net. Un clic droit normal ouvre toujours le menu. Sur Mac et Linux, maintenez plutôt Option ou Alt.
 
 PRATIQUE POUR
@@ -29,5 +31,4 @@ Parce qu’il fonctionne sur tous. Il doit changer l’affichage d’une page, e
 OÙ ÇA NE MARCHE PAS
 Firefox n’autorise pas les modules sur ses propres pages, dans son lecteur PDF, ni sur certains sites de Mozilla comme celui-ci. Essayez donc dans un autre onglet.
 
-Essayer sans installer : https://zoom.k1k1.dev
 Code, questions et idées : https://github.com/ChrisRoss5/smoothzoom

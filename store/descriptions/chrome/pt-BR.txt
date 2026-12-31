@@ -1,5 +1,7 @@
 O SmoothZoom é uma extensão do navegador que amplia qualquer página, bem onde está o cursor. Segure o botão direito, gire a rodinha e olhe ao redor. Solte, e você volta para onde estava.
 
+Teste sem instalar: https://zoom.k1k1.dev
+
 Nada pula. As linhas não se quebram de novo, os menus ficam no lugar e o texto continua nítido. Um clique normal com o botão direito ainda abre o menu. No Mac e no Linux, segure Option ou Alt.
 
 BOM PARA
@@ -29,5 +31,4 @@ Porque funciona em todos. Ele precisa mudar como uma página é exibida, e não 
 ONDE NÃO FUNCIONA
 O Chrome não deixa extensões funcionarem nas páginas dele, no visualizador de PDF e aqui na Web Store. Então teste em qualquer outra aba.
 
-Teste sem instalar: https://zoom.k1k1.dev
 Código, dúvidas e ideias: https://github.com/ChrisRoss5/smoothzoom

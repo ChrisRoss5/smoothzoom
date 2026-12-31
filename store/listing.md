@@ -37,6 +37,8 @@ Plain text. Only the first lines are visible at first, right under the summary, 
 ```text
 SmoothZoom is a browser extension that zooms into any page, right where your cursor is. Hold right click, spin the wheel, and look around. Let go, and you're back where you were.
 
+Try it without installing: https://zoom.k1k1.dev
+
 Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu. On Mac and Linux, hold Option or Alt instead.
 
 GOOD FOR
@@ -66,7 +68,6 @@ Because it works on all of them. It has to change how a page is shown, and it ca
 WHERE IT DOESN'T WORK
 Chrome doesn't let extensions run on its own pages, in its PDF viewer and here in the Web Store. So try it in any other tab.
 
-Try it without installing: https://zoom.k1k1.dev
 Code, questions and ideas: https://github.com/ChrisRoss5/smoothzoom
 ```
 
@@ -185,7 +186,7 @@ Firefox doesn't let add-ons run on its own pages, in its PDF viewer and on some 
 
 | Field | Value |
 | --- | --- |
-| Privacy policy | The text of `privacy.md` |
+| Privacy policy | The text of `privacy.md`, with bold text instead of headings, under "Manage Authors & License" |
 | Data collection | None. It comes from `data_collection_permissions` in the manifest, which `scripts/build-firefox.mjs` adds. |
 | Icon | `src/img/icon-128.png`. Check it after the upload, because Mozilla can keep the old one. |
 | Works on | Only Firefox for desktop. It needs a mouse. |

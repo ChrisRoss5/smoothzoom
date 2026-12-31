@@ -1,5 +1,7 @@
 SmoothZoom, her sayfayı tam imlecin olduğu yerde yakınlaştıran bir tarayıcı uzantısıdır. Sağ tuşu basılı tut, tekerleği çevir ve etrafa bak. Bıraktığında kaldığın yere dönersin.
 
+Yüklemeden dene: https://zoom.k1k1.dev
+
 Hiçbir şey yerinden oynamaz. Satırlar yeniden bölünmez, menüler yerinde kalır, yazılar net görünür. Normal sağ tık yine menüyü açar. Mac ve Linux’ta bunun yerine Option veya Alt tuşunu basılı tut.
 
 NE İÇİN İYİ
@@ -29,5 +31,4 @@ NEDEN TÜM SİTELERE ERİŞİM İSTİYOR
 NEREDE ÇALIŞMAZ
 Edge, uzantıların kendi sayfalarında, PDF görüntüleyicisinde ve burada, mağazada çalışmasına izin vermez. Bu yüzden başka bir sekmede dene.
 
-Yüklemeden dene: https://zoom.k1k1.dev
 Kod, sorular ve fikirler: https://github.com/ChrisRoss5/smoothzoom

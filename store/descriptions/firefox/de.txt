@@ -1,5 +1,7 @@
 SmoothZoom ist eine Browser-Erweiterung, die in jede Seite hineinzoomt, genau dort, wo dein Cursor ist. Halte die rechte Maustaste, dreh am Mausrad und sieh dich um. Lass los, und du bist wieder da, wo du warst.
 
+Ohne Installation ausprobieren: https://zoom.k1k1.dev
+
 Nichts springt herum. Zeilen brechen nicht neu um, Menüs bleiben an ihrem Platz, und Text bleibt scharf. Ein normaler Rechtsklick öffnet weiterhin das Menü. Auf Mac und Linux hältst du stattdessen Option oder Alt.
 
 GUT FÜR
@@ -29,5 +31,4 @@ Weil es auf allen funktioniert. Es muss ändern, wie eine Seite angezeigt wird, 
 WO ES NICHT FUNKTIONIERT
 Firefox lässt Add-ons nicht auf seinen eigenen Seiten, in seinem PDF-Viewer und auf einigen Websites von Mozilla wie dieser laufen. Probier es also in einem anderen Tab aus.
 
-Ohne Installation ausprobieren: https://zoom.k1k1.dev
 Code, Fragen und Ideen: https://github.com/ChrisRoss5/smoothzoom

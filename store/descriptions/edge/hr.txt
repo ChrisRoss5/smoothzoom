@@ -1,5 +1,7 @@
 SmoothZoom je proširenje za preglednik koje zumira svaku stranicu, točno tamo gdje ti je kursor. Drži desni klik, okreći kotačić i razgledaj. Pusti, i vraćaš se točno na isto mjesto.
 
+Isprobaj bez instalacije: https://zoom.k1k1.dev
+
 Ništa ne skače. Redci se ne prelamaju iznova, izbornici ostaju na mjestu, a tekst ostaje oštar. Običan desni klik i dalje otvara izbornik. Na Macu i Linuxu umjesto toga drži Option ili Alt.
 
 DOBRO ZA
@@ -29,5 +31,4 @@ Zato što na svima radi. Mora promijeniti kako se stranica prikazuje, a ne može
 GDJE NE RADI
 Edge ne dopušta proširenjima da rade na njegovim stranicama, u njegovom pregledniku PDF-ova i ovdje u trgovini. Zato ga isprobaj u nekoj drugoj kartici.
 
-Isprobaj bez instalacije: https://zoom.k1k1.dev
 Kod, pitanja i ideje: https://github.com/ChrisRoss5/smoothzoom

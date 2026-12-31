@@ -1,5 +1,7 @@
 SmoothZoom to rozszerzenie przeglądarki, które powiększa każdą stronę dokładnie tam, gdzie jest kursor. Przytrzymaj prawy przycisk myszy, zakręć kółkiem i rozejrzyj się. Puść, a wrócisz w to samo miejsce.
 
+Wypróbuj bez instalacji: https://zoom.k1k1.dev
+
 Nic nie skacze. Wiersze się nie przełamują, menu zostają na miejscu, a tekst pozostaje ostry. Zwykły prawy klik nadal otwiera menu. Na Macu i Linuksie przytrzymaj zamiast tego Option lub Alt.
 
 PRZYDA SIĘ DO
@@ -29,5 +31,4 @@ Bo działa na wszystkich. Musi zmieniać sposób wyświetlania strony, a nie mo�
 GDZIE NIE DZIAŁA
 Chrome nie pozwala rozszerzeniom działać na swoich własnych stronach, w swojej przeglądarce PDF ani tutaj, w Web Store. Wypróbuj je więc w innej karcie.
 
-Wypróbuj bez instalacji: https://zoom.k1k1.dev
 Kod, pytania i pomysły: https://github.com/ChrisRoss5/smoothzoom

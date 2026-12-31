@@ -1,5 +1,7 @@
 SmoothZoom è un’estensione del browser che ingrandisce qualsiasi pagina, proprio dove si trova il cursore. Tieni premuto il tasto destro, gira la rotellina e guardati intorno. Lascia, e torni dove eri.
 
+Provalo senza installare: https://zoom.k1k1.dev
+
 Niente salta. Le righe non vanno a capo di nuovo, i menu restano al loro posto e il testo resta nitido. Un normale clic destro apre ancora il menu. Su Mac e Linux, tieni premuto Option o Alt.
 
 UTILE PER
@@ -29,5 +31,4 @@ Perché funziona su tutti. Deve cambiare il modo in cui una pagina viene mostrat
 DOVE NON FUNZIONA
 Chrome non permette alle estensioni di funzionare sulle sue pagine, nel suo visualizzatore PDF e qui nel Web Store. Provalo quindi in un’altra scheda.
 
-Provalo senza installare: https://zoom.k1k1.dev
 Codice, domande e idee: https://github.com/ChrisRoss5/smoothzoom

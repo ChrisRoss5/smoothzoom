@@ -1,5 +1,7 @@
 SmoothZoom is a browser extension that zooms into any page, right where your cursor is. Hold right click, spin the wheel, and look around. Let go, and you're back where you were.
 
+Try it without installing: https://zoom.k1k1.dev
+
 Nothing jumps around. Lines don't wrap again, menus stay in place, and text stays sharp. A normal right click still opens the menu. On Mac and Linux, hold Option or Alt instead.
 
 GOOD FOR
@@ -29,5 +31,4 @@ Because it works on all of them. It has to change how a page is shown, and it ca
 WHERE IT DOESN'T WORK
 Edge doesn't let extensions run on its own pages, in its PDF viewer and here in the store. So try it in any other tab.
 
-Try it without installing: https://zoom.k1k1.dev
 Code, questions and ideas: https://github.com/ChrisRoss5/smoothzoom
